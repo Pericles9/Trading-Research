@@ -1,0 +1,3 @@
+# rebuildable cache (events catalog, later per-ticker-day parquet); never committed
+*
+!.gitignore

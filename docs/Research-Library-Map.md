@@ -2837,3 +2837,14 @@ page), `w4_wall_test.js` / `w4_wall_test.py` (page test and the config round tri
 `results/chop_regime/c1/` (`artifacts/`, `charts/t5/`, `charts/t6/`, `charts/t6b/`, `suite/chop_suite.html`,
 `suite/chart_wall.html`, `REPORT.md`, copied to `results/reports/chop_regime_c1_report.md`); `cache/` holds the T6
 parts, T7 strips and the wall's filter table and candles, and is git-ignored in place.
+
+## Replay Terminal -- a charting and replay tool, not a phase (2026-11-07)
+
+Branch `tool/replay-terminal`. A local app that reads the Mom-DB dataset read-only and replays event days. Code lives
+in `apps/replay_terminal/` (`apps/__init__.py` and `apps/replay_terminal/__init__.py` make `python -m
+apps.replay_terminal` importable). **Stage 0 only so far.** `DATA_NOTES.md` is the data inspection (schemas, the
+parquet-only `conditions`/`indicators` columns, cross-folder duplication, vendor row caps, query timings, offline
+dependency inventory). `scripts/build_events_catalog.py` materializes `momentum_events_canonical` once into
+`cache/events_catalog.parquet` (the view scans both tick tables on every reference and is never queried live);
+`scripts/stage0_timing.py`, `stage0_overlap_and_siblings.py` and `stage0_minute_bars_fundamentals.py` are the probes
+behind the notes. `cache/` is git-ignored in place and can be deleted and rebuilt.
