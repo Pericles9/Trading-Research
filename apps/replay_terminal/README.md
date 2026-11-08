@@ -26,6 +26,11 @@ have several of each.
   session; clicking another ticker (events list, scanner, ticker box) keeps the clock where it is, keeps playback running, and
   the new chart replays from that clock with nothing after it drawn. In Hindsight a new ticker still opens at its first print.
   Choosing another *day* starts that day fresh.
+- **Start at end of yesterday** (top bar, next to "show sealed 2025"; saved in `user/settings.json`). Off: Replay starts at 04:00 of the
+  calendar day (or the ticker's first print). On: Replay starts at the end of the *prior trading session*: its last print minus N
+  minutes (default 30), so you watch yesterday's tail run into the day. The clock range reaches back into the prior session (the
+  chart shows yesterday's prints up to the clock, nothing after it, and the overnight gap is not on the axis). It needs the prior
+  session on disk for the open name; without it the start is 04:00 as before. Hindsight is unaffected. A clock parked at the start follows the start when you toggle it; one mid-day stays put.
 - **Scanner (replay):** the day's +30% alerts replayed on the shared clock like a live scanner. In Replay a name appears the
   moment the clock reaches its stored crossing time (plus an optional **alert delay**, for pipeline latency), newest on top,
   and the number of names still to come is never shown. Columns: alert time, age, alert price, price now, % vs prior close,
@@ -113,4 +118,5 @@ axis. In Replay the sessions before the clock are shown in full and everything a
     python -m apps.replay_terminal.scripts.terminal_replay_check                     # Replay keeps the clock across a ticker change; Hindsight opens at the first print
     python -m pytest apps/replay_terminal/tests/test_tracks.py -q                    # per-second tracks vs brute force, cache round trip
     python -m apps.replay_terminal.scripts.multiday_check [TICKER DATE]              # all sessions on one axis: zoom, replay no-peek, candles
+    python -m apps.replay_terminal.scripts.leadin_check [DATE]                       # 'start at end of yesterday': range, start, playback through 04:00, off again, no-prior-session name
     python -m apps.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist

@@ -133,11 +133,25 @@ $('#sealed').onchange = async (e) => {
   refreshGlobalBanner();
 };
 
+// ------------------------------------------------------------------ start at end of yesterday (Replay lead-in)
+async function leadChanged() {
+  const wasAtStart = App.clock.t != null && !App.clock.playing && App.clock.t === App.clock.lo;
+  const min = Math.min(960, Math.max(1, parseInt($('#leadMin').value, 10) || 30));
+  $('#leadMin').value = min;
+  App.settings = await j('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_prior_close: $('#leadOn').checked, lead_in_min: min }) });
+  if (App.replay) {
+    App.refreshClockRange();
+    if (wasAtStart) { App.clock.set(App.clock.lo, { jump: true }); }      // a clock parked at the start moves with it; one mid-day stays put
+  }
+}
+$('#leadOn').onchange = leadChanged; $('#leadMin').onchange = leadChanged;
+
 // ------------------------------------------------------------------ boot
 async function boot() {
   const [cond, settings, cal] = await Promise.all([j('/api/conditions'), j('/api/settings'), j('/api/calendar')]);
   App.cond = cond; App.settings = settings; App.days = cal.days.map((d) => d.d);
   $('#sealed').checked = settings.show_sealed_2025;
+  $('#leadOn').checked = !!settings.start_prior_close; $('#leadMin').value = settings.lead_in_min || 30;
   api = dv.createDockview($('#dock'), {
     className: 'dockview-theme-dark',
     createComponent: (options) => new TYPES[options.name](),

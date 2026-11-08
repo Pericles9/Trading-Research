@@ -83,3 +83,6 @@ canvas.tlcanvas { flex:1; width:100%; min-height:0; cursor:pointer; }
 .modal { position:fixed; inset:0; background:#000a; z-index:2000; display:flex; align-items:center; justify-content:center; }
 .modal .card { background:#141a26; border:1px solid #2b3347; border-radius:8px; padding:10px 14px; max-width:640px; } .modal table { border-collapse:collapse; } .modal td { padding:3px 10px 3px 0; vertical-align:top; }
 kbd { background:#222a3a; border-radius:3px; padding:1px 6px; font:12px Consolas, monospace; }
+
+header#top .leadin { margin-right:14px; }
+header#top .leadin input[type=number] { width:48px; background:var(--bg,#0b0e14); color:inherit; border:1px solid var(--line); border-radius:3px; padding:1px 3px; }

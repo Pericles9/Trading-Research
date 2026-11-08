@@ -84,6 +84,14 @@ Anything not listed here either works or has not been built yet.
 - **Switching a ticker in Replay never rewinds;** use the Clock panel's start button, a jump, or pick another day to restart.
   The first Replay open of a day still starts at the opened ticker's first print (04:00 with a scanner open).
 
+## Start at end of yesterday
+- **Anchored on the open charts, not the scanner:** the start is the prior session's last print (minus N minutes) of the earliest-starting
+  open chart for that date. Charts without a prior session on disk contribute nothing; with none, the start is 04:00.
+- **Only the chart sees yesterday.** The Events, Scanner and cross-market panels list the day's alerts, which all happen from 04:00, so during
+  the lead-in they are empty (the clock is before every crossing). Per-second tracks and list prices cover the event day only.
+- **Stored per-install:** the setting and minutes live in `user/settings.json`, not in layouts.
+- A scanner that opens a day before any chart has loaded starts at 04:00; the clock then moves to the lead-in start only if it is still parked at the start (my check covered the chart path, not a scanner-first open).
+
 ## Scanner replay
 - **The alert time is the stored crossing (tau), not a re-run of the live scanner.** It is the tick-derived detection time the
   research uses; the real scanner's own latency is not known, so there is an **alert delay** setting (default 0). Some events

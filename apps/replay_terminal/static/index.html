@@ -13,6 +13,7 @@
   <button id="panelsBtn" data-keep-popover title="add a panel">Panels ▾</button>
   <button id="helpBtn" title="keyboard shortcuts (?)">?</button>
   <span class="grow"></span>
+  <label class="leadin" title="Replay starts at the end of the prior trading session (its last print, minus the minutes shown) instead of 04:00 of the calendar day. Needs the prior session on disk for the name."><input id="leadOn" type="checkbox"> start at end of yesterday <input id="leadMin" type="number" min="1" max="960" step="5" value="30" title="minutes before yesterday's last print"> min</label>
   <label class="sealed" title="D40: 2025 is sealed for the strategy book. Off by default."><input id="sealed" type="checkbox"> show sealed 2025</label>
 </header>
 <div id="banners"></div>
