@@ -301,3 +301,26 @@ Checks: `tests/test_tracks.py` (400 random seconds x 3 days vs brute force on th
 price and volume equal `/api/state` at the end of the completed second for 9 name x clock pairs; the table's Price column equals the
 track; sorted by live %; 32 renders in 7.5 s). Busiest day (2020-03-19, 332 events): 277 tracks cold in 9.4 s, render median 12 ms /
 max 20 ms for 146 rows while playing at 60x.
+
+
+## Multi-day chart (2026-11-08, Cooper: "zoom back and forth through all the data we have ... all 7 days")
+
+`multiday.py`: `layout(ticker, date)` lists the XNYS sessions T-3..T+3 that have trades (counted from ONE read of the timestamp
+column per folder file) and assigns each a 16 h slot, `off_ms = k * 57_600_000`, event day k = 0, so the axis is still ms since 04:00
+ET of the event day and every existing panel / clock / marker keeps its meaning (earlier sessions are negative). A request is split
+over the sessions it overlaps (a window that only touches a neighbour does not load it), each answered by the existing single-day
+LOD function (`trades_view` / `quotes_view` / `bars_view`, which gained `bin_ns` / `eff` overrides), then merged: raw prints
+concatenate with t shifted; aggregates share one bin width chosen from the widths that divide 16 h, bin indices are shifted by
+off/width and carried as int32 (negative for earlier sessions), the dense quote-age column is laid on one grid. The raw-vs-aggregate
+decision uses the TOTAL visible count. Replay clips the window at the clock before anything else, so later sessions contribute
+nothing and the earlier ones are whole. Point lookups (`/api/quote`, `/api/print`, `/api/step`) resolve the session from the axis
+time. Days are loaded in parallel (`DayStore` keeps 12).
+Client: `ChartEngine` has `axisLo/axisHi/sessions`; view clamp, zoom cap and detail requests use the axis; per-session pre/post
+shading, separators, date labels, session-aware hover stamps and epoch ns; prior-close line on the event session only; **All days**
+button. The whole-session `coarse` buffer stays the event session (a raw coarse buffer no longer hides detail outside it).
+Checks: `tests/test_multiday.py` (10: layout, raw merge == concatenated days, event-day window == single-day view, aggregate
+conserves prints and volume with every bin inside its own slot, Replay clip for trades / quotes / bars, ...), `scripts/multiday_check.py`
+(browser: 7 sessions, all in the buffer, zoom to prints in a prior session, Replay shows sessions -3..0 only with nothing past the
+clock and no y-range leak, candles). ABOS and GME (15.2M prints) pass; stage3 / scanner / terminal-replay / replay checks and playback
+fps (93 fps headless, p99 11.1 ms) are unchanged. Found while testing: 71 leaked headless-Chrome processes from earlier runs served a
+stale cached page (the harness now kills the whole tree); `replay_perf` assumed Replay started at the first print.

@@ -102,7 +102,8 @@ export class Scrub {
       if (c.hdr.mode === 'raw') { const st = Math.max(1, Math.floor(A.t.length / 900)); for (let i = 0; i < A.t.length; i += st) pts.push([A.t[i], A.price[i]]); }
       else { const wb = c.hdr.bin_ms || c.hdr.bar_ms, idx = A.bin || A.bar, cl = A.last || A.c; for (let i = 0; i < idx.length; i++) pts.push([(idx[i] + 0.5) * wb, cl[i]]); }
     }
-    const vis = rp ? pts.filter((p) => p[0] <= clk) : pts;
+    const inDom = pts.filter((p) => p[0] >= d0 && p[0] <= d1);                       // the overview may hold other sessions: the scrub bar is one session
+    const vis = rp ? inDom.filter((p) => p[0] <= clk) : inDom;
     if (vis.length > 1) {
       let lo = Infinity, hi = -Infinity; for (const p of vis) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; }
       if (hi <= lo) hi = lo + 1e-6;

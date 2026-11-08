@@ -54,7 +54,7 @@ class Browser:
     async def __aexit__(self, *exc):
         self._reader.cancel()
         await self.ws.close(); await self.http.close()
-        self.proc.terminate()
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.proc.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # the whole process tree, not just the parent
         try:
             self.proc.wait(timeout=5)
         except Exception:

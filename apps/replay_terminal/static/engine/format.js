@@ -1,11 +1,13 @@
 // Formatting + tick helpers. Time coordinate everywhere is float64 milliseconds since 04:00:00 ET of the session
 // date (f64 resolves ~0.01 ns at the 5.76e7 ms day length, so the exact ns is recoverable by rounding).
 export const DAY_START_MS = 4 * 3600 * 1000;
+export const SESSION_MS = 16 * 3600 * 1000;      // one 04:00-20:00 slot; multi-day charts lay slots end to end
 
 const p2 = (n) => String(n).padStart(2, '0');
 
 /** "HH:MM:SS.mmm" (digits=3), "HH:MM:SS.mmmuuu" (digits=6), "HH:MM:SS" (0), "HH:MM" (-1). */
 export function fmtClock(ms, digits = 3) {
+  if (ms < 0 || ms > SESSION_MS) ms = ((ms % SESSION_MS) + SESSION_MS) % SESSION_MS;     // another session's slot: time of day
   let tot = ms + DAY_START_MS;
   const h = Math.floor(tot / 3600000); tot -= h * 3600000;
   const m = Math.floor(tot / 60000); tot -= m * 60000;
@@ -42,7 +44,7 @@ export function fmtPrice(p) {
 }
 
 const TIME_STEPS = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500,
-  1000, 2000, 5000, 10000, 15000, 30000, 60000, 120000, 300000, 600000, 900000, 1800000, 3600000, 7200000];
+  1000, 2000, 5000, 10000, 15000, 30000, 60000, 120000, 300000, 600000, 900000, 1800000, 3600000, 7200000, 14400000, 28800000, 57600000];
 
 /** Time ticks for [x0,x1] ms at pxPerMs, spaced >= minPx apart, with labels sized to the step. */
 export function timeTicks(x0, x1, pxPerMs, minPx = 96) {

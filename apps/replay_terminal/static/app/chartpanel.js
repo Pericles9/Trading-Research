@@ -43,6 +43,7 @@ export class ChartPanel extends Panel {
     tg('log', 'Log', 'log price scale'); tg('quotes', 'Bid/ask', 'bid and ask lines'); tg('volume', 'Vol', 'volume pane'); tg('spread', 'Spread', 'spread pane');
     tg('qageLine', 'Q age', 'quote age line (log scale)'); tg('autoY', 'Auto-Y', 'auto-scale price to the visible data');
     tools.appendChild(mk('Fit', 'fit the data', () => this.engine.fitData())); tools.appendChild(mk('Session', 'whole 04:00-20:00 session', () => this.engine.fitSession()));
+    this.allBtn = mk('All days', 'show every session we have for this name (up to T-3 .. T+3; nights and weekends are skipped)', () => this.engine.fitAll()); tools.appendChild(this.allBtn);
     tools.appendChild(mk('PNG', 'save the chart as PNG', () => { const a = document.createElement('a'); a.href = this.engine.toPNG(); a.download = `${this.cur?.ticker || 'chart'}_${this.cur?.date || ''}.png`; a.click(); }));
     this.banners = document.createElement('div'); this.banners.className = 'pbanners';
     this.hostWrap = document.createElement('div'); this.hostWrap.className = 'chostwrap';

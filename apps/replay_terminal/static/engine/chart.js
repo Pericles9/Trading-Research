@@ -49,6 +49,7 @@ export class ChartEngine {
     const urlFor = (kind, p) => this._url(kind, p);
     this.trades = new LodSource('trades', urlFor); this.bars = new LodSource('bars', urlFor); this.quotes = new LodSource('quotes', urlFor);
     this.meta = null; this.dayMs = 57600000; this.view = { x0: 0, x1: this.dayMs, y0: 0, y1: 1 };
+    this.axisLo = 0; this.axisHi = this.dayMs; this.sessions = [];       // multi-day: sessions laid end to end, event day at 0
     this.prior = null; this.markers = []; this.mouse = null; this.hover = null;
     this.clockMs = null; this.replay = false; this.follow = true; this.clockQuote = null; this._hoverQ = null; this._hoverQAt = 0;
     this.frameTimes = []; this.staleFrames = 0; this.staleWidthSum = 0; this.framesDrawn = 0; this.drawn = { n: 0, mode: '-' };
@@ -80,6 +81,8 @@ export class ChartEngine {
   async setDay(meta) {
     this.meta = meta; this.dayMs = meta.day_ms;
     this.t0400 = meta.t0400_ns_s;
+    this.sessions = meta.sessions || [];
+    this.axisLo = meta.axis_ms ? meta.axis_ms[0] : 0; this.axisHi = meta.axis_ms ? meta.axis_ms[1] : this.dayMs;
     this.prior = meta.prior_close && meta.prior_close.price != null ? meta.prior_close.price : null;
     this.markers = meta.markers || [];
     for (const s of [this.trades, this.bars, this.quotes]) s.reset();
@@ -108,6 +111,12 @@ export class ChartEngine {
     if (redraw) { this.invalidate(); this._scheduleFetch(0); }
   }
   fitSession() { this.view.x0 = 0; this.view.x1 = this.dayMs; this.invalidate(); this._scheduleFetch(0); }
+  /** Every session we have for this name (T-3 .. T+3), nights and weekends skipped. */
+  fitAll() { const pad = (this.axisHi - this.axisLo) * 0.01; this.view.x0 = this.axisLo - pad; this.view.x1 = this.axisHi + pad; this.cfg.autoY = true; this.invalidate(); this._scheduleFetch(0); }
+  get multi() { return this.sessions.length > 1; }
+  _sessAt(ms) { const ss = this.sessions; for (const s of ss) if (ms >= s.off_ms && ms < s.off_ms + this.dayMs) return s; return ms < 0 ? ss[0] : ss[ss.length - 1]; }
+  /** Time label: in a multi-session chart prefixed by the session's date (MM-DD). */
+  _stamp(ms, digits) { if (!this.multi) return fmtClock(ms, digits); const s = this._sessAt(ms); return `${s.date.slice(5)} ${fmtClock(ms - s.off_ms, digits)}`; }
 
   setConfig(patch) {
     const modeChanged = patch.mode && patch.mode !== this.cfg.mode;
@@ -123,12 +132,12 @@ export class ChartEngine {
   }
 
   setView(x0, x1) {
-    const span = Math.min(Math.max(x1 - x0, 0.02), this.dayMs * 1.04);
+    const span = Math.min(Math.max(x1 - x0, 0.02), (this.axisHi - this.axisLo) * 1.04);
     this.view.x0 = x0; this.view.x1 = x0 + span;
     this._clampView(); this.invalidate(); this._scheduleFetch();
   }
   _clampView() {
-    const v = this.view, span = v.x1 - v.x0, lo = -0.02 * this.dayMs, hi = 1.02 * this.dayMs;
+    const v = this.view, span = v.x1 - v.x0, aw = this.axisHi - this.axisLo, lo = this.axisLo - 0.02 * aw, hi = this.axisHi + 0.02 * aw;
     if (v.x0 < lo) { v.x0 = lo; v.x1 = lo + span; }
     if (v.x1 > hi) { v.x1 = hi; v.x0 = hi - span; }
   }
@@ -147,14 +156,14 @@ export class ChartEngine {
     if (!this.meta) return;
     const { x0, x1 } = this.view, span = x1 - x0, pxPerMs = this._pw() / span;
     const rp = this.replay && this.clockMs != null, lim = rp ? this.clockMs : Infinity;
-    const need0 = Math.max(0, x0), need1 = Math.min(this.dayMs, x1, lim);       // replay: never ask for anything past the clock
+    const need0 = Math.max(this.axisLo, x0), need1 = Math.min(this.axisHi, x1, lim);       // replay: never ask for anything past the clock
     const now = performance.now();
     const needQ = this.cfg.quotes || this.cfg.spread || this.cfg.qageLine;
     const list = [...this._active(), ...(needQ ? [this.quotes] : [])];
     const refetchCoarse = (src) => src.fetch({ t0: 0, t1: this.dayMs, nbins: 3000 }, 'coarse').then(d => { if (d) { src.coarse = d; this.invalidate(); } }).catch(e => console.error(e));
     for (const src of list) {
       const c = src.coarse, gap = Math.max(60, 2 * src.lastFetchMs);            // adaptive spacing: never queue faster than the server answers
-      if (c && c.hdr.mode === 'raw' && c.hdr.n_in_view === c.hdr.n) {          // the whole (clipped) session is one raw buffer
+      if (c && c.hdr.mode === 'raw' && c.hdr.n_in_view === c.hdr.n && need0 >= -1e-6 && need1 <= this.dayMs + 1e-6) {          // the whole (clipped) event session is one raw buffer and the view is inside it
         src.detail = null;
         if (!(c.hdr.t1_ms >= Math.min(this.dayMs, lim) - 1e-6)) {              // replay: the clock has moved past what it holds
           if (now >= (src._next || 0)) { src._next = now + gap; refetchCoarse(src); } else this._scheduleFetch(src._next - now);
@@ -308,7 +317,7 @@ export class ChartEngine {
     if (this.replay && this.clockMs != null) x1 = Math.min(x1, this.clockMs);      // nothing right of the clock is ever drawn or scaled
     if (!c && !d) return [];
     if (x1 <= x0) return [];
-    if (!d || (c && c.hdr.mode === 'raw' && c.hdr.n_in_view === c.hdr.n)) return c ? [{ buf: c, a: x0, b: x1 }] : [];
+    if (!d || (c && c.hdr.mode === 'raw' && c.hdr.n_in_view === c.hdr.n && x0 >= -1e-6 && x1 <= this.dayMs + 1e-6)) return c ? [{ buf: c, a: x0, b: x1 }] : [];
     if (!c) return [{ buf: d, a: x0, b: x1 }];
     const d0 = Math.max(x0, d.hdr.t0_ms), d1 = Math.min(x1, d.hdr.t1_ms);
     if (d1 <= d0) return [{ buf: c, a: x0, b: x1 }];
@@ -403,7 +412,12 @@ export class ChartEngine {
   _drawShading(ctx) {
     const { L, theme: T } = this, rth = this.meta.rth_ms;
     const band = (a, b, col) => { const x0 = Math.max(0, this._X(a)), x1 = Math.min(L.pw, this._X(b)); if (x1 > x0) { ctx.fillStyle = col; ctx.fillRect(x0, 0, x1 - x0, L.bottom); } };
-    if (rth) { band(0, rth[0], T.pre); band(rth[1], this.dayMs, T.post); }
+    if (this.multi) {
+      for (const s of this.sessions) if (s.rth_ms) { band(s.off_ms, s.rth_ms[0], T.pre); band(s.rth_ms[1], s.off_ms + this.dayMs, T.post); }
+      ctx.strokeStyle = T.axis; ctx.lineWidth = 1; ctx.beginPath();                                  // a line where one session ends and the next begins
+      for (const s of this.sessions.slice(1)) { const x = Math.round(this._X(s.off_ms)) + 0.5; if (x > 0 && x < L.pw) { ctx.moveTo(x, 0); ctx.lineTo(x, L.bottom); } }
+      ctx.stroke();
+    } else if (rth) { band(0, rth[0], T.pre); band(rth[1], this.dayMs, T.post); }
     for (const m of this._visibleMarkers()) if (m.kind === 'gap') band(m.t_ms, m.t_end_ms, T.gap);
   }
 
@@ -445,9 +459,20 @@ export class ChartEngine {
     }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const { ticks, step } = timeTicks(v.x0, v.x1, L.pw / (v.x1 - v.x0));
-    for (const t of ticks) { const x = this._X(t.ms); if (x > 28 && x < L.pw - 28) ctx.fillText(t.label, x, L.H - AXIS_B / 2); }
+    for (const t of ticks) {
+      const x = this._X(t.ms);
+      const lab = this.multi && step >= this.dayMs ? this._sessAt(t.ms + 1).date.slice(5) : t.label;       // zoomed out to whole sessions: the date, not "04:00" over and over
+      if (x > 28 && x < L.pw - 28) ctx.fillText(lab, x, L.H - AXIS_B / 2);
+    }
     ctx.textAlign = 'left'; ctx.fillStyle = T.text;
-    ctx.fillText(`${this.meta.ticker}  ${this.meta.date}  ET`, 6, 10);
+    ctx.fillText(this.multi ? `${this.meta.ticker}  ${this.sessions.length} sessions  ET` : `${this.meta.ticker}  ${this.meta.date}  ET`, 6, 10);
+    if (this.multi) {                                                                              // one date label per visible session
+      for (const s of this.sessions) {
+        const xa = this._X(s.off_ms), xb = this._X(s.off_ms + this.dayMs); if (xb < 0 || xa > L.pw || xb - xa < 70) continue;
+        const wd = new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+        ctx.fillStyle = s.k === 0 ? T.textStrong : T.text; ctx.fillText(`${wd} ${s.date}${s.k === 0 ? '  (event)' : `  T${s.k > 0 ? '+' : ''}${s.k}`}`, Math.max(xa, 0) + 6, 24);
+      }
+    }
     ctx.fillStyle = T.text;
   }
 
@@ -455,9 +480,11 @@ export class ChartEngine {
     if (!this.prior) return;
     const y = this._Y(this.prior), { L, theme: T } = this;
     if (y < 0 || y > L.ph) return;
-    ctx.save(); ctx.strokeStyle = T.prior; ctx.setLineDash([5, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(L.pw, y + 0.5); ctx.stroke(); ctx.restore();
+    const xa = this.multi ? Math.max(0, this._X(0)) : 0, xb = this.multi ? Math.min(L.pw, this._X(this.dayMs)) : L.pw;      // the prior close belongs to the event session
+    if (xb <= xa) return;
+    ctx.save(); ctx.strokeStyle = T.prior; ctx.setLineDash([5, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xa, y + 0.5); ctx.lineTo(xb, y + 0.5); ctx.stroke(); ctx.restore();
     ctx.fillStyle = T.prior; ctx.font = T.font; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-    ctx.fillText(`prior close ${fmtPrice(this.prior)} (${this.meta.prior_close.source})`, 6, y - 2);
+    ctx.fillText(`prior close ${fmtPrice(this.prior)} (${this.meta.prior_close.source})`, xa + 6, y - 2);
   }
 
   _drawMarkers(ctx) {
@@ -719,7 +746,7 @@ export class ChartEngine {
     ctx.stroke(); ctx.setLineDash([]);
     ctx.font = T.font; ctx.textBaseline = 'middle';
     const ms = this._msAt(m.x), span = this.view.x1 - this.view.x0;
-    const lab = fmtClock(ms, span < 2 ? 6 : 3), tw = ctx.measureText(lab).width + 10;
+    const lab = this._stamp(ms, span < 2 ? 6 : 3), tw = ctx.measureText(lab).width + 10;
     ctx.fillStyle = '#2b3347'; ctx.fillRect(Math.min(Math.max(m.x - tw / 2, 0), L.pw - tw), L.H - AXIS_B + 1, tw, AXIS_B - 2);
     ctx.fillStyle = '#e3e9f5'; ctx.textAlign = 'center'; ctx.fillText(lab, Math.min(Math.max(m.x, tw / 2), L.pw - tw / 2), L.H - AXIS_B / 2);
     if (m.y <= L.ph) {
@@ -747,25 +774,25 @@ export class ChartEngine {
           const t = A.t[best], p = A.price[best], codes = [];
           for (let k = 0; k < 32; k++) { if ((A.cond_lo[best] >>> k) & 1) codes.push(k); if ((A.cond_hi[best] >>> k) & 1) codes.push(k + 32); }
           const side = A.side[best] === 1 ? 'at/above ask' : A.side[best] === -1 ? 'at/below bid' : 'between / no quote';
-          const ns = toEpochNs(t, this.t0400);
+          const sx0 = this.multi ? this._sessAt(t) : null, ns = sx0 ? toEpochNs(t - sx0.off_ms, sx0.t0400_ns_s) : toEpochNs(t, this.t0400);
           const qa = A.qage[best], ql = this._quoteLocal(t);
           const qline = (qa != null && !isNaN(qa) ? `\nquote age ${ChartEngine.fmtAge(qa)}` : '\nquote age –') +
             (ql ? `  (${fmtPrice(ql.bid)} × ${fmtPrice(ql.ask)}, ${ql.bsz}×${ql.asz})` : '');
           const pc = this.prior ? `  (${((p / this.prior - 1) * 100).toFixed(2)}% vs prior close)` : '';
-          html = `${fmtClock(t, 6)} ET\nns ${ns}\nprice ${fmtPrice(p)}${pc}\nsize ${A.size[best]}   exch ${A.exch[best]}\n${side}${qline}\nconditions ${codes.length ? codes.map(c => this.condName(c) ? `${c} ${this.condName(c)}` : c).join(', ') : '–'}`;
+          html = `${this._stamp(t, 6)} ET\nns ${ns}\nprice ${fmtPrice(p)}${pc}\nsize ${A.size[best]}   exch ${A.exch[best]}\n${side}${qline}\nconditions ${codes.length ? codes.map(c => this.condName(c) ? `${c} ${this.condName(c)}` : c).join(', ') : '–'}`;
           this.hover = { kind: 'print', x: (t - this.view.x0) * sx, y: this._Y(p) };
         }
       } else if (seg && seg.buf.hdr.mode === 'agg') {
         const A = seg.buf.a, w = seg.buf.hdr.bin_ms, b = Math.floor(ms / w), i = lowerBound(A.bin, b);
         if (i < A.bin.length && A.bin[i] === b) {
-          html = `${fmtClock(b * w, 3)} – ${fmtClock((b + 1) * w, 3)}\n${A.n[i]} prints   vol ${fmtNum(A.vol[i], 0)}\nopen ${fmtPrice(A.first[i])}  close ${fmtPrice(A.last[i])}\nlow ${fmtPrice(A.lo[i])}  high ${fmtPrice(A.hi[i])}\n(zoom in for individual prints)`;
+          html = `${this._stamp(b * w, 3)} – ${fmtClock((b + 1) * w, 3)}\n${A.n[i]} prints   vol ${fmtNum(A.vol[i], 0)}\nopen ${fmtPrice(A.first[i])}  close ${fmtPrice(A.last[i])}\nlow ${fmtPrice(A.lo[i])}  high ${fmtPrice(A.hi[i])}\n(zoom in for individual prints)`;
         }
       }
     } else {
       const seg = this._segments(this.bars).find(s => ms >= s.a && ms <= s.b);
       if (seg) {
         const A = seg.buf.a, w = seg.buf.hdr.bar_ms, b = Math.floor(ms / w), i = lowerBound(A.bar, b);
-        if (i < A.bar.length && A.bar[i] === b) html = `${fmtClock(b * w, 0)} bar ${seg.buf.hdr.effective_seconds}s\nO ${fmtPrice(A.o[i])}  H ${fmtPrice(A.h[i])}\nL ${fmtPrice(A.l[i])}  C ${fmtPrice(A.c[i])}\nvol ${fmtNum(A.v[i], 0)}   ${A.n[i]} prints`;
+        if (i < A.bar.length && A.bar[i] === b) html = `${this._stamp(b * w, 0)} bar ${seg.buf.hdr.effective_seconds}s\nO ${fmtPrice(A.o[i])}  H ${fmtPrice(A.h[i])}\nL ${fmtPrice(A.l[i])}  C ${fmtPrice(A.c[i])}\nvol ${fmtNum(A.v[i], 0)}   ${A.n[i]} prints`;
       }
     }
     for (const mk of this._visibleMarkers()) {      // marker tooltips win when the cursor sits on a marker line
@@ -790,7 +817,7 @@ export class ChartEngine {
         this.cfg.autoY = false; const v = this.view, u = v.y0 + (this.L.ph - py) / this.L.ph * (v.y1 - v.y0);
         v.y0 = u - (u - v.y0) * f; v.y1 = u + (v.y1 - u) * f;
       } else {
-        const v = this.view, xm = this._msAt(px), span = v.x1 - v.x0, ns = Math.min(Math.max(span * f, 0.02), this.dayMs * 1.04);
+        const v = this.view, xm = this._msAt(px), span = v.x1 - v.x0, ns = Math.min(Math.max(span * f, 0.02), (this.axisHi - this.axisLo) * 1.04);
         v.x0 = xm - (xm - v.x0) * (ns / span); v.x1 = v.x0 + ns; this._clampView(); this._scheduleFetch();
       }
       this.invalidate();

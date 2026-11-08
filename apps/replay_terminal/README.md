@@ -44,6 +44,14 @@ have several of each.
   export to a JSON file, import one. Saved layouts live in `user/layouts/`.
 - `?` opens the shortcut sheet; `[` and `]` step the focused group to the previous / next event day.
 
+## Seeing every day we have (multi-day chart)
+Each event folder holds the session of the event plus up to three trading days either side (T-3 .. T+3). The chart lays every
+session we have for the name **end to end on one axis** (nights and weekends skipped, like a daily chart): zoom out with the wheel
+(or press **All days**) to see all seven; zoom in anywhere and individual prints are drawn exactly as for one day. Each session is
+shaded (pre / regular / after hours), separated by a line and labelled with its date and T-offset; the event day is marked. The
+default view is still the event day, **Session** fits the event's 04:00-20:00, **Fit** fits its prints, **All days** fits the whole
+axis. In Replay the sessions before the clock are shown in full and everything after the clock (later sessions included) is hidden.
+
 ## Using the chart
 - Pick a date (or step with the arrows), click an event; or type a ticker and press Enter.
 - **Wheel** zooms time about the cursor; **Shift+wheel** zooms price; **drag** pans; **double-click** fits the data.
@@ -89,3 +97,4 @@ have several of each.
     python -m apps.replay_terminal.scripts.scanner_check                             # scanner replay: no-peek alert list, jumps, pause-on-alert, click keeps the clock
     python -m apps.replay_terminal.scripts.terminal_replay_check                     # Replay keeps the clock across a ticker change; Hindsight opens at the first print
     python -m pytest apps/replay_terminal/tests/test_tracks.py -q                    # per-second tracks vs brute force, cache round trip
+    python -m apps.replay_terminal.scripts.multiday_check [TICKER DATE]              # all sessions on one axis: zoom, replay no-peek, candles

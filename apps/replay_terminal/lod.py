@@ -122,7 +122,8 @@ def _extend(day: Day, ts: np.ndarray, t0: int, t1: int, margin: float, clock_ns:
 
 
 def trades_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int = RAW_BUDGET,
-                clock_ns: int | None = None, force: str | None = None, margin: float = 0.0) -> tuple[dict, dict[str, np.ndarray]]:
+                clock_ns: int | None = None, force: str | None = None, margin: float = 0.0,
+                bin_ns: int | None = None) -> tuple[dict, dict[str, np.ndarray]]:
     t0, t1 = _clip(day.t0400, t0, t1, clock_ns)
     c = day.trades.cols
     ts = c["ts"]
@@ -143,7 +144,7 @@ def trades_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
                "cond_lo": lo, "cond_hi": hi}
         return {**hdr, "mode": "raw", "n": i1 - i0, "n_in_view": n_in, "i0": i0}, arr
 
-    w = nice_width_ns(t1 - t0, nbins)
+    w = bin_ns or nice_width_ns(t1 - t0, nbins)            # bin_ns: a width chosen by the multi-session merger
     b0 = (t0 - day.t0400) // w
     b1 = (t1 - day.t0400) // w
     edges = day.t0400 + np.arange(b0, b1 + 2, dtype=np.int64) * w          # b1 - b0 + 2 edges -> b1 - b0 + 1 bins
@@ -174,12 +175,13 @@ def trades_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
 
 
 def bars_view(day: Day, t0: int, t1: int, seconds: int, max_bars: int = 8000,
-              clock_ns: int | None = None) -> tuple[dict, dict[str, np.ndarray]]:
+              clock_ns: int | None = None, eff: int | None = None) -> tuple[dict, dict[str, np.ndarray]]:
     """OHLCV bars aligned to ET 04:00. The interval is coarsened (never refused) if the view would exceed max_bars."""
     t0, t1 = _clip(day.t0400, t0, t1, clock_ns)
-    eff = seconds
-    while (t1 - t0) / (eff * NS) > max_bars and eff < 3600:
-        eff = next((s for s in (10, 60, 300, 900, 1800, 3600) if s > eff), 3600)
+    if eff is None:                                          # eff: an interval chosen by the multi-session merger
+        eff = seconds
+        while (t1 - t0) / (eff * NS) > max_bars and eff < 3600:
+            eff = next((s for s in (10, 60, 300, 900, 1800, 3600) if s > eff), 3600)
     hdr = {"kind": "bars", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400, "t0": t0, "t1": t1,
            "t0400_ns_s": str(day.t0400), "t0_ms": (t0 - day.t0400) / 1e6, "t1_ms": (t1 - day.t0400) / 1e6,
            "seconds": seconds, "effective_seconds": eff, "clock_ns": clock_ns, "clock_ms": None if clock_ns is None else (clock_ns - day.t0400) / 1e6}
@@ -230,7 +232,7 @@ def quote_age_bins(ts: np.ndarray, edges: np.ndarray, idx: np.ndarray, ne: np.nd
 
 
 def quotes_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int = RAW_BUDGET,
-                clock_ns: int | None = None, margin: float = 0.0) -> tuple[dict, dict[str, np.ndarray]]:
+                clock_ns: int | None = None, margin: float = 0.0, bin_ns: int | None = None) -> tuple[dict, dict[str, np.ndarray]]:
     """Raw quote changes when few, else per-bin last/min/max of bid and ask. Always includes the quote in force at t0."""
     t0, t1 = _clip(day.t0400, t0, t1, clock_ns)
     q = day.quotes.cols
@@ -252,7 +254,7 @@ def quotes_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
                "asz": q["asz"][sl].astype(np.uint32), "bex": q["bex"][sl].astype(np.uint8),
                "aex": q["aex"][sl].astype(np.uint8)}
         return {**hdr, "mode": "raw", "n": i1 - a, "n_in_view": n_in}, arr
-    w = nice_width_ns(t1 - t0, nbins)
+    w = bin_ns or nice_width_ns(t1 - t0, nbins)
     b0, b1 = (t0 - day.t0400) // w, (t1 - day.t0400) // w
     edges = day.t0400 + np.arange(b0, b1 + 2, dtype=np.int64) * w
     idx = np.clip(np.searchsorted(ts, edges, "left"), i0, i1)

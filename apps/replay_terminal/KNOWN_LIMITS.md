@@ -46,6 +46,24 @@ Anything not listed here either works or has not been built yet.
 - The first query of a session is slow (about 30 s, DuckDB warm-up); the server pays it in the background at startup, so
   "% @ clock" may be blank for the first half-minute after the server starts.
 
+## Multi-day chart
+- **The axis is not real time.** Only sessions that have trades for the name get a slot (so a weekend, or a day the collection
+  missed, is not a blank gap) and each slot is the fixed 04:00-20:00. Distances between sessions mean nothing; the axis is labelled
+  with each session's date. A name with no neighbouring sessions on disk shows the single event day as before.
+- **Prices are as collected, so a split or other corporate action between sessions shows as a jump** (D4 A12): nothing here
+  adjusts or flags it. The **% mode and the prior-close line use the EVENT day's prior close for every session**, so a % read on
+  another session is a cross-session ratio.
+- **Markers (the +30% crossing, gaps, closing prints) exist for the event day only.** The Clock panel, scrub bar, step and jump
+  controls and the quote / tape panels also work on the event day: Replay cannot run into the next session.
+- **The bid / ask lines continue across a session boundary** (the last quote stands until the next one), so a flat line spans
+  the overnight slot edge.
+- **Aggregated bins are at most 200 s wide** when several sessions are in view (the widths that divide a 16 h slot), which is
+  finer than the one-day chart would have used at the same zoom; the whole 7-session view is still well under a pixel per bin.
+- **Cost:** the default view loads only the event session. Zooming out loads the other sessions (about 2 s warm and 9 s cold for the
+  15M prints of GME's seven sessions); up to 12 ticker-days are kept in memory, so several heavy names open side by side may reload.
+- **Cache:** the server now sends `Cache-Control: no-cache` for the page's files, so a reload always runs the current code (a
+  browser could previously reuse an old module for hours).
+
 ## Terminal-wide Replay
 - **In Replay the clock spans 04:00-20:00,** so the scrub bar is coarser than the old per-ticker range, and a name whose prints
   start later than the clock (or end before it) shows an empty chart until the clock reaches its data.

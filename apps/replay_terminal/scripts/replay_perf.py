@@ -19,8 +19,8 @@ PERF_JS = r"""
   document.querySelector('#viewMode button[data-vm="replay"]').click(); await sleep(300);
   const out = {};
   for (const speed of [1, 60, 1000]) {
-    C.pause(); C.set(C.lo, { jump: true }); await settle();
-    const span = VIEW_MIN * 60000; E.view.x0 = C.lo - span * 0.1; E.view.x1 = E.view.x0 + span; E.follow = true; E._scheduleFetch(0); await settle();
+    const START = E.meta.data_ms[0]; C.pause(); C.set(START, { jump: true }); await settle();   // the first print (Replay now spans the whole session, so C.lo is 04:00)
+    const span = VIEW_MIN * 60000; E.view.x0 = START - span * 0.1; E.view.x1 = E.view.x0 + span; E.follow = true; E._scheduleFetch(0); await settle();
     E.resetPerf(); const f0 = E.trades.nFetch + E.quotes.nFetch, s0 = performance.now(), c0 = C.t;
     const deltas = []; let last = performance.now(), running = true;
     const tick = (now) => { deltas.push(now - last); last = now; if (running) requestAnimationFrame(tick); }; requestAnimationFrame(tick);

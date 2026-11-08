@@ -19,6 +19,7 @@ from . import lod
 from . import replay
 from . import dayinfo
 from .tracks import TrackBuilder
+from .multiday import DAY_MS, MultiDay
 from .day_store import DayStore, FolderIndex, NS
 from .meta import Catalog, SEALED_FROM, conditions_dictionary, markers_for, prior_close_for, rth_bounds
 
@@ -48,7 +49,8 @@ def save_settings(s: dict) -> None:
 class App:
     def __init__(self):
         self.catalog = Catalog()
-        self.store = DayStore(FolderIndex())
+        self.store = DayStore(FolderIndex(), max_days=12)           # up to 7 sessions of a name are held for the multi-day chart
+        self.multi = MultiDay(self.store, self.store.folders)
         self.settings = load_settings()
         self.cond_names = conditions_dictionary()
         self.minute_bars = dayinfo.MinuteBars()
@@ -124,6 +126,12 @@ def make_app() -> web.Application:
                 m["t_ms"] = (m["t_ns"] - day.t0400) / 1e6
                 if "t_end_ns" in m:
                     m["t_end_ms"] = (m["t_end_ns"] - day.t0400) / 1e6
+            lay = A.multi.layout(tk, date)
+            sessions = []
+            for sx in lay.sessions:
+                rb2 = rth_bounds(sx["date"])
+                sessions.append({"date": sx["date"], "k": sx["k"], "off_ms": sx["off_ms"], "t0400_ns_s": sx["t0400_ns_s"], "n_trades": sx["n_trades"],
+                                 "data_ms": sx["data_ms"], "rth_ms": None if rb2 is None else [sx["off_ms"] + (rb2[0] - sx["t0400_ns"]) / 1e6, sx["off_ms"] + (rb2[1] - sx["t0400_ns"]) / 1e6]})
             tm = day.meta.get("trades") or {}
             data_ms = None
             if tm.get("first_ts") is not None:
@@ -131,7 +139,7 @@ def make_app() -> web.Application:
             return {"data_ms": data_ms, "ticker": tk, "date": date, "t0400_ns": day.t0400, "t0400_ns_s": str(day.t0400), "t2000_ns": day.t2000,
                     "rth_ms": None if rb is None else [(rb[0] - day.t0400) / 1e6, (rb[1] - day.t0400) / 1e6],
                     "day_ms": (day.t2000 - day.t0400) / 1e6, "trades": day.meta.get("trades"), "quotes": day.meta.get("quotes"),
-                    "prior_close": prior, "markers": mk,
+                    "prior_close": prior, "markers": mk, "sessions": sessions, "axis_ms": [lay.lo, lay.hi],
                     "event": A.catalog.event(tk, date), "sealed_day": date >= SEALED_FROM}
         return _json(await run(work))
 
@@ -214,6 +222,19 @@ def make_app() -> web.Application:
             tk, date = day_args(req)
 
             def work():
+                lay = A.multi.layout(tk, date)
+                if lay.multi:                                    # several sessions on one broken axis (see multiday.py)
+                    t0, t1 = q(req, "t0", float, lay.lo), q(req, "t1", float, lay.hi)
+                    clock = q(req, "clock", float)
+                    nb, bud = q(req, "nbins", int, 2048), q(req, "raw_budget", int, lod.RAW_BUDGET)
+                    if kind == "trades":
+                        h, a = A.multi.trades(lay, t0, t1, nb, bud, clock, q(req, "force"), q(req, "margin", float, 0.0))
+                    elif kind == "quotes":
+                        h, a = A.multi.quotes(lay, t0, t1, nb, bud, clock, q(req, "margin", float, 0.0))
+                    else:
+                        h, a = A.multi.bars(lay, t0, t1, q(req, "seconds", int, 60), q(req, "max_bars", int, 8000), clock)
+                    h["req"] = q(req, "seq", int)
+                    return lod.pack(h, a)
                 day = A.store.get(tk, date)
                 t0, t1, clock = window(req, day)
                 nb = q(req, "nbins", int, 2048)
@@ -236,9 +257,11 @@ def make_app() -> web.Application:
         tk, date = day_args(req)
 
         def work():
-            day = A.store.get(tk, date)
-            t = day.t0400 + int(round(float(req.query["t"]) * 1e6))
-            clock = day.t0400 + int(round(float(req.query["clock"]) * 1e6)) if "clock" in req.query else None
+            tm = float(req.query["t"])
+            sx = A.multi.layout(tk, date).at(tm)
+            day = A.store.get(tk, sx["date"])
+            t = day.t0400 + int(round((tm - sx["off_ms"]) * 1e6))
+            clock = day.t0400 + int(round((float(req.query["clock"]) - sx["off_ms"]) * 1e6)) if "clock" in req.query else None
             return lod.nearest_prints(day, t, q(req, "k", int, 5), clock)
         return _json({"prints": await run(work)})
 
@@ -258,9 +281,13 @@ def make_app() -> web.Application:
         tk, date = day_args(req)
 
         def work():
-            day = A.store.get(tk, date)
-            t = day.t0400 + int(round(float(req.query["t"]) * 1e6))
-            return replay.quote_at(day, t)
+            tm = float(req.query["t"])
+            sx = A.multi.layout(tk, date).at(tm)
+            day = A.store.get(tk, sx["date"])
+            qt = replay.quote_at(day, day.t0400 + int(round((tm - sx["off_ms"]) * 1e6)))
+            if qt and qt.get("ts_ms") is not None:
+                qt["ts_ms"] += sx["off_ms"]                                   # back onto the shared axis
+            return qt
         return _json({"quote": await run(work)})
 
     @routes.get("/api/step")
@@ -269,9 +296,11 @@ def make_app() -> web.Application:
         tk, date = day_args(req)
 
         def work():
-            day = A.store.get(tk, date)
-            f = day.t0400 + int(round(float(req.query["from"]) * 1e6))
-            return replay.step_print(day, f, q(req, "dir", int, 1))
+            fm = float(req.query["from"])
+            sx = A.multi.layout(tk, date).at(fm)
+            day = A.store.get(tk, sx["date"])
+            r = replay.step_print(day, day.t0400 + int(round((fm - sx["off_ms"]) * 1e6)), q(req, "dir", int, 1))
+            return None if r is None else r + sx["off_ms"]
         return _json({"t_ms": await run(work)})
 
     @routes.get("/api/conditions")
@@ -282,7 +311,16 @@ def make_app() -> web.Application:
     async def index(req):
         return web.FileResponse(STATIC / "index.html")
 
-    app = web.Application(client_max_size=1 << 20)
+    @web.middleware
+    async def no_stale_assets(request, handler):
+        """Revalidate every page asset (ETag) so a reload always runs the current code: a browser may otherwise reuse a module
+        from its heuristic cache for hours after the file changed."""
+        resp = await handler(request)
+        if request.path.startswith(("/static/", "/vendor/")) or request.path == "/":
+            resp.headers["Cache-Control"] = "no-cache"
+        return resp
+
+    app = web.Application(client_max_size=1 << 20, middlewares=[no_stale_assets])
     app.add_routes(routes)
     app.router.add_static("/static/", STATIC, show_index=False)
     app.router.add_static("/vendor/", VENDOR, show_index=False)
