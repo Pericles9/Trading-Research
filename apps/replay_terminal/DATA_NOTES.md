@@ -25,7 +25,7 @@ One honesty note on 2025 (decision D40): Stage 0 read **no 2025 tick rows and no
    5 folders; the distinct rows are 2,097,757 (four folders hold identical copies, a fifth holds 399,999). Any
    ticker-day read must pick one copy or dedupe. A naive `WHERE ticker=? AND sip_timestamp BETWEEN …` over-counts.
 4. **The busiest days are truncated (vendor row caps).** AMC 2021-06-02 trades: exactly 3,600,000 rows, first print
-   **12:36 ET** (quotes for the same day start 04:00). The AMC flanking copies hold 2,400,000 and 750,000 rows —
+   **12:16 ET** (quotes for the same day start 04:00). The AMC flanking copies hold 2,400,000 and 750,000 rows —
    round numbers again. So the morning of the biggest event is missing from the data. The Phase 8 flag
    `flag_possible_row_cap` (`results/phase_8/artifacts/a101_labels.parquet`) marks only 8 of 15,763 events, so the
    app needs its own coverage test (round row count + first print far after 04:00) and a visible banner.

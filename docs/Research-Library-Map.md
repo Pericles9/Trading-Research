@@ -2840,11 +2840,20 @@ parts, T7 strips and the wall's filter table and candles, and is git-ignored in 
 
 ## Replay Terminal -- a charting and replay tool, not a phase (2026-11-07)
 
-Branch `tool/replay-terminal`. A local app that reads the Mom-DB dataset read-only and replays event days. Code lives
-in `apps/replay_terminal/` (`apps/__init__.py` and `apps/replay_terminal/__init__.py` make `python -m
-apps.replay_terminal` importable). **Stage 0 only so far.** `DATA_NOTES.md` is the data inspection (schemas, the
-parquet-only `conditions`/`indicators` columns, cross-folder duplication, vendor row caps, query timings, offline
-dependency inventory). `scripts/build_events_catalog.py` materializes `momentum_events_canonical` once into
-`cache/events_catalog.parquet` (the view scans both tick tables on every reference and is never queried live);
-`scripts/stage0_timing.py`, `stage0_overlap_and_siblings.py` and `stage0_minute_bars_fundamentals.py` are the probes
-behind the notes. `cache/` is git-ignored in place and can be deleted and rebuilt.
+Branch `tool/replay-terminal`. A local app that reads the Mom-DB dataset read-only and replays event days. Code in
+`apps/replay_terminal/`; `python -m apps.replay_terminal` launches it (`run_terminal.bat` on Windows). **Stage 0 and
+Stage 1 are built; Stages 2-5 are not.**
+
+- Docs: `DATA_NOTES.md` (Stage 0 data inspection: schemas, parquet-only `conditions`/`indicators`, cross-folder
+  duplication, vendor row caps, timings, offline dependency inventory), `PLAN_chart_engine.md` (design, acceptance
+  tests, latency and frame-budget measurements, the one authorized fetch), `README.md`, `KNOWN_LIMITS.md`.
+- Backend: `config.py`, `day_store.py` (one ticker-day: main + repair parquet union, one copy chosen, sort, condition
+  bitmasks, row-cap flag), `lod.py` (raw prints vs fixed-grid per-bin aggregates, bars, quotes, wire format),
+  `meta.py` (event catalog, prior close, +30% crossing, gap and closing-print markers; sealed-2025 helper),
+  `server.py` (aiohttp), `__main__.py`, `run_terminal.bat`.
+- Front end: `static/index.html`, `app.css`, `app.js`, `static/engine/{chart,data,format}.js` (the custom canvas
+  chart), `vendor/dockview/` (dockview-core 8.8.3, MIT, fetched once with Cooper's authorization, unused until Stage 3).
+- Tests and scripts: `tests/` (31 pytest), `scripts/build_events_catalog.py` (one-time; the canonical view scans both
+  tick tables so it is never queried live), `scripts/bench_lod.py`, `scripts/browser_harness.py` (headless Chrome over
+  the DevTools protocol), `scripts/frame_budget.py`, and the three `stage0_*` probes.
+- `cache/` and `user/` are git-ignored in place and deletable.

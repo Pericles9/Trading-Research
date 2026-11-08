@@ -113,9 +113,11 @@ settings and theming are data, not code.
 - [x] dockview-core 8.8.3 vendored (MIT; see vendor/dockview/VERSION.txt)
 - [x] day_store + tests (10 pass: counts == DuckDB oracle, GME dedupe, repair union, row-cap flag, degenerate file)
 - [x] lod + tests (20 pass) + latency numbers (below)
-- [ ] server + launcher
-- [ ] engine MVP + frame-budget numbers
-- [ ] Stage 1 remainder (candles, volume, bid/ask, shading, markers)
+- [x] server + launcher (python -m apps.replay_terminal, run_terminal.bat; sealed-2025 setting enforced server-side with a 403)
+- [x] engine MVP + frame-budget numbers (below)
+- [x] Stage 1 remainder (candles 1s/10s/1m/5m, volume, bid/ask, spread panel, session shading, markers, hover, % and log)
+- [ ] processed-day disk cache (first open of AMC takes about 3 s; not yet cached)
+- [ ] Stage 2 (replay clock): the engine already has clockMs, replay and server-side clock clipping; the UI is not built
 
 ## Results log
 **LOD latency, server side, warm, median of 15** (`scripts/bench_lod.py`, 2026-11-07; includes searchsorted +
@@ -130,3 +132,27 @@ reduceat + wire packing, excludes HTTP). Budget was <= 100 ms.
 Day load (parquet -> sorted numpy, no disk cache yet): AMC 3.3 s, GME 1.1 s, ABOS 0.1 s. Side classification
 (once per day): 0.32 s on AMC. Bars/quotes queries are in the same or lower range. **Open item:** the processed-day
 disk cache is not implemented yet (loads above are from the source parquet).
+
+
+**Frame budget** (`scripts/frame_budget.py`; headless Chrome 1600x900, software-rasterised Canvas2D with no GPU, so a
+conservative floor; 2026-11-07). Script: a 241-step log zoom from the full session to a 2 ms window around a real print
+and back, then 300 pan steps at a 1-minute span. Each step is `setView()` plus one animation frame. Render cost per
+frame in ms (median / p95 / max). **Blank** = nothing drawn although the server's true print count for that view is
+above zero. **Stale** = part of the frame came from the whole-session overview because the finer buffer had not landed.
+
+| Session | Zoom in | Zoom out | Pan 1 min | Blank (in / out / pan) | Stale (in / out / pan) |
+|---|---|---|---|---|---|
+| AMC 2021-06-02 (3.6M) | 0.8 / 3.0 / 8.0 | 0.9 / 9.4 / 11.2 | 1.0 / 1.8 / 2.6 | 0 / 0 / 0 | 11/241, 27/241, 66/300 |
+| GME 2021-01-28 (2.1M) | 1.0 / 3.7 / 8.4 | 1.0 / 6.1 / 7.0 | 0.9 / 1.5 / 1.9 | 0 / 0 / 0 | 1/241, 23/241, 62/300 |
+| ABOS 2023-05-05 (6.7k) | 0.6 / 1.7 / 6.1 | 0.5 / 1.4 / 2.1 | 0.7 / 1.0 / 1.8 | 0 / 0 / 0 | 0, 0, 0 |
+
+Worst frame anywhere: 11.2 ms render (budget 16.7). Hover nearest-print lookup is about 0.005 ms. The zoom ends on
+exactly the server's true count (1 print in the 2 ms window) on AMC. Two tuning facts worth keeping:
+1. The fetch scheduler is a 60 ms throttle, not a debounce. With a debounce, 225 of 241 zoom-out frames were drawn
+   from the coarse overview.
+2. The raw-dot budget scales with chart width (50 per pixel column, about 64k at 1272 px). At a fixed 250k the worst
+   zoom-out frames cost 20-32 ms.
+
+Not measured: a real GPU browser, 4K or high-DPI, and ten charts at once (Stage 4). Bug found and fixed by this test,
+kept as history: the coarse and detail fetches shared one cancellation counter, so a detail request silently killed
+the overview on any capped or large day.

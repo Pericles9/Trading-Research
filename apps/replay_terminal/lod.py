@@ -98,24 +98,41 @@ def _lohi(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 # ---------------------------------------------------------------- trades
+def _extend(day: Day, ts: np.ndarray, t0: int, t1: int, margin: float, clock_ns: int | None,
+            budget: int, mode: str) -> tuple[int, int]:
+    """Prefetch margin: widen [t0, t1] by `margin` x span each side (never past the day or the clock). A raw response
+    keeps its margin only while the widened slice stays within 2x the raw budget."""
+    if margin <= 0:
+        return t0, t1
+    m = int((t1 - t0) * margin)
+    e0, e1 = max(day.t0400, t0 - m), min(day.t2000, t1 + m)
+    if clock_ns is not None:
+        e1 = min(e1, clock_ns)
+    if mode == "raw" and int(np.searchsorted(ts, e1, "right") - np.searchsorted(ts, e0, "left")) > 2 * budget:
+        return t0, t1
+    return e0, e1
+
+
 def trades_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int = RAW_BUDGET,
-                clock_ns: int | None = None, force: str | None = None) -> tuple[dict, dict[str, np.ndarray]]:
+                clock_ns: int | None = None, force: str | None = None, margin: float = 0.0) -> tuple[dict, dict[str, np.ndarray]]:
     t0, t1 = _clip(day.t0400, t0, t1, clock_ns)
     c = day.trades.cols
     ts = c["ts"]
-    hdr = {"kind": "trades", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400, "t0": t0, "t1": t1,
-           "clock_ns": clock_ns}
+    hdr = {"kind": "trades", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400,
+           "t0400_ns_s": str(day.t0400), "clock_ns": clock_ns}
     if day.trades.n == 0 or t1 < t0:
-        return {**hdr, "mode": "raw", "n": 0, "n_in_view": 0}, {}
-    i0, i1 = int(np.searchsorted(ts, t0, "left")), int(np.searchsorted(ts, t1, "right"))
-    n_in = i1 - i0
+        return {**hdr, "t0": t0, "t1": t1, "mode": "raw", "n": 0, "n_in_view": 0}, {}
+    n_in = int(np.searchsorted(ts, t1, "right") - np.searchsorted(ts, t0, "left"))   # the visible (core) count decides the mode
     mode = force or ("raw" if n_in <= raw_budget else "agg")
+    t0, t1 = _extend(day, ts, t0, t1, margin, clock_ns, raw_budget, mode)
+    hdr.update({"t0": t0, "t1": t1, "t0_ms": (t0 - day.t0400) / 1e6, "t1_ms": (t1 - day.t0400) / 1e6})
+    i0, i1 = int(np.searchsorted(ts, t0, "left")), int(np.searchsorted(ts, t1, "right"))
     if mode == "raw":
         sl = slice(i0, i1)
         lo, hi = _lohi(c["cond"][sl])
         arr = {"t": _t_ms(day, ts[sl]), "price": c["price"][sl], "size": c["size"][sl].astype(np.uint32),
                "exch": c["exch"][sl].astype(np.uint8), "side": classify_side(day)[sl], "cond_lo": lo, "cond_hi": hi}
-        return {**hdr, "mode": "raw", "n": n_in, "n_in_view": n_in, "i0": i0}, arr
+        return {**hdr, "mode": "raw", "n": i1 - i0, "n_in_view": n_in, "i0": i0}, arr
 
     w = nice_width_ns(t1 - t0, nbins)
     b0 = (t0 - day.t0400) // w
@@ -144,7 +161,7 @@ def trades_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
     arr = {"bin": binno, "first": first, "last": last, "lo": pmin, "hi": pmax, "n": cnt[ne].astype(np.uint32),
            "vol": vol, "vbuy": vbuy, "vsell": vsell}
     return {**hdr, "mode": "agg", "n": int(ne.sum()), "n_in_view": n_in, "bin_ns": int(w),
-            "bin_origin_ms": 0.0, "bin_ms": w / 1e6, "bin0": int(b0)}, arr
+            "bin_ms": w / 1e6, "bin0": int(b0)}, arr
 
 
 def bars_view(day: Day, t0: int, t1: int, seconds: int, max_bars: int = 8000,
@@ -155,6 +172,7 @@ def bars_view(day: Day, t0: int, t1: int, seconds: int, max_bars: int = 8000,
     while (t1 - t0) / (eff * NS) > max_bars and eff < 3600:
         eff = next((s for s in (10, 60, 300, 900, 1800, 3600) if s > eff), 3600)
     hdr = {"kind": "bars", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400, "t0": t0, "t1": t1,
+           "t0400_ns_s": str(day.t0400), "t0_ms": (t0 - day.t0400) / 1e6, "t1_ms": (t1 - day.t0400) / 1e6,
            "seconds": seconds, "effective_seconds": eff, "clock_ns": clock_ns}
     c = day.trades.cols
     if day.trades.n == 0 or t1 < t0:
@@ -182,19 +200,21 @@ def bars_view(day: Day, t0: int, t1: int, seconds: int, max_bars: int = 8000,
 
 # ---------------------------------------------------------------- quotes
 def quotes_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int = RAW_BUDGET,
-                clock_ns: int | None = None) -> tuple[dict, dict[str, np.ndarray]]:
+                clock_ns: int | None = None, margin: float = 0.0) -> tuple[dict, dict[str, np.ndarray]]:
     """Raw quote changes when few, else per-bin last/min/max of bid and ask. Always includes the quote in force at t0."""
     t0, t1 = _clip(day.t0400, t0, t1, clock_ns)
     q = day.quotes.cols
-    hdr = {"kind": "quotes", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400, "t0": t0, "t1": t1,
-           "clock_ns": clock_ns}
+    hdr = {"kind": "quotes", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400,
+           "t0400_ns_s": str(day.t0400), "clock_ns": clock_ns}
     if day.quotes.n == 0 or t1 < t0:
-        return {**hdr, "mode": "raw", "n": 0}, {}
+        return {**hdr, "t0": t0, "t1": t1, "mode": "raw", "n": 0}, {}
     ts = q["ts"]
+    n_in = int(np.searchsorted(ts, t1, "right") - np.searchsorted(ts, t0, "left"))
+    t0, t1 = _extend(day, ts, t0, t1, margin, clock_ns, raw_budget, "raw" if n_in <= raw_budget else "agg")
+    hdr.update({"t0": t0, "t1": t1, "t0_ms": (t0 - day.t0400) / 1e6, "t1_ms": (t1 - day.t0400) / 1e6})
     i0, i1 = int(np.searchsorted(ts, t0, "left")), int(np.searchsorted(ts, t1, "right"))
-    n_in = i1 - i0
     carry = max(i0 - 1, 0) if i0 > 0 else None            # quote already in force at t0
-    if n_in <= raw_budget:
+    if n_in <= raw_budget:                         # mode decided on the visible count; margin was bounded in _extend
         a = carry if carry is not None else i0
         sl = slice(a, i1)
         lo, hi = _lohi(q["cond"][sl])
@@ -219,6 +239,8 @@ def quotes_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
            "bid_last": bid[last], "ask_last": ask[last],
            "bid_lo": np.fmin.reduceat(bidn, rel), "bid_hi": np.fmax.reduceat(bidn, rel),
            "ask_lo": np.fmin.reduceat(askn, rel), "ask_hi": np.fmax.reduceat(askn, rel),
+           "spr_lo": np.fmin.reduceat(askn - bidn, rel), "spr_hi": np.fmax.reduceat(askn - bidn, rel),
+           "mid_last": (bid[last] + ask[last]) / 2,
            "n": (ends - starts)[ne].astype(np.uint32)}
     carry_q = None
     if carry is not None:

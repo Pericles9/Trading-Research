@@ -1,0 +1,182 @@
+"""aiohttp backend. Read-only on the dataset. Bulk data goes out as packed column buffers (lod.pack), metadata as JSON.
+
+Heavy numpy work runs in a thread pool so the event loop (and cancelled requests) stay responsive.
+D40: 2025 dates are refused (403) unless the `show_sealed_2025` setting is on; the setting persists in user/settings.json.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+
+import numpy as np
+import orjson
+from aiohttp import web
+
+from . import config as C
+from . import lod
+from .day_store import DayStore, FolderIndex, NS
+from .meta import Catalog, SEALED_FROM, conditions_dictionary, markers_for, prior_close_for, rth_bounds
+
+STATIC = C.APP_DIR / "static"
+VENDOR = C.APP_DIR / "vendor"
+SETTINGS_PATH = C.USER_DIR / "settings.json"
+DEFAULT_SETTINGS = {"show_sealed_2025": False}
+
+
+def _json(data, status=200):
+    return web.Response(body=orjson.dumps(data, option=orjson.OPT_SERIALIZE_NUMPY | orjson.OPT_NON_STR_KEYS),
+                        content_type="application/json", status=status)
+
+
+def load_settings() -> dict:
+    try:
+        return {**DEFAULT_SETTINGS, **json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))}
+    except Exception:
+        return dict(DEFAULT_SETTINGS)
+
+
+def save_settings(s: dict) -> None:
+    C.USER_DIR.mkdir(parents=True, exist_ok=True)
+    SETTINGS_PATH.write_text(json.dumps(s, indent=2), encoding="utf-8")
+
+
+class App:
+    def __init__(self):
+        self.catalog = Catalog()
+        self.store = DayStore(FolderIndex())
+        self.settings = load_settings()
+        self.cond_names = conditions_dictionary()
+
+    def sealed_blocked(self, date: str) -> bool:
+        return date >= SEALED_FROM and not self.settings.get("show_sealed_2025")
+
+
+def make_app() -> web.Application:
+    A = App()
+    routes = web.RouteTableDef()
+    run = lambda fn, *a: asyncio.get_running_loop().run_in_executor(None, fn, *a)
+
+    def q(req, name, cast=str, default=None):
+        v = req.query.get(name)
+        return default if v in (None, "") else cast(v)
+
+    def day_args(req):
+        tk, date = q(req, "ticker"), q(req, "date")
+        if not tk or not date:
+            raise web.HTTPBadRequest(text="ticker and date required")
+        if A.sealed_blocked(date):
+            raise web.HTTPForbidden(text=json.dumps({"error": "sealed", "detail": "2025 is sealed (D40); enable show_sealed_2025"}),
+                                    content_type="application/json")
+        return tk.upper(), date
+
+    def window(req, day):
+        """t0/t1/clock arrive as float ms since 04:00 ET and become exact ns here."""
+        ms = lambda name, dflt: day.t0400 + int(round(float(req.query[name]) * 1e6)) if name in req.query else dflt
+        t0, t1 = ms("t0", day.t0400), ms("t1", day.t2000)
+        clock = ms("clock", None) if "clock" in req.query else None
+        return max(t0, day.t0400), min(t1, day.t2000), clock
+
+    @routes.get("/api/settings")
+    async def get_settings(req):
+        return _json(A.settings)
+
+    @routes.post("/api/settings")
+    async def post_settings(req):
+        body = await req.json()
+        for k in DEFAULT_SETTINGS:
+            if k in body:
+                A.settings[k] = bool(body[k])
+        save_settings(A.settings)
+        return _json(A.settings)
+
+    @routes.get("/api/calendar")
+    async def calendar(req):
+        scope_all = q(req, "scope", default="in") == "all"
+        return _json({"days": A.catalog.calendar(A.settings["show_sealed_2025"], in_scope_only=not scope_all),
+                      "show_sealed_2025": A.settings["show_sealed_2025"]})
+
+    @routes.get("/api/events")
+    async def events(req):
+        date = q(req, "date")
+        if A.sealed_blocked(date):
+            return _json({"error": "sealed"}, 403)
+        return _json({"date": date, "events": A.catalog.events(date, A.settings["show_sealed_2025"],
+                                                               in_scope_only=q(req, "in_scope", default="0") == "1")})
+
+    @routes.get("/api/day")
+    async def day_meta(req):
+        tk, date = day_args(req)
+
+        def work():
+            day = A.store.get(tk, date)
+            prior = prior_close_for(A.catalog, A.store, tk, date)
+            rb = rth_bounds(date)
+            mk = markers_for(A.catalog, day, prior)
+            for m in mk:                                   # ms since 04:00 ET for the chart (ns ints exceed JS 2^53)
+                m["t_ms"] = (m["t_ns"] - day.t0400) / 1e6
+                if "t_end_ns" in m:
+                    m["t_end_ms"] = (m["t_end_ns"] - day.t0400) / 1e6
+            tm = day.meta.get("trades") or {}
+            data_ms = None
+            if tm.get("first_ts") is not None:
+                data_ms = [(tm["first_ts"] - day.t0400) / 1e6, (tm["last_ts"] - day.t0400) / 1e6]
+            return {"data_ms": data_ms, "ticker": tk, "date": date, "t0400_ns": day.t0400, "t0400_ns_s": str(day.t0400), "t2000_ns": day.t2000,
+                    "rth_ms": None if rb is None else [(rb[0] - day.t0400) / 1e6, (rb[1] - day.t0400) / 1e6],
+                    "day_ms": (day.t2000 - day.t0400) / 1e6, "trades": day.meta.get("trades"), "quotes": day.meta.get("quotes"),
+                    "prior_close": prior, "markers": mk,
+                    "event": A.catalog.event(tk, date), "sealed_day": date >= SEALED_FROM}
+        return _json(await run(work))
+
+    @routes.get("/api/fundamentals")
+    async def fundamentals(req):
+        tk, date = day_args(req)
+        return _json({"fundamentals": A.catalog.fundamentals(tk, date)})
+
+    def lod_endpoint(kind):
+        async def handler(req):
+            tk, date = day_args(req)
+
+            def work():
+                day = A.store.get(tk, date)
+                t0, t1, clock = window(req, day)
+                nb = q(req, "nbins", int, 2048)
+                if kind == "trades":
+                    h, a = lod.trades_view(day, t0, t1, nb, q(req, "raw_budget", int, lod.RAW_BUDGET), clock, q(req, "force"), q(req, "margin", float, 0.0))
+                elif kind == "quotes":
+                    h, a = lod.quotes_view(day, t0, t1, nb, q(req, "raw_budget", int, lod.RAW_BUDGET), clock, q(req, "margin", float, 0.0))
+                else:
+                    h, a = lod.bars_view(day, t0, t1, q(req, "seconds", int, 60), q(req, "max_bars", int, 8000), clock)
+                h["req"] = q(req, "seq", int)
+                return lod.pack(h, a)
+            return web.Response(body=await run(work), content_type="application/octet-stream")
+        return handler
+
+    for k in ("trades", "quotes", "bars"):
+        routes.get(f"/api/lod/{k}")(lod_endpoint(k))
+
+    @routes.get("/api/print")
+    async def print_(req):
+        tk, date = day_args(req)
+
+        def work():
+            day = A.store.get(tk, date)
+            t = day.t0400 + int(round(float(req.query["t"]) * 1e6))
+            clock = day.t0400 + int(round(float(req.query["clock"]) * 1e6)) if "clock" in req.query else None
+            return lod.nearest_prints(day, t, q(req, "k", int, 5), clock)
+        return _json({"prints": await run(work)})
+
+    @routes.get("/api/conditions")
+    async def conditions(req):
+        return _json(A.cond_names)
+
+    @routes.get("/")
+    async def index(req):
+        return web.FileResponse(STATIC / "index.html")
+
+    app = web.Application(client_max_size=1 << 20)
+    app.add_routes(routes)
+    app.router.add_static("/static/", STATIC, show_index=False)
+    app.router.add_static("/vendor/", VENDOR, show_index=False)
+    app["A"] = A
+    return app

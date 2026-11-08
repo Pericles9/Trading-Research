@@ -121,3 +121,15 @@ def test_nearest_prints_respects_clock(store):
     clock = int(ts[100])
     r = lod.nearest_prints(d, int(ts[500]), 3, clock_ns=clock)
     assert r and max(x["ts_ns"] for x in r) <= clock
+
+
+def test_quote_spread_aggregates(store):
+    d = store.get("GME", "2021-01-28"); q = d.quotes.cols
+    t0 = d.t0400 + 6 * 3600 * NS; t1 = d.t0400 + 9 * 3600 * NS
+    h, a = lod.quotes_view(d, t0, t1, nbins=500, raw_budget=0)
+    m = (q["ts"] >= t0) & (q["ts"] <= t1)
+    valid = m & (q["bid"] > 0) & (q["ask"] > 0) & (q["ask"] >= q["bid"])
+    df = pd.DataFrame({"b": (q["ts"] - d.t0400) // h["bin_ns"], "s": np.where(valid, q["ask"] - q["bid"], np.nan)})[m]
+    g = df.groupby("b")
+    np.testing.assert_allclose(a["spr_lo"], g.s.min().to_numpy(), equal_nan=True)
+    np.testing.assert_allclose(a["spr_hi"], g.s.max().to_numpy(), equal_nan=True)
