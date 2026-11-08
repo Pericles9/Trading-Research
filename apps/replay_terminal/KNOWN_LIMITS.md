@@ -41,6 +41,12 @@ Anything not listed here either works or has not been built yet.
 - The first query of a session is slow (about 30 s, DuckDB warm-up); the server pays it in the background at startup, so
   "% @ clock" may be blank for the first half-minute after the server starts.
 
+## Terminal-wide Replay
+- **In Replay the clock spans 04:00-20:00,** so the scrub bar is coarser than the old per-ticker range, and a name whose prints
+  start later than the clock (or end before it) shows an empty chart until the clock reaches its data.
+- **Switching a ticker in Replay never rewinds;** use the Clock panel's start button, a jump, or pick another day to restart.
+  The first Replay open of a day still starts at the opened ticker's first print (04:00 with a scanner open).
+
 ## Scanner replay
 - **The alert time is the stored crossing (tau), not a re-run of the live scanner.** It is the tick-derived detection time the
   research uses; the real scanner's own latency is not known, so there is an **alert delay** setting (default 0). Some events

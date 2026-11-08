@@ -5,9 +5,8 @@
 // Replay), so nothing after the clock enters. The clock range is the whole 04:00-20:00 session while a scanner is open.
 import { fmtClock, fmtNum } from '../engine/format.js';
 import { EventsPanel } from './eventspanel.js';
-import { App, ctxOf, setCtx } from './store.js';
+import { App, DAY_MS, ctxOf, setCtx } from './store.js';
 
-export const DAY_MS = 16 * 3600 * 1000;
 const SESS = { premarket: 'pre', rth: 'rth', post: 'post' };
 const FLASH_S = 3;
 let audio = null;

@@ -20,6 +20,7 @@ function refreshGlobalBanner() {
   const open = panelsOfType('chart').filter((c) => c.cur && sealedDate(c.cur.date));
   if (open.length) { const d = document.createElement('div'); d.className = 'banner seal'; d.textContent = 'SEALED YEAR (D40): a 2025 day is open. 2025 is reserved for the strategy book; you are seeing it because "show sealed 2025" is on.'; el.appendChild(d); }
 }
+bus.on('mode', () => App.refreshClockRange());
 bus.on('day-opened', refreshGlobalBanner); bus.on('ctx', () => setTimeout(refreshGlobalBanner, 300));
 bus.on('ctx', ({ ctx }) => { if (ctx && ctx.date && ctx.ticker) { try { history.replaceState(null, '', `#${ctx.date}/${ctx.ticker}`); } catch (e) { /* ignore */ } } });
 

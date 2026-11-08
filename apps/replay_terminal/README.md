@@ -22,6 +22,10 @@ have several of each.
   Unlinked panels keep their own. The **clock is always shared** by every panel.
 - **Timeline:** events per day as a histogram, coloured by the session of the +30% crossing (or by year, or in/out of
   scope; ⚙). Wheel zooms years → months → days, drag pans, click a bar to load that day, double-click shows everything.
+- **Replay is terminal-wide.** The clock belongs to the day, not to one ticker. In Replay its range is the whole 04:00-20:00
+  session; clicking another ticker (events list, scanner, ticker box) keeps the clock where it is, keeps playback running, and
+  the new chart replays from that clock with nothing after it drawn. In Hindsight a new ticker still opens at its first print.
+  Choosing another *day* starts that day fresh.
 - **Scanner (replay):** the day's +30% alerts replayed on the shared clock like a live scanner. In Replay a name appears the
   moment the clock reaches its stored crossing time (plus an optional **alert delay**, for pipeline latency), newest on top,
   and the number of names still to come is never shown. Columns: alert time, age, alert price, price now, % vs prior close,
@@ -83,3 +87,4 @@ have several of each.
     python -m apps.replay_terminal.scripts.replay_perf AMC 2021-06-02 8 30            # playback fps at 1x / 60x / 1000x
     python -m apps.replay_terminal.scripts.stage3_check                              # link groups, layouts, settings round trip, timeline, replay masking
     python -m apps.replay_terminal.scripts.scanner_check                             # scanner replay: no-peek alert list, jumps, pause-on-alert, click keeps the clock
+    python -m apps.replay_terminal.scripts.terminal_replay_check                     # Replay keeps the clock across a ticker change; Hindsight opens at the first print

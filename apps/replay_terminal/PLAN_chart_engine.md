@@ -269,3 +269,13 @@ the Stage 2 behaviour is unchanged. Price columns come from the minute bars (las
 the first alert; at the k-th alert exactly the first k tickers and no later ticker anywhere in the table; next/previous alert
 buttons and flash; click opens the ticker in the chart with the clock unchanged; pause-on-alert stops at the alert; playback
 count equals alerts <= clock; 60 s delay shifts appearance; Hindsight lists all with later ones dimmed.
+
+
+## Terminal-wide Replay (2026-11-08, Cooper: replay "across the whole terminal, not just one ticker")
+
+`store.js`: the clock belongs to the day (`App.clockDate`). `clockRangeFor` makes the range the whole 04:00-20:00 session whenever
+Replay is on or a scanner is open, so a chart opening another ticker of the same date keeps the clock and playback (`keep` path of
+`App.setClockRange`) and just resyncs to it; Hindsight keeps the Stage 2 behaviour (range = open charts' data, new ticker opens at
+its first print). `App.refreshClockRange` re-derives the range on a mode change without moving the clock. `scripts/terminal_replay_check.py`
+checks: Replay range, clock unchanged after clicking another ticker, no buffer fetched after the clock on the new chart, playback
+survives a ticker change, Hindsight still opens at the first print. `stage3_check`, `scanner_check`, `replay_check` still pass.

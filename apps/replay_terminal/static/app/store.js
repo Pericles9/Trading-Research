@@ -78,22 +78,41 @@ export function primaryChart(link) {
 }
 export const sealedDate = (d) => !!d && d >= '2025-01-01';
 
-/** The clock's range is the union of what every open chart has data for; `reset` rewinds the clock to this chart's first print. */
-App.scanRanges = new Map();      // scanner panel id -> {date, lo, hi}: a scanner replays the whole session, not one chart's data
+export const DAY_MS = 16 * 3600 * 1000;      // 04:00-20:00 ET
+App.scanRanges = new Map();      // scanner panel id -> {date, lo, hi}
 App.clockDate = null;            // the date the shared clock currently belongs to
-/** `date`: the day being opened. `force`: a scanner starting a day (rewind to the top of the session even if the clock is on it).
- *  While a scanner covers the date, a chart opening another ticker of the same day keeps the clock where it is. */
-App.setClockRange = function (d, reset, date, force) {
-  let lo = d[0], hi = d[1];
+
+/** The clock belongs to the DAY, not to one ticker. In Replay (or with a scanner open) its range is the whole 04:00-20:00
+ *  session, so switching ticker never rewinds or clamps it; in Hindsight it is the union of the open charts' data. */
+function clockRangeFor(d, date) {
+  let lo = d ? d[0] : Infinity, hi = d ? d[1] : -Infinity;
   for (const c of panelsOfType('chart')) { const m = c.engine && c.engine.meta && c.engine.meta.data_ms; if (m) { lo = Math.min(lo, m[0]); hi = Math.max(hi, m[1]); } }
   const scans = [...App.scanRanges.values()].filter((r) => date && r.date === date);
   for (const r of scans) { lo = Math.min(lo, r.lo); hi = Math.max(hi, r.hi); }
-  const keep = !force && scans.length && date && App.clockDate === date && App.clock.t != null;
+  const whole = !!date && (App.replay || scans.length > 0);
+  if (whole) { lo = Math.min(lo, 0); hi = Math.max(hi, DAY_MS); }
+  return { lo, hi, whole, scans: scans.length };
+}
+
+/** `date`: the day being opened. `force`: a scanner starting a day (rewind to the top of the session even if the clock is on it).
+ *  Whole-session mode: a chart opening another ticker of the same day KEEPS the clock (and playback). Otherwise `reset`
+ *  rewinds the clock to this chart's first print. */
+App.setClockRange = function (d, reset, date, force) {
+  const { lo, hi, whole, scans } = clockRangeFor(d, date);
+  const keep = !force && whole && App.clockDate === date && App.clock.t != null;
   if (!keep) App.clock.pause();                                   // keeping the clock also keeps playback running
   App.clock.setRange(lo, hi);
   if (keep) App.clock.set(App.clock.t, { jump: true });          // resync the newly opened chart to the clock
-  else if (reset || App.clock.t == null) { const t = scans.length ? lo : d[0]; App.clock.t = t; App.clock.set(t, { jump: true }); }
+  else if (reset || App.clock.t == null) { const t = scans ? lo : d[0]; App.clock.t = t; App.clock.set(t, { jump: true }); }
   if (date) App.clockDate = date;
+};
+
+/** The mode changed (Replay <-> Hindsight): re-derive the range without moving or pausing the clock unless it must be clamped. */
+App.refreshClockRange = function () {
+  const { lo, hi } = clockRangeFor(null, App.clockDate);
+  if (!isFinite(lo) || !isFinite(hi)) return;
+  const before = App.clock.t; App.clock.setRange(lo, hi);
+  if (App.clock.t !== before) App.clock.set(App.clock.t, { jump: true });
 };
 
 /** Prior close of whatever chart is showing (ticker, date), for panels that print % vs prior close. */
