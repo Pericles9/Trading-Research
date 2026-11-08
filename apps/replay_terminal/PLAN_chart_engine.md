@@ -111,11 +111,22 @@ settings and theming are data, not code.
 ## Checklist
 - [x] plan written + committed
 - [x] dockview-core 8.8.3 vendored (MIT; see vendor/dockview/VERSION.txt)
-- [ ] day_store + tests
-- [ ] lod + tests + latency numbers
+- [x] day_store + tests (10 pass: counts == DuckDB oracle, GME dedupe, repair union, row-cap flag, degenerate file)
+- [x] lod + tests (20 pass) + latency numbers (below)
 - [ ] server + launcher
 - [ ] engine MVP + frame-budget numbers
 - [ ] Stage 1 remainder (candles, volume, bid/ask, shading, markers)
 
 ## Results log
-(filled in as measured)
+**LOD latency, server side, warm, median of 15** (`scripts/bench_lod.py`, 2026-11-07; includes searchsorted +
+reduceat + wire packing, excludes HTTP). Budget was <= 100 ms.
+
+| Session | Full day | 1 hour | 1 minute | 1 second |
+|---|---|---|---|---|
+| AMC 2021-06-02 (3.6M trades) | 50 ms -> 537 bins (0.04 MB) | 17 ms -> 1,500 bins | 0.1 ms -> 22,092 raw | 0.0 ms -> 445 raw |
+| GME 2021-01-28 (2.10M) | 28 ms -> 1,076 bins | 2.5 ms | 0.1 ms -> 8,221 raw | 0.0 ms -> 704 raw |
+| ABOS 2023-05-05 (6.7k) | 0.1 ms, all raw | 0.0 ms | 0.0 ms | 0.0 ms |
+
+Day load (parquet -> sorted numpy, no disk cache yet): AMC 3.3 s, GME 1.1 s, ABOS 0.1 s. Side classification
+(once per day): 0.32 s on AMC. Bars/quotes queries are in the same or lower range. **Open item:** the processed-day
+disk cache is not implemented yet (loads above are from the source parquet).
