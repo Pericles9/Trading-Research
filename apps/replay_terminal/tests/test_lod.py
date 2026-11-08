@@ -133,3 +133,48 @@ def test_quote_spread_aggregates(store):
     g = df.groupby("b")
     np.testing.assert_allclose(a["spr_lo"], g.s.min().to_numpy(), equal_nan=True)
     np.testing.assert_allclose(a["spr_hi"], g.s.max().to_numpy(), equal_nan=True)
+
+
+# ---------------------------------------------------------------- quote age + replay state (Stage 2)
+from apps.replay_terminal import replay
+
+
+def test_quote_age_matches_bruteforce(store):
+    d = store.get("ABOS", "2023-05-05"); c = d.trades.cols; q = d.quotes.cols
+    side, qage = lod.quote_context(d)
+    for i in np.random.default_rng(3).integers(0, d.trades.n, 200):
+        j = np.searchsorted(q["ts"], c["ts"][i], "right") - 1
+        if j < 0:
+            assert np.isnan(qage[i])
+        else:
+            assert np.isclose(qage[i], (c["ts"][i] - q["ts"][j]) / 1e6, rtol=1e-6, atol=1e-3)   # float32 storage
+    assert (qage[~np.isnan(qage)] >= 0).all()                                      # a quote never post-dates its print
+
+
+def test_raw_trades_ship_qage(store):
+    d = store.get("ABOS", "2023-05-05")
+    h, a = lod.trades_view(d, d.t0400, d.t2000)
+    assert "qage" in a and len(a["qage"]) == len(a["t"])
+
+
+def test_state_at_is_clipped_at_the_clock(store):
+    d = store.get("GME", "2021-01-28"); ts = d.trades.cols["ts"]
+    clock = int(ts[len(ts) // 3])
+    s = replay.state_at(d, clock, 40)
+    assert all(t["t_ms"] * 1e6 + d.t0400 <= clock for t in s["tape"])
+    assert s["n_prints"] == int((ts <= clock).sum())
+    assert s["quote"]["age_ms"] >= 0 and s["quote"]["ts_ms"] * 1e6 + d.t0400 <= clock
+    assert s["volume"] == int(d.trades.cols["size"][ts <= clock].sum())
+
+
+def test_quote_at_before_first_quote_is_none(store):
+    d = store.get("GME", "2021-01-28")
+    assert replay.quote_at(d, int(d.quotes.cols["ts"][0]) - 1) is None
+
+
+def test_step_print_directions(store):
+    d = store.get("ABOS", "2023-05-05"); ts = d.trades.cols["ts"]
+    t = int(ts[100])
+    assert replay.step_print(d, t, +1) == (int(ts[101]) - d.t0400) / 1e6
+    assert replay.step_print(d, t, -1) == (int(ts[99]) - d.t0400) / 1e6
+    assert replay.step_print(d, int(ts[-1]), +1) is None

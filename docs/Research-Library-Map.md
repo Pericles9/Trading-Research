@@ -2841,19 +2841,20 @@ parts, T7 strips and the wall's filter table and candles, and is git-ignored in 
 ## Replay Terminal -- a charting and replay tool, not a phase (2026-11-07)
 
 Branch `tool/replay-terminal`. A local app that reads the Mom-DB dataset read-only and replays event days. Code in
-`apps/replay_terminal/`; `python -m apps.replay_terminal` launches it (`run_terminal.bat` on Windows). **Stage 0 and
-Stage 1 are built; Stages 2-5 are not.**
+`apps/replay_terminal/`; `python -m apps.replay_terminal` launches it (`run_terminal.bat` on Windows). **Stage 0, Stage 1 and
+Stage 2 (replay engine, plus the quote age indicator) are built; Stages 3-5 are not.**
 
 - Docs: `DATA_NOTES.md` (Stage 0 data inspection: schemas, parquet-only `conditions`/`indicators`, cross-folder
   duplication, vendor row caps, timings, offline dependency inventory), `PLAN_chart_engine.md` (design, acceptance
   tests, latency and frame-budget measurements, the one authorized fetch), `README.md`, `KNOWN_LIMITS.md`.
 - Backend: `config.py`, `day_store.py` (one ticker-day: main + repair parquet union, one copy chosen, sort, condition
   bitmasks, row-cap flag), `lod.py` (raw prints vs fixed-grid per-bin aggregates, bars, quotes, wire format),
-  `meta.py` (event catalog, prior close, +30% crossing, gap and closing-print markers; sealed-2025 helper),
+  `replay.py` (state at the clock, quote at a time with its age, print stepping), `meta.py` (event catalog, prior close, +30% crossing, gap and closing-print markers; sealed-2025 helper),
   `server.py` (aiohttp), `__main__.py`, `run_terminal.bat`.
-- Front end: `static/index.html`, `app.css`, `app.js`, `static/engine/{chart,data,format}.js` (the custom canvas
-  chart), `vendor/dockview/` (dockview-core 8.8.3, MIT, fetched once with Cooper's authorization, unused until Stage 3).
-- Tests and scripts: `tests/` (31 pytest), `scripts/build_events_catalog.py` (one-time; the canonical view scans both
+- Front end: `static/index.html`, `app.css`, `app.js`, `static/engine/{chart,data,format,clock,panels}.js` (the custom canvas
+  chart, the shared ClockStore, quote/tape/scrub panels), `vendor/dockview/` (dockview-core 8.8.3, MIT, fetched once with Cooper's authorization, unused until Stage 3).
+- Tests and scripts: `tests/` (36 pytest), `scripts/build_events_catalog.py` (one-time; the canonical view scans both
   tick tables so it is never queried live), `scripts/bench_lod.py`, `scripts/browser_harness.py` (headless Chrome over
-  the DevTools protocol), `scripts/frame_budget.py`, and the three `stage0_*` probes.
+  the DevTools protocol), `scripts/frame_budget.py`, `scripts/replay_check.py` (no-peek / step-back / playback checks), `scripts/replay_perf.py`
+  (playback fps), the one-off `patch_*` / `update_docs_*` scripts kept as history, and the three `stage0_*` probes.
 - `cache/` and `user/` are git-ignored in place and deletable.

@@ -15,6 +15,7 @@ from aiohttp import web
 
 from . import config as C
 from . import lod
+from . import replay
 from .day_store import DayStore, FolderIndex, NS
 from .meta import Catalog, SEALED_FROM, conditions_dictionary, markers_for, prior_close_for, rth_bounds
 
@@ -165,6 +166,38 @@ def make_app() -> web.Application:
             clock = day.t0400 + int(round(float(req.query["clock"]) * 1e6)) if "clock" in req.query else None
             return lod.nearest_prints(day, t, q(req, "k", int, 5), clock)
         return _json({"prints": await run(work)})
+
+    @routes.get("/api/state")
+    async def state(req):
+        """The replay clock's view of one ticker-day: last price, quote + quote age, tape. Clipped at the clock."""
+        tk, date = day_args(req)
+
+        def work():
+            day = A.store.get(tk, date)
+            clock = day.t0400 + int(round(float(req.query["clock"]) * 1e6))
+            return replay.state_at(day, min(max(clock, day.t0400), day.t2000), q(req, "n", int, 40))
+        return _json(await run(work))
+
+    @routes.get("/api/quote")
+    async def quote(req):
+        tk, date = day_args(req)
+
+        def work():
+            day = A.store.get(tk, date)
+            t = day.t0400 + int(round(float(req.query["t"]) * 1e6))
+            return replay.quote_at(day, t)
+        return _json({"quote": await run(work)})
+
+    @routes.get("/api/step")
+    async def step(req):
+        """Next/previous print time (ms) relative to `from` (ms). Replay mode never steps past the clock."""
+        tk, date = day_args(req)
+
+        def work():
+            day = A.store.get(tk, date)
+            f = day.t0400 + int(round(float(req.query["from"]) * 1e6))
+            return replay.step_print(day, f, q(req, "dir", int, 1))
+        return _json({"t_ms": await run(work)})
 
     @routes.get("/api/conditions")
     async def conditions(req):

@@ -1,7 +1,7 @@
 # Replay Terminal
 
-A local charting and replay tool for the Mom-DB dataset. **Stage 1 (one ticker, one day, one chart) is built**;
-replay (Stage 2), the timeline / layouts (Stage 3), cross-market view (Stage 4) and plug-ins (Stage 5) are not.
+A local charting and replay tool for the Mom-DB dataset. **Stages 1 (chart) and 2 (replay engine) are built**;
+the timeline / layouts (Stage 3), cross-market view (Stage 4) and plug-ins (Stage 5) are not.
 See `PLAN_chart_engine.md` (design, tests, measurements), `DATA_NOTES.md` (what is in the data), `KNOWN_LIMITS.md`.
 
 ## Run
@@ -25,6 +25,18 @@ DuckDB): `python -m apps.replay_terminal.scripts.build_events_catalog`.
 - **Sealed 2025 (decision D40):** 2025 dates are hidden and refused by the server (HTTP 403) until you tick
   "show sealed 2025"; a red banner shows while a 2025 day is open. The setting persists in `user/settings.json`.
 
+## Replay
+- One shared clock drives the chart, the quote panel, the tape and the scrub bar. **Hindsight** draws the whole day and
+  shows the clock as a dashed white line. **Replay** draws only what has happened: nothing after the clock is plotted,
+  scaled, marked or listed (see `PLAN_chart_engine.md`, "How replay stays peek-free").
+- Space play/pause, Left/Right step (1 print, 1 second or 1 minute: the selector next to the buttons), Up/Down speed
+  (1x 2x 5x 10x 30x 60x 300x 1000x), N / Shift+N next / previous marker (crossing, gap start or end, 09:30 open, 16:00
+  close, official prints), H toggles Replay / Hindsight. Type `HH:MM:SS.mmm` (ET) and press Enter to jump. Drag the scrub
+  bar to move the clock. **Follow** keeps the clock in view while playing.
+- **Quote age** (how long the standing bid/ask has been there): shown in the chart's top-right readout (at the cursor,
+  or at the clock when the cursor is off the plot), in the print tooltip, as a `q age` column in the tape, and as a meter
+  in the quote panel. Green under 1 s, amber under 10 s, red beyond.
+
 ## Where things live
 - `cache/` is deletable and git-ignored: the events catalog (and later the per-ticker-day cache).
 - `user/` is git-ignored: `settings.json` (later: layouts, annotations, bookmarks).
@@ -32,6 +44,8 @@ DuckDB): `python -m apps.replay_terminal.scripts.build_events_catalog`.
 
 ## Tests
 
-    python -m pytest apps/replay_terminal/tests -q                           # 31 tests: loader vs DuckDB, LOD vs brute force, no-peek
+    python -m pytest apps/replay_terminal/tests -q                           # 36 tests: loader vs DuckDB, LOD vs brute force, quote age, clipped state
     python -m apps.replay_terminal.scripts.bench_lod                          # server latency
     python -m apps.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)
+    python -m apps.replay_terminal.scripts.replay_check ABOS 2023-05-05 11:00:00   # replay no-peek + step-back + playback checks
+    python -m apps.replay_terminal.scripts.replay_perf AMC 2021-06-02 8 30            # playback fps at 1x / 60x / 1000x

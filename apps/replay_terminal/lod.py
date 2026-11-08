@@ -60,26 +60,34 @@ def nice_width_ns(span_ns: int, nbins: int) -> int:
     return int(10 ** (k + 1))
 
 
-def classify_side(day: Day) -> np.ndarray:
-    """+1 print at/above the prevailing ask, -1 at/below the bid, 0 between or no valid quote. Cached on the day.
+def quote_context(day: Day) -> tuple[np.ndarray, np.ndarray]:
+    """Per print: (side, quote_age_ms), cached on the day.
 
+    side: +1 at/above the prevailing ask, -1 at/below the bid, 0 between or no valid quote.
+    quote_age_ms: print ts minus the ts of the prevailing quote record (NaN when no quote precedes the print).
     Prevailing quote = last quote with ts <= print ts (same-timestamp ordering is not resolvable; tape colouring only)."""
     c = day.trades.cols
     if "side" in c:
-        return c["side"]
+        return c["side"], c["qage"]
     n = day.trades.n
     side = np.zeros(n, dtype=np.int8)
+    qage = np.full(n, np.nan, dtype=np.float32)
     q = day.quotes.cols
     if n and day.quotes.n:
         qi = np.searchsorted(q["ts"], c["ts"], side="right") - 1
-        ok = qi >= 0
-        qi = np.where(ok, qi, 0)
+        has = qi >= 0
+        qi = np.where(has, qi, 0)
+        qage = np.where(has, (c["ts"] - q["ts"][qi]) / 1e6, np.nan).astype(np.float32)
         bid, ask = q["bid"][qi], q["ask"][qi]
-        ok &= (bid > 0) & (ask > 0) & (ask >= bid)
+        ok = has & (bid > 0) & (ask > 0) & (ask >= bid)
         p = c["price"]
         side = np.where(ok & (p >= ask), 1, np.where(ok & (p <= bid), -1, 0)).astype(np.int8)
-    c["side"] = side
-    return side
+    c["side"], c["qage"] = side, qage
+    return side, qage
+
+
+def classify_side(day: Day) -> np.ndarray:
+    return quote_context(day)[0]
 
 
 def _clip(day_t0400: int, t0: int, t1: int, clock_ns: int | None) -> tuple[int, int]:
@@ -119,7 +127,7 @@ def trades_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
     c = day.trades.cols
     ts = c["ts"]
     hdr = {"kind": "trades", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400,
-           "t0400_ns_s": str(day.t0400), "clock_ns": clock_ns}
+           "t0400_ns_s": str(day.t0400), "clock_ns": clock_ns, "clock_ms": None if clock_ns is None else (clock_ns - day.t0400) / 1e6}
     if day.trades.n == 0 or t1 < t0:
         return {**hdr, "t0": t0, "t1": t1, "mode": "raw", "n": 0, "n_in_view": 0}, {}
     n_in = int(np.searchsorted(ts, t1, "right") - np.searchsorted(ts, t0, "left"))   # the visible (core) count decides the mode
@@ -131,7 +139,8 @@ def trades_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
         sl = slice(i0, i1)
         lo, hi = _lohi(c["cond"][sl])
         arr = {"t": _t_ms(day, ts[sl]), "price": c["price"][sl], "size": c["size"][sl].astype(np.uint32),
-               "exch": c["exch"][sl].astype(np.uint8), "side": classify_side(day)[sl], "cond_lo": lo, "cond_hi": hi}
+               "exch": c["exch"][sl].astype(np.uint8), "side": classify_side(day)[sl], "qage": quote_context(day)[1][sl],
+               "cond_lo": lo, "cond_hi": hi}
         return {**hdr, "mode": "raw", "n": i1 - i0, "n_in_view": n_in, "i0": i0}, arr
 
     w = nice_width_ns(t1 - t0, nbins)
@@ -173,7 +182,7 @@ def bars_view(day: Day, t0: int, t1: int, seconds: int, max_bars: int = 8000,
         eff = next((s for s in (10, 60, 300, 900, 1800, 3600) if s > eff), 3600)
     hdr = {"kind": "bars", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400, "t0": t0, "t1": t1,
            "t0400_ns_s": str(day.t0400), "t0_ms": (t0 - day.t0400) / 1e6, "t1_ms": (t1 - day.t0400) / 1e6,
-           "seconds": seconds, "effective_seconds": eff, "clock_ns": clock_ns}
+           "seconds": seconds, "effective_seconds": eff, "clock_ns": clock_ns, "clock_ms": None if clock_ns is None else (clock_ns - day.t0400) / 1e6}
     c = day.trades.cols
     if day.trades.n == 0 or t1 < t0:
         return {**hdr, "n": 0}, {}
@@ -205,7 +214,7 @@ def quotes_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
     t0, t1 = _clip(day.t0400, t0, t1, clock_ns)
     q = day.quotes.cols
     hdr = {"kind": "quotes", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400,
-           "t0400_ns_s": str(day.t0400), "clock_ns": clock_ns}
+           "t0400_ns_s": str(day.t0400), "clock_ns": clock_ns, "clock_ms": None if clock_ns is None else (clock_ns - day.t0400) / 1e6}
     if day.quotes.n == 0 or t1 < t0:
         return {**hdr, "t0": t0, "t1": t1, "mode": "raw", "n": 0}, {}
     ts = q["ts"]
@@ -261,11 +270,12 @@ def nearest_prints(day: Day, t_ns: int, k: int = 5, clock_ns: int | None = None)
     j = int(np.clip(np.searchsorted(c["ts"][:limit], t_ns), 0, limit - 1))
     lo, hi = max(0, j - k), min(limit, j + k + 1)
     order = sorted(range(lo, hi), key=lambda i: abs(int(c["ts"][i]) - t_ns))[:k]
-    side = classify_side(day)
+    side, qage = quote_context(day)
     out = []
     for i in sorted(order):
         codes = decode_mask(int(c["cond"][i])) + day.trades.spill.get(i, [])
         out.append({"i": i, "ts_ns": int(c["ts"][i]), "price": float(c["price"][i]), "size": int(c["size"][i]),
                     "exchange": int(c["exch"][i]), "tape": int(c["tape"][i]), "seq": int(c["seq"][i]),
-                    "conditions": codes, "side": int(side[i])})
+                    "conditions": codes, "side": int(side[i]),
+                    "qage_ms": None if np.isnan(qage[i]) else float(qage[i])})
     return out

@@ -117,7 +117,8 @@ settings and theming are data, not code.
 - [x] engine MVP + frame-budget numbers (below)
 - [x] Stage 1 remainder (candles 1s/10s/1m/5m, volume, bid/ask, spread panel, session shading, markers, hover, % and log)
 - [ ] processed-day disk cache (first open of AMC takes about 3 s; not yet cached)
-- [ ] Stage 2 (replay clock): the engine already has clockMs, replay and server-side clock clipping; the UI is not built
+- [x] Stage 2 (replay engine) built: ClockStore, transport, scrub bar, tape, quote panel, replay/hindsight modes, no-peek checks, playback fps (below)
+- [x] Quote age indicator (Cooper's request, 2026-11-07): per print, at the cursor, at the clock, in the tape, and a meter in the quote panel
 
 ## Results log
 **LOD latency, server side, warm, median of 15** (`scripts/bench_lod.py`, 2026-11-07; includes searchsorted +
@@ -156,3 +157,45 @@ exactly the server's true count (1 print in the 2 ms window) on AMC. Two tuning 
 Not measured: a real GPU browser, 4K or high-DPI, and ten charts at once (Stage 4). Bug found and fixed by this test,
 kept as history: the coarse and detail fetches shared one cancellation counter, so a detail request silently killed
 the overview on any capped or large day.
+
+
+## Stage 2 and the quote age indicator (2026-11-07)
+
+**Quote age** = time since the prevailing quote record was stamped, measured at a print, at the cursor, or at the
+replay clock. It is freshness, not correctness: a thin name can sit on one quote for minutes (ABOS at 11:00 on
+2023-05-05: 17.7 s; at 08:00 the standing quote was 26 min old). Colours: green under 1 s, amber under 10 s, red
+beyond (`cfg.quoteAge`, one place for the chart HUD, the tape and the quote panel). Where it shows:
+the chart HUD (`quote @cursor` / `quote @clock`: bid x ask, sizes, age), the print tooltip (age plus the quote in force),
+the tape (`q age` column per print), and the quote panel (age meter, log scale, full = 60 s). Server side: `quote_context()`
+in `lod.py` gives per-print side and age (float32 ms, cached per day, shipped as `qage` with raw prints);
+`replay.quote_at()` answers `/api/quote` for aggregated views. Tested against brute force (`test_quote_age_matches_bruteforce`).
+
+**How replay stays peek-free** (the design decision worth keeping): in replay mode every fetch carries `clock=` and the
+server clips BEFORE aggregating, so a response cannot contain a print, a bin high or a bar high from after the clock.
+The client re-clips when drawing (right edge of every segment is min(view, clock)), hides markers after the clock
+(a gap still open at the clock is drawn as "no prints"), and clips the scrub profile, the tape and the quote. An
+aggregate fetched at a LATER clock than now (the user stepped back) is flagged `tainted` and its straddling bin is not
+drawn until it is refetched. Auto-Y reads only what is drawn, so the axis cannot hint at a future high. The clock is
+exact: buffers are not prefetched past it (no look-ahead buffer), at the cost of a fetch roughly every 60-120 ms while
+playing, spaced adaptively (never faster than 2x the last server time).
+
+**Checks** (`scripts/replay_check.py`, headless Chrome, ABOS 2023-05-05 at 11:00 ET, day high 5.55 vs 4.47 so far):
+all pass. Resident buffers hold nothing after the clock; y-range [4.04, 4.50] excludes the later high; 4 of 8
+markers visible (future ones hidden); tape and quote at or before the clock; stepping back 5 minutes re-clips;
+60x playback advanced the clock at 59.95x wall time with 84 fetches in 3 s; hindsight buffers carry no clock clip
+and reach the end of the data.
+
+**Playback frame rate on the busiest ticker-day by file size** (AMC 2021-06-02, 3.6M trades, capped; headless Chrome
+1700x950, software-rasterised Canvas2D, no GPU; `scripts/replay_perf.py`; start at the first print, 30-minute view
+following the clock, 8 s wall per speed):
+
+| Speed | Page fps | Frame interval p99 / max | Engine render median / p95 / max | Fetches | Share of view width drawn from the coarse overview |
+|---|---|---|---|---|---|
+| 1x | 100 | 10.1 / 10.5 ms | 2.8 / 3.7 / 4.7 ms | 233 | 0.0% (raw dots) |
+| 60x | 100 | 10.1 / 10.4 ms | 1.6 / 2.5 / 6.1 ms | 253 | 1.2% |
+| 1000x | 100 | 10.1 / 10.2 ms | 2.5 / 6.2 / 8.4 ms | 250 | 4.5% |
+
+100 fps is the headless browser's own cap (10 ms frames); no dropped frames at any speed. 1000x advanced 8,003 market
+seconds in 8.1 s. An earlier run showed one 20 ms frame at 1000x; a repeat did not (max 10.2 ms), so treat 20 ms as the
+rare worst case. Not measured: a real GPU browser, 4K, several charts at once (Stage 4), or other days with the heaviest
+quote streams. "Busiest" here is by file size / row count; I did not rank every day by prints per second.

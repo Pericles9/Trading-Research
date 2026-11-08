@@ -36,7 +36,7 @@ export class ChartEngine {
     this.onStatus = opts.onStatus || (() => {});
     this.condName = opts.condName || (() => '');
     this.cfg = { mode: 'dots', barSeconds: 60, yMode: 'price', log: false, quotes: true, volume: true, autoY: true,
-      rawPerPx: 50, rawBudget: null, spread: false, spreadUnit: 'bps', ...(opts.cfg || {}) };
+      rawPerPx: 50, rawBudget: null, spread: false, spreadUnit: 'bps', quoteAge: { warnS: 1, badS: 10 }, ...(opts.cfg || {}) };
     host.style.overflow = 'hidden';          // the host must be positioned (relative/absolute) by the page CSS
     this.cv = document.createElement('canvas'); this.ov = document.createElement('canvas');
     for (const c of [this.cv, this.ov]) { c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%'; host.appendChild(c); }
@@ -50,8 +50,8 @@ export class ChartEngine {
     this.trades = new LodSource('trades', urlFor); this.bars = new LodSource('bars', urlFor); this.quotes = new LodSource('quotes', urlFor);
     this.meta = null; this.dayMs = 57600000; this.view = { x0: 0, x1: this.dayMs, y0: 0, y1: 1 };
     this.prior = null; this.markers = []; this.mouse = null; this.hover = null;
-    this.clockMs = null; this.replay = false;
-    this.frameTimes = []; this.staleFrames = 0; this.framesDrawn = 0; this.drawn = { n: 0, mode: '-' };
+    this.clockMs = null; this.replay = false; this.follow = true; this.clockQuote = null; this._hoverQ = null; this._hoverQAt = 0;
+    this.frameTimes = []; this.staleFrames = 0; this.staleWidthSum = 0; this.framesDrawn = 0; this.drawn = { n: 0, mode: '-' };
     this._dirty = true; this._fetchTimer = null; this._lastStatus = 0; this._w = 0; this._h = 0; this._dpr = 1;
     this._bind();
     this._ro = new ResizeObserver(() => { this._resize(); this.invalidate(); this._scheduleFetch(0); });
@@ -146,19 +146,130 @@ export class ChartEngine {
   _ensureData() {
     if (!this.meta) return;
     const { x0, x1 } = this.view, span = x1 - x0, pxPerMs = this._pw() / span;
-    const need0 = Math.max(0, x0), need1 = Math.min(this.dayMs, x1);
+    const rp = this.replay && this.clockMs != null, lim = rp ? this.clockMs : Infinity;
+    const need0 = Math.max(0, x0), need1 = Math.min(this.dayMs, x1, lim);       // replay: never ask for anything past the clock
+    const now = performance.now();
     const list = [...this._active(), ...(this.cfg.quotes ? [this.quotes] : [])];
+    const refetchCoarse = (src) => src.fetch({ t0: 0, t1: this.dayMs, nbins: 3000 }, 'coarse').then(d => { if (d) { src.coarse = d; this.invalidate(); } }).catch(e => console.error(e));
     for (const src of list) {
-      if (src.coarse && src.coarse.hdr.mode === 'raw' && src.coarse.hdr.n_in_view === src.coarse.hdr.n) { src.detail = null; continue; }   // whole session is already raw
+      const c = src.coarse, gap = Math.max(60, 2 * src.lastFetchMs);            // adaptive spacing: never queue faster than the server answers
+      if (c && c.hdr.mode === 'raw' && c.hdr.n_in_view === c.hdr.n) {          // the whole (clipped) session is one raw buffer
+        src.detail = null;
+        if (!(c.hdr.t1_ms >= Math.min(this.dayMs, lim) - 1e-6)) {              // replay: the clock has moved past what it holds
+          if (now >= (src._next || 0)) { src._next = now + gap; refetchCoarse(src); } else this._scheduleFetch(src._next - now);
+        }
+        continue;
+      }
+      if (need1 < need0) continue;                                              // the whole view lies after the clock
       const d = src.detail;
       let ok = d && d.hdr.t0_ms <= need0 + 1e-6 && d.hdr.t1_ms >= need1 - 1e-6;
+      if (ok && d.hdr.mode !== 'raw' && this._tainted(d)) ok = false;           // aggregate fetched at a later clock than now (stepped back)
       if (ok && src.kind !== 'bars' && d.hdr.mode === 'agg') ok = d.hdr.bin_ms * pxPerMs <= 2.0;
       if (ok && src.kind === 'bars') ok = d.hdr.seconds === this.cfg.barSeconds && (d.hdr.effective_seconds === d.hdr.seconds || span / (1000 * d.hdr.seconds) > 6000);
-      if (ok) continue;
-      const p = { t0: need0, t1: need1, margin: 1.0, nbins: Math.ceil(this._pw() * 1.5 * 3) };
-      if (src.kind === 'bars') p.seconds = this.cfg.barSeconds;
-      src.fetch(p).then(d2 => { if (d2) { src.detail = d2; this.invalidate(); } }).catch(e => console.error(e));
+      if (!ok) {
+        if (now < (src._next || 0)) this._scheduleFetch(src._next - now);
+        else {
+          src._next = now + gap;
+          const p = { t0: need0, t1: need1, margin: 1.0, nbins: Math.ceil(this._pw() * 1.5 * 3) };
+          if (src.kind === 'bars') p.seconds = this.cfg.barSeconds;
+          src.fetch(p).then(d2 => { if (d2) { src.detail = d2; this.invalidate(); } }).catch(e => console.error(e));
+        }
+      }
+      // the overview is only used where detail is missing; refresh it in replay when it is stale or from a later clock
+      if (rp && c && (this._tainted(c) || c.hdr.t1_ms < lim - 2000) && now >= (src._cnext || 0)) { src._cnext = now + 500; refetchCoarse(src); }
     }
+  }
+
+  // ------------------------------------------------------------------ replay clock
+  /** Replay mode: every response is clipped at the clock on the server BEFORE aggregation; drawing clips again here. */
+  setReplay(on) {
+    if (on === this.replay) return;
+    this.replay = on;
+    for (const x of [this.trades, this.bars, this.quotes]) x.reset();           // buffers from the other mode must never be reused
+    this.cfg.autoY = true; this.hover = null; this.tip.style.display = 'none';
+    this.invalidate();
+    if (this.meta) this._fetchCoarse().then(() => { this.invalidate(); this._scheduleFetch(0); });
+  }
+
+  setClock(ms, { jump = false } = {}) {
+    const back = this.clockMs != null && ms < this.clockMs;
+    this.clockMs = ms;
+    if (this.replay && this.follow) this._followClock();
+    if (this.replay) this._scheduleFetch(back || jump ? 0 : 60);
+    this.invalidate();
+  }
+
+  _followClock() {
+    const v = this.view, span = v.x1 - v.x0;
+    if (this.clockMs > v.x0 + span * 0.92 || this.clockMs < v.x0) { v.x0 = this.clockMs - span * 0.8; v.x1 = v.x0 + span; this._clampView(); }
+  }
+
+  /** An aggregate fetched at a later clock than the current one (the user stepped back) may hold future prints in
+   *  the bin that straddles the clock; such bins are not drawn and the buffer is refetched. Hindsight buffers have no clock. */
+  _tainted(buf) {
+    return this.replay && this.clockMs != null && !(buf.hdr.clock_ms != null && buf.hdr.clock_ms <= this.clockMs + 1e-9);
+  }
+
+  /** Markers as the clock sees them: in replay a future crossing / close / gap end must not be drawn. */
+  _visibleMarkers() {
+    if (!(this.replay && this.clockMs != null)) return this.markers;
+    const c = this.clockMs, out = [];
+    for (const m of this.markers) {
+      if (m.t_ms > c) continue;
+      if (m.kind === 'gap' && m.t_end_ms > c) { out.push({ ...m, t_end_ms: c, label: 'no prints', detail: 'a gap that is still open at the replay clock' }); continue; }
+      out.push(m);
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ quote age
+  _ageColor(ageMs) {
+    const s = ageMs / 1000, q = this.cfg.quoteAge;
+    return s < q.warnS ? '#2fbf8f' : s < q.badS ? '#e0a526' : '#ef5b57';
+  }
+  static fmtAge(ms) {
+    if (ms == null || !isFinite(ms)) return '–';
+    if (ms < 1000) return ms.toFixed(ms < 10 ? 2 : 0) + ' ms';
+    const s = ms / 1000;
+    return s < 60 ? s.toFixed(2) + ' s' : `${Math.floor(s / 60)}m ${String(Math.floor(s % 60)).padStart(2, '0')}s`;
+  }
+  /** Prevailing quote at `ms` from the resident raw quote buffer; undefined when only aggregates are resident. */
+  _quoteLocal(ms) {
+    for (const sg of this._segments(this.quotes)) {
+      if (ms < sg.a || ms > sg.b || sg.buf.hdr.mode !== 'raw' || sg.buf.hdr.n === 0) continue;
+      const A = sg.buf.a, i = lowerBound(A.t, ms + 1e-9) - 1;
+      if (i < 0) return null;
+      const bid = A.bid[i], ask = A.ask[i];
+      return { bid, ask, bsz: A.bsz[i], asz: A.asz[i], bex: A.bex[i], aex: A.aex[i], ageMs: ms - A.t[i], valid: bid > 0 && ask >= bid };
+    }
+    return undefined;
+  }
+  _requestHoverQuote(ms) {                                                     // aggregated view: ask the server, throttled
+    const now = performance.now();
+    if (now - this._hoverQAt < 120 || !this.meta) return;
+    this._hoverQAt = now;
+    fetch(`/api/quote?ticker=${this.meta.ticker}&date=${this.meta.date}&t=${ms}`).then(r => r.json()).then(j => {
+      if (j.quote) { this._hoverQ = { q: { ...j.quote, ageMs: j.quote.age_ms }, ms }; this.invalidate(); }
+    }).catch(() => {});
+  }
+  _drawQuoteHud(ctx) {
+    const { L, theme: T } = this, m = this.mouse;
+    let ref = null, src = '';
+    if (m && m.x <= L.pw && m.y <= L.bottom) { ref = this._msAt(m.x); src = 'cursor'; }
+    else if (this.clockMs != null) { ref = this.clockMs; src = 'clock'; }
+    if (ref == null || ref < 0 || (this.replay && this.clockMs != null && ref > this.clockMs)) return;
+    let q = this._quoteLocal(ref);
+    if (q === undefined) {
+      if (src === 'clock') q = this.clockQuote ? { ...this.clockQuote, ageMs: this.clockQuote.age_ms } : null;
+      else { this._requestHoverQuote(ref); q = this._hoverQ && Math.abs(this._hoverQ.ms - ref) < Math.max(1000, (this.view.x1 - this.view.x0) / 20) ? this._hoverQ.q : null; }
+    }
+    ctx.font = T.font; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+    const age = q ? ChartEngine.fmtAge(q.ageMs) : '–';
+    const txt = q ? `quote @${src}  ${fmtPrice(q.bid)} × ${fmtPrice(q.ask)}  (${q.bsz}×${q.asz})${q.valid ? '' : '  [invalid]'}   age ${age}` : `quote @${src}  none yet`;
+    const w = ctx.measureText(txt).width + 16, x = L.pw - 8, y = 10;
+    ctx.fillStyle = '#10141dd9'; ctx.fillRect(x - w, y - 9, w, 20);
+    ctx.fillStyle = q ? this._ageColor(q.ageMs) : T.text; ctx.fillRect(x - w, y - 9, 3, 20);       // age colour bar: green fresh, amber, red stale
+    ctx.fillStyle = T.textStrong; ctx.fillText(txt, x - 6, y + 1);
   }
 
   // ------------------------------------------------------------------ layout / mapping
@@ -190,8 +301,11 @@ export class ChartEngine {
 
   // ------------------------------------------------------------------ segments (detail over coarse)
   _segments(src) {
-    const { x0, x1 } = this.view, c = src.coarse, d = src.detail;
+    const x0 = this.view.x0, c = src.coarse, d = src.detail;
+    let x1 = this.view.x1;
+    if (this.replay && this.clockMs != null) x1 = Math.min(x1, this.clockMs);      // nothing right of the clock is ever drawn or scaled
     if (!c && !d) return [];
+    if (x1 <= x0) return [];
     if (!d || (c && c.hdr.mode === 'raw' && c.hdr.n_in_view === c.hdr.n)) return c ? [{ buf: c, a: x0, b: x1 }] : [];
     if (!c) return [{ buf: d, a: x0, b: x1 }];
     const d0 = Math.max(x0, d.hdr.t0_ms), d1 = Math.min(x1, d.hdr.t1_ms);
@@ -214,9 +328,9 @@ export class ChartEngine {
         const i0 = lowerBound(A.t, a), i1 = lowerBound(A.t, b + 1e-9);
         for (let i = i0; i < i1; i++) { const p = A.price[i]; if (p < lo) lo = p; if (p > hi) hi = p; }
       } else {
-        const w = h.bin_ms || h.bar_ms, idx = A.bin || A.bar, L = A.lo || A.l, H = A.hi || A.h;
+        const w = h.bin_ms || h.bar_ms, idx = A.bin || A.bar, L = A.lo || A.l, H = A.hi || A.h, tn = this._tainted(buf);
         const i0 = lowerBound(idx, Math.floor(a / w) - 1), i1 = lowerBound(idx, Math.ceil(b / w) + 1);
-        for (let i = i0; i < i1; i++) { if (L[i] < lo) lo = L[i]; if (H[i] > hi) hi = H[i]; }
+        for (let i = i0; i < i1; i++) { if (tn && (idx[i] + 1) * w > this.clockMs) continue; if (L[i] < lo) lo = L[i]; if (H[i] > hi) hi = H[i]; }
       }
     }
     if (!isFinite(lo)) return false;
@@ -253,7 +367,15 @@ export class ChartEngine {
 
     // stale frame: part of the view was drawn from the whole-session overview because the finer buffer had not arrived yet
     const srcNow = this.cfg.mode === 'dots' ? this.trades : this.bars;
-    if (srcNow.coarse && this._segments(srcNow).some(sg => sg.buf === srcNow.coarse && !(sg.buf.hdr.mode === 'raw' && sg.buf.hdr.n_in_view === sg.buf.hdr.n))) this.staleFrames++;
+    if (srcNow.coarse) {
+      let cw = 0, tw = 0;
+      for (const sg of this._segments(srcNow)) {
+        const wd = sg.b - sg.a; tw += wd;
+        if (sg.buf === srcNow.coarse && !(sg.buf.hdr.mode === 'raw' && sg.buf.hdr.n_in_view === sg.buf.hdr.n)) cw += wd;
+      }
+      if (cw > 0) this.staleFrames++;
+      this.staleWidthSum += tw > 0 ? cw / tw : 0;           // share of the view drawn from the coarse overview this frame
+    }
     const dt = performance.now() - t0;
     this.frameTimes.push(dt); if (this.frameTimes.length > 600) this.frameTimes.shift();
     this.framesDrawn++;
@@ -264,14 +386,14 @@ export class ChartEngine {
   status() {
     const ft = [...this.frameTimes].sort((a, b) => a - b), n = ft.length;
     return { mode: this.drawn.mode, drawn: this.drawn.n, frameMedian: n ? ft[n >> 1] : 0, frameP95: n ? ft[Math.floor(n * 0.95)] : 0,
-      frameMax: n ? ft[n - 1] : 0, stale: this.staleFrames, frames: this.framesDrawn,
+      frameMax: n ? ft[n - 1] : 0, stale: this.staleFrames, staleWidthPct: n ? 100 * this.staleWidthSum / Math.max(1, this.framesDrawn) : 0, frames: this.framesDrawn,
       fetchMs: { trades: this.trades.lastFetchMs, bars: this.bars.lastFetchMs, quotes: this.quotes.lastFetchMs },
       fetches: this.trades.nFetch + this.bars.nFetch + this.quotes.nFetch,
       bytes: { trades: this.trades.lastBytes, quotes: this.quotes.lastBytes },
-      inflight: this.trades.inflight || this.bars.inflight || this.quotes.inflight,
+      inflight: this.trades.inflight || this.bars.inflight || this.quotes.inflight, replay: this.replay, clockMs: this.clockMs,
       view: { x0: v0(this.view.x0), x1: v0(this.view.x1) }, span: this.view.x1 - this.view.x0 };
   }
-  resetPerf() { this.frameTimes = []; this.staleFrames = 0; this.framesDrawn = 0; }
+  resetPerf() { this.frameTimes = []; this.staleFrames = 0; this.staleWidthSum = 0; this.framesDrawn = 0; }
 
   _clear() { const ctx = this.cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = this.theme.bg; ctx.fillRect(0, 0, this.cv.width, this.cv.height); }
 
@@ -279,7 +401,7 @@ export class ChartEngine {
     const { L, theme: T } = this, rth = this.meta.rth_ms;
     const band = (a, b, col) => { const x0 = Math.max(0, this._X(a)), x1 = Math.min(L.pw, this._X(b)); if (x1 > x0) { ctx.fillStyle = col; ctx.fillRect(x0, 0, x1 - x0, L.bottom); } };
     if (rth) { band(0, rth[0], T.pre); band(rth[1], this.dayMs, T.post); }
-    for (const m of this.markers) if (m.kind === 'gap') band(m.t_ms, m.t_end_ms, T.gap);
+    for (const m of this._visibleMarkers()) if (m.kind === 'gap') band(m.t_ms, m.t_end_ms, T.gap);
   }
 
   _drawGrid(ctx) {
@@ -333,7 +455,7 @@ export class ChartEngine {
 
   _drawMarkers(ctx) {
     const { L, theme: T } = this; ctx.font = T.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    for (const m of this.markers) {
+    for (const m of this._visibleMarkers()) {
       if (m.kind === 'gap') continue;
       const x = this._X(m.t_ms); if (x < -4 || x > L.pw + 4) continue;
       const col = m.kind === 'cross30' ? T.cross : T.close;
@@ -342,12 +464,14 @@ export class ChartEngine {
       ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, L.ph); ctx.stroke(); ctx.setLineDash([]);
       if (m.kind === 'cross30' || (this.view.x1 - this.view.x0) < 120000) ctx.fillText(m.label, x + 3, 14 + (m.kind === 'cross30' ? 0 : 12));
     }
-    for (const m of this.markers) if (m.kind === 'gap') {
+    for (const m of this._visibleMarkers()) if (m.kind === 'gap') {
       const x = this._X(m.t_ms), x2 = this._X(m.t_end_ms);
       if (x2 - x > 40 && x2 > 0 && x < L.pw) { ctx.fillStyle = T.text; ctx.fillText(m.label, Math.max(x, 0) + 3, L.ph - 14); }
     }
-    if (this.clockMs != null && !this.replay) {
-      const x = this._X(this.clockMs); ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, L.ph); ctx.stroke();
+    if (this.clockMs != null) {
+      const x = this._X(this.clockMs);
+      ctx.strokeStyle = this.replay ? '#e0a526' : '#ffffff'; ctx.lineWidth = 1; ctx.setLineDash(this.replay ? [] : [4, 3]);
+      ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, L.bottom); ctx.stroke(); ctx.setLineDash([]);
     }
   }
 
@@ -380,10 +504,10 @@ export class ChartEngine {
         drawn += i1 - i0;
         for (let k = 0; k < nc; k++) { const tot = vb[k] + vs[k] + vn[k]; if (tot > 0) { vol.cols.push({ x: k * RAW_COL_PX, w: RAW_COL_PX - 0.5, vb: vb[k], vs: vs[k], vn: vn[k] }); if (tot > vol.max) vol.max = tot; } }
       } else {   // aggregate: one whisker per bin
-        const w = h.bin_ms, i0 = lowerBound(A.bin, Math.floor(a / w) - 1), i1 = lowerBound(A.bin, Math.ceil(b / w) + 1);
+        const w = h.bin_ms, i0 = lowerBound(A.bin, Math.floor(a / w) - 1), i1 = lowerBound(A.bin, Math.ceil(b / w) + 1), tn = this._tainted(buf);
         const wpx = Math.max(1, w * sx - 0.5);
         for (let i = i0; i < i1; i++) {
-          const xs = A.bin[i] * w; if (xs + w < a || xs > b) continue;
+          const xs = A.bin[i] * w; if (xs + w < a || xs > b || (tn && xs + w > this.clockMs)) continue;
           const x = (xs - v.x0) * sx;
           const yH = this._Y(A.hi[i]), yL = this._Y(A.lo[i]);
           ctx.fillStyle = A.last[i] >= A.first[i] ? T.up : T.down;
@@ -423,10 +547,10 @@ export class ChartEngine {
     for (const s of segs) {
       const { buf, a, b } = s, A = buf.a, h = buf.hdr; if (h.n === 0) continue;
       mode = `bars ${h.effective_seconds}s`;
-      const w = h.bar_ms, i0 = lowerBound(A.bar, Math.floor(a / w) - 1), i1 = lowerBound(A.bar, Math.ceil(b / w) + 1);
+      const w = h.bar_ms, i0 = lowerBound(A.bar, Math.floor(a / w) - 1), i1 = lowerBound(A.bar, Math.ceil(b / w) + 1), tn = this._tainted(buf);
       const bw = Math.max(1, w * sx * 0.72);
       for (let i = i0; i < i1; i++) {
-        const xs = A.bar[i] * w; if (xs + w < a || xs > b) continue;
+        const xs = A.bar[i] * w; if (xs + w < a || xs > b || (tn && xs + w > this.clockMs)) continue;
         const xc = (xs + w / 2 - v.x0) * sx, up = A.c[i] >= A.o[i], col = up ? T.up : T.down;
         const yH = this._Y(A.h[i]), yL = this._Y(A.l[i]), yO = this._Y(A.o[i]), yC = this._Y(A.c[i]);
         ctx.fillStyle = col; ctx.fillRect(Math.round(xc) - 0.5, yH, 1, Math.max(1, yL - yH));
@@ -459,6 +583,7 @@ export class ChartEngine {
       } else {
         const w = h.bin_ms, i0 = Math.max(0, lowerBound(A.bin, Math.floor(a / w) - 1)), i1 = Math.min(A.bin.length, lowerBound(A.bin, Math.ceil(b / w) + 1));
         for (let i = i0; i < i1; i++) {
+          if (this._tainted(buf) && (A.bin[i] + 1) * w > this.clockMs) continue;
           const lo = conv(A.spr_lo[i], A.mid_last[i]), hi = conv(A.spr_hi[i], A.mid_last[i]);
           items.push({ raw: false, x: (A.bin[i] * w - v.x0) * sx, w: Math.max(1, w * sx), lo, hi }); if (hi > max) max = hi;
         }
@@ -502,6 +627,7 @@ export class ChartEngine {
         } else {
           const w = h.bin_ms, key = name === 'bid' ? 'bid_last' : 'ask_last', i0 = Math.max(0, lowerBound(A.bin, Math.floor(a / w) - 1)), i1 = Math.min(A.bin.length, lowerBound(A.bin, Math.ceil(b / w) + 1));
           for (let i = i0; i < i1; i++) {
+            if (this._tainted(buf) && (A.bin[i] + 1) * w > this.clockMs) { started = false; continue; }
             const val = A[key][i]; if (!(val > 0)) { started = false; continue; }
             const x = Math.round((A.bin[i] * w + w / 2 - v.x0) * sx), y = Math.round(this._Y(val));
             if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, prevY); ctx.lineTo(x, y); }
@@ -519,6 +645,7 @@ export class ChartEngine {
   _drawOverlay() {
     const ctx = this.ov.getContext('2d'), dpr = this._dpr, { L, theme: T } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, L.W, L.H);
+    this._drawQuoteHud(ctx);
     const m = this.mouse; if (!m || m.x > L.pw || m.y > L.H - AXIS_B) return;
     ctx.strokeStyle = T.crosshair; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath();
     ctx.moveTo(Math.round(m.x) + 0.5, 0); ctx.lineTo(Math.round(m.x) + 0.5, L.H - AXIS_B);
@@ -555,8 +682,11 @@ export class ChartEngine {
           for (let k = 0; k < 32; k++) { if ((A.cond_lo[best] >>> k) & 1) codes.push(k); if ((A.cond_hi[best] >>> k) & 1) codes.push(k + 32); }
           const side = A.side[best] === 1 ? 'at/above ask' : A.side[best] === -1 ? 'at/below bid' : 'between / no quote';
           const ns = toEpochNs(t, this.t0400);
+          const qa = A.qage[best], ql = this._quoteLocal(t);
+          const qline = (qa != null && !isNaN(qa) ? `\nquote age ${ChartEngine.fmtAge(qa)}` : '\nquote age –') +
+            (ql ? `  (${fmtPrice(ql.bid)} × ${fmtPrice(ql.ask)}, ${ql.bsz}×${ql.asz})` : '');
           const pc = this.prior ? `  (${((p / this.prior - 1) * 100).toFixed(2)}% vs prior close)` : '';
-          html = `${fmtClock(t, 6)} ET\nns ${ns}\nprice ${fmtPrice(p)}${pc}\nsize ${A.size[best]}   exch ${A.exch[best]}\n${side}\nconditions ${codes.length ? codes.map(c => this.condName(c) ? `${c} ${this.condName(c)}` : c).join(', ') : '–'}`;
+          html = `${fmtClock(t, 6)} ET\nns ${ns}\nprice ${fmtPrice(p)}${pc}\nsize ${A.size[best]}   exch ${A.exch[best]}\n${side}${qline}\nconditions ${codes.length ? codes.map(c => this.condName(c) ? `${c} ${this.condName(c)}` : c).join(', ') : '–'}`;
           this.hover = { kind: 'print', x: (t - this.view.x0) * sx, y: this._Y(p) };
         }
       } else if (seg && seg.buf.hdr.mode === 'agg') {
@@ -572,7 +702,7 @@ export class ChartEngine {
         if (i < A.bar.length && A.bar[i] === b) html = `${fmtClock(b * w, 0)} bar ${seg.buf.hdr.effective_seconds}s\nO ${fmtPrice(A.o[i])}  H ${fmtPrice(A.h[i])}\nL ${fmtPrice(A.l[i])}  C ${fmtPrice(A.c[i])}\nvol ${fmtNum(A.v[i], 0)}   ${A.n[i]} prints`;
       }
     }
-    for (const mk of this.markers) {      // marker tooltips win when the cursor sits on a marker line
+    for (const mk of this._visibleMarkers()) {      // marker tooltips win when the cursor sits on a marker line
       if (mk.kind !== 'gap' && Math.abs(this._X(mk.t_ms) - m.x) < 4) { html = `${mk.label}\n${fmtClock(mk.t_ms, 6)} ET   ${fmtPrice(mk.price)}${mk.exchange != null ? '   exch ' + mk.exchange : ''}${mk.detail ? '\n' + mk.detail : ''}`; break; }
       if (mk.kind === 'gap' && ms >= mk.t_ms && ms <= mk.t_end_ms) { html = `${mk.label}\n${fmtClock(mk.t_ms, 3)} → ${fmtClock(mk.t_end_ms, 3)}\n${mk.detail}`; }
     }
