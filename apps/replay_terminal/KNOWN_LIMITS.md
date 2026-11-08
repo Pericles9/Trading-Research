@@ -1,37 +1,66 @@
 # Known limits (plain words)
 
-Updated 2026-11-07, after Stage 2 and the quote age indicator. Anything not listed here either works or has not been built yet (see README).
+Updated 2026-11-07, after Stage 3 (timeline, event list, fundamentals card, dockable layouts, link groups).
+Anything not listed here either works or has not been built yet.
 
-- **Not built yet:** timeline histogram, dockable layouts, fundamentals card,
-  linking (Stage 3); multi-ticker grid, overlay, leaderboard, activity strip (Stage 4); indicators, print filters,
-  annotations, bookmarks, theme editor (Stage 5). The 2025 switch is built and enforced.
+## Not built yet
+- **Stage 4:** multi-ticker grid, overlay chart, leaderboard, day activity strip. The event list therefore has no
+  "add to grid" action yet (clicking a row opens the ticker in the linked chart(s)). You can already open several Chart
+  panels, each unlinked or in a different link group, to watch names side by side.
+- **Stage 5:** indicator plug-ins, print filters by condition code, annotations, bookmarks, theme editor. Per-chart colours,
+  dot size and line width are already settings (⚙ on the chart panel).
+
+## Data limits
 - **Row-capped days.** Some of the busiest sessions are missing their start (AMC 2021-06-02 has no trades before
-  12:16 ET). The app flags this with a banner, but it cannot recover the missing prints. A stored "+30% crossing"
-  on such a day can equal the first available print; the marker says so.
+  12:16 ET). The chart flags it with a banner but cannot recover the prints. A stored "+30% crossing" on such a day can
+  equal the first available print; the marker says so.
 - **No market index or ETF exists in the dataset** (no SPY/QQQ), so there is no market-wide panel to build.
-- **Exchange ids are numbers.** The repo has no id-to-venue table, so the tooltip shows the id only.
-- **Condition names** come from `docs/massive_trade_conditions.json`, which is partial (15 codes). Other codes show as
-  a bare number; their meaning is not inferred.
+- **Exchange ids are numbers.** The repo has no id-to-venue table.
+- **Condition names** come from `docs/massive_trade_conditions.json`, which is partial (15 codes). Other codes show as a
+  bare number; their meaning is not inferred.
 - **Side colouring** uses the last quote at or before the print's timestamp; ties at the same nanosecond are not
   resolvable, so a few prints may be coloured by the wrong quote.
 - **Prior close** is stored for 2020-2024 in-scope events; elsewhere it is computed from the prior session's ticks and
-  labelled "live:". A flanking day (not an event day) is computed live too; if the prior session is not on disk the
-  % mode is unavailable.
-- **First open of a huge day takes about 3 seconds** (reading and sorting millions of rows); a processed-day disk
-  cache is planned, not built. Later opens of the same day in the same run are instant.
-- **Measured only in headless Chrome without a GPU.** Real-browser frame rate on the AMC day has not been measured on
-  your display; the software-rendered numbers are a floor.
-- **The server has no login** and binds to 127.0.0.1 only.
+  labelled "live:". If the prior session is not on disk the % mode is unavailable.
+
+## Fundamentals card
+- **No recent-filings list.** Only the most recent filing before t0 (form, acceptance time), the counts in the prior 24 h
+  and 72 h, and the dilution-form flag are on disk. The per-event filings tables from the F1 build are git-ignored and are
+  not in this checkout, so the card cannot list the last several filings. It says so on the card.
+- **Short interest is dated by settlement** and was published about 10 sessions later, so for most events it was not
+  public at the event (the card carries that caveat). Shares outstanding is as filed with no split adjustment (D31); a
+  reverse split in the last 365 days is flagged in amber because counts and prices are then on different bases.
+- The card shows the F1 row for the **event date**; on a flanking day (not an event day) it shows "no fundamentals row".
+
+## Event list
+- **"% @ clock" is minute resolution.** It comes from the tick-derived minute bars, so it can be up to a minute off the
+  exact tick price. In Replay mode it uses the last COMPLETED minute only, so it cannot include a print after the clock.
+  Only the 15,763 in-scope 2020-2024 events have minute bars; other rows show "–".
+- **In Replay the list is a watch list:** it shows which tickers have events that day (known up front), but hides each
+  event's crossing time, detection price and "+%" label until the clock passes its crossing.
+- The first query of a session is slow (about 30 s, DuckDB warm-up); the server pays it in the background at startup, so
+  "% @ clock" may be blank for the first half-minute after the server starts.
+
+## Quote age, replay and performance
 - **Quote age is freshness, not accuracy.** It is the time since the prevailing quote record was stamped. Thin names show
-  long ages all day (tens of seconds is normal on small caps); that says the quote feed was sparse, not that the book was
-  stale. Prints with no quote before them have no age. In a zoomed-out (aggregated) view the cursor's quote comes from the
-  server and lags the mouse by about 100 ms.
-- **Replay fetches continuously while playing** (about 8-15 requests per second per series, spaced adaptively) because the
-  data is clipped at the exact clock on the server and not prefetched past it. Fine on localhost; it would not suit a
-  remote server.
-- **Switching Replay / Hindsight clears the chart's buffers and refetches** (about a quarter of a second of re-loading on
-  the largest days), because data fetched in one mode must never be drawn in the other.
+  long ages all day (tens of seconds is normal on small caps). Prints with no quote before them have no age. In a
+  zoomed-out view the cursor's quote comes from the server and lags the mouse by about 100 ms.
+- **Replay fetches continuously while playing** (about 8-15 requests per second per series) because data is clipped at the
+  exact clock on the server and not prefetched past it. Fine on localhost; it would not suit a remote server.
+- **Switching Replay / Hindsight clears the charts' buffers and refetches** (about a quarter of a second on the largest
+  days), because data fetched in one mode must never be drawn in the other.
 - **Replay and the +30% crossing marker:** the stored crossing time is a hindsight fact; in replay the marker appears only
   once the clock passes it.
-- **Playback speed is wall-clock times the multiplier**, capped at 250 ms per frame so a hidden tab does not leap ahead.
-  Print-by-print stepping jumps the clock to the next print time; it does not pace prints.
+- **Measured only in headless Chrome without a GPU.** The software-rendered numbers are a floor, but a real display has not
+  been measured, and neither have several busy charts open at once.
+- **The processed-day cache grows**: about 70 MB for a 3.6M-print day, a few MB for a typical one. It lives in
+  `cache/days/` and can be deleted at any time; it is rebuilt on demand.
+
+## Layouts and the sealed year
+- **Layouts store the link-group tickers and dates** with the panel positions, so loading a layout re-opens those days. A
+  layout saved while a 2025 day was open will show the sealed-year refusal when loaded with "show sealed 2025" off.
+- **Panels dragged out into the browser as pop-out windows are not supported** (floating inside the page is).
+- **The server has no login** and binds to 127.0.0.1 only.
+- My own automated checks never opened a 2025 chart; they verified that 2025 is hidden, refused with HTTP 403 when off,
+  and revealed in the calendar when the switch is on. The red sealed-year banner is covered by code review and one logic
+  test, not by opening a 2025 day.

@@ -1,0 +1,94 @@
+// Global application state: the ONE shared clock, replay/hindsight mode, link groups, panel registry, small helpers.
+import { ClockStore } from '../engine/clock.js';
+
+export const GROUPS = ['none', 'A', 'B', 'C', 'D'];
+export const GROUP_COLOR = { none: '#586077', A: '#ef5b57', B: '#2fbf8f', C: '#4c8dff', D: '#e0a526' };
+
+const handlers = {};
+export const bus = {
+  on(evt, fn) { (handlers[evt] ||= new Set()).add(fn); return () => handlers[evt].delete(fn); },
+  emit(evt, data) { for (const fn of handlers[evt] || []) { try { fn(data); } catch (e) { console.error(evt, e); } } },
+};
+
+export const App = {
+  clock: new ClockStore(),
+  replay: false,                 // global: every chart follows it (the clock is shared, so the mode is too)
+  follow: true,                  // keep the clock in view during replay
+  cond: {},                      // trade-condition code -> name (partial dictionary, never inferred)
+  days: [],                      // trading days that have events (respects the sealed-2025 setting)
+  calendar: [],                  // per-day counts for the timeline
+  settings: { show_sealed_2025: false },
+  groups: { A: {}, B: {}, C: {}, D: {} },     // link group -> {ticker, date}
+  panels: new Map(),             // panel id -> Panel
+};
+
+export async function j(url, opt) {
+  const r = await fetch(url, opt);
+  if (!r.ok) { const e = new Error(`${r.status} ${url}`); e.status = r.status; e.body = await r.text(); throw e; }
+  return r.json();
+}
+
+const eventsCache = new Map();
+/** Events of a date (cached for the session; cleared when the sealed setting changes). */
+export async function eventsFor(date) {
+  if (!date) return [];
+  if (eventsCache.has(date)) return eventsCache.get(date);
+  try { const r = await j(`/api/events?date=${date}`); eventsCache.set(date, r.events); return r.events; } catch (e) { return []; }
+}
+export function clearEventsCache() { eventsCache.clear(); }
+
+/** The context (ticker, date) a panel is showing: its link group's, or its own when unlinked. */
+export function ctxOf(panel) {
+  const l = panel.state.link;
+  if (l && l !== 'none') return App.groups[l] || {};
+  return { ticker: panel.state.ticker, date: panel.state.date };
+}
+
+/** Change what a panel (and everything linked to it) shows. Setting only a date picks the best event of that day,
+ *  keeping the current ticker when it also has an event that day. */
+export async function setCtx(panel, patch) {
+  const cur = ctxOf(panel);
+  let next = { ...cur, ...patch };
+  if (patch.date && patch.date !== cur.date && !('ticker' in patch)) {
+    const evs = await eventsFor(patch.date);
+    const keep = evs.find((e) => e.ticker === cur.ticker);
+    const best = keep || evs.find((e) => e.in_scope) || evs[0];
+    next.ticker = best ? best.ticker : null;
+  }
+  const l = panel.state.link;
+  if (!l || l === 'none') { Object.assign(panel.state, next); panel.saveState(); panel.onContext(next); }
+  else {
+    App.groups[l] = { ticker: next.ticker, date: next.date };
+    for (const p of App.panels.values()) if (p.state.link === l) p.onContext(App.groups[l]);
+  }
+  bus.emit('ctx', { panel, ctx: next });
+}
+
+/** A panel that joins a group whose context is still empty seeds it from its own (so linking never blanks a chart). */
+export function adoptIfEmpty(panel) {
+  const l = panel.state.link;
+  if (l && l !== 'none' && !(App.groups[l] && App.groups[l].ticker) && panel.state.ticker) App.groups[l] = { ticker: panel.state.ticker, date: panel.state.date };
+}
+
+export function panelsOfType(type) { return [...App.panels.values()].filter((p) => p.type === type); }
+/** The chart a transport/scrub should read markers and profile from: same link group first, then any chart. */
+export function primaryChart(link) {
+  const charts = panelsOfType('chart');
+  return charts.find((c) => c.state.link === link && link !== 'none') || charts.find((c) => c.engine && c.engine.meta) || charts[0] || null;
+}
+export const sealedDate = (d) => !!d && d >= '2025-01-01';
+
+/** The clock's range is the union of what every open chart has data for; `reset` rewinds the clock to this chart's first print. */
+App.setClockRange = function (d, reset) {
+  let lo = d[0], hi = d[1];
+  for (const c of panelsOfType('chart')) { const m = c.engine && c.engine.meta && c.engine.meta.data_ms; if (m) { lo = Math.min(lo, m[0]); hi = Math.max(hi, m[1]); } }
+  App.clock.pause();
+  App.clock.setRange(lo, hi);
+  if (reset || App.clock.t == null) { App.clock.t = d[0]; App.clock.set(d[0], { jump: true }); }
+};
+
+/** Prior close of whatever chart is showing (ticker, date), for panels that print % vs prior close. */
+export function priorFor(ctx) {
+  const c = panelsOfType('chart').find((p) => p.cur && p.cur.ticker === ctx.ticker && p.cur.date === ctx.date);
+  return c ? c.engine.prior : null;
+}

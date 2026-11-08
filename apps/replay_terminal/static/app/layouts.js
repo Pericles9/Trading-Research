@@ -1,0 +1,58 @@
+// Layouts: dockview's own JSON (panel positions, tabs, splits, floating groups, each panel's saved settings and link) plus
+// the link-group contexts and the replay mode. Saved on the server under user/layouts/, one can be the default;
+// export/import are plain JSON files. Two built-in starting layouts are built in code.
+import { App, bus, j } from './store.js';
+
+export const PANEL_LABELS = { chart: 'Chart', transport: 'Clock', events: 'Events', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals' };
+let seq = 0;
+export const nextId = (type) => `${type}-${Date.now().toString(36)}${(seq++).toString(36)}`;
+
+export const BUILTINS = {
+  'Single event': (api) => {
+    const chart = api.addPanel({ id: nextId('chart'), component: 'chart', title: 'Chart', params: { link: 'A' } });
+    api.addPanel({ id: nextId('events'), component: 'events', title: 'Events', params: { link: 'A' }, position: { referencePanel: chart, direction: 'left' }, initialWidth: 330 });
+    api.addPanel({ id: nextId('transport'), component: 'transport', title: 'Clock', params: { link: 'A' }, position: { referencePanel: chart, direction: 'below' }, initialHeight: 200 });
+    const quote = api.addPanel({ id: nextId('quote'), component: 'quote', title: 'Quote', params: { link: 'A' }, position: { referencePanel: chart, direction: 'right' }, initialWidth: 330 });
+    const tape = api.addPanel({ id: nextId('tape'), component: 'tape', title: 'Tape', params: { link: 'A' }, position: { referencePanel: quote, direction: 'below' } });
+    api.addPanel({ id: nextId('fundamentals'), component: 'fundamentals', title: 'Fundamentals', params: { link: 'A' }, position: { referencePanel: tape, direction: 'within' } });
+    quote.api.setActive && tape.api.setActive();
+  },
+  'Market day': (api) => {
+    const tl = api.addPanel({ id: nextId('timeline'), component: 'timeline', title: 'Timeline', params: { link: 'A' } });
+    const ev = api.addPanel({ id: nextId('events'), component: 'events', title: 'Events', params: { link: 'A' }, position: { referencePanel: tl, direction: 'below' }, initialHeight: 520 });
+    const chart = api.addPanel({ id: nextId('chart'), component: 'chart', title: 'Chart', params: { link: 'A' }, position: { referencePanel: ev, direction: 'right' }, initialWidth: 760 });
+    api.addPanel({ id: nextId('transport'), component: 'transport', title: 'Clock', params: { link: 'A' }, position: { referencePanel: chart, direction: 'below' }, initialHeight: 200 });
+    const quote = api.addPanel({ id: nextId('quote'), component: 'quote', title: 'Quote', params: { link: 'A' }, position: { referencePanel: ev, direction: 'below' }, initialHeight: 220 });
+    api.addPanel({ id: nextId('fundamentals'), component: 'fundamentals', title: 'Fundamentals', params: { link: 'A' }, position: { referencePanel: quote, direction: 'within' } });
+    tl.api.setSize && tl.api.setSize({ height: 150 });
+  },
+};
+
+export function capture(api, name) {
+  return { app: 'replay_terminal', version: 1, name: name || null, savedAt: new Date().toISOString(),
+    dock: api.toJSON(), groups: JSON.parse(JSON.stringify(App.groups)), replay: App.replay, follow: App.follow };
+}
+
+export function apply(api, data) {
+  if (!data || !data.dock) throw new Error('not a Replay Terminal layout');
+  App.clock.pause();
+  api.clear();
+  if (data.groups) App.groups = { A: {}, B: {}, C: {}, D: {}, ...data.groups };
+  App.replay = !!data.replay; App.follow = data.follow !== false;
+  api.fromJSON(data.dock);
+  bus.emit('mode');
+}
+
+export function applyBuiltin(api, name) {
+  App.clock.pause();
+  api.clear();
+  BUILTINS[name](api);
+}
+
+export const server = {
+  list: () => j('/api/layouts'),
+  get: (n) => j(`/api/layouts/${encodeURIComponent(n)}`),
+  save: (n, data) => j(`/api/layouts/${encodeURIComponent(n)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
+  remove: (n) => j(`/api/layouts/${encodeURIComponent(n)}`, { method: 'DELETE' }),
+  setDefault: (n) => j('/api/layouts-default', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: n }) }),
+};

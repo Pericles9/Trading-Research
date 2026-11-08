@@ -1,0 +1,147 @@
+// Boot: dockview shell, header menus (layouts, panels, shortcuts), global keyboard shortcuts, sealed-2025 switch.
+import { Panel, showPopover, closePopover } from './panel.js';
+import { ChartPanel } from './chartpanel.js';
+import { TransportPanel, jumpMarker, setReplayMode, stepBy } from './transportpanel.js';
+import { EventsPanel } from './eventspanel.js';
+import { TimelinePanel } from './timelinepanel.js';
+import { Fundamentals, QuoteBox, Tape } from './infopanels.js';
+import { BUILTINS, PANEL_LABELS, apply, applyBuiltin, capture, nextId, server } from './layouts.js';
+import { App, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
+
+const $ = (s) => document.querySelector(s);
+const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals };
+const dv = window['dockview-core'];
+let api = null, layoutName = null;
+
+// ------------------------------------------------------------------ banners
+function refreshGlobalBanner() {
+  const el = $('#banners'); el.textContent = '';
+  const open = panelsOfType('chart').filter((c) => c.cur && sealedDate(c.cur.date));
+  if (open.length) { const d = document.createElement('div'); d.className = 'banner seal'; d.textContent = 'SEALED YEAR (D40): a 2025 day is open. 2025 is reserved for the strategy book; you are seeing it because "show sealed 2025" is on.'; el.appendChild(d); }
+}
+bus.on('day-opened', refreshGlobalBanner); bus.on('ctx', () => setTimeout(refreshGlobalBanner, 300));
+bus.on('ctx', ({ ctx }) => { if (ctx && ctx.date && ctx.ticker) { try { history.replaceState(null, '', `#${ctx.date}/${ctx.ticker}`); } catch (e) { /* ignore */ } } });
+
+// ------------------------------------------------------------------ layouts
+async function startupLayout() {
+  const lst = await server.list().catch(() => ({ names: [], default: null }));
+  if (lst.default) { try { const d = await server.get(lst.default); layoutName = lst.default; apply(api, d); return; } catch (e) { console.error('default layout failed', e); } }
+  layoutName = null; applyBuiltin(api, 'Single event');
+}
+
+async function initialContext() {
+  const m = location.hash.match(/#(\d{4}-\d{2}-\d{2})\/([A-Za-z.-]+)/);
+  let date = m ? m[1] : App.days[Math.floor(App.days.length * 0.6)], ticker = m ? m[2] : null;
+  if (date && sealedDate(date) && !App.settings.show_sealed_2025) { date = App.days[App.days.length - 1]; ticker = null; }
+  if (!ticker) { const evs = await eventsFor(date); const best = evs.find((e) => e.in_scope) || evs[0]; ticker = best ? best.ticker : null; }
+  return { date, ticker };
+}
+
+function layoutMenu(anchor) {
+  showPopover(anchor, async (el) => {
+    el.classList.add('wide');
+    const lst = await server.list().catch(() => ({ names: [], default: null }));
+    const head = (t) => { const h = document.createElement('div'); h.className = 'pophead'; h.textContent = t; el.appendChild(h); };
+    const item = (txt, fn, extra) => { const b = document.createElement('button'); b.className = 'menuitem'; b.innerHTML = txt; b.onclick = () => { closePopover(); fn(); }; el.appendChild(b); if (extra) extra(b); return b; };
+    head('Built-in');
+    for (const n of Object.keys(BUILTINS)) item(n, () => { layoutName = null; applyBuiltin(api, n); });
+    head(`Saved${lst.names.length ? '' : ' (none yet)'}`);
+    for (const n of lst.names) {
+      const row = document.createElement('div'); row.className = 'menurow';
+      const b = document.createElement('button'); b.className = 'menuitem grow'; b.textContent = (n === lst.default ? '★ ' : '') + n; b.onclick = async () => { closePopover(); try { apply(api, await server.get(n)); layoutName = n; } catch (e) { alert('Could not load layout: ' + (e.body || e)); } };
+      const star = document.createElement('button'); star.className = 'pbtn'; star.textContent = n === lst.default ? '★' : '☆'; star.title = 'make this the default layout (loaded at startup)'; star.onclick = async () => { await server.setDefault(n === lst.default ? null : n); closePopover(); };
+      const del = document.createElement('button'); del.className = 'pbtn'; del.textContent = '✕'; del.title = 'delete'; del.onclick = async () => { if (confirm(`Delete layout "${n}"?`)) { await server.remove(n); closePopover(); } };
+      row.append(b, star, del); el.appendChild(row);
+    }
+    head('Current layout');
+    item('Save…', async () => { const n = prompt('Layout name', layoutName || 'My layout'); if (!n) return; try { await server.save(n, capture(api, n)); layoutName = n; } catch (e) { alert('Could not save: ' + (e.body || e)); } });
+    if (layoutName) item(`Save over “${layoutName}”`, async () => { await server.save(layoutName, capture(api, layoutName)); });
+    item('Set as default…', async () => { let n = layoutName; if (!n) { n = prompt('Save the current layout as (it becomes the default)', 'My layout'); if (!n) return; await server.save(n, capture(api, n)); layoutName = n; } await server.setDefault(n); });
+    item('Export JSON', () => { const blob = new Blob([JSON.stringify(capture(api, layoutName), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(layoutName || 'layout').replace(/\W+/g, '_')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+    item('Import JSON…', () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); apply(api, d); layoutName = null; if (d.name && confirm(`Also save it as "${d.name}"?`)) { await server.save(d.name, d); layoutName = d.name; } } catch (e) { alert('Not a valid layout file: ' + e.message); } }; inp.click(); });
+  });
+}
+
+function panelsMenu(anchor) {
+  showPopover(anchor, (el) => {
+    const h = document.createElement('div'); h.className = 'pophead'; h.textContent = 'Add a panel'; el.appendChild(h);
+    for (const t of Object.keys(PANEL_LABELS)) {
+      const b = document.createElement('button'); b.className = 'menuitem'; b.textContent = PANEL_LABELS[t];
+      b.onclick = () => { closePopover(); addPanel(t); }; el.appendChild(b);
+    }
+  });
+}
+function addPanel(type) {
+  const ref = api.activePanel;
+  const p = api.addPanel({ id: nextId(type), component: type, title: PANEL_LABELS[type], params: { link: 'A' }, ...(ref ? { position: { referencePanel: ref, direction: 'right' } } : {}) });
+  p.api.setActive();
+}
+
+const SHORTCUTS = [
+  ['Space', 'play / pause the shared clock'], ['← / →', 'step back / forward (1 print, 1 second or 1 minute: the Clock panel’s step selector)'],
+  ['↑ / ↓', 'faster / slower (1× … 1000×)'], ['N / Shift+N', 'next / previous marker: crossing, gap start or end, 09:30 open, 16:00 close'],
+  ['H', 'toggle Replay / Hindsight'], ['[  /  ]', 'previous / next event day in the focused panel’s link group'],
+  ['Wheel', 'chart: zoom time about the cursor (Shift: zoom price); timeline: zoom years → days'], ['Drag', 'chart / timeline: pan'], ['Double-click', 'chart: fit the data; timeline: show everything'],
+  ['Click a bar', 'timeline: load that day'], ['Click a row', 'events: open that ticker in the linked charts'], ['?', 'this sheet'],
+];
+function shortcutSheet() {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card"><div class="pophead">Keyboard shortcuts <button class="pbtn close">✕</button></div><table>${SHORTCUTS.map(([k, d]) => `<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join('')}</table></div>`;
+  m.onclick = (e) => { if (e.target === m || e.target.classList.contains('close')) m.remove(); };
+  document.body.appendChild(m);
+}
+
+// ------------------------------------------------------------------ keyboard
+window.addEventListener('keydown', (e) => {
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, clock = App.clock;
+  const unit = () => { const t = panelsOfType('transport')[0]; return t ? t.$('#stepUnit').value : 'print'; };
+  if (k === ' ') { e.preventDefault(); clock.toggle(); }
+  else if (k === 'ArrowRight') { e.preventDefault(); stepBy(1, unit()); } else if (k === 'ArrowLeft') { e.preventDefault(); stepBy(-1, unit()); }
+  else if (k === 'ArrowUp') { e.preventDefault(); clock.faster(); } else if (k === 'ArrowDown') { e.preventDefault(); clock.slower(); }
+  else if (k === 'n') jumpMarker(1); else if (k === 'N') jumpMarker(-1);
+  else if (k === 'h' || k === 'H') setReplayMode(!App.replay);
+  else if (k === '?') shortcutSheet();
+  else if (k === '[' || k === ']') stepDay(k === ']' ? 1 : -1);
+});
+function stepDay(dir) {
+  const ap = api.activePanel, panel = ap && App.panels.get(ap.id) || panelsOfType('chart')[0]; if (!panel) return;
+  const cur = ctxOf(panel).date || '', i = App.days.findIndex((d) => d >= cur);
+  const k = dir > 0 ? (App.days[i] === cur ? i + 1 : i) : i - 1;
+  if (App.days[k]) setCtx(panel, { date: App.days[k] });
+}
+
+// ------------------------------------------------------------------ sealed 2025 (D40)
+$('#sealed').onchange = async (e) => {
+  App.settings = await j('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ show_sealed_2025: e.target.checked }) });
+  clearEventsCache();
+  const cal = await j('/api/calendar'); App.days = cal.days.map((d) => d.d);
+  bus.emit('sealed-changed');
+  if (!App.settings.show_sealed_2025) {                                    // turned off: anything showing a 2025 day moves to the last open day
+    const last = App.days[App.days.length - 1];
+    for (const g of ['A', 'B', 'C', 'D']) if (sealedDate(App.groups[g].date)) { const p = [...App.panels.values()].find((x) => x.state.link === g); if (p) await setCtx(p, { date: last }); }
+    for (const p of App.panels.values()) if (p.state.link === 'none' && sealedDate(p.state.date)) await setCtx(p, { date: last });
+  } else { for (const p of App.panels.values()) if (p.type === 'events') p._date = null; for (const p of App.panels.values()) p.onContext(ctxOf(p)); }
+  refreshGlobalBanner();
+};
+
+// ------------------------------------------------------------------ boot
+async function boot() {
+  const [cond, settings, cal] = await Promise.all([j('/api/conditions'), j('/api/settings'), j('/api/calendar')]);
+  App.cond = cond; App.settings = settings; App.days = cal.days.map((d) => d.d);
+  $('#sealed').checked = settings.show_sealed_2025;
+  api = dv.createDockview($('#dock'), {
+    className: 'dockview-theme-dark',
+    createComponent: (options) => new TYPES[options.name](),
+  });
+  window.__dock = api; window.__clock = App.clock;
+  window.__app = { App, capture: (n) => capture(api, n), apply: (d) => apply(api, d), setCtx, eventsFor, panelsOfType };
+  App.groups.A = await initialContext();
+  $('#layoutsBtn').onclick = (e) => layoutMenu(e.currentTarget);
+  $('#panelsBtn').onclick = (e) => panelsMenu(e.currentTarget);
+  $('#helpBtn').onclick = shortcutSheet;
+  await startupLayout();
+  window.__ready = true;
+}
+boot().catch((e) => { console.error(e); const d = document.createElement('div'); d.className = 'banner warn'; d.textContent = 'Startup failed: ' + (e.body || e.message || e); $('#banners').appendChild(d); });

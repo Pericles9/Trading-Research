@@ -50,7 +50,7 @@ CHECK_JS = r"""
   if (st.tape.some(t => t.t_ms > C.t + 1e-6)) bad('tape holds a print after the clock');
   if (st.quote && st.quote.ts_ms > C.t + 1e-6) bad('quote is from after the clock');
   out.quote = st.quote && { bid: st.quote.bid, ask: st.quote.ask, age_ms: st.quote.age_ms };
-  out.panel_quote_text = document.getElementById('quote').innerText.slice(0, 160);
+  out.panel_quote_text = (document.querySelector('.quotebox') || {}).innerText.slice(0, 160);
   out.hud_quote = E.clockQuote && { age_ms: E.clockQuote.age_ms };
 
   // 2. step back: re-clipped, no tainted bin drawn

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,7 @@ from aiohttp import web
 from . import config as C
 from . import lod
 from . import replay
+from . import dayinfo
 from .day_store import DayStore, FolderIndex, NS
 from .meta import Catalog, SEALED_FROM, conditions_dictionary, markers_for, prior_close_for, rth_bounds
 
@@ -48,6 +50,8 @@ class App:
         self.store = DayStore(FolderIndex())
         self.settings = load_settings()
         self.cond_names = conditions_dictionary()
+        self.minute_bars = dayinfo.MinuteBars()
+        threading.Thread(target=self.minute_bars.warm, daemon=True).start()      # first DuckDB query costs ~30 s; pay it off the request path
 
     def sealed_blocked(self, date: str) -> bool:
         return date >= SEALED_FROM and not self.settings.get("show_sealed_2025")
@@ -132,7 +136,54 @@ def make_app() -> web.Application:
     @routes.get("/api/fundamentals")
     async def fundamentals(req):
         tk, date = day_args(req)
-        return _json({"fundamentals": A.catalog.fundamentals(tk, date)})
+        f = A.catalog.fundamentals(tk, date)
+        return _json({"ticker": tk, "date": date, "card": dayinfo.readable_fundamentals(f, date), "available": f is not None})
+
+    @routes.get("/api/moves")
+    async def moves(req):
+        """% move vs the tick-derived prior close at the clock for every event on a date (minute resolution)."""
+        date = q(req, "date")
+        if A.sealed_blocked(date):
+            return _json({"error": "sealed"}, 403)
+        clock = q(req, "clock", float, 0.0)
+
+        def work():
+            evs = A.catalog.events(date, A.settings["show_sealed_2025"])
+            priors = {e["ticker"]: e["prior_close_exact"] for e in evs if e.get("prior_close_exact") is not None}
+            return A.minute_bars.moves(date, clock, priors, completed_only=q(req, "replay", default="0") == "1")
+        return _json({"date": date, "clock_ms": clock, "moves": await run(work)})
+
+    # ---- layouts (user/layouts/*.json): saved by name, one default, export/import are plain JSON
+    @routes.get("/api/layouts")
+    async def layouts(req):
+        return _json(dayinfo.list_layouts())
+
+    @routes.get("/api/layouts/{name}")
+    async def layout_get(req):
+        d = dayinfo.read_layout(req.match_info["name"])
+        return _json(d, 200) if d is not None else _json({"error": "not found"}, 404)
+
+    @routes.put("/api/layouts/{name}")
+    async def layout_put(req):
+        name = req.match_info["name"]
+        if not dayinfo.valid_layout_name(name):
+            return _json({"error": "invalid layout name"}, 400)
+        dayinfo.write_layout(name, await req.json())
+        return _json(dayinfo.list_layouts())
+
+    @routes.delete("/api/layouts/{name}")
+    async def layout_delete(req):
+        ok = dayinfo.delete_layout(req.match_info["name"])
+        return _json(dayinfo.list_layouts(), 200 if ok else 404)
+
+    @routes.post("/api/layouts-default")
+    async def layout_default(req):
+        body = await req.json()
+        name = body.get("name")
+        if name is not None and dayinfo.read_layout(name) is None:
+            return _json({"error": "not found"}, 404)
+        dayinfo.set_default_layout(name)
+        return _json(dayinfo.list_layouts())
 
     def lod_endpoint(kind):
         async def handler(req):

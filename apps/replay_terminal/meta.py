@@ -51,7 +51,9 @@ class Catalog:
             f = pd.read_parquet(C.FUNDAMENTALS, columns=[
                 "event_id", "shs_shares_outstanding", "shs_asof_ns", "shs_source_form", "flg_last_form", "flg_last_accepted_ns",
                 "flg_dilution_form_before_t0", "spl_reverse_split_365d", "spl_last_split_ratio", "spl_last_split_ns",
-                "spl_n_splits_365d", "si_shares_short", "si_settlement_date", "t0_ns", "t0_source"])
+                "spl_n_splits_365d", "si_shares_short", "si_settlement_date", "t0_ns", "t0_source",
+                "fin_revenue", "fin_net_income", "fin_cash_and_equivalents", "fin_total_assets", "fin_total_liabilities",
+                "fin_stockholders_equity", "fin_period_end", "fin_timeframe", "fin_accepted_ns"])
             p = f.event_id.map(_event_id_parts)
             f["ticker"] = [x[0] for x in p]; f["date"] = [x[1] for x in p]; f["mk"] = [x[2] for x in p]
             self.fund = f
@@ -71,14 +73,20 @@ class Catalog:
         return self.df if show_sealed else self.df[self.df.date < SEALED_FROM]
 
     def calendar(self, show_sealed: bool, in_scope_only: bool = True) -> list[dict]:
+        """One row per date: n_in (in-scope events), n_out, and the in-scope events split by the session of the +30%
+        crossing (premarket / rth / post / none = no stored crossing). `n` is n_in, or n_in + n_out when in_scope_only is False."""
         d = self.visible(show_sealed)
-        if in_scope_only:
-            d = d[d.in_scope]
-        d = d.assign(seg=d.tau_session_segment.fillna("none"))
-        g = d.groupby(["date", "seg"]).size().unstack(fill_value=0)
+        ins = d[d.in_scope].assign(seg=lambda x: x.tau_session_segment.fillna("none"))
+        seg = ins.groupby(["date", "seg"]).size().unstack(fill_value=0)
+        n_out = d[~d.in_scope].groupby("date").size()
+        dates = sorted(set(seg.index) | set(n_out.index)) if not in_scope_only else sorted(seg.index)
         out = []
-        for date, row in g.iterrows():
-            out.append({"d": date, "n": int(row.sum()), "seg": {k: int(v) for k, v in row.items() if v}})
+        for date in dates:
+            row = seg.loc[date] if date in seg.index else None
+            n_in = int(row.sum()) if row is not None else 0
+            no = int(n_out.get(date, 0))
+            out.append({"d": date, "n": n_in if in_scope_only else n_in + no, "n_in": n_in, "n_out": no,
+                        "seg": {k: int(v) for k, v in row.items() if v} if row is not None else {}})
         return out
 
     def events(self, date: str, show_sealed: bool, in_scope_only: bool = False) -> list[dict]:
@@ -90,7 +98,11 @@ class Catalog:
                 "tau_price", "tau_session_segment", "prior_close_exact", "prior_close_source", "shs_shares_outstanding",
                 "flg_last_form", "spl_reverse_split_365d", "flag_eth_dominant_t0", "source_file"]
         d = d[cols].sort_values(["in_scope", "momentum_pct"], ascending=[False, False])
-        return json.loads(d.to_json(orient="records"))
+        recs = json.loads(d.to_json(orient="records"))
+        t0400 = session_window(date)[2]
+        for r in recs:                      # crossing time in the clock's unit (ms since 04:00 ET); ns ints are lossy in JS
+            r["tau_ms"] = None if r.get("tau_ns") is None else (int(r["tau_ns"]) - t0400) / 1e6
+        return recs
 
     def event(self, ticker: str, date: str) -> dict | None:
         d = self.df[(self.df.ticker == ticker) & (self.df.date == date)]

@@ -116,7 +116,7 @@ settings and theming are data, not code.
 - [x] server + launcher (python -m apps.replay_terminal, run_terminal.bat; sealed-2025 setting enforced server-side with a 403)
 - [x] engine MVP + frame-budget numbers (below)
 - [x] Stage 1 remainder (candles 1s/10s/1m/5m, volume, bid/ask, spread panel, session shading, markers, hover, % and log)
-- [ ] processed-day disk cache (first open of AMC takes about 3 s; not yet cached)
+- [x] processed-day disk cache (AMC first open 4.2 s -> 0.17 s; 70 MB for that day)
 - [x] Stage 2 (replay engine) built: ClockStore, transport, scrub bar, tape, quote panel, replay/hindsight modes, no-peek checks, playback fps (below)
 - [x] Quote age indicator (Cooper's request, 2026-11-07): per print, at the cursor, at the clock, in the tape, and a meter in the quote panel
 
@@ -213,3 +213,39 @@ are skipped, so nothing after the clock enters. Tests: `test_quote_age_bins_matc
 (independent loop over bins, asserts the window really contains empty bins) and
 `test_quote_age_bins_never_use_quotes_after_the_clock`. Fixed on the way: the spread pane previously fetched nothing
 if the bid/ask lines were switched off; both panes now trigger the quote fetch themselves.
+
+
+## Stage 3 (2026-11-07): timeline, event list, fundamentals, dockable layouts
+
+**Disk cache** (`day_store.py`): processed arrays per ticker-day under `cache/days/<date>/<ticker>_{trades,quotes}.parquet` plus a
+meta JSON written last (a partial cache is never trusted) holding a source signature (folder, file names, sizes, mtimes), so a
+changed source file rebuilds. Round trip is bit-identical (`tests/test_day_cache.py`). AMC 2021-06-02: 4.23 s from source,
+0.17-0.22 s from cache; GME 1.79 s -> 0.10 s.
+
+**Shell:** vendored dockview-core 8.8.3 (`vendor/dockview/`). Every panel is a class extending `Panel` (`static/app/panel.js`):
+title bar with link-group picker, gear (settings schema), float button; state saved through dockview panel parameters so it
+travels inside the layout JSON. Global state in `static/app/store.js`: one `ClockStore`, the global Replay/Hindsight mode,
+link groups A-D (`{ticker, date}` each). Setting only a date picks the best event that day (keeping the ticker if it also has
+one). A layout = dockview JSON + link-group contexts + mode + follow, stored by the server in `user/layouts/` (name
+validated, one default). Built-ins are code (`layouts.js`).
+
+**Data behind the panels:** `/api/calendar` (in-scope / out-of-scope / session split per day), `/api/events` (+ `tau_ms`, the
+crossing in the clock's unit), `/api/moves` (price and % vs prior close at the clock per event, from `event_minute_bars_v2`;
+Replay uses the last completed minute; checked equal to the last tick price of that minute), `/api/fundamentals` (readable
+card with caveats attached), `/api/layouts*`. The first DuckDB query costs about 30 s, so the server warms the connection in
+a thread at startup.
+
+**Replay purity extended to the new panels:** events that have not crossed at the clock show "not yet" with no price, and the
+day's "+%" label is hidden in Replay (the spine label embeds the day's high); the minute-bar value excludes the minute in
+progress. Checked in `stage3_check.py`.
+
+**Checks** (`scripts/stage3_check.py`, headless Chrome, all pass; 55 pytest pass): events-row click retargets every panel in
+the group; an unlinked chart keeps its ticker and re-adopts the group's on relink; chart settings (dot size, colour, spread and
+quote-age panes) and events settings survive a layout capture/apply round trip together with the link-group context; save,
+list, default, load, delete through the API; floating a panel; replay masking (24 of 26 events "not yet" at the first print,
+labels masked, no price before crossing); timeline hides 2025, click loads the day into the linked chart, wheel zooms; 2025
+refused (403) when sealed and visible in the calendar only when the switch is on; shortcut keys. **Regression:** frame budget
+(AMC worst render 8.8 ms, 0 blank) and playback (100 fps, p99 10.2 ms at 1x/60x/1000x) unchanged in the dockable layout.
+
+**Not available:** a list of recent filings per event (the F1 per-event filings tables are git-ignored and absent from this
+checkout; only the last filing, 24 h / 72 h counts and the dilution flag are on disk). Recorded on the card and in KNOWN_LIMITS.

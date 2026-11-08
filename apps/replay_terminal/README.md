@@ -1,7 +1,7 @@
 # Replay Terminal
 
-A local charting and replay tool for the Mom-DB dataset. **Stages 1 (chart) and 2 (replay engine) are built**;
-the timeline / layouts (Stage 3), cross-market view (Stage 4) and plug-ins (Stage 5) are not.
+A local charting and replay tool for the Mom-DB dataset. **Stages 1 (chart), 2 (replay engine) and 3 (timeline, event list, fundamentals, dockable layouts) are built**;
+the cross-market view (Stage 4) and plug-ins (Stage 5) are not.
 See `PLAN_chart_engine.md` (design, tests, measurements), `DATA_NOTES.md` (what is in the data), `KNOWN_LIMITS.md`.
 
 ## Run
@@ -12,6 +12,26 @@ See `PLAN_chart_engine.md` (design, tests, measurements), `DATA_NOTES.md` (what 
 Read-only on the dataset (`src/data/paths.py` env precedence applies; nothing touches D:). First start loads the event
 catalog from `cache/events_catalog.parquet`. If that file is missing, build it once (about 7 minutes, it scans the whole
 DuckDB): `python -m apps.replay_terminal.scripts.build_events_catalog`.
+
+## The workspace (Stage 3)
+Everything is a dockable panel: drag a tab to split, tab or resize; the ⧉ button floats a panel or docks it back. Panel types
+(Panels ▾): **Chart**, **Clock** (transport and scrub bar), **Events**, **Timeline**, **Quote**, **Tape**, **Fundamentals**. You can
+have several of each.
+- **Link groups.** The coloured dot in a panel's title bar is its link group (A-D, or unlinked). Panels in the same group
+  share one ticker and date: click an event row, a timeline bar or type a ticker, and every panel in the group follows.
+  Unlinked panels keep their own. The **clock is always shared** by every panel.
+- **Timeline:** events per day as a histogram, coloured by the session of the +30% crossing (or by year, or in/out of
+  scope; ⚙). Wheel zooms years → months → days, drag pans, click a bar to load that day, double-click shows everything.
+- **Events:** every event on the day; click a header to sort, type to filter; columns include the crossing time (ET),
+  session, detection price, **% at the clock** (minute resolution, from the minute bars), shares outstanding and the last
+  filing form. In Replay, events that have not crossed yet at the clock show "not yet".
+- **Fundamentals:** shares outstanding with the reverse-split caveat, short interest with its settlement date, last filing
+  and acceptance time, financials. Caveats are printed on the card.
+- **⚙ settings** on a panel (chart: dot size, line width, colours, dots per pixel column, spread unit; events: scope and
+  session; timeline: colouring; tape: rows) save with the layout.
+- **Layouts ▾:** two built-ins (*Single event*, *Market day*), save by name, load, ★ default (loaded at startup), delete,
+  export to a JSON file, import one. Saved layouts live in `user/layouts/`.
+- `?` opens the shortcut sheet; `[` and `]` step the focused group to the previous / next event day.
 
 ## Using the chart
 - Pick a date (or step with the arrows), click an event; or type a ticker and press Enter.
@@ -42,14 +62,16 @@ DuckDB): `python -m apps.replay_terminal.scripts.build_events_catalog`.
   in the quote panel. Green under 1 s, amber under 10 s, red beyond.
 
 ## Where things live
-- `cache/` is deletable and git-ignored: the events catalog (and later the per-ticker-day cache).
-- `user/` is git-ignored: `settings.json` (later: layouts, annotations, bookmarks).
+- `cache/` is deletable and git-ignored: the events catalog and the processed-day cache (`cache/days/`, about 70 MB for a
+  3.6M-print day; it makes re-opening a huge day take 0.2 s instead of 4 s).
+- `user/` is git-ignored: `settings.json`, `layouts/` (later: annotations, bookmarks).
 - `vendor/dockview/` is dockview-core 8.8.3 (MIT), fetched once with Cooper's authorization; used from Stage 3.
 
 ## Tests
 
-    python -m pytest apps/replay_terminal/tests -q                           # 38 tests: loader vs DuckDB, LOD vs brute force, quote age (incl. empty bins), clipped state
+    python -m pytest apps/replay_terminal/tests -q                           # 55 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts
     python -m apps.replay_terminal.scripts.bench_lod                          # server latency
     python -m apps.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)
     python -m apps.replay_terminal.scripts.replay_check ABOS 2023-05-05 11:00:00   # replay no-peek + step-back + playback checks
     python -m apps.replay_terminal.scripts.replay_perf AMC 2021-06-02 8 30            # playback fps at 1x / 60x / 1000x
+    python -m apps.replay_terminal.scripts.stage3_check                              # link groups, layouts, settings round trip, timeline, replay masking
