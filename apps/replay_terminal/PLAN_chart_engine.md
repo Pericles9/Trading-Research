@@ -199,3 +199,17 @@ following the clock, 8 s wall per speed):
 seconds in 8.1 s. An earlier run showed one 20 ms frame at 1000x; a repeat did not (max 10.2 ms), so treat 20 ms as the
 rare worst case. Not measured: a real GPU browser, 4K, several charts at once (Stage 4), or other days with the heaviest
 quote streams. "Busiest" here is by file size / row count; I did not rank every day by prints per second.
+
+
+### Quote age indicator line (2026-11-07, Cooper's follow-up)
+A third optional sub-pane under the chart, same family as the spread pane (button *Quote age*, `cfg.qageLine`). Age on a
+log y-axis (1 ms to 10 min, grows past 10 min only if the data does), green / amber / red bands at the same thresholds
+as the HUD (`cfg.quoteAge`), line coloured by band, MAX per 2 px column so a long quiet stretch is never averaged away.
+Raw quotes (zoomed in): each column takes the largest of (a) the gap since the previous quote at the moment a new quote
+arrives and (b) the age at the column's right edge, so a quote that keeps standing keeps climbing. Aggregated quotes
+(zoomed out): the server sends a DENSE per-bin maximum (`age_max`, empty bins included, because the age is largest
+exactly where there are no quotes); `lod.quote_age_bins()`. Replay: the last bin is capped at the clock and tainted bins
+are skipped, so nothing after the clock enters. Tests: `test_quote_age_bins_match_bruteforce_including_empty_bins`
+(independent loop over bins, asserts the window really contains empty bins) and
+`test_quote_age_bins_never_use_quotes_after_the_clock`. Fixed on the way: the spread pane previously fetched nothing
+if the bid/ask lines were switched off; both panes now trigger the quote fetch themselves.

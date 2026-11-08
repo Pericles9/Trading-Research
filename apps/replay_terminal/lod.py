@@ -208,6 +208,27 @@ def bars_view(day: Day, t0: int, t1: int, seconds: int, max_bars: int = 8000,
 
 
 # ---------------------------------------------------------------- quotes
+def quote_age_bins(ts: np.ndarray, edges: np.ndarray, idx: np.ndarray, ne: np.ndarray, base: int, t1: int) -> np.ndarray:
+    """Dense per-bin MAX quote age in ms over every bin in [edges[0], edges[-1]), empty bins included.
+
+    Age at time t = t - ts[last quote <= t]. Within a bin its maximum is either just before a quote resets it (the gap
+    since the previous quote, attributed to the bin that holds the new quote) or at the end of the bin (end - ts[prevailing]).
+    Empty bins matter most: they are where the age is largest. `t1` (view end / replay clock) caps the last bin's end,
+    so nothing after the clock enters."""
+    nb = len(edges) - 1
+    out = np.full(nb, np.nan)
+    top = int(idx[-1])
+    if top > base:
+        gi = np.arange(base, top)
+        gap = np.where(gi >= 1, (ts[gi] - ts[np.maximum(gi - 1, 0)]) / 1e6, np.nan)
+        rel = (idx[:-1] - base)[ne]
+        out[ne] = np.fmax.reduceat(gap, rel)
+    bin_end = np.minimum(edges[1:], t1)
+    p = np.searchsorted(ts, bin_end, "right") - 1
+    end_age = np.where(p >= 0, (bin_end - ts[np.maximum(p, 0)]) / 1e6, np.nan)
+    return np.fmax(out, end_age)
+
+
 def quotes_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int = RAW_BUDGET,
                 clock_ns: int | None = None, margin: float = 0.0) -> tuple[dict, dict[str, np.ndarray]]:
     """Raw quote changes when few, else per-bin last/min/max of bid and ask. Always includes the quote in force at t0."""
@@ -250,7 +271,8 @@ def quotes_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
            "ask_lo": np.fmin.reduceat(askn, rel), "ask_hi": np.fmax.reduceat(askn, rel),
            "spr_lo": np.fmin.reduceat(askn - bidn, rel), "spr_hi": np.fmax.reduceat(askn - bidn, rel),
            "mid_last": (bid[last] + ask[last]) / 2,
-           "n": (ends - starts)[ne].astype(np.uint32)}
+           "n": (ends - starts)[ne].astype(np.uint32),
+           "age_max": quote_age_bins(ts, edges, idx, ne, base, t1).astype(np.float32)}      # dense: bin b0 + j
     carry_q = None
     if carry is not None:
         carry_q = {"bid": float(q["bid"][carry]), "ask": float(q["ask"][carry])}

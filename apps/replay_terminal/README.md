@@ -21,7 +21,11 @@ DuckDB): `python -m apps.replay_terminal.scripts.build_events_catalog`.
 - Hover a print: time (ET, to the microsecond), exact nanosecond epoch, price, % vs prior close, size, exchange id,
   side, condition codes. Marker lines (+30% crossing, official/closing prints) and gaps of 5 minutes or more have
   tooltips too.
-- Buttons: Prints / 1s / 10s / 1m / 5m candles, Price / % prior close, Log, Bid/ask, Volume, Spread, Auto-Y, PNG.
+- Buttons: Prints / 1s / 10s / 1m / 5m candles, Price / % prior close, Log, Bid/ask, Volume, Spread, Quote age, Auto-Y, PNG.
+- **Quote age line** (button *Quote age*): a sub-pane under the chart, like Spread. It plots the age of the standing quote over
+  time on a log scale (10 ms to 10 min), the maximum per 2-pixel column, so a quote that sits for minutes shows as a long
+  climb that drops when a new quote arrives. Bands and colours match the readout: green under 1 s, amber under 10 s, red
+  beyond. In replay the line stops at the clock.
 - **Sealed 2025 (decision D40):** 2025 dates are hidden and refused by the server (HTTP 403) until you tick
   "show sealed 2025"; a red banner shows while a 2025 day is open. The setting persists in `user/settings.json`.
 
@@ -44,7 +48,7 @@ DuckDB): `python -m apps.replay_terminal.scripts.build_events_catalog`.
 
 ## Tests
 
-    python -m pytest apps/replay_terminal/tests -q                           # 36 tests: loader vs DuckDB, LOD vs brute force, quote age, clipped state
+    python -m pytest apps/replay_terminal/tests -q                           # 38 tests: loader vs DuckDB, LOD vs brute force, quote age (incl. empty bins), clipped state
     python -m apps.replay_terminal.scripts.bench_lod                          # server latency
     python -m apps.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)
     python -m apps.replay_terminal.scripts.replay_check ABOS 2023-05-05 11:00:00   # replay no-peek + step-back + playback checks

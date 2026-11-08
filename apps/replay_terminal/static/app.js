@@ -175,7 +175,7 @@ $('#go').onclick = () => { const t = $('#ticker').value.trim().toUpperCase(); if
 $('#ticker').onkeydown = (e) => { if (e.key === 'Enter') $('#go').click(); };
 
 const toggle = (id, key) => { const b = $(id); b.onclick = () => { const on = !engine.cfg[key]; b.classList.toggle('on', on); engine.setConfig({ [key]: on }); }; };
-toggle('#tQuotes', 'quotes'); toggle('#tVol', 'volume'); toggle('#tSpread', 'spread'); toggle('#log', 'log'); $('#log').classList.remove('on');
+toggle('#tQuotes', 'quotes'); toggle('#tVol', 'volume'); toggle('#tSpread', 'spread'); toggle('#tQAge', 'qageLine'); toggle('#log', 'log'); $('#log').classList.remove('on');
 $('#tAuto').onclick = () => { const on = !engine.cfg.autoY; $('#tAuto').classList.toggle('on', on); engine.setConfig({ autoY: on }); };
 $('#yPrice').onclick = () => { engine.setConfig({ yMode: 'price' }); $('#yPrice').classList.add('on'); $('#yPct').classList.remove('on'); };
 $('#yPct').onclick = () => { engine.setConfig({ yMode: 'pct' }); $('#yPct').classList.add('on'); $('#yPrice').classList.remove('on'); };

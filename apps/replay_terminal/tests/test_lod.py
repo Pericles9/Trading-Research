@@ -178,3 +178,37 @@ def test_step_print_directions(store):
     assert replay.step_print(d, t, +1) == (int(ts[101]) - d.t0400) / 1e6
     assert replay.step_print(d, t, -1) == (int(ts[99]) - d.t0400) / 1e6
     assert replay.step_print(d, int(ts[-1]), +1) is None
+
+
+def test_quote_age_bins_match_bruteforce_including_empty_bins(store):
+    d = store.get("ABOS", "2023-05-05"); q = d.quotes.cols; ts = q["ts"]
+    t0 = d.t0400 + int(4.2 * 3600 * NS); t1 = d.t0400 + int(5.5 * 3600 * NS)
+    h, a = lod.quotes_view(d, t0, t1, nbins=700, raw_budget=0)
+    w = h["bin_ns"]; b0 = h["bin0"]
+    assert len(a["age_max"]) >= (t1 - t0) // w                      # dense: one value per bin, empty bins included
+    nempty = 0
+    for j in range(len(a["age_max"])):
+        lo = d.t0400 + (b0 + j) * w; hi = min(lo + w, t1)
+        i_in = np.flatnonzero((ts >= max(lo, t0)) & (ts < lo + w) & (ts <= t1))
+        cands = []
+        for i in i_in:
+            if i >= 1:
+                cands.append((ts[i] - ts[i - 1]) / 1e6)
+        prev = np.searchsorted(ts, hi, "right") - 1
+        if prev >= 0:
+            cands.append((hi - ts[prev]) / 1e6)
+        exp = max(cands) if cands else np.nan
+        if len(i_in) == 0:
+            nempty += 1
+        assert np.isclose(a["age_max"][j], exp, rtol=1e-5, atol=1e-3, equal_nan=True), (j, a["age_max"][j], exp)
+    assert nempty > 0, "the test window should contain empty bins (that is the point)"
+
+
+def test_quote_age_bins_never_use_quotes_after_the_clock(store):
+    d = store.get("ABOS", "2023-05-05"); ts = d.quotes.cols["ts"]
+    clock = int(ts[len(ts) // 2]) + 7 * NS
+    h, a = lod.quotes_view(d, d.t0400 + 4 * 3600 * NS, d.t2000, nbins=700, raw_budget=0, clock_ns=clock)
+    last_bin = h["bin0"] + len(a["age_max"]) - 1
+    # no age in the response can exceed the time from the first quote of the day to the clock
+    assert np.nanmax(a["age_max"]) <= (clock - ts[0]) / 1e6 + 1e-3
+    assert (h["bin0"] + len(a["age_max"])) * h["bin_ns"] + d.t0400 >= clock               # the last bin holds the clock
