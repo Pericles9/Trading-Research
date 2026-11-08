@@ -34,6 +34,7 @@ export const PALETTE = ['#4c8dff', '#2fbf8f', '#e0a526', '#ef5b57', '#b388ff', '
 export function colorOf(t) { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return PALETTE[h % PALETTE.length]; }
 export const fmtPct = (x) => (x == null || !isFinite(x) ? '–' : `${x >= 0 ? '+' : ''}${Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(1)}%`);
 export const pctOf = (r, price) => (price != null && r.prior_close_exact ? (price / r.prior_close_exact - 1) * 100 : null);
+export const fmtUsd = (v) => (v == null || !isFinite(v) ? '–' : `$${fmtVol(v)}`);
 export const fmtVol = (v) => (v == null ? '–' : v >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}K` : String(Math.round(v)));
 export const hhmm = (ms) => { const t = Math.floor(ms / 60000) + 240; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 
@@ -44,7 +45,8 @@ export function clockSec() { const c = App.clock.t ?? 0; return { sec: TrackSet.
  *  (NaN where the column holds no second with a print). Seconds after `clipSec` (Replay) are never read. */
 export function columns(ts, ticker, a, b, cols, clipSec) {
   const t = ts.m.get(ticker), last = new Float32Array(cols).fill(NaN), lo = new Float32Array(cols).fill(NaN), hi = new Float32Array(cols).fill(NaN), vol = new Float32Array(cols);
-  if (!t || !t.n || b <= a) return { last, lo, hi, vol, any: false };
+  const dol = new Float64Array(cols), cd = new Float64Array(cols).fill(NaN), sc = new Float32Array(cols);   // $ traded in the column, cumulative $ at its end, seconds it covers
+  if (!t || !t.n || b <= a) return { last, lo, hi, vol, dol, cd, sc, any: false };
   const span = b - a, end = Math.min(b, clipSec == null ? Infinity : clipSec); let any = false;
   for (let c = 0; c < cols; c++) {
     const s0 = Math.floor(a + (c * span) / cols), s1 = Math.max(s0, Math.min(Math.floor(a + ((c + 1) * span) / cols) - 1, end));
@@ -55,8 +57,9 @@ export function columns(ts, ticker, a, b, cols, clipSec) {
     for (let k = k0; k <= k1; k++) { const p = t.p[k]; if (p < mn) mn = p; if (p > mx) mx = p; }
     if (k1 >= k0 && mn <= mx) { last[c] = t.p[k1]; lo[c] = mn; hi[c] = mx; any = true; }
     const vPrev = k0 > 0 ? t.v[k0 - 1] : 0; vol[c] = Math.max(0, t.v[k1] - vPrev);
+    if (t.d && k1 >= k0) { dol[c] = Math.max(0, t.d[k1] - (k0 > 0 ? t.d[k0 - 1] : 0)); cd[c] = t.d[k1]; sc[c] = k1 - k0 + 1; }
   }
-  return { last, lo, hi, vol, any };
+  return { last, lo, hi, vol, dol, cd, sc, any };
 }
 
 // ------------------------------------------------------------------ canvas panel base

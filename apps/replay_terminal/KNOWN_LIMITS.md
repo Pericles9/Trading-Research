@@ -56,6 +56,8 @@ Anything not listed here either works or has not been built yet.
   only "Alerts so far" hides names that have not crossed. "All events" in Replay adds only the names that have crossed.
 - **The leaderboard reshuffles about four times a second** while playing (it pauses while a mouse button is held); the grid and
   overlay cap at 6x8 cells / 60 lines; the Activity strip shows as many rows as fit and says how many more there are.
+- **Dollar volume (Overlay, $ mode) is price x size over every print as ingested**, with no condition-code filtering (the same prints as the share volume), at one-second resolution. The per-minute rate is the average over each pixel column, so a narrow window is spikier than a wide one. The total line sums all names in the list, so it can exceed the sum of the drawn lines when more than "Max lines" are listed. Dollar figures are tick-derived (not D4-quarantined spine columns).
+- The track cache signature moved to v3 (adds cumulative dollars): the first open of each day after this change rebuilds its tracks (a few seconds to about a minute for the busiest days), then it is cached again.
 - **Alerts so far uses the stored crossing time with no alert delay.**
 - Measured only in headless Chrome without a GPU: on the busiest day (205 names late in the session) a redraw took about 1 ms
   (grid), 2 ms (overlay), 6 ms (leaderboard) and 11 ms (activity) at 60x playback.

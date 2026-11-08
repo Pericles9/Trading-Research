@@ -57,6 +57,9 @@ tracks, so they cost no requests while playing:
   volume or trades per minute. Click a cell to open that name in the linked chart.
 - **Overlay:** every name on ONE chart as % from the prior close (or from the alert price), by time of day or aligned on each
   name's own alert ("minutes since alert"), optional log scale; the legend ranks them live. Click a line or a legend row to open it.
+  **Measure** (toolbar, or the panel's gear): *% change* (default) or *$ volume*: dollar volume = price x size summed over the prints, from the tick tracks.
+  In $ mode each name is a line of dollars per minute (averaged over each pixel column), or with **Cumulative** the running total since 04:00 (since each
+  name's own alert when the x axis is "since alert"); **Σ Total** adds a dashed white line summing EVERY name in the list, not only the drawn ones. Log axis is optional.
 - **Leaderboard:** ranked live by % from prior close, % since alert, volume or trades per minute over the last 1-60 minutes, volume today
   or newest alert.
 - **Activity:** a strip of prints per minute for every name across 04:00-20:00 (rows = names, colour = prints that minute, log

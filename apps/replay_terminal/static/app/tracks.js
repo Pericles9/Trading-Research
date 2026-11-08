@@ -22,6 +22,8 @@ export class TrackSet {
   price(ticker, sec) { return this._at(ticker, 'p', sec); }
   /** Cumulative volume / print count through second `sec` (0 before the first print). */
   cumVol(ticker, sec) { const v = this._at(ticker, 'v', sec); return v == null ? 0 : v; }
+  /** Cumulative dollar volume (sum of price x size) through second `sec`. */
+  cumDol(ticker, sec) { const v = this._at(ticker, 'd', sec); return v == null ? 0 : v; }
   cumCnt(ticker, sec) { const v = this._at(ticker, 'c', sec); return v == null ? 0 : v; }
   /** The last second a reader may use at this clock: Replay = last COMPLETED second, Hindsight = the second holding the clock. */
   static secOf(clockMs, replay) { return Math.floor(clockMs / 1000) - (replay ? 1 : 0); }
@@ -45,7 +47,7 @@ export async function loadTracks(date, tickers, onProgress) {
         const r = await fetch(`/api/tracks?date=${date}&tickers=${names.join(',')}`);
         if (r.ok) {
           const d = decode(await r.arrayBuffer());
-          for (const h of d.hdr.tickers) ts.m.set(h.t, h.n ? { s0: h.s0, n: h.n, p: d.a[`p${h.i}`], v: d.a[`v${h.i}`], c: d.a[`c${h.i}`] } : { s0: 0, n: 0 });
+          for (const h of d.hdr.tickers) ts.m.set(h.t, h.n ? { s0: h.s0, n: h.n, p: d.a[`p${h.i}`], v: d.a[`v${h.i}`], c: d.a[`c${h.i}`], d: d.a[`d${h.i}`] } : { s0: 0, n: 0 });
         }
       } catch (e) { /* the panel falls back to the minute bars */ }
       ts.done += names.length;

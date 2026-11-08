@@ -1,4 +1,5 @@
-"""Per-second tracks: for every ticker of a day, the last trade price, the cumulative volume and the cumulative number of
+"""Per-second tracks: for every ticker of a day, the last trade price, the cumulative volume, the cumulative DOLLAR volume
+(sum of price x size over the prints) and the cumulative number of
 prints at the end of each second of 04:00-20:00 ET. Tiny (about 230 kB per busy name), tick-derived, and shipped to the browser so list panels (events,
 scanner) can follow the replay clock continuously without a request per frame.
 
@@ -36,13 +37,13 @@ class TrackBuilder:
                 if os.path.exists(fp):
                     st = os.stat(fp)
                     files.append([fn, st.st_size, st.st_mtime_ns])
-        return {"v": 2, "folder": folder, "files": files}          # v2: + cumulative print count
+        return {"v": 3, "folder": folder, "files": files}          # v2: + cumulative print count; v3: + cumulative dollar volume
 
     def _path(self, ticker: str, date: str) -> str:
         return os.path.join(self.cache_dir, date, f"{ticker}.npz")
 
     def get(self, ticker: str, date: str) -> dict | None:
-        """{'s0': first second index, 'price': float32[n], 'vol': float32[n], 'cnt': uint32[n]} or None if the ticker has no trades that day."""
+        """{'s0': first second index, 'price': float32[n], 'vol': float32[n], 'dol': float64[n], 'cnt': uint32[n]} or None if the ticker has no trades that day."""
         sig = self._signature(ticker, date)
         if not sig["folder"]:
             return None
@@ -50,7 +51,7 @@ class TrackBuilder:
         try:
             z = np.load(p, allow_pickle=False)
             if json.loads(str(z["sig"])) == sig:
-                return None if int(z["n"]) == 0 else {"s0": int(z["s0"]), "price": z["price"], "vol": z["vol"], "cnt": z["cnt"]}
+                return None if int(z["n"]) == 0 else {"s0": int(z["s0"]), "price": z["price"], "vol": z["vol"], "dol": z["dol"], "cnt": z["cnt"]}
         except Exception:
             pass
         tr = self._build(ticker, date, sig)
@@ -58,9 +59,9 @@ class TrackBuilder:
             os.makedirs(os.path.dirname(p), exist_ok=True)
             tmp = p + ".tmp.npz"
             if tr is None:
-                np.savez(tmp, sig=json.dumps(sig), n=0, s0=0, price=np.zeros(0, np.float32), vol=np.zeros(0, np.float32), cnt=np.zeros(0, np.uint32))
+                np.savez(tmp, sig=json.dumps(sig), n=0, s0=0, price=np.zeros(0, np.float32), vol=np.zeros(0, np.float32), dol=np.zeros(0, np.float64), cnt=np.zeros(0, np.uint32))
             else:
-                np.savez(tmp, sig=json.dumps(sig), n=len(tr["price"]), s0=tr["s0"], price=tr["price"], vol=tr["vol"], cnt=tr["cnt"])
+                np.savez(tmp, sig=json.dumps(sig), n=len(tr["price"]), s0=tr["s0"], price=tr["price"], vol=tr["vol"], dol=tr["dol"], cnt=tr["cnt"])
             os.replace(tmp, p)
         except Exception:
             pass                                                   # the cache is an optimisation, never a failure
@@ -85,7 +86,8 @@ class TrackBuilder:
         s0, s1 = int(sec[0]), int(sec[-1])
         idx = np.searchsorted(sec, np.arange(s0, s1 + 1), side="right") - 1          # last print at or before the end of each second
         cum = np.cumsum(sz)
-        return {"s0": s0, "price": px[idx].astype(np.float32), "vol": cum[idx].astype(np.float32), "cnt": (idx + 1).astype(np.uint32)}
+        dol = np.cumsum(np.nan_to_num(px, nan=0.0) * sz)                       # dollars = price x size, float64 (a float32 cumulative loses cents on big days)
+        return {"s0": s0, "price": px[idx].astype(np.float32), "vol": cum[idx].astype(np.float32), "dol": dol[idx], "cnt": (idx + 1).astype(np.uint32)}
 
     def many(self, tickers: list[str], date: str) -> dict[str, dict | None]:
         futs = {tk: self.pool.submit(self.get, tk, date) for tk in tickers}

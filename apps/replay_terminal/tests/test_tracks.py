@@ -30,6 +30,11 @@ def test_track_matches_brute_force(tmp_path, store, folders, tk, date):
     # first print second and the total
     assert tr["s0"] == int((ts[0] - d.t0400) // NS) and tr["vol"][-1] == pytest.approx(cum[-1], rel=1e-6)
     assert (np.diff(tr["vol"]) >= 0).all()
+    dcum = np.cumsum(px.astype(np.float64) * sz.astype(np.float64))      # dollar volume
+    assert tr["dol"].dtype == np.float64 and (np.diff(tr["dol"]) >= 0).all() and tr["dol"][-1] == pytest.approx(dcum[-1], rel=1e-9)
+    for k in rng.integers(0, n, 100):
+        j = int(np.searchsorted(ts, d.t0400 + (tr["s0"] + int(k) + 1) * NS, "left")) - 1
+        assert tr["dol"][k] == pytest.approx(dcum[j], rel=1e-9)
     assert tr["cnt"].dtype == np.uint32 and int(tr["cnt"][-1]) == d.trades.n and (np.diff(tr["cnt"].astype(np.int64)) >= 0).all()
     for k in rng.integers(0, n, 100):                               # cumulative print count == prints before the end of that second
         end = d.t0400 + (tr["s0"] + int(k) + 1) * NS
