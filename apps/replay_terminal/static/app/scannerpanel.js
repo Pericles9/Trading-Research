@@ -121,7 +121,9 @@ export class ScannerPanel extends EventsPanel {
         <td>${SESS[r.tau_session_segment] || '–'}</td><td>${r.shs_shares_outstanding ? fmtNum(r.shs_shares_outstanding, 0) : '–'}</td><td>${r.flg_last_form || '–'}</td><td class="dim">${flags}</td></tr>`;
     }).join('');
     const empty = !rows.length ? `<div class="dim pad">${rp ? 'No alert yet at this clock. Press play, or A to jump to the first alert.' : 'No alerts match.'}</div>` : '';
+    const st = this.tableWrap.scrollTop;
     this.tableWrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${empty}`;
+    this.tableWrap.scrollTop = st;
     const first = this.tableWrap.querySelector('th[data-k="0"]');
     if (first) first.onclick = () => { s.newestFirst = !s.newestFirst; this.saveState(); this.render(); };
     this.tableWrap.querySelectorAll('tbody tr').forEach((tr) => { tr.onclick = () => setCtx(this, { ticker: tr.dataset.t }); });

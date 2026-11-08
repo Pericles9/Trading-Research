@@ -279,3 +279,9 @@ Replay is on or a scanner is open, so a chart opening another ticker of the same
 its first print). `App.refreshClockRange` re-derives the range on a mode change without moving the clock. `scripts/terminal_replay_check.py`
 checks: Replay range, clock unchanged after clicking another ticker, no buffer fetched after the clock on the new chart, playback
 survives a ticker change, Hindsight still opens at the first print. `stage3_check`, `scanner_check`, `replay_check` still pass.
+
+**Fix (2026-11-08): the Events / Scanner panels froze while playing.** The minute-bar price refresh was a debounce (a timer
+restarted on every clock tick), so during playback it never fired and only crossings that changed the row set re-rendered. It is now
+a throttle: one request in flight, at most one queued, about every 600 ms while playing, immediate on a jump, a step or a pause.
+Scroll position is kept across re-renders. `terminal_replay_check.py` plays 7.5 s at 300x and asserts repeated re-renders and
+changing contents (14 renders in the run).

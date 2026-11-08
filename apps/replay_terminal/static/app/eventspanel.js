@@ -26,7 +26,7 @@ export class EventsPanel extends Panel {
     tools.append(this.dateLabel, this.filterInput, this.count);
     this.tableWrap = document.createElement('div'); this.tableWrap.className = 'etable';
     this.body.append(tools, this.tableWrap);
-    this.offClock = App.clock.on((kind) => { if (kind === 'set' || kind === 'tick') { this.pokeMoves(kind === 'set'); if (this.type === 'events') this.watchCrossings(); } });
+    this.offClock = App.clock.on((kind) => { if (kind === 'set' || kind === 'tick' || kind === 'pause') { this.pokeMoves(kind !== 'tick'); if (this.type === 'events' && kind !== 'pause') this.watchCrossings(); } });
     this.offMode = bus.on('mode', () => { this._nCrossed = null; this.pokeMoves(true); this.render(); });
     this.offDay = bus.on('day-opened', () => this.pokeMoves(true));
   }
@@ -58,18 +58,25 @@ export class EventsPanel extends Panel {
     this.render();
   }
 
+  /** Refresh the minute-bar prices. A THROTTLE, not a debounce: during playback the clock ticks every frame, so a timer that
+   *  restarts on every tick never fires and the list freezes. At most one request is in flight; a poke that arrives meanwhile
+   *  schedules exactly one more, and playback refreshes about every 600 ms. */
   pokeMoves(immediate) {
     if (!this._date || App.clock.t == null) return;
-    clearTimeout(this._mt);
-    this._mt = setTimeout(() => this.fetchMoves(), immediate ? 0 : 900);
+    if (this._busy) { this._again = true; this._againNow = this._againNow || !!immediate; return; }
+    if (immediate) { clearTimeout(this._mt); this._mt = null; this.fetchMoves(); return; }
+    if (this._mt) return;
+    this._mt = setTimeout(() => { this._mt = null; this.fetchMoves(); }, 600);
   }
   async fetchMoves() {
-    const date = this._date, clock = App.clock.t, tok = ++this._mtok;
+    const date = this._date, clock = App.clock.t;
+    this._busy = true;
     try {
       const r = await j(`/api/moves?date=${date}&clock=${clock}&replay=${App.replay ? 1 : 0}`);
-      if (date !== this._date) return;
-      this.moves = r.moves; this.render();
+      if (date === this._date) { this.moves = r.moves; this.render(); }
     } catch (e) { /* sealed or not warmed yet */ }
+    this._busy = false;
+    if (this._again) { const now = this._againNow; this._again = false; this._againNow = false; this.pokeMoves(now); }
   }
 
   visibleRows() {
@@ -104,7 +111,9 @@ export class EventsPanel extends Panel {
         <td>${det}</td><td class="${mv && mv.pct != null ? (mv.pct >= 0 ? 'pos' : 'neg') : ''}">${pct}</td><td>${r.shs_shares_outstanding ? fmtNum(r.shs_shares_outstanding, 0) : '–'}</td><td>${r.flg_last_form || '–'}</td><td class="dim">${flags}</td></tr>`;
     }).join('');
     const empty = !rows.length && App.replay ? '<div class="dim pad">No event has crossed yet at this clock.</div>' : '';
+    const st = this.tableWrap.scrollTop;
     this.tableWrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${empty}`;
+    this.tableWrap.scrollTop = st;
     this.tableWrap.querySelectorAll('th').forEach((th) => { th.onclick = () => { const k = th.dataset.k; if (s.sortKey === k) s.sortDir = -s.sortDir; else { s.sortKey = k; s.sortDir = (k === 'ticker' || k === 'seg' || k === 'form') ? 1 : -1; } this.saveState(); this.render(); }; });
     this.tableWrap.querySelectorAll('tbody tr').forEach((tr) => { tr.onclick = () => setCtx(this, { ticker: tr.dataset.t }); });
   }

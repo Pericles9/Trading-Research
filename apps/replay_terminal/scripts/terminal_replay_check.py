@@ -58,6 +58,19 @@ JS = r"""
   if (!(App.clock.t > tp)) bad('clock did not advance across the ticker change');
   App.clock.pause();
 
+  // ---- the events panel updates LIVE while playing: it re-renders repeatedly, prices move, new crossings appear without a poke
+  document.querySelector('#viewMode button[data-vm="replay"]').click(); await settle(600);
+  App.clock.pause(); App.clock.setSpeed(300); App.clock.set(taus[0].tau_ms - 30000, { jump: true }); await sleep(900);
+  let renders = 0; const orig = E.render.bind(E); E.render = () => { renders++; return orig(); };
+  const snap = () => JSON.stringify([...E.tableWrap.querySelectorAll('tbody tr')].map(tr => [...tr.children].map(td => td.textContent)));
+  const s0 = snap(), n0 = rows().length;
+  App.clock.play(); await sleep(4500); const mid = snap(); await sleep(3000); const s1 = snap(), n1 = rows().length; App.clock.pause();
+  E.render = orig;
+  out.live = { renders, rows_before: n0, rows_after: n1, changed_midway: s0 !== mid, changed_after: mid !== s1, clock: App.clock.t };
+  if (renders < 6) bad(`events panel re-rendered only ${renders} times in 7.5 s of playback`);
+  if (s0 === mid || mid === s1) bad('events panel contents did not change while the clock was running');
+  if (n1 < n0) bad('events panel lost rows during forward playback');
+
   // ---- Hindsight: a ticker change opens at that ticker's first print again (Stage 2 behaviour), range back to the data
   document.querySelector('#viewMode button[data-vm="hindsight"]').click(); await settle(800);
   out.hindsight_again_range = [App.clock.lo, App.clock.hi];
