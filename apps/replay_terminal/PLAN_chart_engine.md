@@ -324,3 +324,21 @@ conserves prints and volume with every bin inside its own slot, Replay clip for 
 clock and no y-range leak, candles). ABOS and GME (15.2M prints) pass; stage3 / scanner / terminal-replay / replay checks and playback
 fps (93 fps headless, p99 11.1 ms) are unchanged. Found while testing: 71 leaked headless-Chrome processes from earlier runs served a
 stale cached page (the harness now kills the whole tree); `replay_perf` assumed Replay started at the first print.
+
+
+## Stage 4: cross-market panels (2026-11-08)
+
+Design choice: no per-cell chart engines (a grid of ChartEngines would each fetch continuously while the clock runs). Everything is
+drawn from the per-second tick tracks already in the browser (`tracks.js`, now also carrying the cumulative PRINT COUNT per second,
+`c<i>` uint32, cache signature v2): price, volume and trades/min need no request per frame, and Replay reads the last completed second.
+`crossmarket.js`: the watchlist (`App.watch`, per date, saved in layouts), the universe rule (`alerts` = events whose crossing the
+clock has reached; `watch` = user picks), `columns()` (a series reduced to pixel columns with min/max/last/volume, never reading past
+the clip second) and `MarketPanel` (canvas base: throttled redraw on the clock, hit-testing, tooltips, loads the tracks of its
+universe). Panels: `gridpanel.js`, `overlaypanel.js`, `leaderboardpanel.js` (a DOM table), `activitypanel.js` (per-minute heat strip,
+per-minute counts cached per track). The Events and Scanner rows got a ＋ button and the events toolbar a ＋ all.
+Checks: `scripts/crossmarket_check.py` (browser; 2023-05-05 and 2020-03-19): every panel empty before the first alert; universe ==
+alerts so far and no later name anywhere; leaderboard price / day volume / 5-min volume / trades per min / % equal a brute-force read
+of the tick data (`/api/state`) at the end of the completed second for 4 names; activity per-minute counts equal the server's 1-minute
+bars for a name (0 mismatches over 960 minutes) and no count after the clock; series stop at the clock; grid click opens the name
+without moving the clock, activity click sets the clock; watchlist add / clear / layout round trip; Hindsight lists every alert;
+draw times in playback. `tests/test_tracks.py` extended for the print count.

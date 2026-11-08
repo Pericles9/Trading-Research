@@ -1,7 +1,7 @@
 # Replay Terminal
 
-A local charting and replay tool for the Mom-DB dataset. **Stages 1 (chart), 2 (replay engine) and 3 (timeline, event list, fundamentals, dockable layouts) are built**;
-the cross-market view (Stage 4) and plug-ins (Stage 5) are not.
+A local charting and replay tool for the Mom-DB dataset. **Stages 1 (chart), 2 (replay engine), 3 (timeline, event list, fundamentals, dockable layouts) and 4 (cross-market view) are built**,
+plus the scanner replay and a multi-day chart; the plug-in / customization stage (5) is not.
 See `PLAN_chart_engine.md` (design, tests, measurements), `DATA_NOTES.md` (what is in the data), `KNOWN_LIMITS.md`.
 
 ## Run
@@ -43,6 +43,21 @@ have several of each.
 - **Layouts ▾:** two built-ins (*Single event*, *Market day*), save by name, load, ★ default (loaded at startup), delete,
   export to a JSON file, import one. Saved layouts live in `user/layouts/`.
 - `?` opens the shortcut sheet; `[` and `]` step the focused group to the previous / next event day.
+
+## Cross-market view (many names at once)
+Four more panels (Panels ▾; built-in layout **Cross-market**), all on the one replay clock and all reading the per-second tick
+tracks, so they cost no requests while playing:
+- **Grid:** rows x columns of small price charts (1x1 up to 6x8, paged), each with its alert marker, prior-close line and volume
+  bars; the window is the last N minutes (follows the clock) or the whole session; order by alert time, % from prior close,
+  volume or trades per minute. Click a cell to open that name in the linked chart.
+- **Overlay:** every name on ONE chart as % from the prior close (or from the alert price), by time of day or aligned on each
+  name's own alert ("minutes since alert"), optional log scale; the legend ranks them live. Click a line or a legend row to open it.
+- **Leaderboard:** ranked live by % from prior close, % since alert, volume or trades per minute over the last 1-60 minutes, volume today
+  or newest alert.
+- **Activity:** a strip of prints per minute for every name across 04:00-20:00 (rows = names, colour = prints that minute, log
+  scale) with the total on top. Click it to put the clock there; click a name to open it.
+Which names: **Alerts so far** (every event whose crossing the clock has reached; in Replay the set grows as alerts fire) or your
+**Watchlist**, filled by the ＋ on event-list and scanner rows, ＋ all, typing a ticker, or **All events**; it is saved with the layout.
 
 ## Seeing every day we have (multi-day chart)
 Each event folder holds the session of the event plus up to three trading days either side (T-3 .. T+3). The chart lays every
@@ -98,3 +113,4 @@ axis. In Replay the sessions before the clock are shown in full and everything a
     python -m apps.replay_terminal.scripts.terminal_replay_check                     # Replay keeps the clock across a ticker change; Hindsight opens at the first print
     python -m pytest apps/replay_terminal/tests/test_tracks.py -q                    # per-second tracks vs brute force, cache round trip
     python -m apps.replay_terminal.scripts.multiday_check [TICKER DATE]              # all sessions on one axis: zoom, replay no-peek, candles
+    python -m apps.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist

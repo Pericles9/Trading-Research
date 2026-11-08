@@ -3,7 +3,7 @@
 // export/import are plain JSON files. Two built-in starting layouts are built in code.
 import { App, bus, j } from './store.js';
 
-export const PANEL_LABELS = { chart: 'Chart', transport: 'Clock', events: 'Events', scanner: 'Scanner', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals' };
+export const PANEL_LABELS = { chart: 'Chart', transport: 'Clock', events: 'Events', scanner: 'Scanner', grid: 'Grid', overlay: 'Overlay', leaderboard: 'Leaderboard', activity: 'Activity', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals' };
 let seq = 0;
 export const nextId = (type) => `${type}-${Date.now().toString(36)}${(seq++).toString(36)}`;
 
@@ -25,6 +25,17 @@ export const BUILTINS = {
     const quote = api.addPanel({ id: nextId('quote'), component: 'quote', title: 'Quote', params: { link: 'A' }, position: { referencePanel: sc, direction: 'below' }, initialHeight: 230 });
     api.addPanel({ id: nextId('fundamentals'), component: 'fundamentals', title: 'Fundamentals', params: { link: 'A' }, position: { referencePanel: quote, direction: 'within' } });
   },
+  'Cross-market': (api) => {
+    App.replay = true;                                       // scanner, leaderboard, grid, overlay and activity strip all follow one replay clock
+    const sc = api.addPanel({ id: nextId('scanner'), component: 'scanner', title: 'Scanner', params: { link: 'A' } });
+    const grid = api.addPanel({ id: nextId('grid'), component: 'grid', title: 'Grid', params: { link: 'A' }, position: { referencePanel: sc, direction: 'right' }, initialWidth: 760 });
+    const ov = api.addPanel({ id: nextId('overlay'), component: 'overlay', title: 'Overlay', params: { link: 'A' }, position: { referencePanel: grid, direction: 'right' }, initialWidth: 560 });
+    api.addPanel({ id: nextId('leaderboard'), component: 'leaderboard', title: 'Leaderboard', params: { link: 'A' }, position: { referencePanel: sc, direction: 'below' }, initialHeight: 330 });
+    api.addPanel({ id: nextId('activity'), component: 'activity', title: 'Activity', params: { link: 'A' }, position: { referencePanel: grid, direction: 'below' }, initialHeight: 260 });
+    const clock = api.addPanel({ id: nextId('transport'), component: 'transport', title: 'Clock', params: { link: 'A' }, position: { referencePanel: ov, direction: 'below' }, initialHeight: 210 });
+    const lb = [...api.panels].find((p) => p.id.startsWith('leaderboard')), act = [...api.panels].find((p) => p.id.startsWith('activity'));
+    for (const [p, size] of [[sc, { width: 520 }], [grid, { width: 760 }], [lb, { height: 300 }], [act, { height: 250 }], [clock, { height: 200 }]]) { try { p.api.setSize(size); } catch (e) { /* sizes are a nicety */ } }
+  },
   'Market day': (api) => {
     const tl = api.addPanel({ id: nextId('timeline'), component: 'timeline', title: 'Timeline', params: { link: 'A' } });
     const ev = api.addPanel({ id: nextId('events'), component: 'events', title: 'Events', params: { link: 'A' }, position: { referencePanel: tl, direction: 'below' }, initialHeight: 520 });
@@ -38,7 +49,7 @@ export const BUILTINS = {
 
 export function capture(api, name) {
   return { app: 'replay_terminal', version: 1, name: name || null, savedAt: new Date().toISOString(),
-    dock: api.toJSON(), groups: JSON.parse(JSON.stringify(App.groups)), replay: App.replay, follow: App.follow };
+    dock: api.toJSON(), groups: JSON.parse(JSON.stringify(App.groups)), watch: JSON.parse(JSON.stringify(App.watch || {})), replay: App.replay, follow: App.follow };
 }
 
 export function apply(api, data) {
@@ -46,7 +57,7 @@ export function apply(api, data) {
   App.clock.pause();
   api.clear();
   if (data.groups) App.groups = { A: {}, B: {}, C: {}, D: {}, ...data.groups };
-  App.replay = !!data.replay; App.follow = data.follow !== false;
+  App.replay = !!data.replay; App.follow = data.follow !== false; App.watch = data.watch || {};
   api.fromJSON(data.dock);
   bus.emit('mode');
 }

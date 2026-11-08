@@ -1,12 +1,10 @@
 # Known limits (plain words)
 
-Updated 2026-11-07, after Stage 3 (timeline, event list, fundamentals card, dockable layouts, link groups).
+Updated 2026-11-08, after Stage 4 (cross-market grid, overlay, leaderboard, activity strip), on top of Stage 3 (timeline, event
+list, fundamentals card, dockable layouts, link groups), the scanner, terminal-wide Replay and the multi-day chart.
 Anything not listed here either works or has not been built yet.
 
 ## Not built yet
-- **Stage 4:** multi-ticker grid, overlay chart, leaderboard, day activity strip. The event list therefore has no
-  "add to grid" action yet (clicking a row opens the ticker in the linked chart(s)). You can already open several Chart
-  panels, each unlinked or in a different link group, to watch names side by side.
 - **Stage 5:** indicator plug-ins, print filters by condition code, annotations, bookmarks, theme editor. Per-chart colours,
   dot size and line width are already settings (⚙ on the chart panel).
 
@@ -45,6 +43,22 @@ Anything not listed here either works or has not been built yet.
   and the count shown is "N crossed so far" (never the day's total). Events with no stored crossing time are never listed in Replay.
 - The first query of a session is slow (about 30 s, DuckDB warm-up); the server pays it in the background at startup, so
   "% @ clock" may be blank for the first half-minute after the server starts.
+
+## Cross-market panels
+- **One day at a time, event tickers only.** The names are the day's events (or tickers you type for that date); there is no
+  market-wide index, ETF or "all stocks" feed in the dataset, so there is no market-wide panel and no breadth statistic.
+- **Resolution is one second.** Price, volume and print counts come from per-second tracks (the last COMPLETED second in Replay), so
+  a cell, line or ranking can lag the clock by up to 1 s, and a spike inside a second is not resolved. The Activity strip is per
+  minute (the minute holding the clock is partial in Replay).
+- **% vs prior close is a cross-session ratio** (D4 A12): a corporate action between the sessions can distort it; not flagged.
+  Names with no stored prior close (typed tickers, some out-of-scope events) show "–" in % columns and cannot be drawn in the % views.
+- **A watchlist pick is shown even if its alert has not fired** (it is your choice, and its data is still clipped at the clock);
+  only "Alerts so far" hides names that have not crossed. "All events" in Replay adds only the names that have crossed.
+- **The leaderboard reshuffles about four times a second** while playing (it pauses while a mouse button is held); the grid and
+  overlay cap at 6x8 cells / 60 lines; the Activity strip shows as many rows as fit and says how many more there are.
+- **Alerts so far uses the stored crossing time with no alert delay.**
+- Measured only in headless Chrome without a GPU: on the busiest day (205 names late in the session) a redraw took about 1 ms
+  (grid), 2 ms (overlay), 6 ms (leaderboard) and 11 ms (activity) at 60x playback.
 
 ## Multi-day chart
 - **The axis is not real time.** Only sessions that have trades for the name get a slot (so a weekend, or a day the collection

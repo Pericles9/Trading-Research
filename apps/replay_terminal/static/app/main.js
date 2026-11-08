@@ -5,12 +5,16 @@ import { TransportPanel, jumpMarker, setReplayMode, stepBy } from './transportpa
 import { EventsPanel } from './eventspanel.js';
 import { TimelinePanel } from './timelinepanel.js';
 import { ScannerPanel, jumpAlert } from './scannerpanel.js';
+import { GridPanel } from './gridpanel.js';
+import { OverlayPanel } from './overlaypanel.js';
+import { LeaderboardPanel } from './leaderboardpanel.js';
+import { ActivityPanel } from './activitypanel.js';
 import { Fundamentals, QuoteBox, Tape } from './infopanels.js';
 import { BUILTINS, PANEL_LABELS, apply, applyBuiltin, capture, nextId, server } from './layouts.js';
 import { App, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
 
 const $ = (s) => document.querySelector(s);
-const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals };
+const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals };
 const dv = window['dockview-core'];
 let api = null, layoutName = null;
 

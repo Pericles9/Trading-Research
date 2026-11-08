@@ -6,6 +6,7 @@
 import { fmtClock, fmtNum } from '../engine/format.js';
 import { EventsPanel, fmtVol } from './eventspanel.js';
 import { App, DAY_MS, ctxOf, setCtx } from './store.js';
+import { Watch } from './crossmarket.js';
 
 const SESS = { premarket: 'pre', rth: 'rth', post: 'post' };
 const FLASH_S = 3;
@@ -118,7 +119,7 @@ export class ScannerPanel extends EventsPanel {
       const fl = this._flash.get(r.ticker), el = fl == null ? null : (now - fl) / 1000;
       const flash = el != null && el < FLASH_S ? ` new" style="animation-delay:-${el.toFixed(2)}s` : '';
       const cls = `${r.ticker === cur ? 'sel ' : ''}${r.in_scope ? '' : 'out '}${isFired ? '' : 'future'}`;
-      return `<tr data-t="${r.ticker}" class="${cls}${flash}"><td>${am == null ? '–' : fmtClock(am, 0)}</td><td><b>${r.ticker}</b></td><td class="dim">${isFired ? ageText(clock - am) : ''}</td>
+      return `<tr data-t="${r.ticker}" class="${cls}${flash}"><td>${am == null ? '–' : fmtClock(am, 0)}</td><td><b>${r.ticker}</b><span class="addw" title="add to the watchlist (Grid / Overlay / Leaderboard / Activity)">＋</span></td><td class="dim">${isFired ? ageText(clock - am) : ''}</td>
         <td>${r.tau_price != null ? r.tau_price.toFixed(2) : '–'}</td><td>${mv && mv.price != null ? mv.price.toFixed(2) : '–'}</td>
         <td class="${mv && mv.pct != null ? (mv.pct >= 0 ? 'pos' : 'neg') : ''}">${pct}</td>
         <td class="${since == null ? '' : since >= 0 ? 'pos' : 'neg'}">${since == null ? '–' : `${since >= 0 ? '+' : ''}${since.toFixed(1)}%`}</td>
@@ -130,7 +131,7 @@ export class ScannerPanel extends EventsPanel {
     this.tableWrap.scrollTop = st;
     const first = this.tableWrap.querySelector('th[data-k="0"]');
     if (first) first.onclick = () => { s.newestFirst = !s.newestFirst; this.saveState(); this.render(); };
-    this.tableWrap.querySelectorAll('tbody tr').forEach((tr) => { tr.onclick = () => setCtx(this, { ticker: tr.dataset.t }); });
+    this.tableWrap.querySelectorAll('tbody tr').forEach((tr) => { tr.onclick = () => setCtx(this, { ticker: tr.dataset.t }); const w = tr.querySelector('.addw'); if (w) w.onclick = (e) => { e.stopPropagation(); Watch.add(this._date, [tr.dataset.t]); }; });
   }
 }
 

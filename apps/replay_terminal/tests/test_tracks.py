@@ -30,6 +30,10 @@ def test_track_matches_brute_force(tmp_path, store, folders, tk, date):
     # first print second and the total
     assert tr["s0"] == int((ts[0] - d.t0400) // NS) and tr["vol"][-1] == pytest.approx(cum[-1], rel=1e-6)
     assert (np.diff(tr["vol"]) >= 0).all()
+    assert tr["cnt"].dtype == np.uint32 and int(tr["cnt"][-1]) == d.trades.n and (np.diff(tr["cnt"].astype(np.int64)) >= 0).all()
+    for k in rng.integers(0, n, 100):                               # cumulative print count == prints before the end of that second
+        end = d.t0400 + (tr["s0"] + int(k) + 1) * NS
+        assert int(tr["cnt"][k]) == int(np.searchsorted(ts, end, "left"))
 
 
 def test_cache_roundtrip_and_speed(tmp_path, folders):

@@ -5,6 +5,7 @@ import { fmtClock, fmtNum } from '../engine/format.js';
 import { Panel } from './panel.js';
 import { App, bus, ctxOf, j, setCtx } from './store.js';
 import { loadTracks, trackSet } from './tracks.js';
+import { Watch } from './crossmarket.js';
 
 const COLS = [
   ['ticker', 'Ticker'], ['momentum_pct', '+% (label)'], ['cross_ms', 'Cross (ET)'], ['seg', 'Sess'], ['tau_price', 'Det. price'],
@@ -26,7 +27,9 @@ export class EventsPanel extends Panel {
     this.count = document.createElement('span'); this.count.className = 'dim small';
     this.dateLabel = document.createElement('b');
     this.prog = document.createElement('span'); this.prog.className = 'dim small';
-    tools.append(this.dateLabel, this.filterInput, this.count, this.prog);
+    const addAll = Object.assign(document.createElement('button'), { textContent: '＋ all', title: 'add every listed name to the watchlist used by the Grid, Overlay, Leaderboard and Activity panels (in Replay: only those that have crossed)' });
+    addAll.onclick = () => { Watch.add(this._date, this.visibleRows().map((r) => r.ticker)); };
+    tools.append(this.dateLabel, this.filterInput, addAll, this.count, this.prog);
     this.tableWrap = document.createElement('div'); this.tableWrap.className = 'etable';
     this.body.append(tools, this.tableWrap);
     this.offClock = App.clock.on((kind) => {
@@ -152,7 +155,7 @@ export class EventsPanel extends Panel {
       const cross = r.tau_ms == null ? '–' : crossed ? fmtClock(r.tau_ms, 0) : 'not yet';
       const det = crossed && r.tau_price != null ? r.tau_price.toFixed(2) : '–', lab = rp ? '·' : `+${Math.round(r.momentum_pct)}%`;
       const flags = [r.spl_reverse_split_365d ? 'RS' : '', r.flag_eth_dominant_t0 ? 'ETH' : '', r.in_scope ? '' : 'out', r.quotes_ingested ? '' : 'noQ'].filter(Boolean).join(' ');
-      return `<tr data-t="${r.ticker}" class="${r.ticker === cur ? 'sel' : ''}${r.in_scope ? '' : ' out'}"><td><b>${r.ticker}</b></td><td>${lab}</td><td>${cross}</td><td>${SESS[r.tau_session_segment] || '–'}</td>
+      return `<tr data-t="${r.ticker}" class="${r.ticker === cur ? 'sel' : ''}${r.in_scope ? '' : ' out'}"><td><b>${r.ticker}</b><span class="addw" title="add to the watchlist (Grid / Overlay / Leaderboard / Activity)">＋</span></td><td>${lab}</td><td>${cross}</td><td>${SESS[r.tau_session_segment] || '–'}</td>
         <td>${det}</td><td>${mv && mv.price != null ? mv.price.toFixed(2) : '–'}</td><td class="${mv && mv.pct != null ? (mv.pct >= 0 ? 'pos' : 'neg') : ''}">${pct}</td><td>${mv ? fmtVol(mv.vol) : '–'}</td><td>${r.shs_shares_outstanding ? fmtNum(r.shs_shares_outstanding, 0) : '–'}</td><td>${r.flg_last_form || '–'}</td><td class="dim">${flags}</td></tr>`;
     }).join('');
     const empty = !rows.length && App.replay ? '<div class="dim pad">No event has crossed yet at this clock.</div>' : '';
@@ -160,7 +163,7 @@ export class EventsPanel extends Panel {
     this.tableWrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${empty}`;
     this.tableWrap.scrollTop = st;
     this.tableWrap.querySelectorAll('th').forEach((th) => { th.onclick = () => { const k = th.dataset.k; if (s.sortKey === k) s.sortDir = -s.sortDir; else { s.sortKey = k; s.sortDir = (k === 'ticker' || k === 'seg' || k === 'form') ? 1 : -1; } this.saveState(); this.render(); }; });
-    this.tableWrap.querySelectorAll('tbody tr').forEach((tr) => { tr.onclick = () => setCtx(this, { ticker: tr.dataset.t }); });
+    this.tableWrap.querySelectorAll('tbody tr').forEach((tr) => { tr.onclick = () => setCtx(this, { ticker: tr.dataset.t }); const w = tr.querySelector('.addw'); if (w) w.onclick = (e) => { e.stopPropagation(); Watch.add(this._date, [tr.dataset.t]); }; });
   }
 
   /** tau_ns is epoch ns (lossy in JS, fine to the second): show ET clock time. */

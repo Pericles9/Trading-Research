@@ -2842,7 +2842,7 @@ parts, T7 strips and the wall's filter table and candles, and is git-ignored in 
 
 Branch `tool/replay-terminal`. A local app that reads the Mom-DB dataset read-only and replays event days. Code in
 `apps/replay_terminal/`; `python -m apps.replay_terminal` launches it (`run_terminal.bat` on Windows). **Stages 0-3 are built (data notes, chart, replay
-engine and quote age, timeline / event list / fundamentals / dockable layouts); Stages 4-5 are not.**
+engine and quote age, timeline / event list / fundamentals / dockable layouts); Stage 4 (cross-market view) is built too; Stage 5 is not.**
 
 - Docs: `DATA_NOTES.md` (Stage 0 data inspection: schemas, parquet-only `conditions`/`indicators`, cross-folder
   duplication, vendor row caps, timings, offline dependency inventory), `PLAN_chart_engine.md` (design, acceptance
@@ -2857,5 +2857,5 @@ engine and quote age, timeline / event list / fundamentals / dockable layouts); 
 - Tests and scripts: `tests/` (55 pytest, incl. `test_day_cache.py`, `test_stage3_server.py`), `scripts/build_events_catalog.py` (one-time; the canonical view scans both
   tick tables so it is never queried live), `scripts/bench_lod.py`, `scripts/browser_harness.py` (headless Chrome over
   the DevTools protocol), `scripts/frame_budget.py`, `scripts/replay_check.py` (no-peek / step-back / playback checks), `scripts/replay_perf.py`
-  (playback fps), `scripts/stage3_check.py` (workspace checks), `scripts/scanner_check.py` (scanner replay), `scripts/terminal_replay_check.py` (terminal-wide Replay clock), `multiday.py` + `tests/test_multiday.py` + `scripts/multiday_check.py` (all sessions on one axis), `tracks.py` + `static/app/tracks.js` + `tests/test_tracks.py` (per-second tick tracks for the live list panels), `static/app/scannerpanel.js` (Scanner panel), the one-off `patch_*` / `update_docs_*` scripts kept as history, and the three `stage0_*` probes.
+  (playback fps), `scripts/stage3_check.py` (workspace checks), `scripts/scanner_check.py` (scanner replay), `scripts/terminal_replay_check.py` (terminal-wide Replay clock), `multiday.py` + `tests/test_multiday.py` + `scripts/multiday_check.py` (all sessions on one axis), `tracks.py` + `static/app/tracks.js` + `tests/test_tracks.py` (per-second tick tracks: price, volume, print count), `static/app/{crossmarket,gridpanel,overlaypanel,leaderboardpanel,activitypanel}.js` + `scripts/crossmarket_check.py` (Stage 4 cross-market panels), `static/app/scannerpanel.js` (Scanner panel), the one-off `patch_*` / `update_docs_*` scripts kept as history, and the three `stage0_*` probes.
 - `cache/` and `user/` are git-ignored in place and deletable.
