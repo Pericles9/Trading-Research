@@ -1,0 +1,121 @@
+# Replay Terminal — plan: the dynamic-LOD chart engine
+
+Status: **in progress** (started 2026-11-07, after Checkpoint 0). This file is the hand-off: a fresh session can
+resume from it plus `DATA_NOTES.md`. Update the checklist at the bottom as work lands.
+
+## Authorizations on record (Cooper, 2026-11-07)
+- "i authorize a fetch" — one-time network fetch of front-end libraries, which D14 otherwise forbids.
+  **Scope used: `dockview-core` only** (the layout manager; vanilla JS, no React), installed with
+  `--ignore-scripts` into an empty scratch directory and copied into `apps/replay_terminal/vendor/dockview/`
+  with its version and licence. Nothing else was fetched. Not a decision-register entry yet (next free number
+  is D42); registering it is Cooper's call.
+- "build a custom charting software that dynamically renders" — replaces the Plotly / Lightweight Charts
+  options from Checkpoint 0. No chart library; Canvas2D first, WebGL only if the frame budget is missed.
+
+## The requirement, in Cooper's words
+Zoom all the way in and see **individual trades**; zoom out and **don't lag** — so data is loaded dynamically
+for what is on screen, at the detail the screen can show.
+
+## Numbers that shape the design (from DATA_NOTES.md)
+- Biggest session: AMC 2021-06-02, 3.6M trades + 1.74M quotes (and it is row-capped). GME 2021-01-28: 2.1M.
+- A 1,600 px chart can show ≤ ~1,600 distinct x positions. Drawing more than a few hundred thousand dots is
+  pointless and slow; below that, every print is shown.
+- Server pulls (parquet, warm): 0.3–0.4 s for the whole huge day. So the day is loaded **once into memory**
+  (numpy columns) and every viewport query is an in-memory slice — no DuckDB call per zoom.
+
+## Architecture
+
+### 1. Day store (server, `day_store.py`)
+`load(ticker, date)` → columns, sorted by `(sip_timestamp, sequence_number)`, deduped:
+- Source folder: the event's own folder if `date` is its event date; otherwise the folder with the most rows for
+  that ticker-day. Union `trades.parquet` + `trades_repair_1c.parquet` (and quotes likewise). Tolerate missing
+  columns (degenerate files such as `CAPS_2022-04-08_46.00`).
+- Trades columns: `ts` int64 ns, `price` f64, `size` i32, `exch` i16, `tape` i8, `cond` (sorted list → interned
+  code-tuple id + small lookup table), `seq` int64. Quotes: `ts`, `bid`, `ask`, `bsz`, `asz`, `bex`, `aex`, `ind`.
+- Window: 04:00–20:00 ET of the session date (ET from `zoneinfo`; XNYS calendar for early closes).
+- Coverage test: row count a multiple of 50,000 *and/or* first print > 04:30 ET with a late-start pattern →
+  `coverage` = `{possible_row_cap, first_ts, last_ts, n}`; the UI shows a banner (never silently).
+- Disk cache of the processed day: `cache/days/<date>/<ticker>_trades.parquet`, `_quotes.parquet` (deleteable).
+  Memory: LRU of ~6 ticker-days (a huge day ≈ 100–150 MB).
+- Prior close / crossing τ / halts-by-gap: attached as day metadata (table lookups, else computed live and
+  labelled — DATA_NOTES §5–6).
+
+### 2. LOD query (server, `lod.py`) — the core of "don't lag"
+Request: `(ticker, date, t0, t1, width_px, mode, interval, clock_ns?)`. The server answers one of three shapes,
+chosen by how many prints fall in `[t0, t1]` (found by `searchsorted`, O(log n)):
+
+| Prints in view | Response | Drawn as |
+|---|---|---|
+| ≤ `RAW_BUDGET` (default 250,000) | **raw prints** (ts, price, size, flags) | one dot per print |
+| more | **per-pixel-column aggregate** over `2×width_px` bins: first, last, min, max price, n, volume, bid/ask-side volume | high-low whisker per column + first/last ticks + volume bars; density shading by n |
+| candle mode | OHLCV bars at 1 s / 10 s / 1 m / 5 m aligned to ET | candles + volume |
+
+Aggregation is `np.minimum/maximum.reduceat` on bin edges from `searchsorted` — O(n_in_view), ~10–20 ms for 3.6M.
+Quotes: raw changes when few, else per-bin last bid/ask plus min bid / max ask. `clock_ns` (replay mode) clips
+`t1` server-side, so nothing after the clock is ever in the response *or* in the axis range.
+Wire format: `[uint32 header_len][JSON header][raw little-endian column buffers]`, read with typed-array views —
+no JSON for bulk data, no JS Arrow dependency.
+
+### 3. Client engine (`static/engine/`)
+- **View state**: `[t0, t1]` ns (BigInt-safe: store as offset from session start in f64 ms-with-fraction; display
+  the integer ns from the raw buffer), price range, scale mode (price / % from prior close, linear / log).
+- **Never wait on the network to paint.** On wheel/drag the view changes immediately and the *current* buffer is
+  re-projected (stretched/panned) so the picture moves at once; a debounced fetch (cancel stale with
+  `AbortController` + sequence ids) swaps in the refined buffer. The full-day coarse level (2,048 bins) is
+  fetched at open and kept, so zooming out is instant and never blank.
+- **Prefetch margin**: request `[t0 − w, t1 + w]` (one viewport each side) so panning rarely reveals a gap.
+- **Renderer**: Canvas2D, `devicePixelRatio`-aware, three layers (static grid/shading → data → crosshair/overlays)
+  so hover never redraws the data. Dots as `fillRect` batches on a precomputed path; if 250k dots miss 16 ms,
+  switch the dot layer to a WebGL2 `POINTS` pass (decision gated on the measurement below).
+- **Axes**: adaptive ET time ticks down to milliseconds; price ticks linear/log/% from prior close.
+- **Interaction**: wheel = zoom about cursor (x), shift+wheel = y, drag = pan, double-click = fit, box-zoom with
+  right-drag. Crosshair + hover: nearest print by binary search on the raw buffer (when aggregated, hover shows
+  the column's first/last/min/max/n and "zoom for individual prints").
+- **Replay hooks** (Stage 2 reuses this untouched): `setClock(ns)`, `mode = replay|hindsight`; in replay the
+  y auto-scale is computed only over prints ≤ clock.
+- **Screenshots** come free: compose the layers onto one canvas → PNG.
+
+### 4. Panels around it
+Layout manager = vendored `dockview-core` (Stage 3). Price chart, volume, spread, tape, quote box are panels
+sharing one `ClockStore`. The engine takes a `ChartConfig` (colors, line widths, dot size, scales) so per-panel
+settings and theming are data, not code.
+
+## Acceptance tests (written before the UI is trusted)
+1. **LOD correctness (pytest)**: for random ranges on GME/AMC/small days, per-bin min/max/first/last/n/volume from
+   `lod.py` equal a brute-force pandas computation; raw ↔ aggregate switch has no off-by-one at bin edges.
+2. **No peek (pytest)**: with `clock_ns`, no returned timestamp and no min/max exceeds the clock.
+3. **Dedupe (pytest)**: GME 2021-01-28 loads to exactly 2,097,757 trades; DRUG 2021-11-15 = main + repair rows.
+4. **Latency** (recorded in the plan's results table): LOD response, warm, AMC full day / 1-minute window /
+   1-second window. Budget: ≤ 100 ms server.
+5. **Frame budget** (headless Chrome over the DevTools protocol, as `results/chop_regime/c1/w4_wall_timing.js`
+   did): scripted zoom from full day to a single print and back on AMC; report median/p95 frame time and the
+   count of blank frames (target 0). Budget: p95 ≤ 16.7 ms paint, no blank frame.
+
+## Build order
+1. `day_store.py` + tests 3 (loader, dedupe, repair union, coverage flag).
+2. `lod.py` + tests 1, 2, then latency (test 4).
+3. `server.py` (aiohttp, read-only; `/api/days`, `/api/events`, `/api/lod`, `/api/meta`), `__main__.py`,
+   `run_terminal.bat`.
+4. Engine MVP: single price chart, dots/aggregate switch, zoom/pan, axes, hover. Frame test (test 5).
+5. Candles toggle + volume + bid/ask + session shading + markers (Stage 1 remainder).
+6. Then Stage 2 (replay clock) on the same engine.
+
+## Risks and how they are handled
+- **Dot overdraw at 250k** → measured in test 5; WebGL fallback is pre-planned, not a surprise.
+- **Float time precision**: ns epochs (1.6e18) exceed f64's 2^53. Client time = ns since the session's 04:00 ET
+  as f64 ms (max 5.76e7 ms, sub-µs precision); exact ns kept as a separate int64 column for hover/tooltip.
+- **Capped / partial days**: the chart draws what exists and the banner says what is missing.
+- **Memory on a 243-event day**: only the focused ticker-days are held; grid/leaderboard panels read the
+  minute-bar layer (`event_minute_bars_v2`) instead of ticks.
+
+## Checklist
+- [x] plan written + committed
+- [x] dockview-core 8.8.3 vendored (MIT; see vendor/dockview/VERSION.txt)
+- [ ] day_store + tests
+- [ ] lod + tests + latency numbers
+- [ ] server + launcher
+- [ ] engine MVP + frame-budget numbers
+- [ ] Stage 1 remainder (candles, volume, bid/ask, shading, markers)
+
+## Results log
+(filled in as measured)

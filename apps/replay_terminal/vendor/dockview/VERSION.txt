@@ -1,0 +1,4 @@
+dockview-core 8.8.3 (MIT), fetched once from the npm registry on 2026-11-07 under Cooper's authorization (install scripts disabled).
+Source: https://github.com/dockview/dockview
+File: dist/dockview-core.min.js (UMD; exposes window["dockview-core"]; styles injected by the bundle).
+No runtime network access: the only URLs in the file are in comments/links.
