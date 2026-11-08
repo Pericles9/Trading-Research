@@ -33,7 +33,7 @@ have several of each.
   open each new alert in the linked chart. ⏮ / ⏭ (or `A` / `Shift+A`) jump the clock to the previous / next alert. With a
   scanner open the clock covers the whole 04:00-20:00 session, and clicking an alert opens that name **without moving the
   clock**. In Hindsight it lists every alert, those after the clock dimmed. Built-in layout: **Scanner replay**.
-- **Events:** every event on the day; click a header to sort, type to filter; columns include the crossing time (ET),
+- **Events:** every event on the day; click a header to sort, type to filter; columns include the crossing time (ET), live **price, % @ clock and volume** (from per-second tick tracks, so they move with the clock while it plays; in Replay the list is sorted by the live %),
   session, detection price, **% at the clock** (minute resolution, from the minute bars), shares outstanding and the last
   filing form. In Replay the list plays back with the clock: an event is not listed until the clock reaches its crossing, and the total is not shown.
 - **Fundamentals:** shares outstanding with the reverse-split caveat, short interest with its settlement date, last filing
@@ -88,3 +88,4 @@ have several of each.
     python -m apps.replay_terminal.scripts.stage3_check                              # link groups, layouts, settings round trip, timeline, replay masking
     python -m apps.replay_terminal.scripts.scanner_check                             # scanner replay: no-peek alert list, jumps, pause-on-alert, click keeps the clock
     python -m apps.replay_terminal.scripts.terminal_replay_check                     # Replay keeps the clock across a ticker change; Hindsight opens at the first print
+    python -m pytest apps/replay_terminal/tests/test_tracks.py -q                    # per-second tracks vs brute force, cache round trip

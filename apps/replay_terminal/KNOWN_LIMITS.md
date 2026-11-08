@@ -33,9 +33,14 @@ Anything not listed here either works or has not been built yet.
 - The card shows the F1 row for the **event date**; on a flanking day (not an event day) it shows "no fundamentals row".
 
 ## Event list
-- **"% @ clock" is minute resolution.** It comes from the tick-derived minute bars, so it can be up to a minute off the
-  exact tick price. In Replay mode it uses the last COMPLETED minute only, so it cannot include a print after the clock.
-  Only the 15,763 in-scope 2020-2024 events have minute bars; other rows show "–".
+- **Price, % @ clock and volume are live, from per-second tick tracks** (last print and cumulative volume at the end of each
+  second, tick-derived). In Replay they read the last COMPLETED second, so they lag the clock by up to 1 s and cannot include a
+  print after it; Hindsight reads the second containing the clock. The tracks load in the background after a day opens (about
+  9 s for the 277 names of the busiest day, cold; cached afterwards in `cache/tracks/`); until a name has loaded, the minute bars
+  are the fallback (up to a minute coarse, blank for events outside the 15,763 in-scope 2020-2024 set).
+- **In Replay the list is sorted by the live % @ clock** by default (the stored +% label embeds the day's high). It reshuffles
+  about four times a second; the list pauses while you hold the mouse button so a click lands on the row you aimed at.
+- **% vs prior close is a cross-session ratio** (D4 A12): a corporate action between the sessions can distort it; not flagged here.
 - **In Replay the list plays back with the clock:** an event is not listed until the clock reaches its stored crossing time,
   and the count shown is "N crossed so far" (never the day's total). Events with no stored crossing time are never listed in Replay.
 - The first query of a session is slow (about 30 s, DuckDB warm-up); the server pays it in the background at startup, so

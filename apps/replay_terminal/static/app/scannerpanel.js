@@ -4,7 +4,7 @@
 // Alert time = the stored tick-derived crossing (tau). Prices "now" come from the minute bars (last COMPLETED minute in
 // Replay), so nothing after the clock enters. The clock range is the whole 04:00-20:00 session while a scanner is open.
 import { fmtClock, fmtNum } from '../engine/format.js';
-import { EventsPanel } from './eventspanel.js';
+import { EventsPanel, fmtVol } from './eventspanel.js';
 import { App, DAY_MS, ctxOf, setCtx } from './store.js';
 
 const SESS = { premarket: 'pre', rth: 'rth', post: 'post' };
@@ -83,8 +83,12 @@ export class ScannerPanel extends EventsPanel {
       if (s.pauseOnAlert && kind === 'tick') App.clock.pause();
       if (s.autoOpen) setCtx(this, { ticker: fresh[fresh.length - 1].ticker });
     }
-    if (n !== prev || kind === 'set') this.render();       // otherwise the minute-bar poll re-renders about once a second
+    if (n !== prev || kind === 'set') this.render();       // otherwise a tick re-renders at most ~4 times a second (prices, age, %)
+    else if (kind === 'tick') this.requestRender();
   }
+
+  onTick() { /* onClock handles ticks: it knows which alerts are new */ }
+  onClockSet() { this.requestRender(); }                 // a pause: settle the prices (set is rendered by onClock)
 
   jump(dir) {
     const c = App.clock.t ?? 0, ts = this._times; let t = null;
@@ -95,7 +99,7 @@ export class ScannerPanel extends EventsPanel {
 
   render() {
     if (!this.tableWrap) return;
-    this._rebuild();
+    this._rebuild(); this._lastRender = performance.now();
     const s = this.state, rp = App.replay, clock = App.clock.t ?? 0, cur = (ctxOf(this) || {}).ticker, now = performance.now();
     const all = this._base();
     const timed = [...this._sorted]; if (s.newestFirst) timed.reverse();
@@ -104,12 +108,12 @@ export class ScannerPanel extends EventsPanel {
     else rows = timed.concat(all.filter((r) => r.tau_ms == null));                        // Hindsight: everything, untimed ones last
     const fired = this._countFired(clock);
     this.count.textContent = rp ? `${fired} alert${fired === 1 ? '' : 's'} so far` : `${fired} fired of ${all.length}`;
-    const head = ['Alert (ET)', 'Ticker', 'Age', 'Alert px', 'Now', '% vs prior close', 'Since alert', 'Sess', 'Shares out', 'Last filing', 'Flags']
+    const head = ['Alert (ET)', 'Ticker', 'Age', 'Alert px', 'Now', '% vs prior close', 'Since alert', 'Vol', 'Sess', 'Shares out', 'Last filing', 'Flags']
       .map((t, i) => `<th data-k="${i}">${t}${i === 0 ? (s.newestFirst ? ' ▼' : ' ▲') : ''}</th>`).join('');
     const body = rows.map((r) => {
-      const am = this.alertMs(r), isFired = am != null && am <= clock, mv = this.moves[r.ticker];
+      const am = this.alertMs(r), isFired = am != null && am <= clock, mv = this.moveOf(r);
       const pct = mv && mv.pct != null ? `${mv.pct >= 0 ? '+' : ''}${mv.pct.toFixed(1)}%` : '–';
-      const since = isFired && mv && mv.price != null && r.tau_price && (mv.minute + 1) * 60000 > r.tau_ms ? (mv.price / r.tau_price - 1) * 100 : null;
+      const since = isFired && mv && mv.price != null && r.tau_price && (mv.tick ? mv.endMs > r.tau_ms : (mv.minute + 1) * 60000 > r.tau_ms) ? (mv.price / r.tau_price - 1) * 100 : null;
       const flags = [r.spl_reverse_split_365d ? 'RS' : '', r.flag_eth_dominant_t0 ? 'ETH' : '', r.in_scope ? '' : 'out', r.quotes_ingested ? '' : 'noQ'].filter(Boolean).join(' ');
       const fl = this._flash.get(r.ticker), el = fl == null ? null : (now - fl) / 1000;
       const flash = el != null && el < FLASH_S ? ` new" style="animation-delay:-${el.toFixed(2)}s` : '';
@@ -118,7 +122,7 @@ export class ScannerPanel extends EventsPanel {
         <td>${r.tau_price != null ? r.tau_price.toFixed(2) : '–'}</td><td>${mv && mv.price != null ? mv.price.toFixed(2) : '–'}</td>
         <td class="${mv && mv.pct != null ? (mv.pct >= 0 ? 'pos' : 'neg') : ''}">${pct}</td>
         <td class="${since == null ? '' : since >= 0 ? 'pos' : 'neg'}">${since == null ? '–' : `${since >= 0 ? '+' : ''}${since.toFixed(1)}%`}</td>
-        <td>${SESS[r.tau_session_segment] || '–'}</td><td>${r.shs_shares_outstanding ? fmtNum(r.shs_shares_outstanding, 0) : '–'}</td><td>${r.flg_last_form || '–'}</td><td class="dim">${flags}</td></tr>`;
+        <td>${mv ? fmtVol(mv.vol) : '–'}</td><td>${SESS[r.tau_session_segment] || '–'}</td><td>${r.shs_shares_outstanding ? fmtNum(r.shs_shares_outstanding, 0) : '–'}</td><td>${r.flg_last_form || '–'}</td><td class="dim">${flags}</td></tr>`;
     }).join('');
     const empty = !rows.length ? `<div class="dim pad">${rp ? 'No alert yet at this clock. Press play, or A to jump to the first alert.' : 'No alerts match.'}</div>` : '';
     const st = this.tableWrap.scrollTop;

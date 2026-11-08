@@ -18,6 +18,7 @@ from . import config as C
 from . import lod
 from . import replay
 from . import dayinfo
+from .tracks import TrackBuilder
 from .day_store import DayStore, FolderIndex, NS
 from .meta import Catalog, SEALED_FROM, conditions_dictionary, markers_for, prior_close_for, rth_bounds
 
@@ -51,6 +52,7 @@ class App:
         self.settings = load_settings()
         self.cond_names = conditions_dictionary()
         self.minute_bars = dayinfo.MinuteBars()
+        self.tracks = TrackBuilder(self.store.folders)
         threading.Thread(target=self.minute_bars.warm, daemon=True).start()      # first DuckDB query costs ~30 s; pay it off the request path
 
     def sealed_blocked(self, date: str) -> bool:
@@ -152,6 +154,28 @@ def make_app() -> web.Application:
             priors = {e["ticker"]: e["prior_close_exact"] for e in evs if e.get("prior_close_exact") is not None}
             return A.minute_bars.moves(date, clock, priors, completed_only=q(req, "replay", default="0") == "1")
         return _json({"date": date, "clock_ms": clock, "moves": await run(work)})
+
+    @routes.get("/api/tracks")
+    async def tracks(req):
+        """Per-second last price + cumulative volume for a list of tickers on a date (tick-derived; see tracks.py).
+        Packed: header {tickers:[{t, s0, n}]} and columns p_<i> (float32) / v_<i> (float32)."""
+        date = q(req, "date")
+        if A.sealed_blocked(date):
+            return _json({"error": "sealed"}, 403)
+        tks = [t.upper() for t in (q(req, "tickers", default="") or "").split(",") if t][:40]
+
+        def work():
+            res = A.tracks.many(tks, date)
+            hdr, arrs = {"date": date, "tickers": []}, {}
+            for i, tk in enumerate(tks):
+                tr = res.get(tk)
+                if tr is None:
+                    hdr["tickers"].append({"t": tk, "s0": 0, "n": 0})
+                    continue
+                hdr["tickers"].append({"t": tk, "s0": tr["s0"], "n": int(len(tr["price"])), "i": i})
+                arrs[f"p{i}"] = tr["price"]; arrs[f"v{i}"] = tr["vol"]
+            return lod.pack(hdr, arrs)
+        return web.Response(body=await run(work), content_type="application/octet-stream")
 
     # ---- layouts (user/layouts/*.json): saved by name, one default, export/import are plain JSON
     @routes.get("/api/layouts")

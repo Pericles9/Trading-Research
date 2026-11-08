@@ -285,3 +285,19 @@ restarted on every clock tick), so during playback it never fired and only cross
 a throttle: one request in flight, at most one queued, about every 600 ms while playing, immediate on a jump, a step or a pause.
 Scroll position is kept across re-renders. `terminal_replay_check.py` plays 7.5 s at 300x and asserts repeated re-renders and
 changing contents (14 renders in the run).
+
+
+## Live list data from tick tracks (2026-11-08, Cooper: "when I press play the event panel data should be replaying too")
+
+The minute-bar poll could not make the list move like a scanner (a minute per step, a request each time). Now `tracks.py` builds,
+per ticker-day, the last print and cumulative volume at the end of every second of 04:00-20:00 (float32, <= 230 kB; cached in
+`cache/tracks/<date>/<ticker>.npz` with a source signature, 0.8 s cold / 17 ms warm for GME), `/api/tracks` ships up to 40 names
+per request packed, and `static/app/tracks.js` holds them per date in the browser (8 names per request, 2 in flight). The Events
+and Scanner panels read `TrackSet.at(ticker, clock, replay)` on every render: Replay reads the last COMPLETED second (clock - 1 s),
+Hindsight the second containing the clock. They re-render at most every 250 ms while playing and never ask the server again.
+Columns added: Price, Vol. In Replay the default sort is the live % @ clock (the stored +% label embeds the day's high, so sorting by
+it would order a replay by the future). Rows are not reshuffled while the pointer is down.
+Checks: `tests/test_tracks.py` (400 random seconds x 3 days vs brute force on the tick arrays), `terminal_replay_check.py` (track
+price and volume equal `/api/state` at the end of the completed second for 9 name x clock pairs; the table's Price column equals the
+track; sorted by live %; 32 renders in 7.5 s). Busiest day (2020-03-19, 332 events): 277 tracks cold in 9.4 s, render median 12 ms /
+max 20 ms for 146 rows while playing at 60x.

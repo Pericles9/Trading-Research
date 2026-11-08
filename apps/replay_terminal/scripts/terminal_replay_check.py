@@ -71,6 +71,32 @@ JS = r"""
   if (s0 === mid || mid === s1) bad('events panel contents did not change while the clock was running');
   if (n1 < n0) bad('events panel lost rows during forward playback');
 
+  // ---- the live numbers are the tick data: track values equal a brute-force read at the end of the completed second
+  const { trackSet } = await import('/static/app/tracks.js'); const tset = trackSet(E._date);
+  out.tracks = { complete: tset.complete, done: tset.done, total: tset.total };
+  if (!tset.complete) bad('tick tracks did not finish loading');
+  let compared = 0;
+  for (const r of E.rows.filter(r => r.in_scope && r.trades_ingested !== false).slice(0, 6)) {
+    for (const c of [taus[1].tau_ms + 37123.4, taus[3].tau_ms + 1234567.8]) {
+      const a = tset.at(r.ticker, c, true), bound = Math.floor(c / 1000) * 1000;
+      const st = await (await fetch(`/api/state?ticker=${r.ticker}&date=${E._date}&clock=${bound - 0.000001}&n=1`)).json();
+      if (!st.last) { if (a) bad(`${r.ticker}: track has a price before the first print`); continue; }
+      compared++;
+      if (!a || Math.abs(a.price - st.last.price) > 1e-5 * st.last.price) bad(`${r.ticker} @ ${c}: track price ${a && a.price} != tick ${st.last.price}`);
+      else if (Math.abs(a.vol - st.volume) > 1e-6 * st.volume + 1) bad(`${r.ticker} @ ${c}: track volume ${a.vol} != tick ${st.volume}`);
+    }
+  }
+  out.tracks.compared = compared; if (compared < 4) bad('too few track comparisons');
+  // the table shows the track value at the clock, and is sorted by the live % in Replay
+  App.clock.set(taus[3].tau_ms + 90000, { jump: true }); await sleep(600);
+  const trs = [...E.tableWrap.querySelectorAll('tbody tr')].map(tr => ({ t: tr.dataset.t, px: tr.children[5].textContent, pct: tr.children[6].textContent }));
+  const first = E.rows.find(r => r.ticker === trs[0].t), tv = tset.at(trs[0].t, App.clock.t, true);
+  out.table_first = { row: trs[0], track_price: tv && tv.price };
+  if (!tv || trs[0].px !== tv.price.toFixed(2)) bad('Price column does not show the track value at the clock');
+  const pcts = trs.map(r => parseFloat(r.pct)).filter(x => !isNaN(x));
+  out.sorted_by_live_pct = pcts.every((x, i) => i === 0 || pcts[i - 1] >= x);
+  if (!out.sorted_by_live_pct) bad('Replay list is not ordered by the live % @ clock');
+
   // ---- Hindsight: a ticker change opens at that ticker's first print again (Stage 2 behaviour), range back to the data
   document.querySelector('#viewMode button[data-vm="hindsight"]').click(); await settle(800);
   out.hindsight_again_range = [App.clock.lo, App.clock.hi];
