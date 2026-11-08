@@ -1,7 +1,7 @@
 // Overlay: every name on ONE chart as % change, so you can see which is leading and how they move together. Y is % from the
 // prior close (or from the alert price); X is the time of day, or minutes since each name's own alert ("align").
-// Metric 'dvol' draws DOLLAR volume instead (price x size, from the tick tracks): per-minute rate, or the cumulative line, plus a
-// total line summing every name. Tick tracks only; Replay stops every line at the last completed second before the clock. Click a legend row or a line to open it.
+// Measure 'dvol' draws DOLLAR volume instead (price x size, from the tick tracks) as dollars per minute. In either measure the
+// 'Cumulative' line is ONE extra white line: every name's line added together at each moment. Tick tracks only; Replay stops every line at the last completed second before the clock. Click a legend row or a line to open it.
 import { fmtClock, linearTicks, logTicks } from '../engine/format.js';
 import { App } from './store.js';
 import { MarketPanel, columns, clockSec, colorOf, fmtPct, pctOf, watchControls, fmtUsd, DAY_S } from './crossmarket.js';
@@ -9,12 +9,11 @@ import { MarketPanel, columns, clockSec, colorOf, fmtPct, pctOf, watchControls, 
 const LEG_W = 138, PAD_L = 46, PAD_B = 22, PAD_T = 8;
 
 export class OverlayPanel extends MarketPanel {
-  constructor() { super('overlay', 'Overlay'); Object.assign(this.state, { metric: 'pct', cum: false, total: true, yMode: 'prior', align: 'time', view: 'last', windowMin: 60, log: false, maxNames: 30 }); }
+  constructor() { super('overlay', 'Overlay'); Object.assign(this.state, { metric: 'pct', sum: true, yMode: 'prior', align: 'time', view: 'last', windowMin: 60, log: false, maxNames: 30 }); }
   settingsSchema() {
     return [
       { key: 'metric', label: 'Measure', type: 'select', options: [['pct', '% change'], ['dvol', 'dollar volume ($)']], default: 'pct' },
-      { key: 'cum', label: '$ volume: cumulative line', type: 'bool', default: false },
-      { key: 'total', label: '$ volume: total line (all names)', type: 'bool', default: true },
+      { key: 'sum', label: 'Cumulative line (every name added together)', type: 'bool', default: true },
       { key: 'source', label: 'Names', type: 'select', options: [['alerts', 'alerts so far'], ['watch', 'watchlist']], default: 'alerts' },
       { key: 'inScopeOnly', label: 'In-scope events only', type: 'bool', default: true },
       { key: 'yMode', label: 'Y axis', type: 'select', options: [['prior', '% from prior close'], ['alert', '% from alert price']], default: 'prior' },
@@ -30,8 +29,7 @@ export class OverlayPanel extends MarketPanel {
     const mk = (key, opts, title) => { const sel = document.createElement('select'); sel.title = title; for (const [v, t] of opts) sel.add(new Option(t, v)); sel.value = this.state[key]; sel.onchange = () => this.setSetting(key, sel.value); this['_' + key] = sel; tools.appendChild(sel); };
     mk('metric', [['pct', '% change'], ['dvol', '$ volume']], 'what the lines show: % change, or dollar volume (price x size)');
     const tg = (key, text, title) => { const b = document.createElement('button'); b.textContent = text; b.title = title; b.onclick = () => this.setSetting(key, !this.state[key]); this['_' + key] = b; tools.appendChild(b); };
-    tg('cum', 'Cumulative', '$ volume: draw the running total per name (since 04:00, or since each name alert when aligned on the alert)');
-    tg('total', 'Σ Total', '$ volume: add a line summing every name');
+    tg('sum', 'Cumulative', 'one extra white line: every name\'s line added together at each moment (all names in the list, not only the drawn ones)');
     mk('yMode', [['prior', '% vs prior close'], ['alert', '% vs alert price']], 'what the lines are measured from');
     mk('align', [['time', 'time of day'], ['alert', 'since alert']], 'x axis: the clock, or minutes since each name alerted');
     this._sync();
@@ -39,24 +37,18 @@ export class OverlayPanel extends MarketPanel {
   _sync() {
     for (const k of ['metric', 'yMode', 'align']) if (this['_' + k]) this['_' + k].value = this.state[k];
     const dv = this.state.metric === 'dvol';
-    for (const k of ['cum', 'total']) if (this['_' + k]) { this['_' + k].classList.toggle('on', !!this.state[k]); this['_' + k].style.display = dv ? '' : 'none'; }
+    if (this._sum) this._sum.classList.toggle('on', !!this.state.sum);
     if (this._yMode) this._yMode.style.display = dv ? 'none' : '';
   }
   onSetting() { this._sync(); super.onSetting(); }
 
   /** Value of a name's price as the chosen % (null if it cannot be computed). */
-  _val(r, p) {
-    if (p == null) return null;
-    const x = this.state.yMode === 'alert' ? (r.tau_price ? (p / r.tau_price - 1) * 100 : null) : pctOf(r, p);
-    return x == null ? null : this.state.log ? Math.log(Math.max(1e-6, 1 + x / 100)) : x;
-  }
+  _pct(r, p) { if (p == null) return null; return this.state.yMode === 'alert' ? (r.tau_price ? (p / r.tau_price - 1) * 100 : null) : pctOf(r, p); }
+  _u(x) { return x == null ? null : this.state.log ? Math.log(Math.max(1e-6, 1 + x / 100)) : x; }
+  _val(r, p) { return this._u(this._pct(r, p)); }
   _fromU(u) { return this.state.log ? (Math.exp(u) - 1) * 100 : u; }
-  /** Dollar-volume value of a column: per-minute rate, or the running total ($ since 04:00; since the alert when aligned on it). Null when not drawable. */
-  _dv(d, c, base, relStart) {
-    if (!(d.sc[c] > 0)) return null;
-    if (this.state.cum) { if (relStart != null && relStart < 0) return null; return d.cd[c] - base; }
-    return (d.dol[c] / d.sc[c]) * 60;
-  }
+  /** Dollar volume of a column as dollars per minute (null when the column has no seconds with data). */
+  _dv(d, c) { return d.sc[c] > 0 ? (d.dol[c] / d.sc[c]) * 60 : null; }
   _dvU(v) { return v == null ? null : this.state.log ? (v > 0 ? Math.log10(v) : null) : v; }
 
   paint(ctx, W, H) {
@@ -70,7 +62,7 @@ export class OverlayPanel extends MarketPanel {
       ctx.fillText(this.source() === 'watch' ? 'Watchlist is empty: type a ticker above, press ＋ in the event list, or All events.' : (rp ? 'No alert yet at this clock.' : 'No events match.'), W / 2, H / 2); return;
     }
     // rank by the live value, keep the strongest few lines
-    const liveDv = (r) => { const base = s.align === 'alert' && s.cum ? ts.cumDol(r.ticker, Math.floor(r.tau_ms / 1000) - 1) : 0, now = ts.cumDol(r.ticker, sec); return s.cum ? now - base : (now - ts.cumDol(r.ticker, sec - 300)) / 5; };
+    const liveDv = (r) => (ts.cumDol(r.ticker, sec) - ts.cumDol(r.ticker, sec - 300)) / 5;               // $ per minute over the last 5 minutes
     const live = new Map(uni.map((r) => [r.ticker, dv ? liveDv(r) : this._val(r, ts.price(r.ticker, sec))]));
     uni.sort((a, b) => (live.get(b.ticker) ?? -Infinity) - (live.get(a.ticker) ?? -Infinity));
     const shown = uni.slice(0, s.maxNames);
@@ -80,30 +72,34 @@ export class OverlayPanel extends MarketPanel {
     if (s.align === 'alert') { a = -300; b = hor; } else if (s.view === 'day') { a = 0; b = DAY_S; } else { a = Math.max(0, Math.floor(ms / 1000) - hor); b = Math.max(a + 60, Math.floor(ms / 1000) + 1); }
     const series = [];
     let lo = Infinity, hi = -Infinity;
-    const tot = dv && s.total ? new Float64Array(cols) : null, totN = tot ? new Uint16Array(cols) : null;     // total line: sum over EVERY name in the universe, not only the drawn ones
+    const tot = s.sum ? new Float64Array(cols) : null, totN = tot ? new Uint16Array(cols) : null;     // cumulative line: sum over EVERY name in the universe, not only the drawn ones
     const shownSet = new Set(shown.map((r) => r.ticker));
     for (const r of tot ? uni : shown) {
       const off = s.align === 'alert' ? Math.floor(r.tau_ms / 1000) : 0;
       const d = columns(ts, r.ticker, a + off, b + off, cols, rp ? sec : null);
       if (!d.any) continue;
-      const base = dv && s.cum && s.align === 'alert' ? ts.cumDol(r.ticker, off - 1) : 0;
       const ys = new Float32Array(cols).fill(NaN), draw = shownSet.has(r.ticker);
       for (let c = 0; c < cols; c++) {
         if (dv) {
-          const v = this._dv(d, c, base, s.align === 'alert' ? a + (c * (b - a)) / cols : null);
+          const v = this._dv(d, c);
           if (v == null) continue;
           if (tot) { tot[c] += v; totN[c]++; }
           const u = this._dvU(v); if (u == null || !draw) continue;
           ys[c] = u; if (u < lo) lo = u; if (u > hi) hi = u;
-        } else if (d.last[c] === d.last[c]) { const v = this._val(r, d.last[c]); if (v != null) { ys[c] = v; if (v < lo) lo = v; if (v > hi) hi = v; } }
+        } else if (d.last[c] === d.last[c]) {
+          const x = this._pct(r, d.last[c]); if (x == null) continue;
+          if (tot) { tot[c] += x; totN[c]++; }
+          const v = this._u(x); if (!draw) continue;
+          ys[c] = v; if (v < lo) lo = v; if (v > hi) hi = v;
+        }
       }
       if (draw) series.push({ r, ys });
     }
     let totalSeries = null;
     if (tot) {
       const ys = new Float32Array(cols).fill(NaN);
-      for (let c = 0; c < cols; c++) if (totN[c]) { const u = this._dvU(tot[c]); if (u != null) { ys[c] = u; if (u < lo) lo = u; if (u > hi) hi = u; } }
-      totalSeries = { r: { ticker: 'Σ all' }, ys, total: true, color: '#ffffff', n: uni.length };
+      for (let c = 0; c < cols; c++) if (totN[c]) { const u = dv ? this._dvU(tot[c]) : this._u(tot[c]); if (u != null) { ys[c] = u; if (u < lo) lo = u; if (u > hi) hi = u; } }
+      totalSeries = { r: { ticker: 'Cumulative' }, ys, total: true, color: '#ffffff', n: uni.length };
     }
     if ((!series.length && !totalSeries) || !(hi >= lo)) { ctx.fillStyle = '#586077'; ctx.font = '13px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('no prints in this window yet', W / 2, H / 2); return; }
     if (!(hi > lo)) { hi += 1; lo -= 1; }
@@ -143,10 +139,15 @@ export class OverlayPanel extends MarketPanel {
       ctx.fillStyle = colorOf(sr.r.ticker); ctx.fillRect(lx, y - 3, 8, 6);
       ctx.fillStyle = sr.r.ticker === cur ? '#ffffff' : '#c8d1e0'; ctx.fillText(sr.r.ticker, lx + 13, y);
       const v = live.get(sr.r.ticker); const x = v == null ? null : dv ? v : this._fromU(v);
-      ctx.textAlign = 'right'; ctx.fillStyle = dv ? '#c8d1e0' : x == null ? '#6f7b94' : x >= 0 ? '#2fbf8f' : '#ef5b57'; ctx.fillText(dv ? fmtUsd(x) + (s.cum ? '' : '/m') : fmtPct(x), W - 8, y); ctx.textAlign = 'left';
+      ctx.textAlign = 'right'; ctx.fillStyle = dv ? '#c8d1e0' : x == null ? '#6f7b94' : x >= 0 ? '#2fbf8f' : '#ef5b57'; ctx.fillText(dv ? fmtUsd(x) : fmtPct(x), W - 8, y); ctx.textAlign = 'left';
     });
-    if (totalSeries) { const y = H - 22; ctx.fillStyle = '#ffffff'; ctx.fillRect(lx, y - 3, 8, 6); ctx.fillText(`Σ all ${uni.length}`, lx + 13, y); ctx.textAlign = 'right'; const tv = uni.reduce((q, r) => q + (live.get(r.ticker) || 0), 0); ctx.fillText(fmtUsd(tv) + (s.cum ? '' : '/m'), W - 8, y); ctx.textAlign = 'left'; }
-    if (series.length < uni.length) { ctx.fillStyle = '#586077'; ctx.fillText(`+${uni.length - series.length} more${totalSeries ? ' (in total)' : ''}`, lx, H - 8); }
+    if (totalSeries) {
+      const y = H - 22, tv = uni.reduce((q, r) => { const v = live.get(r.ticker); return q + (v == null ? 0 : dv ? v : this._fromU(v)); }, 0);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(lx, y - 3, 8, 6); ctx.fillText('Cumulative', lx + 13, y);
+      ctx.textAlign = 'right'; ctx.fillText(dv ? fmtUsd(tv) : fmtPct(tv), W - 8, y); ctx.textAlign = 'left';
+    }
+    if (dv) { ctx.fillStyle = '#586077'; ctx.font = '10px "Segoe UI", sans-serif'; ctx.fillText('dollars per minute', plotX + 6, plotY + 8); ctx.font = '11px Consolas, monospace'; }
+    if (series.length < uni.length) { ctx.fillStyle = '#586077'; ctx.fillText(`+${uni.length - series.length} more${totalSeries ? ' (in cumulative)' : ''}`, lx, H - 8); }
     this.hits.push({ x: plotX, y: plotY, w: plotW, h: plotH, plot: true });
     this._dom = { a, b, plotX, plotW, cols, series, Y, lo, hi, dv };
   }

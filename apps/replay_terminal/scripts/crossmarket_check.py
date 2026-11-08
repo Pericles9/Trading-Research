@@ -117,34 +117,36 @@ JS = r"""
   App.clock.pause(); App.clock.set(evs[0].tau_ms - 20000, { jump: true }); await sleep(500); App.clock.setSpeed(300); App.clock.play(); await sleep(5000); App.clock.pause();
   out.playback_draw_ms = Object.fromEntries(Object.entries(times).map(([k2, v]) => { v.sort((x, y) => x - y); return [k2, { n: v.length, median: +v[v.length >> 1].toFixed(1), max: +v[v.length - 1].toFixed(1) }]; }));
   for (const [k2, v] of Object.entries(out.playback_draw_ms)) { if (v.n < 8) bad(`${k2} drew only ${v.n} times in 5 s of playback`); if (v.median > 40) bad(`${k2} median draw ${v.median} ms`); }
-  // ---- 10. overlay in dollar-volume mode: cumulative line == tick-track dollars at the end of the completed second; total line == sum; nothing past the clock
+  // ---- 10. overlay: the Cumulative line is every name's line added together (column by column), in $ volume and in % mode; nothing past the clock
   const ovp = get('overlay'); App.clock.pause(); App.clock.set(evs[Math.min(evs.length - 1, 7)].tau_ms + 90000, { jump: true }); await sleep(900);
-  ovp.setSetting('metric', 'dvol'); ovp.setSetting('cum', true); ovp.setSetting('total', true); ovp.setSetting('log', false); ovp.setSetting('maxNames', 60); await sleep(900); ovp.draw();
-  const dom = ovp._dom, sec2 = clockSec().sec, uni2 = ovp.universe().filter((r) => trackSet(date).has(r.ticker)); out.dollar = { dv: dom && dom.dv, series: dom && dom.series.length, universe: uni2.length };
-  if (!dom || !dom.dv) bad('overlay did not switch to dollar volume');
-  else {
-    const lastOf = (ys) => { for (let c = ys.length - 1; c >= 0; c--) if (ys[c] === ys[c]) return [c, ys[c]]; return [-1, NaN]; };
-    let sumLast = 0, cmp = 0, maxEnd = -1;
-    for (const sr of dom.series) {
-      const [c, v] = lastOf(sr.ys), want2 = trackSet(date).cumDol(sr.r.ticker, sec2);
-      if (c < 0) continue; cmp++; sumLast += v; maxEnd = Math.max(maxEnd, c);
-      if (Math.abs(v - want2) > 1e-5 * want2 + 1) bad(`${sr.r.ticker}: cumulative $ ${v} != tick-track ${want2}`);
-      for (let k = 1; k < sr.ys.length; k++) if (sr.ys[k] === sr.ys[k] && sr.ys[k - 1] === sr.ys[k - 1] && sr.ys[k] < sr.ys[k - 1] - 1) { bad(`${sr.r.ticker}: cumulative $ decreases`); break; }
+  ovp.setSetting('sum', true); ovp.setSetting('log', false); ovp.setSetting('maxNames', 60); ovp.setSetting('align', 'time'); await sleep(500);
+  const grabTotal = () => { let tl = null; const o = ovp._line.bind(ovp); ovp._line = (ctx, sr, ...rest) => { if (sr.total) tl = sr; return o(ctx, sr, ...rest); }; ovp.draw(); ovp._line = o; return tl; };
+  const checkSum = (label) => {
+    const tl = grabTotal(), dom = ovp._dom, res = { series: dom ? dom.series.length : 0 };
+    if (!dom || !dom.series.length) { bad(`${label}: overlay drew no lines`); return res; }
+    if (!tl) { bad(`${label}: no cumulative line drawn`); return res; }
+    let worst = 0, cols = 0, last = -1;
+    for (let c = 0; c < dom.cols; c++) {
+      let sum = 0, any = false; for (const sr of dom.series) if (sr.ys[c] === sr.ys[c]) { sum += sr.ys[c]; any = true; }
+      if (!any) { if (tl.ys[c] === tl.ys[c]) bad(`${label}: cumulative line has a value in column ${c} where no line does`); continue; }
+      cols++; last = c; const d = Math.abs(tl.ys[c] - sum) / (Math.abs(sum) + 1e-9); if (d > worst) worst = d;
     }
-    const allSum = uni2.reduce((q, r) => q + trackSet(date).cumDol(r.ticker, sec2), 0); out.dollar.names_compared = cmp; out.dollar.sum_of_names = sumLast; out.dollar.expected_total = allSum;
-    if (cmp < 3) bad('too few dollar-volume lines compared');
-    if (Math.abs(sumLast - allSum) > 1e-5 * allSum + 1) bad(`sum of the drawn cumulative lines ${sumLast} != all names ${allSum}`);
-    // the total line itself (it is drawn, not in series): redraw with a spy on _line
-    let tline = null; const o = ovp._line.bind(ovp); ovp._line = (ctx, sr, ...rest) => { if (sr.total) tline = sr; return o(ctx, sr, ...rest); }; ovp.draw(); ovp._line = o;
-    if (!tline) bad('no total line drawn'); else { const [, tv] = lastOf(tline.ys); out.dollar.total_line_last = tv; if (Math.abs(tv - allSum) > 1e-5 * allSum + 1) bad(`total line ${tv} != sum of all names ${allSum}`); }
-    const colSec = (dom.b - dom.a) / dom.cols; if (dom.a + (maxEnd + 1) * colSec > sec2 + 1 + colSec) bad('a dollar-volume column extends past the clock');
-  }
-  // rate mode, log axis, aligned on the alert: draws without error and every point is positive on the log axis
-  ovp.setSetting('cum', false); ovp.setSetting('log', true); ovp.setSetting('align', 'alert'); await sleep(700); ovp.draw();
-  out.dollar_rate = { series: ovp._dom && ovp._dom.series.length }; if (!(ovp._dom && ovp._dom.series.length)) bad('dollar-rate overlay (log, aligned) drew no lines');
-  ovp.setSetting('cum', true); ovp.setSetting('log', false); await sleep(500); ovp.draw();
-  { const dd = ovp._dom; if (!dd || !dd.series.length) bad('cumulative $ aligned on alert drew no lines'); else for (const sr of dd.series) { let first = true; for (const v of sr.ys) if (v === v) { if (first && v < -1) bad(`${sr.r.ticker}: cumulative since alert starts negative`); first = false; } } }
-  ovp.setSetting('metric', 'pct'); ovp.setSetting('align', 'time'); ovp.setSetting('log', false); await sleep(400);
+    res.columns = cols; res.worst_rel_diff = worst; if (cols < 10) bad(`${label}: too few columns to compare`); if (worst > 1e-3) bad(`${label}: cumulative line differs from the sum of the lines (rel ${worst})`);
+    const colSec = (dom.b - dom.a) / dom.cols, endSec = dom.a + (last + 1) * colSec; if (endSec > clockSec().sec + 1 + colSec) bad(`${label}: a column extends past the clock`);
+    return res;
+  };
+  ovp.setSetting('metric', 'pct'); await sleep(500); out.sum_pct = checkSum('% mode');
+  ovp.setSetting('metric', 'dvol'); await sleep(500); out.sum_dollar = checkSum('$ mode');
+  // $ per minute: the last column's total equals the sum of every name's dollars in that column's seconds, from the tick tracks
+  { const dom = ovp._dom, ts2 = trackSet(date), sec2 = clockSec().sec, colSec = (dom.b - dom.a) / dom.cols; let lc = -1; const tl = grabTotal(); for (let c = 0; c < dom.cols; c++) if (tl.ys[c] === tl.ys[c]) lc = c;
+    let want2 = 0, n2 = 0; const s0 = Math.floor(dom.a + (lc * (dom.b - dom.a)) / dom.cols), s1 = Math.min(Math.floor(dom.a + ((lc + 1) * (dom.b - dom.a)) / dom.cols) - 1, sec2);
+    for (const r of ovp.universe()) { const t = ts2.m.get(r.ticker); if (!t || !t.n || s1 - t.s0 < 0) continue; const k0 = Math.max(0, s0 - t.s0), k1 = Math.min(s1 - t.s0, t.n - 1); if (k1 < k0) continue; want2 += ((t.d[k1] - (k0 > 0 ? t.d[k0 - 1] : 0)) / (k1 - k0 + 1)) * 60; n2++; }
+    out.sum_dollar.last_column = { total: tl.ys[lc], from_tracks: want2, names: n2, colSec }; if (Math.abs(tl.ys[lc] - want2) > 1e-4 * want2 + 1) bad(`last-column total ${tl.ys[lc]} != tick-track dollars ${want2}`); }
+  // log axis and aligned on the alert: still draws, total included
+  ovp.setSetting('log', true); ovp.setSetting('align', 'alert'); await sleep(600); out.sum_dollar_log_alert = { lines: ovp._dom ? ovp._dom.series.length : 0, total: !!grabTotal() };
+  if (!out.sum_dollar_log_alert.lines || !out.sum_dollar_log_alert.total) bad('$ overlay (log, aligned on alert) did not draw its lines and cumulative line');
+  ovp.setSetting('sum', false); await sleep(400); if (grabTotal()) bad('cumulative line still drawn with the toggle off');
+  ovp.setSetting('sum', true); ovp.setSetting('metric', 'pct'); ovp.setSetting('align', 'time'); ovp.setSetting('log', false); await sleep(400);
   out.ok = out.problems.length === 0;
   return JSON.stringify(out);
 })()
