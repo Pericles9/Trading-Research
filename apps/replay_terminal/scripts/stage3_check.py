@@ -73,10 +73,22 @@ JS = r"""
   evp.render();
   const cells = [...evp.tableWrap.querySelectorAll('tbody tr')].map(tr => [...tr.children].map(td => td.textContent));
   const notYet = cells.filter(c => c[2] === 'not yet').length, crossedShown = cells.filter(c => /^\d\d:\d\d:\d\d$/.test(c[2])).length;
-  out.replay_events = { rows: cells.length, not_yet: notYet, crossed_shown: crossedShown, label_masked: cells.every(c => c[1] === '·') };
+  out.replay_events = { rows: cells.length, not_yet: notYet, crossed_shown: crossedShown, label_masked: cells.every(c => c[1] === '·'), count: evp.count.textContent };
   if (!out.replay_events.label_masked) bad('+% label should be masked in replay');
-  if (notYet === 0 && cells.length > 3) bad('no event is "not yet" at the first print of the day');
-  for (const c of cells) if (c[2] === 'not yet' && c[4] !== '–') bad('detection price shown before the crossing');
+  // Replay lists only events that have crossed: no "not yet" rows, every listed crossing time <= the clock
+  if (notYet !== 0) bad('replay must not list events that have not crossed');
+  if (/ of \d+/.test(evp.count.textContent)) bad('replay count must not reveal the total');
+  const nCross = evp.rows.filter(r => evp.state.inScopeOnly ? r.in_scope : true).filter(r => r.tau_ms != null && r.tau_ms <= App.clock.t).length;
+  if (cells.length !== nCross) bad(`replay lists ${cells.length}, ${nCross} have crossed at the clock`);
+  // advance the clock past the last crossing of the day: every in-scope timed event is listed, and the list grows with the clock
+  const taus = evp.rows.filter(r => r.in_scope && r.tau_ms != null).map(r => r.tau_ms).sort((a, b) => a - b);
+  if (taus.length > 2) {
+    App.clock.set(taus[1] + 1, { jump: true }); await sleep(500);
+    const n2 = evp.tableWrap.querySelectorAll('tbody tr').length; out.replay_events.after_second = n2;
+    if (n2 !== taus.filter(t => t <= taus[1] + 1).length) bad('events panel did not follow the clock');
+    App.clock.set(taus[taus.length - 1] + 1, { jump: true }); await sleep(500);
+    if (evp.tableWrap.querySelectorAll('tbody tr').length !== taus.length) bad('events panel missing crossed events at the end of the day');
+  }
   tp.body.querySelector('#viewMode button[data-vm="hindsight"]').click(); await settle(600);
 
   // ---- 7. timeline click loads a day and the group follows

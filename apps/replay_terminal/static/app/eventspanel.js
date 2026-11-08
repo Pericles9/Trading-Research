@@ -26,9 +26,16 @@ export class EventsPanel extends Panel {
     tools.append(this.dateLabel, this.filterInput, this.count);
     this.tableWrap = document.createElement('div'); this.tableWrap.className = 'etable';
     this.body.append(tools, this.tableWrap);
-    this.offClock = App.clock.on((kind) => { if (kind === 'set' || kind === 'tick') this.pokeMoves(kind === 'set'); });
-    this.offMode = bus.on('mode', () => this.pokeMoves(true));
+    this.offClock = App.clock.on((kind) => { if (kind === 'set' || kind === 'tick') { this.pokeMoves(kind === 'set'); if (this.type === 'events') this.watchCrossings(); } });
+    this.offMode = bus.on('mode', () => { this._nCrossed = null; this.pokeMoves(true); this.render(); });
     this.offDay = bus.on('day-opened', () => this.pokeMoves(true));
+  }
+  _crossed(r) { return r.tau_ms != null && r.tau_ms <= (App.clock.t ?? 0); }
+  /** Replay: re-render the moment the clock lets a new event cross (or takes one away on a step back). */
+  watchCrossings() {
+    if (!App.replay || !this.rows.length) { this._nCrossed = null; return; }
+    let n = 0; for (const r of this.rows) if (this._crossed(r)) n++;
+    if (n !== this._nCrossed) { this._nCrossed = n; this.render(); }
   }
   onDispose() { this.offClock && this.offClock(); this.offMode && this.offMode(); this.offDay && this.offDay(); }
   onSetting() { this.render(); }
@@ -68,6 +75,7 @@ export class EventsPanel extends Panel {
   visibleRows() {
     const s = this.state, f = s.filter.trim().toUpperCase();
     let rows = this.rows.filter((r) => (!s.inScopeOnly || r.in_scope) && (!f || r.ticker.includes(f)) && (s.session === 'all' || r.tau_session_segment === s.session));
+    if (App.replay) rows = rows.filter((r) => this._crossed(r));             // Replay: an event that has not crossed yet is not listed at all
     const key = s.sortKey, dir = s.sortDir;
     const val = (r) => {
       switch (key) {
@@ -83,7 +91,7 @@ export class EventsPanel extends Panel {
   render() {
     if (!this.tableWrap) return;
     const rows = this.visibleRows(), cur = (ctxOf(this) || {}).ticker, s = this.state;
-    this.count.textContent = `${rows.length} of ${this.rows.length}`;
+    this.count.textContent = App.replay ? `${rows.length} crossed so far` : `${rows.length} of ${this.rows.length}`;   // Replay never reveals the total
     const head = COLS.map(([k, t]) => `<th data-k="${k}">${t}${s.sortKey === k ? (s.sortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('');
     const body = rows.map((r) => {
       const mv = this.moves[r.ticker], pct = mv && mv.pct != null ? `${mv.pct >= 0 ? '+' : ''}${mv.pct.toFixed(1)}%` : '–';
@@ -95,7 +103,8 @@ export class EventsPanel extends Panel {
       return `<tr data-t="${r.ticker}" class="${r.ticker === cur ? 'sel' : ''}${r.in_scope ? '' : ' out'}"><td><b>${r.ticker}</b></td><td>${lab}</td><td>${cross}</td><td>${SESS[r.tau_session_segment] || '–'}</td>
         <td>${det}</td><td class="${mv && mv.pct != null ? (mv.pct >= 0 ? 'pos' : 'neg') : ''}">${pct}</td><td>${r.shs_shares_outstanding ? fmtNum(r.shs_shares_outstanding, 0) : '–'}</td><td>${r.flg_last_form || '–'}</td><td class="dim">${flags}</td></tr>`;
     }).join('');
-    this.tableWrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    const empty = !rows.length && App.replay ? '<div class="dim pad">No event has crossed yet at this clock.</div>' : '';
+    this.tableWrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${empty}`;
     this.tableWrap.querySelectorAll('th').forEach((th) => { th.onclick = () => { const k = th.dataset.k; if (s.sortKey === k) s.sortDir = -s.sortDir; else { s.sortKey = k; s.sortDir = (k === 'ticker' || k === 'seg' || k === 'form') ? 1 : -1; } this.saveState(); this.render(); }; });
     this.tableWrap.querySelectorAll('tbody tr').forEach((tr) => { tr.onclick = () => setCtx(this, { ticker: tr.dataset.t }); });
   }

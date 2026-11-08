@@ -36,8 +36,8 @@ Anything not listed here either works or has not been built yet.
 - **"% @ clock" is minute resolution.** It comes from the tick-derived minute bars, so it can be up to a minute off the
   exact tick price. In Replay mode it uses the last COMPLETED minute only, so it cannot include a print after the clock.
   Only the 15,763 in-scope 2020-2024 events have minute bars; other rows show "–".
-- **In Replay the list is a watch list:** it shows which tickers have events that day (known up front), but hides each
-  event's crossing time, detection price and "+%" label until the clock passes its crossing.
+- **In Replay the list plays back with the clock:** an event is not listed until the clock reaches its stored crossing time,
+  and the count shown is "N crossed so far" (never the day's total). Events with no stored crossing time are never listed in Replay.
 - The first query of a session is slow (about 30 s, DuckDB warm-up); the server pays it in the background at startup, so
   "% @ clock" may be blank for the first half-minute after the server starts.
 

@@ -31,7 +31,7 @@ have several of each.
   clock**. In Hindsight it lists every alert, those after the clock dimmed. Built-in layout: **Scanner replay**.
 - **Events:** every event on the day; click a header to sort, type to filter; columns include the crossing time (ET),
   session, detection price, **% at the clock** (minute resolution, from the minute bars), shares outstanding and the last
-  filing form. In Replay, events that have not crossed yet at the clock show "not yet".
+  filing form. In Replay the list plays back with the clock: an event is not listed until the clock reaches its crossing, and the total is not shown.
 - **Fundamentals:** shares outstanding with the reverse-split caveat, short interest with its settlement date, last filing
   and acceptance time, financials. Caveats are printed on the card.
 - **⚙ settings** on a panel (chart: dot size, line width, colours, dots per pixel column, spread unit; events: scope and
