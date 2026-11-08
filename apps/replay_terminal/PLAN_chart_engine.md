@@ -249,3 +249,23 @@ refused (403) when sealed and visible in the calendar only when the switch is on
 
 **Not available:** a list of recent filings per event (the F1 per-event filings tables are git-ignored and absent from this
 checkout; only the last filing, 24 h / 72 h counts and the dilution flag are on disk). Recorded on the card and in KNOWN_LIMITS.
+
+
+## Scanner replay (2026-11-08, Cooper: "make the scanner replay also")
+
+`static/app/scannerpanel.js`: a subclass of the event list (`EventsPanel`, which gained an `onRows` hook and a type/label
+constructor). The alert time is the stored tick-derived crossing `tau_ms` plus a setting `delay` (pipeline latency, default 0).
+Replay lists only alerts with time <= clock (binary search over the sorted alert times; the count of later names is not shown),
+so a replay never reveals what comes next; Hindsight lists everything with later rows dimmed. New alerts flash (CSS animation
+phase-shifted by `animation-delay` so a re-render does not restart it) and can beep, pause the clock or open in the linked chart.
+`jump(+-1)` / keys `A`, `Shift+A` move the clock to the next/previous alert.
+
+**Clock coupling** (`store.js setClockRange`): while a scanner covers a date it registers the whole session as the clock range
+(`App.scanRanges`), so the clock starts at 04:00 and is not limited to one chart's data; a chart opening another ticker of the
+same date **keeps the clock** (and keeps playback running) instead of rewinding to that ticker's first print. Without a scanner
+the Stage 2 behaviour is unchanged. Price columns come from the minute bars (last completed minute in Replay).
+
+**Checks** (`scripts/scanner_check.py`, headless, all pass; `stage3_check` and `replay_check` still pass): nothing listed before
+the first alert; at the k-th alert exactly the first k tickers and no later ticker anywhere in the table; next/previous alert
+buttons and flash; click opens the ticker in the chart with the clock unchanged; pause-on-alert stops at the alert; playback
+count equals alerts <= clock; 60 s delay shifts appearance; Hindsight lists all with later ones dimmed.

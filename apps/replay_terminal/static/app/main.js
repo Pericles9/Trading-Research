@@ -4,12 +4,13 @@ import { ChartPanel } from './chartpanel.js';
 import { TransportPanel, jumpMarker, setReplayMode, stepBy } from './transportpanel.js';
 import { EventsPanel } from './eventspanel.js';
 import { TimelinePanel } from './timelinepanel.js';
+import { ScannerPanel, jumpAlert } from './scannerpanel.js';
 import { Fundamentals, QuoteBox, Tape } from './infopanels.js';
 import { BUILTINS, PANEL_LABELS, apply, applyBuiltin, capture, nextId, server } from './layouts.js';
 import { App, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
 
 const $ = (s) => document.querySelector(s);
-const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals };
+const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals };
 const dv = window['dockview-core'];
 let api = null, layoutName = null;
 
@@ -80,7 +81,7 @@ function addPanel(type) {
 const SHORTCUTS = [
   ['Space', 'play / pause the shared clock'], ['← / →', 'step back / forward (1 print, 1 second or 1 minute: the Clock panel’s step selector)'],
   ['↑ / ↓', 'faster / slower (1× … 1000×)'], ['N / Shift+N', 'next / previous marker: crossing, gap start or end, 09:30 open, 16:00 close'],
-  ['H', 'toggle Replay / Hindsight'], ['[  /  ]', 'previous / next event day in the focused panel’s link group'],
+  ['A / Shift+A', 'next / previous scanner alert (needs a Scanner panel)'], ['H', 'toggle Replay / Hindsight'], ['[  /  ]', 'previous / next event day in the focused panel’s link group'],
   ['Wheel', 'chart: zoom time about the cursor (Shift: zoom price); timeline: zoom years → days'], ['Drag', 'chart / timeline: pan'], ['Double-click', 'chart: fit the data; timeline: show everything'],
   ['Click a bar', 'timeline: load that day'], ['Click a row', 'events: open that ticker in the linked charts'], ['?', 'this sheet'],
 ];
@@ -101,6 +102,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'ArrowRight') { e.preventDefault(); stepBy(1, unit()); } else if (k === 'ArrowLeft') { e.preventDefault(); stepBy(-1, unit()); }
   else if (k === 'ArrowUp') { e.preventDefault(); clock.faster(); } else if (k === 'ArrowDown') { e.preventDefault(); clock.slower(); }
   else if (k === 'n') jumpMarker(1); else if (k === 'N') jumpMarker(-1);
+  else if (k === 'a') jumpAlert(1); else if (k === 'A') jumpAlert(-1);
   else if (k === 'h' || k === 'H') setReplayMode(!App.replay);
   else if (k === '?') shortcutSheet();
   else if (k === '[' || k === ']') stepDay(k === ']' ? 1 : -1);
@@ -122,7 +124,7 @@ $('#sealed').onchange = async (e) => {
     const last = App.days[App.days.length - 1];
     for (const g of ['A', 'B', 'C', 'D']) if (sealedDate(App.groups[g].date)) { const p = [...App.panels.values()].find((x) => x.state.link === g); if (p) await setCtx(p, { date: last }); }
     for (const p of App.panels.values()) if (p.state.link === 'none' && sealedDate(p.state.date)) await setCtx(p, { date: last });
-  } else { for (const p of App.panels.values()) if (p.type === 'events') p._date = null; for (const p of App.panels.values()) p.onContext(ctxOf(p)); }
+  } else { for (const p of App.panels.values()) if (p.type === 'events' || p.type === 'scanner') p._date = null; for (const p of App.panels.values()) p.onContext(ctxOf(p)); }
   refreshGlobalBanner();
 };
 
@@ -136,7 +138,7 @@ async function boot() {
     createComponent: (options) => new TYPES[options.name](),
   });
   window.__dock = api; window.__clock = App.clock;
-  window.__app = { App, capture: (n) => capture(api, n), apply: (d) => apply(api, d), setCtx, eventsFor, panelsOfType };
+  window.__app = { App, capture: (n) => capture(api, n), apply: (d) => apply(api, d), applyBuiltin: (n) => applyBuiltin(api, n), setCtx, eventsFor, panelsOfType };
   App.groups.A = await initialContext();
   $('#layoutsBtn').onclick = (e) => layoutMenu(e.currentTarget);
   $('#panelsBtn').onclick = (e) => panelsMenu(e.currentTarget);

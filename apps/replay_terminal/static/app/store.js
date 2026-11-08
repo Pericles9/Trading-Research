@@ -79,12 +79,21 @@ export function primaryChart(link) {
 export const sealedDate = (d) => !!d && d >= '2025-01-01';
 
 /** The clock's range is the union of what every open chart has data for; `reset` rewinds the clock to this chart's first print. */
-App.setClockRange = function (d, reset) {
+App.scanRanges = new Map();      // scanner panel id -> {date, lo, hi}: a scanner replays the whole session, not one chart's data
+App.clockDate = null;            // the date the shared clock currently belongs to
+/** `date`: the day being opened. `force`: a scanner starting a day (rewind to the top of the session even if the clock is on it).
+ *  While a scanner covers the date, a chart opening another ticker of the same day keeps the clock where it is. */
+App.setClockRange = function (d, reset, date, force) {
   let lo = d[0], hi = d[1];
   for (const c of panelsOfType('chart')) { const m = c.engine && c.engine.meta && c.engine.meta.data_ms; if (m) { lo = Math.min(lo, m[0]); hi = Math.max(hi, m[1]); } }
-  App.clock.pause();
+  const scans = [...App.scanRanges.values()].filter((r) => date && r.date === date);
+  for (const r of scans) { lo = Math.min(lo, r.lo); hi = Math.max(hi, r.hi); }
+  const keep = !force && scans.length && date && App.clockDate === date && App.clock.t != null;
+  if (!keep) App.clock.pause();                                   // keeping the clock also keeps playback running
   App.clock.setRange(lo, hi);
-  if (reset || App.clock.t == null) { App.clock.t = d[0]; App.clock.set(d[0], { jump: true }); }
+  if (keep) App.clock.set(App.clock.t, { jump: true });          // resync the newly opened chart to the clock
+  else if (reset || App.clock.t == null) { const t = scans.length ? lo : d[0]; App.clock.t = t; App.clock.set(t, { jump: true }); }
+  if (date) App.clockDate = date;
 };
 
 /** Prior close of whatever chart is showing (ticker, date), for panels that print % vs prior close. */

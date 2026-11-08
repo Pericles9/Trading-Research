@@ -114,7 +114,7 @@ export class ChartPanel extends Panel {
     await this.engine.setDay(meta);
     if (tok !== this._tok) return;
     const d = meta.data_ms || [0, meta.day_ms];
-    App.setClockRange(d, true);
+    App.setClockRange(d, true, date);
     bus.emit('day-opened', { panel: this, meta });
   }
 }

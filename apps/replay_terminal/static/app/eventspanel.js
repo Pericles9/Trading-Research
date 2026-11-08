@@ -12,7 +12,7 @@ const COLS = [
 const SESS = { premarket: 'pre', rth: 'rth', post: 'post' };
 
 export class EventsPanel extends Panel {
-  constructor() { super('events', 'Events'); this.state = { ...this.state, filter: '', inScopeOnly: true, session: 'all', sortKey: 'momentum_pct', sortDir: -1 }; this.rows = []; this.moves = {}; this._tok = 0; }
+  constructor(type = 'events', label = 'Events') { super(type, label); this.state = { ...this.state, filter: '', inScopeOnly: true, session: 'all', sortKey: 'momentum_pct', sortDir: -1 }; this.rows = []; this.moves = {}; this._tok = 0; }
   settingsSchema() {
     return [{ key: 'inScopeOnly', label: 'In-scope events only', type: 'bool', default: true },
       { key: 'session', label: 'Crossing session', type: 'select', options: [['all', 'all'], ['premarket', 'premarket'], ['rth', 'regular hours'], ['post', 'after hours']], default: 'all' }];
@@ -45,6 +45,7 @@ export class EventsPanel extends Panel {
       this.rows = evs;
       this.moves = {}; this._movesFor = null;
       this.t0400 = null;
+      if (this.onRows) this.onRows();                 // hook for the scanner subclass
       this.pokeMoves(true);
     }
     this.render();

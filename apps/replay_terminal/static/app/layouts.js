@@ -3,7 +3,7 @@
 // export/import are plain JSON files. Two built-in starting layouts are built in code.
 import { App, bus, j } from './store.js';
 
-export const PANEL_LABELS = { chart: 'Chart', transport: 'Clock', events: 'Events', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals' };
+export const PANEL_LABELS = { chart: 'Chart', transport: 'Clock', events: 'Events', scanner: 'Scanner', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals' };
 let seq = 0;
 export const nextId = (type) => `${type}-${Date.now().toString(36)}${(seq++).toString(36)}`;
 
@@ -16,6 +16,14 @@ export const BUILTINS = {
     const tape = api.addPanel({ id: nextId('tape'), component: 'tape', title: 'Tape', params: { link: 'A' }, position: { referencePanel: quote, direction: 'below' } });
     api.addPanel({ id: nextId('fundamentals'), component: 'fundamentals', title: 'Fundamentals', params: { link: 'A' }, position: { referencePanel: tape, direction: 'within' } });
     quote.api.setActive && tape.api.setActive();
+  },
+  'Scanner replay': (api) => {
+    App.replay = true;                                       // a scanner replay starts in Replay mode, before any panel reads the mode
+    const sc = api.addPanel({ id: nextId('scanner'), component: 'scanner', title: 'Scanner', params: { link: 'A' } });
+    const chart = api.addPanel({ id: nextId('chart'), component: 'chart', title: 'Chart', params: { link: 'A' }, position: { referencePanel: sc, direction: 'right' }, initialWidth: 880 });
+    api.addPanel({ id: nextId('transport'), component: 'transport', title: 'Clock', params: { link: 'A' }, position: { referencePanel: chart, direction: 'below' }, initialHeight: 200 });
+    const quote = api.addPanel({ id: nextId('quote'), component: 'quote', title: 'Quote', params: { link: 'A' }, position: { referencePanel: sc, direction: 'below' }, initialHeight: 230 });
+    api.addPanel({ id: nextId('fundamentals'), component: 'fundamentals', title: 'Fundamentals', params: { link: 'A' }, position: { referencePanel: quote, direction: 'within' } });
   },
   'Market day': (api) => {
     const tl = api.addPanel({ id: nextId('timeline'), component: 'timeline', title: 'Timeline', params: { link: 'A' } });

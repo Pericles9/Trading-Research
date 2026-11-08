@@ -15,13 +15,20 @@ DuckDB): `python -m apps.replay_terminal.scripts.build_events_catalog`.
 
 ## The workspace (Stage 3)
 Everything is a dockable panel: drag a tab to split, tab or resize; the ⧉ button floats a panel or docks it back. Panel types
-(Panels ▾): **Chart**, **Clock** (transport and scrub bar), **Events**, **Timeline**, **Quote**, **Tape**, **Fundamentals**. You can
+(Panels ▾): **Chart**, **Clock** (transport and scrub bar), **Events**, **Scanner**, **Timeline**, **Quote**, **Tape**, **Fundamentals**. You can
 have several of each.
 - **Link groups.** The coloured dot in a panel's title bar is its link group (A-D, or unlinked). Panels in the same group
   share one ticker and date: click an event row, a timeline bar or type a ticker, and every panel in the group follows.
   Unlinked panels keep their own. The **clock is always shared** by every panel.
 - **Timeline:** events per day as a histogram, coloured by the session of the +30% crossing (or by year, or in/out of
   scope; ⚙). Wheel zooms years → months → days, drag pans, click a bar to load that day, double-click shows everything.
+- **Scanner (replay):** the day's +30% alerts replayed on the shared clock like a live scanner. In Replay a name appears the
+  moment the clock reaches its stored crossing time (plus an optional **alert delay**, for pipeline latency), newest on top,
+  and the number of names still to come is never shown. Columns: alert time, age, alert price, price now, % vs prior close,
+  % since the alert, session, shares out, last filing, flags. A fresh alert flashes; ⚙ can also beep, pause the clock, or
+  open each new alert in the linked chart. ⏮ / ⏭ (or `A` / `Shift+A`) jump the clock to the previous / next alert. With a
+  scanner open the clock covers the whole 04:00-20:00 session, and clicking an alert opens that name **without moving the
+  clock**. In Hindsight it lists every alert, those after the clock dimmed. Built-in layout: **Scanner replay**.
 - **Events:** every event on the day; click a header to sort, type to filter; columns include the crossing time (ET),
   session, detection price, **% at the clock** (minute resolution, from the minute bars), shares outstanding and the last
   filing form. In Replay, events that have not crossed yet at the clock show "not yet".
@@ -75,3 +82,4 @@ have several of each.
     python -m apps.replay_terminal.scripts.replay_check ABOS 2023-05-05 11:00:00   # replay no-peek + step-back + playback checks
     python -m apps.replay_terminal.scripts.replay_perf AMC 2021-06-02 8 30            # playback fps at 1x / 60x / 1000x
     python -m apps.replay_terminal.scripts.stage3_check                              # link groups, layouts, settings round trip, timeline, replay masking
+    python -m apps.replay_terminal.scripts.scanner_check                             # scanner replay: no-peek alert list, jumps, pause-on-alert, click keeps the clock

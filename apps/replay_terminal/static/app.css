@@ -59,6 +59,10 @@ canvas.scrub { height:50px; width:100%; display:block; cursor:pointer; flex:none
 /* events */
 .etools { display:flex; gap:8px; align-items:center; padding:4px 8px; border-bottom:1px solid var(--line); } .etools input { width:110px; text-transform:uppercase; }
 .etable { flex:1; overflow:auto; min-height:0; } .etable th { cursor:pointer; user-select:none; } .etable tbody tr { cursor:pointer; } .etable tr.sel { background:#1f2a44; } .etable tr.out { opacity:.55; }
+/* scanner: a fresh alert flashes for 3 s; alerts after the clock (Hindsight only) are dimmed */
+.etable tr.future { opacity:.4; }
+@keyframes alertflash { from { background:#6b4e10; } to { background:transparent; } }
+.etable tr.new { animation:alertflash 3s ease-out both; }
 
 /* timeline */
 canvas.tlcanvas { flex:1; width:100%; min-height:0; cursor:pointer; }

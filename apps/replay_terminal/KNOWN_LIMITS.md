@@ -41,6 +41,19 @@ Anything not listed here either works or has not been built yet.
 - The first query of a session is slow (about 30 s, DuckDB warm-up); the server pays it in the background at startup, so
   "% @ clock" may be blank for the first half-minute after the server starts.
 
+## Scanner replay
+- **The alert time is the stored crossing (tau), not a re-run of the live scanner.** It is the tick-derived detection time the
+  research uses; the real scanner's own latency is not known, so there is an **alert delay** setting (default 0). Some events
+  have a crossing at the very first print of the day (for example 04:00:00.004); the alert then fires at the start of the clock.
+- **Only one day at a time:** the scanner replays the day of its link group. A multi-day replay is not built.
+- **"Now" and "since alert" come from the minute bars** (last completed minute in Replay), so they lag by up to a minute and
+  are blank for an alert whose minute has not completed yet. "% vs prior close" is a cross-session ratio (D4 A12): a corporate
+  action between the sessions can distort it, and this panel does not flag that.
+- **Clicking an alert keeps the clock; a name's chart may be empty if that name has no prints before the clock** (it cannot
+  happen for a fired alert, but it can for a name opened from Hindsight rows). A scanner open on a day makes the clock span
+  04:00-20:00, so the scrub bar is coarser than for a single chart.
+- My checks ran on one 2023 day and one 2022 day headless; busy days with dozens of simultaneous alerts at 1000× were not stress-tested.
+
 ## Quote age, replay and performance
 - **Quote age is freshness, not accuracy.** It is the time since the prevailing quote record was stamped. Thin names show
   long ages all day (tens of seconds is normal on small caps). Prints with no quote before them have no age. In a

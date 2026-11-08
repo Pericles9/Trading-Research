@@ -2857,5 +2857,5 @@ engine and quote age, timeline / event list / fundamentals / dockable layouts); 
 - Tests and scripts: `tests/` (55 pytest, incl. `test_day_cache.py`, `test_stage3_server.py`), `scripts/build_events_catalog.py` (one-time; the canonical view scans both
   tick tables so it is never queried live), `scripts/bench_lod.py`, `scripts/browser_harness.py` (headless Chrome over
   the DevTools protocol), `scripts/frame_budget.py`, `scripts/replay_check.py` (no-peek / step-back / playback checks), `scripts/replay_perf.py`
-  (playback fps), `scripts/stage3_check.py` (workspace checks), the one-off `patch_*` / `update_docs_*` scripts kept as history, and the three `stage0_*` probes.
+  (playback fps), `scripts/stage3_check.py` (workspace checks), `scripts/scanner_check.py` (scanner replay), `static/app/scannerpanel.js` (Scanner panel), the one-off `patch_*` / `update_docs_*` scripts kept as history, and the three `stage0_*` probes.
 - `cache/` and `user/` are git-ignored in place and deletable.
