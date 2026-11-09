@@ -13,6 +13,7 @@ import { Fundamentals, QuoteBox, Tape } from './infopanels.js';
 import { BookmarksPanel, addBookmarkHere } from './bookmarks.js';
 import { applyTheme, themeEditor } from './theme.js';
 import { downloadLayoutPNG } from './snapshot.js';
+import { DayBar, stepTarget } from './daybar.js';
 import { BUILTINS, PANEL_LABELS, apply, applyBuiltin, capture, nextId, server } from './layouts.js';
 import { App, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
 
@@ -89,7 +90,8 @@ function addPanel(type) {
 const SHORTCUTS = [
   ['Space', 'play / pause the shared clock'], ['← / →', 'step back / forward (1 print, 1 second or 1 minute: the Clock panel’s step selector)'],
   ['↑ / ↓', 'faster / slower (1× … 1000×)'], ['N / Shift+N', 'next / previous marker: crossing, gap start or end, 09:30 open, 16:00 close'],
-  ['A / Shift+A', 'next / previous scanner alert (needs a Scanner panel)'], ['B', 'bookmark the focused chart at the clock (Bookmarks panel lists them)'], ['H', 'toggle Replay / Hindsight'], ['[  /  ]', 'previous / next event day in the focused panel’s link group'],
+  ['A / Shift+A', 'next / previous scanner alert (needs a Scanner panel)'], ['B', 'bookmark the focused chart at the clock (Bookmarks panel lists them)'], ['H', 'toggle Replay / Hindsight'], ['[  /  ]', 'previous / next event day in the focused panel’s link group'], ['{  /  }', 'a week back / forward (then the nearest event day that way)'],
+  ['Day bar', 'top strip: ‹ › day, « » week, click a bar or type a date; the coloured chip picks the link group it moves'],
   ['Wheel', 'chart: zoom time about the cursor (Shift: zoom price); timeline: zoom years → days'], ['Drag', 'chart / timeline: pan'], ['Double-click', 'chart: fit the data; timeline: show everything'],
   ['Click a bar', 'timeline: load that day'], ['Click a row', 'events: open that ticker in the linked charts'], ['?', 'this sheet'],
 ];
@@ -119,12 +121,13 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'b' || k === 'B') addBookmarkHere().then((b) => b && toast(`Bookmarked ${b.label}`));
   else if (k === '?') shortcutSheet();
   else if (k === '[' || k === ']') stepDay(k === ']' ? 1 : -1);
+  else if (k === '{' || k === '}') stepDay(k === '}' ? 7 : -7);
 });
+/** dir +-1: previous / next event day; +-7: a week back / forward (then the nearest event day that way). Same rule as the day bar. */
 function stepDay(dir) {
   const ap = api.activePanel, panel = ap && App.panels.get(ap.id) || panelsOfType('chart')[0]; if (!panel) return;
-  const cur = ctxOf(panel).date || '', i = App.days.findIndex((d) => d >= cur);
-  const k = dir > 0 ? (App.days[i] === cur ? i + 1 : i) : i - 1;
-  if (App.days[k]) setCtx(panel, { date: App.days[k] });
+  const t = stepTarget(App.days, ctxOf(panel).date || null, dir);
+  if (t) setCtx(panel, { date: t });
 }
 
 // ------------------------------------------------------------------ sealed 2025 (D40)
@@ -171,6 +174,7 @@ async function boot() {
   $('#themeBtn').onclick = (e) => themeEditor(e.currentTarget);
   $('#shotBtn').onclick = async () => { try { const n = await downloadLayoutPNG('replay_terminal'); toast(`Saved layout PNG (${Math.round(n / 1024)} kB)`); } catch (e) { console.error(e); toast('Layout PNG failed: ' + e.message); } };
   await startupLayout();
+  App.daybar = new DayBar($('#daybar'));
   window.__ready = true;
 }
 boot().catch((e) => { console.error(e); const d = document.createElement('div'); d.className = 'banner warn'; d.textContent = 'Startup failed: ' + (e.body || e.message || e); $('#banners').appendChild(d); });

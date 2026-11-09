@@ -75,6 +75,15 @@ canvas.scrub { height:50px; width:100%; display:block; cursor:pointer; flex:none
 canvas.tlcanvas { flex:1; width:100%; min-height:0; cursor:pointer; }
 .tltip { position:absolute; display:none; pointer-events:none; background:#161b26ee; border:1px solid #2b3347; border-radius:4px; padding:5px 8px; font:12px "Segoe UI", sans-serif; white-space:pre; line-height:1.4; }
 
+/* day bar (above the header): compact calendar strip, day/week arrows, date field */
+#daybar { display:flex; gap:6px; align-items:center; padding:3px 10px; background:var(--panel); border-bottom:1px solid var(--line); height:40px; }
+#daybar .dbstrip { flex:1; min-width:120px; height:100%; position:relative; border:1px solid var(--line); border-radius:3px; overflow:hidden; }
+#daybar canvas.dbcanvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:pointer; }
+#daybar .dbnav button { padding:2px 9px; font-size:14px; line-height:1; height:26px; } #daybar .dbnav button:disabled { opacity:.35; cursor:default; }
+#daybar .dbgrp { color:#0b0e14; font-weight:700; padding:2px 8px; height:26px; }
+#daybar .dbdate { height:26px; padding:1px 4px; } #daybar .dbinfo { min-width:118px; font-size:12px; white-space:nowrap; }
+.tltip.dbtip { position:fixed; z-index:1500; }
+
 /* popovers and modal */
 .popover { position:fixed; z-index:1000; min-width:170px; background:#141a26; border:1px solid #2b3347; border-radius:6px; padding:4px; box-shadow:0 6px 24px #000a; } .popover.wide { min-width:250px; }
 .pophead { padding:5px 8px 3px; color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.04em; display:flex; justify-content:space-between; }

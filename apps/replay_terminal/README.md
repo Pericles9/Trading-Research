@@ -23,6 +23,13 @@ have several of each.
   Unlinked panels keep their own. The **clock is always shared** by every panel.
 - **Timeline:** events per day as a histogram, coloured by the session of the +30% crossing (or by year, or in/out of
   scope; ⚙). Wheel zooms years → months → days, drag pans, click a bar to load that day, double-click shows everything.
+- **Day bar** (the strip above the header, always there in every layout): the same histogram, smaller, between **‹ ›** (previous / next
+  day with events) and **« »** (a week back / forward: 7 calendar days, then the nearest day with events that way), plus a **date field**
+  (type a date and press Enter, or use the picker; a day with no events opens the nearest event day and a toast says so; a 2025 date
+  opens the last open day while 2025 is sealed). Click a bar to open that day; wheel zooms, drag pans, double-click shows everything;
+  the strip re-centres when the day leaves it, and its zoom is remembered in this browser. It moves **one link group**, A by default:
+  click the coloured chip at its left to cycle A → B → C → D. Every panel linked to that group follows (as on a Timeline click);
+  unlinked panels do not. Keyboard: `[` `]` a day, `{` `}` a week, in the focused panel's group.
 - **Replay is terminal-wide.** The clock belongs to the day, not to one ticker. In Replay its range is the whole 04:00-20:00
   session; clicking another ticker (events list, scanner, ticker box) keeps the clock where it is, keeps playback running, and
   the new chart replays from that clock with nothing after it drawn. In Hindsight a new ticker still opens at its first print.
@@ -175,5 +182,6 @@ axis. In Replay the sessions before the clock are shown in full and everything a
     python -m apps.replay_terminal.scripts.multiday_check [TICKER DATE]              # all sessions on one axis: zoom, replay no-peek, candles
     python -m apps.replay_terminal.scripts.start_all_check [DATE]                    # start setting across every built-in layout and panel; cross-market numbers before 04:00 vs the ticks
     python -m apps.replay_terminal.scripts.leadin_check [DATE]                       # 'start at end of yesterday': range, start, playback through 04:00, off again, no-prior-session name
+    python -m apps.replay_terminal.scripts.daybar_check [DATE]                       # day bar: day / week arrows vs the calendar, bar click, date field (no-event day, sealed 2025), group chip, [ ] { }, Timeline still works
     python -m apps.replay_terminal.scripts.stage5_check [DATE TICKER]               # indicators (replay == full-day values, lag), print filter, annotations, bookmarks, theme, layout PNG
     python -m apps.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist
