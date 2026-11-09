@@ -48,7 +48,7 @@ Anything not listed here either works or has not been built yet.
 
 ## Indicators, print filter, annotations, bookmarks, theme, layout PNG
 - **Indicators cover the event session only** (04:00-20:00 of the event day), not the other sessions of the multi-day axis, and are computed from the day's ticks on the
-  server (up to 4 requests per second per indicator while Replay plays; fine on localhost, not measured with several heavy names at once or on a 3.6M-print day).
+  server (up to 4 requests per second per indicator while Replay plays; fine on localhost). Measured headless on the busiest day (AMC 2021-06-02, 3.6M prints, 3 indicators on, Replay at 60x for 8 s, `scripts/indicator_perf.py`): server time per indicator 29-91 ms at a late clock; frame interval median 10 ms, p95 12.6 ms, p99 17.1 ms, max 27 ms. Not measured on a real display or with several heavy charts open at once.
 - **Look-ahead is enforced by the interface and checked, not impossible.** A plug-in gets read-only arrays cut at the clock, but it is ordinary Python: a file that reaches
   around the Feed (for example by importing the day store itself) is not stopped. The `verify` check and the test catch an indicator whose numbers differ between the cut and
   the uncut feed; they cannot catch one that peeks consistently in both. Review a new plug-in before trusting it in research.
