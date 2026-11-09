@@ -30,7 +30,7 @@ STATIC = C.APP_DIR / "static"
 VENDOR = C.APP_DIR / "vendor"
 SETTINGS_PATH = C.USER_DIR / "settings.json"
 DEFAULT_SETTINGS = {"show_sealed_2025": False,
-                    "start_prior_close": False,      # Replay starts at the end of the prior session instead of 04:00 of the calendar day
+                    "start_prior_close": True,       # ON by default. Replay starts at the end of the prior session instead of 04:00 of the calendar day
                     "lead_in_min": 30,               # ...this many minutes before that session's last print
                     "theme": {}}                     # colour overrides from the theme editor: {key: '#rrggbb'}, keys in THEME_KEYS (static/app/theme.js)
 THEME_KEYS = ("bg", "panel", "line", "text", "dim", "accent", "buy", "sell", "chartBg", "chartGrid")

@@ -27,7 +27,7 @@ have several of each.
   session; clicking another ticker (events list, scanner, ticker box) keeps the clock where it is, keeps playback running, and
   the new chart replays from that clock with nothing after it drawn. In Hindsight a new ticker still opens at its first print.
   Choosing another *day* starts that day fresh.
-- **Start at end of yesterday** (top bar, next to "show sealed 2025"; saved in `user/settings.json`). Off: Replay starts at 04:00 of the
+- **Start at end of yesterday** (top bar, next to "show sealed 2025"; saved in `user/settings.json`; **on by default**, 30 minutes). Off: Replay starts at 04:00 of the
   calendar day (or the ticker's first print). On: Replay starts at the end of the *prior trading session*: its last print minus N
   minutes (default 30), so you watch yesterday's tail run into the day. The clock range reaches back into the prior session (the
   chart shows yesterday's prints up to the clock, nothing after it, and the overnight gap is not on the axis). It needs the prior
