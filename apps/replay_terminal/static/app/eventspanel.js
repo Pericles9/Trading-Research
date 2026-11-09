@@ -3,7 +3,7 @@
 // COMPLETED second, so nothing after the clock enters). Until a name's track has loaded, the minute bars are the fallback.
 import { fmtClock, fmtNum } from '../engine/format.js';
 import { Panel } from './panel.js';
-import { App, bus, ctxOf, j, setCtx } from './store.js';
+import { App, bus, ctxOf, j, setCtx, noteStart } from './store.js';
 import { loadTracks, trackSet } from './tracks.js';
 import { Watch } from './crossmarket.js';
 
@@ -88,7 +88,7 @@ export class EventsPanel extends Panel {
     if (this._date !== date) {
       const tok = ++this._tok; this._date = date;
       let evs = [];
-      try { evs = (await j(`/api/events?date=${date}`)).events; } catch (e) { this.rows = []; this.tableWrap.innerHTML = `<div class="dim pad">${e.status === 403 ? 'Sealed (D40): 2025 is hidden.' : 'Could not load events.'}</div>`; return; }
+      try { const r = await j(`/api/events?date=${date}`); noteStart(date, r.start_ms); evs = r.events; } catch (e) { this.rows = []; this.tableWrap.innerHTML = `<div class="dim pad">${e.status === 403 ? 'Sealed (D40): 2025 is hidden.' : 'Could not load events.'}</div>`; return; }
       if (tok !== this._tok) return;
       this.rows = evs;
       this.moves = {}; this._movesFor = null;

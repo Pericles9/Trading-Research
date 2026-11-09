@@ -110,12 +110,15 @@ Anything not listed here either works or has not been built yet.
   The first Replay open of a day still starts at the opened ticker's first print (04:00 with a scanner open).
 
 ## Start at end of yesterday
-- **Anchored on the open charts, not the scanner:** the start is the prior session's regular close, 16:00 ET (minus N minutes; the after-hours prints of that session then play before 04:00), of the earliest-starting
-  open chart for that date. Charts without a prior session on disk contribute nothing; with none, the start is 04:00.
-- **Only the chart sees yesterday.** The Events, Scanner and cross-market panels list the day's alerts, which all happen from 04:00, so during
-  the lead-in they are empty (the clock is before every crossing). Per-second tracks and list prices cover the event day only.
-- **Stored per-install:** the setting and minutes live in `user/settings.json`, not in layouts.
-- A scanner that opens a day before any chart has loaded starts at 04:00; the clock then moves to the lead-in start only if it is still parked at the start (my check covered the chart path, not a scanner-first open).
+- **The start is the prior regular close for every name, whether or not it traded yesterday** (16:00 ET, 13:00 after an early close, from the XNYS calendar). A name with no
+  data for yesterday shows an empty stretch from 16:00 to 04:00 (the axis has no overnight gap, so yesterday's 20:00 sits right before today's 04:00). Playing it at 1x takes
+  4 hours of clock time to reach 04:00: use a faster speed, the jump keys, or the scanner's next-alert jump.
+- **"Yesterday" is the previous XNYS session**, which on a Monday is Friday; the multi-day axis lays sessions end to end, so no weekend is drawn.
+- **Only the chart, the Quote/Tape state and the clock see yesterday.** The Events, Scanner and cross-market panels list the day's alerts, which all happen from 04:00, so before
+  then they are empty; per-second tracks, list prices and indicators cover the event day only. The Quote panel's % vs prior close for a yesterday print is a cross-session ratio.
+- **Stored per-install:** the setting lives in `user/settings.json`, not in layouts. (An earlier version had a "minutes before the close" box; it is gone, the start is exactly the close.)
+- Checked in headless Chrome on 2022-12-30 (a name with yesterday's session, a name without, Replay, Hindsight, the scanner layout, switching off and on) and the early-close day 2023-07-05
+  from the calendar; the cross-market panels were only checked to draw without errors with the clock before 04:00.
 
 ## Scanner replay
 - **The alert time is the stored crossing (tau), not a re-run of the live scanner.** It is the tick-derived detection time the

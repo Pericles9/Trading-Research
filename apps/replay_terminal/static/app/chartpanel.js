@@ -4,7 +4,7 @@ import { ChartEngine, DEFAULT_THEME } from '../engine/chart.js';
 import { StatePoller } from '../engine/panels.js';
 import { fmtNum } from '../engine/format.js';
 import { Panel, showPopover, closePopover } from './panel.js';
-import { App, bus, ctxOf, j, setCtx } from './store.js';
+import { App, bus, ctxOf, j, setCtx, noteStart, startFor } from './store.js';
 import { engineTheme } from './theme.js';
 import { addBookmarkHere } from './bookmarks.js';
 
@@ -74,6 +74,7 @@ export class ChartPanel extends Panel {
     this.engine.follow = App.follow !== false;
     this.engine.x.onTool = (ev) => this._onTool(ev);
     this.offTheme = bus.on('theme', () => this.applyAll());
+    this.offStart = bus.on('start-setting', () => this.engine.setStart(startFor(this.cur ? this.cur.date : null)));
     this.poller = new StatePoller(() => (this.cur && App.clock.t != null ? { ticker: this.cur.ticker, date: this.cur.date, clock: App.clock.t, n: 1 } : null),
       (st) => { this.engine.clockQuote = st.quote; this.engine.invalidate(); });
     this.offClock = App.clock.on((kind, c, extra) => {
@@ -86,7 +87,7 @@ export class ChartPanel extends Panel {
   }
 
   onDispose() {
-    this.offClock && this.offClock(); this.offMode && this.offMode(); this.offFollow && this.offFollow(); this.offTheme && this.offTheme();
+    this.offClock && this.offClock(); this.offMode && this.offMode(); this.offFollow && this.offFollow(); this.offTheme && this.offTheme(); this.offStart && this.offStart();
     this.engine && this.engine.destroy();
     if (window.__engine === this.engine) window.__engine = null;
   }
@@ -232,6 +233,8 @@ export class ChartPanel extends Panel {
     if (t.n && !q.n) this._banner('warn', 'No quotes for this event (trades-only): no bid/ask, side colouring or quote age.');
     if (meta.prior_close && meta.prior_close.price == null) this._banner('warn', `No prior close (${meta.prior_close.note || meta.prior_close.source}); % mode unavailable.`);
     this.engine.clockMs = null;
+    if (meta.start) noteStart(date, meta.start.start_ms);
+    this.engine.startMs = startFor(date);                                  // 'start at end of yesterday': set before the day so the axis and default view begin there
     await this.engine.setDay(meta);
     if (tok !== this._tok) return;
     this._loadAnns();

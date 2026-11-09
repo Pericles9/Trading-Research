@@ -84,7 +84,10 @@ export class Scrub {
     canvas.addEventListener('pointerleave', () => { this._hoverX = null; this.draw(); });
     new ResizeObserver(() => this.draw()).observe(canvas);
   }
-  domain() { const m = this.engine.meta; if (!m) return [0, 1]; const d = m.data_ms; return d && d[1] > d[0] ? d : [0, m.day_ms]; }
+  domain() {
+    const m = this.engine.meta; if (!m) return [0, 1]; const d = m.data_ms, r = d && d[1] > d[0] ? d : [0, m.day_ms];
+    const st = this.engine.startMs; return st != null && st < r[0] ? [st, r[1]] : r;                  // 'start at end of yesterday': the bar begins at the prior close
+  }
   _seek(f) { const [a, b] = this.domain(); this.clock.set(a + Math.min(1, Math.max(0, f)) * (b - a), { jump: true }); }
   draw() {
     const cv = this.cv, dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;

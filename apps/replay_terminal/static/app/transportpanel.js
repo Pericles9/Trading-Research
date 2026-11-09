@@ -29,6 +29,7 @@ export class TransportPanel extends Panel {
     this.$ = $;
     this.scrub = new Scrub($('#scrub'), { get meta() { const c = primaryChart(null); return c && c.engine.meta; }, get cfg() { const c = primaryChart(null); return c ? c.engine.cfg : { mode: 'dots' }; },
       get trades() { const c = primaryChart(null); return c ? c.engine.trades : {}; }, get bars() { const c = primaryChart(null); return c ? c.engine.bars : {}; },
+      get startMs() { const c = primaryChart(null); return c ? c.engine.startMs : null; },
       get replay() { return App.replay; }, _visibleMarkers() { const c = primaryChart(null); return c ? c.engine._visibleMarkers() : []; } }, App.clock);
     this.renderSpeeds();
     $('#tPlay').onclick = () => App.clock.toggle();

@@ -24,14 +24,13 @@ from .multiday import DAY_MS, MultiDay
 from .day_store import DayStore, FolderIndex, NS
 from . import indicators as IND
 from . import userdata as UD
-from .meta import Catalog, SEALED_FROM, conditions_dictionary, markers_for, prior_close_for, rth_bounds
+from .meta import Catalog, SEALED_FROM, session_start, conditions_dictionary, markers_for, prior_close_for, rth_bounds
 
 STATIC = C.APP_DIR / "static"
 VENDOR = C.APP_DIR / "vendor"
 SETTINGS_PATH = C.USER_DIR / "settings.json"
 DEFAULT_SETTINGS = {"show_sealed_2025": False,
                     "start_prior_close": True,       # ON by default. Replay starts at the regular close of the prior session instead of 04:00 of the calendar day
-                    "lead_in_min": 30,               # ...this many minutes before that session's regular close (16:00 ET)
                     "theme": {}}                     # colour overrides from the theme editor: {key: '#rrggbb'}, keys in THEME_KEYS (static/app/theme.js)
 THEME_KEYS = ("bg", "panel", "line", "text", "dim", "accent", "buy", "sell", "chartBg", "chartGrid")
 
@@ -43,7 +42,8 @@ def _json(data, status=200):
 
 def load_settings() -> dict:
     try:
-        return {**DEFAULT_SETTINGS, **json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))}
+        saved = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+        return {**DEFAULT_SETTINGS, **{k: v for k, v in saved.items() if k in DEFAULT_SETTINGS}}       # keys this version no longer has are dropped
     except Exception:
         return dict(DEFAULT_SETTINGS)
 
@@ -135,11 +135,6 @@ def make_app() -> web.Application:
                     t = body[k] if isinstance(body[k], dict) else {}
                     A.settings[k] = {tk: v for tk, v in t.items() if tk in THEME_KEYS and isinstance(v, str) and len(v) == 7 and v[0] == "#"
                                      and all(ch in "0123456789abcdefABCDEF" for ch in v[1:])}
-                elif k == "lead_in_min":
-                    try:
-                        A.settings[k] = min(max(int(body[k]), 0), 960)
-                    except (TypeError, ValueError):
-                        pass
                 else:
                     A.settings[k] = bool(body[k])
         save_settings(A.settings)
@@ -156,7 +151,7 @@ def make_app() -> web.Application:
         date = q(req, "date")
         if A.sealed_blocked(date):
             return _json({"error": "sealed"}, 403)
-        return _json({"date": date, "events": A.catalog.events(date, A.settings["show_sealed_2025"],
+        return _json({"date": date, **session_start(date), "events": A.catalog.events(date, A.settings["show_sealed_2025"],
                                                                in_scope_only=q(req, "in_scope", default="0") == "1")})
 
     @routes.get("/api/day")
@@ -186,7 +181,7 @@ def make_app() -> web.Application:
                     "rth_ms": None if rb is None else [(rb[0] - day.t0400) / 1e6, (rb[1] - day.t0400) / 1e6],
                     "day_ms": (day.t2000 - day.t0400) / 1e6, "trades": day.meta.get("trades"), "quotes": day.meta.get("quotes"),
                     "prior_close": prior, "markers": mk, "sessions": sessions, "axis_ms": [lay.lo, lay.hi],
-                    "event": A.catalog.event(tk, date), "sealed_day": date >= SEALED_FROM}
+                    "event": A.catalog.event(tk, date), "sealed_day": date >= SEALED_FROM, "start": session_start(date)}
         return _json(await run(work))
 
     @routes.get("/api/fundamentals")
@@ -317,8 +312,11 @@ def make_app() -> web.Application:
         tk, date = day_args(req)
 
         def work():
-            day = A.store.get(tk, date)
-            clock = day.t0400 + int(round(float(req.query["clock"]) * 1e6))
+            clk = float(req.query["clock"])
+            lay = A.multi.layout(tk, date)
+            sx = next(x for x in lay.sessions if x["k"] == 0) if 0 <= clk <= DAY_MS else lay.at(clk)      # a clock in the prior session's slot reads THAT session
+            day = A.store.get(tk, sx["date"])
+            clock = day.t0400 + int(round((clk - sx["off_ms"]) * 1e6))
             return replay.state_at(day, min(max(clock, day.t0400), day.t2000), q(req, "n", int, 40))
         return _json(await run(work))
 

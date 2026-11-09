@@ -12,6 +12,7 @@ from .browser_harness import Browser
 JS = r"""
 (async () => {
   const E = window.__engine, C = window.__clock, A = window.__app, App = A.App, sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  App.settings = { ...App.settings, start_prior_close: false }; E.setStart(null);          // this check is about the 04:00 default view; the start setting has its own check (leadin_check)
   const settle = async (ms = 600) => { for (let i = 0; i < 150; i++) { await sleep(80); if (!E.trades.inflight && !E.quotes.inflight && !E.bars.inflight) break; } await sleep(ms); };
   const out = { problems: [] }, bad = (s) => out.problems.push(s), DAY = 57600000;
   const m = E.meta; out.ticker = m.ticker; out.date = m.date;

@@ -51,6 +51,8 @@ export class ChartEngine {
     this.trades = new LodSource('trades', urlFor); this.bars = new LodSource('bars', urlFor); this.quotes = new LodSource('quotes', urlFor);
     this.meta = null; this.dayMs = 57600000; this.view = { x0: 0, x1: this.dayMs, y0: 0, y1: 1 };
     this.axisLo = 0; this.axisHi = this.dayMs; this.sessions = [];       // multi-day: sessions laid end to end, event day at 0
+    this.startMs = null;                                                  // 'start at end of yesterday': ms (negative) where the day starts, or null (see store.js startFor)
+    this._axisLoMeta = 0;
     this.prior = null; this.markers = []; this.mouse = null; this.hover = null;
     this.clockMs = null; this.replay = false; this.follow = true; this.clockQuote = null; this._hoverQ = null; this._hoverQAt = 0;
     this.frameTimes = []; this.staleFrames = 0; this.staleWidthSum = 0; this.framesDrawn = 0; this.drawn = { n: 0, mode: '-' };
@@ -85,7 +87,8 @@ export class ChartEngine {
     this.meta = meta; this.dayMs = meta.day_ms;
     this.t0400 = meta.t0400_ns_s;
     this.sessions = meta.sessions || [];
-    this.axisLo = meta.axis_ms ? meta.axis_ms[0] : 0; this.axisHi = meta.axis_ms ? meta.axis_ms[1] : this.dayMs;
+    this._axisLoMeta = meta.axis_ms ? meta.axis_ms[0] : 0; this.axisHi = meta.axis_ms ? meta.axis_ms[1] : this.dayMs;
+    this.axisLo = Math.min(this._axisLoMeta, this.startMs != null ? this.startMs : Infinity);
     this.prior = meta.prior_close && meta.prior_close.price != null ? meta.prior_close.price : null;
     this.markers = meta.markers || [];
     for (const s of [this.trades, this.bars, this.quotes]) s.reset();
@@ -109,15 +112,22 @@ export class ChartEngine {
 
   fitData(redraw = true) {
     const d = this.meta && this.meta.data_ms;
-    if (d && d[1] > d[0]) { const pad = Math.max((d[1] - d[0]) * 0.03, 1); this.view.x0 = Math.max(0, d[0] - pad); this.view.x1 = Math.min(this.dayMs, d[1] + pad); }
-    else { this.view.x0 = 0; this.view.x1 = this.dayMs; }
+    const lo0 = this.startMs != null ? this.startMs : null;                // with the start setting on every default view begins at the prior close
+    if (d && d[1] > d[0]) { const pad = Math.max((d[1] - d[0]) * 0.03, 1); this.view.x0 = lo0 != null ? lo0 : Math.max(0, d[0] - pad); this.view.x1 = Math.min(this.dayMs, d[1] + pad); }
+    else { this.view.x0 = lo0 != null ? lo0 : 0; this.view.x1 = this.dayMs; }
     this.cfg.autoY = true;
     if (redraw) { this.invalidate(); this._scheduleFetch(0); }
   }
-  fitSession() { this.view.x0 = 0; this.view.x1 = this.dayMs; this.invalidate(); this._scheduleFetch(0); }
+  fitSession() { this.view.x0 = this.startMs != null ? this.startMs : 0; this.view.x1 = this.dayMs; this.invalidate(); this._scheduleFetch(0); }
   /** Every session we have for this name (T-3 .. T+3), nights and weekends skipped. */
   fitAll() { const pad = (this.axisHi - this.axisLo) * 0.01; this.view.x0 = this.axisLo - pad; this.view.x1 = this.axisHi + pad; this.cfg.autoY = true; this.invalidate(); this._scheduleFetch(0); }
   get multi() { return this.sessions.length > 1; }
+  /** The setting changed (or the day's start became known): move the axis and re-fit the default view. */
+  setStart(ms) {
+    this.startMs = ms;
+    this.axisLo = Math.min(this._axisLoMeta, ms != null ? ms : Infinity);
+    if (this.meta) { this.fitData(false); this.invalidate(); this._scheduleFetch(0); }
+  }
   _sessAt(ms) { const ss = this.sessions; for (const s of ss) if (ms >= s.off_ms && ms < s.off_ms + this.dayMs) return s; return ms < 0 ? ss[0] : ss[ss.length - 1]; }
   /** Time label: in a multi-session chart prefixed by the session's date (MM-DD). */
   _stamp(ms, digits) { if (!this.multi) return fmtClock(ms, digits); const s = this._sessAt(ms); return `${s.date.slice(5)} ${fmtClock(ms - s.off_ms, digits)}`; }
@@ -165,7 +175,8 @@ export class ChartEngine {
     if (!this.meta) return;
     const { x0, x1 } = this.view, span = x1 - x0, pxPerMs = this._pw() / span;
     const rp = this.replay && this.clockMs != null, lim = rp ? this.clockMs : Infinity;
-    const need0 = Math.max(this.axisLo, x0), need1 = Math.min(this.axisHi, x1, lim);       // replay: never ask for anything past the clock
+    const dataLo = this.multi ? this.axisLo : 0;                               // a lone session has no data before 04:00 (the pre-04:00 stretch is only the start setting's empty lead-in)
+    const need0 = Math.max(dataLo, x0), need1 = Math.min(this.axisHi, x1, lim);       // replay: never ask for anything past the clock
     const now = performance.now();
     const needQ = this.cfg.quotes || this.cfg.spread || this.cfg.qageLine;
     const list = [...this._active(), ...(needQ ? [this.quotes] : [])];
@@ -331,7 +342,7 @@ export class ChartEngine {
     if (this.replay && this.clockMs != null) x1 = Math.min(x1, this.clockMs);      // nothing right of the clock is ever drawn or scaled
     if (!c && !d) return [];
     if (x1 <= x0) return [];
-    if (!d || (c && c.hdr.mode === 'raw' && c.hdr.n_in_view === c.hdr.n && x0 >= -1e-6 && x1 <= this.dayMs + 1e-6)) return c ? [{ buf: c, a: x0, b: x1 }] : [];
+    if (!d || (c && c.hdr.mode === 'raw' && c.hdr.n_in_view === c.hdr.n && (x0 >= -1e-6 || !this.multi) && x1 <= this.dayMs + 1e-6)) return c ? [{ buf: c, a: x0, b: x1 }] : [];
     if (!c) return [{ buf: d, a: x0, b: x1 }];
     const d0 = Math.max(x0, d.hdr.t0_ms), d1 = Math.min(x1, d.hdr.t1_ms);
     if (d1 <= d0) return [{ buf: c, a: x0, b: x1 }];
@@ -434,6 +445,11 @@ export class ChartEngine {
       for (const s of this.sessions.slice(1)) { const x = Math.round(this._X(s.off_ms)) + 0.5; if (x > 0 && x < L.pw) { ctx.moveTo(x, 0); ctx.lineTo(x, L.bottom); } }
       ctx.stroke();
     } else if (rth) { band(0, rth[0], T.pre); band(rth[1], this.dayMs, T.post); }
+    if (this.startMs != null && this.startMs < 0 && !this.sessions.some((s) => s.off_ms < 0)) {        // the lead-in before 04:00 when this name has no prior session on disk
+      band(this.startMs, 0, 'rgba(255,255,255,0.035)');
+      const x = this._X(this.startMs), xe = this._X(0);
+      if (xe > 60) { ctx.save(); ctx.fillStyle = T.text; ctx.font = T.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('prior session: no data for this name', Math.max(6, x + 6), 6); ctx.restore(); }
+    }
     for (const m of this._visibleMarkers()) if (m.kind === 'gap') band(m.t_ms, m.t_end_ms, T.gap);
   }
 

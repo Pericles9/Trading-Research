@@ -141,18 +141,15 @@ $('#sealed').onchange = async (e) => {
   refreshGlobalBanner();
 };
 
-// ------------------------------------------------------------------ start at end of yesterday (Replay lead-in)
-async function leadChanged() {
+// ------------------------------------------------------------------ start at end of yesterday (system-wide, see store.js startFor)
+async function startChanged() {
   const wasAtStart = App.clock.t != null && !App.clock.playing && App.clock.t === App.clock.lo;
-  const n = parseInt($('#leadMin').value, 10), min = Math.min(960, Math.max(0, Number.isFinite(n) ? n : 30));
-  $('#leadMin').value = min;
-  App.settings = await j('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_prior_close: $('#leadOn').checked, lead_in_min: min }) });
-  if (App.replay) {
-    App.refreshClockRange();
-    if (wasAtStart) { App.clock.set(App.clock.lo, { jump: true }); }      // a clock parked at the start moves with it; one mid-day stays put
-  }
+  App.settings = await j('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_prior_close: $('#leadOn').checked }) });
+  bus.emit('start-setting');                                  // every chart re-derives its axis and default view
+  App.refreshClockRange();                                    // the clock range of every panel (either mode)
+  if (wasAtStart && App.clock.t !== App.clock.lo) App.clock.set(App.clock.lo, { jump: true });      // a clock parked at the start moves with it; one mid-day stays put
 }
-$('#leadOn').onchange = leadChanged; $('#leadMin').onchange = leadChanged;
+$('#leadOn').onchange = startChanged;
 
 // ------------------------------------------------------------------ boot
 async function boot() {
@@ -160,7 +157,7 @@ async function boot() {
   App.cond = cond; App.settings = settings; App.days = cal.days.map((d) => d.d);
   $('#sealed').checked = settings.show_sealed_2025;
   applyTheme(settings.theme);
-  $('#leadOn').checked = !!settings.start_prior_close; $('#leadMin').value = settings.lead_in_min || 30;
+  $('#leadOn').checked = !!settings.start_prior_close;
   api = dv.createDockview($('#dock'), {
     className: 'dockview-theme-dark',
     createComponent: (options) => new TYPES[options.name](),

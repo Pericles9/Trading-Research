@@ -33,7 +33,7 @@ const eventsCache = new Map();
 export async function eventsFor(date) {
   if (!date) return [];
   if (eventsCache.has(date)) return eventsCache.get(date);
-  try { const r = await j(`/api/events?date=${date}`); eventsCache.set(date, r.events); return r.events; } catch (e) { return []; }
+  try { const r = await j(`/api/events?date=${date}`); noteStart(date, r.start_ms); eventsCache.set(date, r.events); return r.events; } catch (e) { return []; }
 }
 export function clearEventsCache() { eventsCache.clear(); }
 
@@ -91,30 +91,23 @@ function clockRangeFor(d, date) {
   for (const r of scans) { lo = Math.min(lo, r.lo); hi = Math.max(hi, r.hi); }
   const whole = !!date && (App.replay || scans.length > 0);
   if (whole) { lo = Math.min(lo, 0); hi = Math.max(hi, DAY_MS); }
-  const lead = whole ? leadInStart(date) : null;               // 'start at end of yesterday': the range reaches back into the prior session
+  const lead = startFor(date);                                 // 'start at end of yesterday': every day's range begins at the prior regular close, in either mode
   if (lead != null) lo = Math.min(lo, lead);
   return { lo, hi, whole, scans: scans.length, lead };
 }
 
-/** Setting `start_prior_close`: where Replay begins when it starts at the end of yesterday instead of 04:00 of the calendar day.
- *  = the prior session's REGULAR-session close (16:00 ET; 13:00 on an early close) minus `lead_in_min` minutes, on the multi-day axis (prior session = slot k=-1; its 20:00 end is
- *  axis 0, so the clock runs from there straight into 04:00). The earliest start over the open charts of that date; null when the
- *  setting is off or no open chart has a prior session on disk (nothing to lead in with). */
-export function leadInStart(date) {
-  const s = App.settings || {};
-  if (!s.start_prior_close || !date) return null;
-  const back = Math.max(0, Number.isFinite(+s.lead_in_min) ? +s.lead_in_min : 30) * 60000;
-  let best = null;
-  for (const c of panelsOfType('chart')) {
-    const m = c.engine && c.engine.meta; if (!m || m.date !== date || !m.sessions) continue;
-    const ps = m.sessions.find((x) => x.k === -1 && x.data_ms);
-    if (ps) {
-      const close = ps.rth_ms ? ps.rth_ms[1] : ps.data_ms[1];                      // the regular close, not the last (after-hours) print
-      const t = Math.max(ps.off_ms, close - back); best = best == null ? t : Math.min(best, t);
-    }
-  }
-  return best;
+/** Setting `start_prior_close` ("start at end of yesterday"), SYSTEM-WIDE: when on, every day starts at the PRIOR regular session's close
+ *  (16:00 ET; 13:00 on an early close) instead of 04:00 of the calendar day. On the chart axis (ms since 04:00 of the event day; sessions
+ *  are laid end to end, so the prior session's 20:00 end sits at 0) that is -4 h (-7 h after an early close). It is a property of the DAY,
+ *  not of a ticker: it does not depend on which charts are open or on whether a name traded yesterday (the server supplies the real close
+ *  time per date; -4 h until it has). Used by the clock range, the replay start, every chart's axis and default view. null when off. */
+App.startByDate = {};
+export function noteStart(date, startMs) { if (date && Number.isFinite(startMs)) App.startByDate[date] = startMs; }
+export function startFor(date) {
+  if (!date || !(App.settings || {}).start_prior_close) return null;
+  const v = App.startByDate[date]; return Number.isFinite(v) ? v : -4 * 3600 * 1000;
 }
+export const startEnabled = () => !!(App.settings || {}).start_prior_close;
 
 /** `date`: the day being opened. `force`: a scanner starting a day (rewind to the top of the session even if the clock is on it).
  *  Whole-session mode: a chart opening another ticker of the same day KEEPS the clock (and playback). Otherwise `reset`
@@ -125,9 +118,12 @@ App.setClockRange = function (d, reset, date, force) {
   if (!keep) App.clock.pause();                                   // keeping the clock also keeps playback running
   const atStart = App.clock.t != null && !App.clock.playing && App.clock.t === App.clock.lo;
   App.clock.setRange(lo, hi);
-  if (keep && atStart && lead != null && lead < App.clock.t) App.clock.set(lead, { jump: true });   // a clock parked at the start follows the start back to yesterday
+  if (keep && atStart && lead != null && lead < App.clock.t) App.clock.set(lead, { jump: true });   // a clock parked at the start follows the start
   else if (keep) App.clock.set(App.clock.t, { jump: true });     // resync the newly opened chart to the clock
-  else if (reset || App.clock.t == null) { const t = lead != null ? lead : scans ? lo : d[0]; App.clock.t = t; App.clock.set(t, { jump: true }); }
+  else if (reset || App.clock.t == null) {                       // with the setting on every chart and scanner starts at the prior close
+    const t = lead != null ? lead : scans ? lo : d[0];
+    App.clock.t = t; App.clock.set(t, { jump: true });
+  }
   if (date) App.clockDate = date;
 };
 

@@ -27,11 +27,14 @@ have several of each.
   session; clicking another ticker (events list, scanner, ticker box) keeps the clock where it is, keeps playback running, and
   the new chart replays from that clock with nothing after it drawn. In Hindsight a new ticker still opens at its first print.
   Choosing another *day* starts that day fresh.
-- **Start at end of yesterday** (top bar, next to "show sealed 2025"; saved in `user/settings.json`; **on by default**, 30 minutes). Off: Replay starts at 04:00 of the
-  calendar day (or the ticker's first print). On: Replay starts at the end of the *prior regular session*: its close (16:00 ET, 13:00 on an early close, never the after-hours prints) minus N
-  minutes (default 30, 0 = exactly the close), so you watch yesterday's last stretch, then its after-hours, run into the day. The clock range reaches back into the prior session (the
-  chart shows yesterday's prints up to the clock, nothing after it, and the overnight gap is not on the axis). It needs the prior
-  session on disk for the open name; without it the start is 04:00 as before. Hindsight is unaffected. A clock parked at the start follows the start when you toggle it; one mid-day stays put.
+- **Start at end of yesterday** (top bar, next to "show sealed 2025"; saved in `user/settings.json`; **on by default**). It is system-wide: with it on, **every
+  day starts at the prior regular session's close, 16:00 ET** (13:00 after an early close; taken from the XNYS calendar), not at 04:00 of the calendar day.
+  That start is a property of the day, so it applies to everything at once: the shared clock's range and its Replay start (and the clock Start button), the
+  scanner, every chart's time axis and default view (Fit and Session also begin there), the scrub bar, and Hindsight as well as Replay. Yesterday's after-hours
+  (16:00-20:00) then plays before 04:00 (the overnight gap is not on the axis). A chart shows yesterday's prints up to the clock and nothing after it; the Quote and
+  Tape panels read yesterday's session while the clock is in it. A name with no data for yesterday shows an empty, shaded stretch labelled "prior session: no data
+  for this name" (the start is the same for every name). Off: everything starts at 04:00 / the first print again. A clock parked at the start follows the start when you toggle it; one
+  mid-day stays put. Replay still keeps the clock when you open another ticker of the same day.
 - **Scanner (replay):** the day's +30% alerts replayed on the shared clock like a live scanner. In Replay a name appears the
   moment the clock reaches its stored crossing time (plus an optional **alert delay**, for pipeline latency), newest on top,
   and the number of names still to come is never shown. Columns: alert time, age, alert price, price now, % vs prior close,

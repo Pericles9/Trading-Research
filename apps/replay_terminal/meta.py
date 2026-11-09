@@ -149,6 +149,22 @@ def prior_session(date: str) -> str | None:
         return None
 
 
+def session_start(date: str) -> dict:
+    """Where the day starts when 'start at end of yesterday' is on: the prior regular session's close (16:00 ET; 13:00 on an early
+    close), as ms on the chart axis (0 = 04:00 ET of `date`; the prior session's 20:00 end sits at 0 because sessions are laid end to end).
+    Uses the pinned XNYS calendar only. No prior session in the calendar -> the usual 16:00 (-4 h)."""
+    from .day_store import session_window
+    ps = prior_session(date)
+    rb = rth_bounds(ps) if ps else None
+    if ps is None or rb is None:
+        return {"start_ms": -4 * 3600 * 1000.0, "prior_date": ps, "prior_close_et": "16:00"}
+    t2000 = session_window(ps)[3]
+    from datetime import datetime as _dt
+    from zoneinfo import ZoneInfo
+    close_et = _dt.fromtimestamp(rb[1] / 1e9, tz=ZoneInfo(C.ET_NAME)).strftime("%H:%M")
+    return {"start_ms": -(t2000 - rb[1]) / 1e6, "prior_date": ps, "prior_close_et": close_et}
+
+
 # ---------------------------------------------------------------- day metadata
 def prior_close_for(cat: Catalog, store: DayStore, ticker: str, date: str) -> dict:
     """Stored tick-derived close when the (ticker, date) is an event day in B1; else computed live from the prior
