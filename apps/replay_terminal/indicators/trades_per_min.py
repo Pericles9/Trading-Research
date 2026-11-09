@@ -1,25 +1,12 @@
-"""Rolling trades per minute: prints in the trailing window, scaled to a minute.
+"""Rolling trades per minute: prints in the trailing window, scaled to one minute.
 
-Two counts from `feed.n_trades`: prints stamped by (t - lag) minus prints stamped by (t - lag - window). Before the window
-has filled (the first minutes after 04:00) the denominator is the time since 04:00, so the early values are not diluted."""
-import numpy as np
-
-from .base import Indicator, Param
+`rate` counts the rows in (u - window, u] and divides by the window; in the first minutes of a session it divides by the time since
+04:00 instead, so the early values are not diluted."""
+from .base import S, Int, indicator
 
 
-class TradesPerMinute(Indicator):
-    def compute(self, feed, grid_ms, p):
-        g = np.asarray(grid_ms, dtype=np.float64)
-        w = float(p["window_s"]) * 1000.0
-        n_now, n_then = feed.n_trades(g), feed.n_trades(g - w)
-        span_s = np.minimum(w, np.maximum(g - feed.lag_ms, 0.0)) / 1000.0           # seconds of window actually inside the session
-        out = np.full(len(g), np.nan)
-        ok = span_s > 0
-        out[ok] = (n_now[ok] - n_then[ok]) / (span_s[ok] / 60.0)
-        return out
-
-
-INDICATOR = TradesPerMinute(
-    id="trades_per_min", name="Trades per minute", pane="sub", unit="trades/min", color="#4c8dff",
-    params=(Param("window_s", "Window (seconds)", 60, min=5, max=3600),),
-    doc="Prints in the trailing window, scaled to one minute.")
+@indicator(id="trades_per_min", name="Trades per minute", pane="sub", unit="trades/min", color="#4c8dff", category="Activity",
+           zero_based=True, params=(Int("window_s", "Window (seconds)", 60, min=5, max=3600),))
+def compute(feed, grid, p):
+    """Prints in the trailing window, scaled to one minute."""
+    return feed.trades.rate(grid, window_ms=p["window_s"] * S)

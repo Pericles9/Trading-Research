@@ -314,8 +314,10 @@ export class ChartEngine {
     const w = this._w, h = this._h, usable = h - AXIS_B;
     const volH = this.cfg.volume ? Math.round(usable * 0.2) : 0, sprH = this.cfg.spread ? Math.round(usable * 0.14) : 0;
     const ageH = this.cfg.qageLine ? Math.round(usable * 0.14) : 0;
-    const subs = this.x.subs(), subH = subs.length ? Math.max(40, Math.round(usable * 0.14)) : 0;      // one pane per sub-pane indicator
-    const gaps = 6 * ((volH ? 1 : 0) + (sprH ? 1 : 0) + (ageH ? 1 : 0) + subs.length);
+    const subs = this.x.subs(), gaps = 6 * ((volH ? 1 : 0) + (sprH ? 1 : 0) + (ageH ? 1 : 0) + subs.length);
+    // one pane per sub-pane indicator; together they never take the price pane below 40% of the height (each shrinks, down to 22 px)
+    const subBudget = Math.max(0, usable - volH - sprH - ageH - gaps - Math.round(usable * 0.4));
+    const subH = subs.length ? Math.max(22, Math.min(Math.max(40, Math.round(usable * 0.14)), Math.floor(subBudget / subs.length))) : 0;
     const ph = Math.max(10, usable - volH - sprH - ageH - subH * subs.length - gaps);
     const L = { pw: Math.max(10, w - AXIS_R), ph, vh: volH, sh: sprH, ah: ageH, W: w, H: h };
     L.vy = ph + (volH ? 6 : 0); L.sy = L.vy + volH + (sprH ? 6 : 0); L.ay = L.sy + sprH + (ageH ? 6 : 0);

@@ -119,40 +119,64 @@ export class ChartPanel extends Panel {
   }
   _setInds(list) { this.setSetting('indicators', list); }
   async indicatorMenu(anchor) {
-    const sp = await indicatorSpecs(true), byId = new Map(sp.indicators.map((i) => [i.id, i]));
+    let sp = await indicatorSpecs(true), byId = new Map(sp.indicators.map((i) => [i.id, i]));
+    this._applyIndicators();                                      // a plug-in file that changed since the chart fetched its values is re-fetched
+    const mk = (tag, props) => Object.assign(document.createElement(tag), props || {});
     const build = (el) => {
-      el.textContent = ''; el.style.minWidth = '340px'; el.style.maxHeight = '70vh'; el.style.overflow = 'auto';
-      const h = document.createElement('div'); h.className = 'pophead'; h.textContent = 'Indicators (they only see data up to the clock)'; el.appendChild(h);
-      const add = document.createElement('div'); add.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px';
-      for (const sx of sp.indicators) { const b = document.createElement('button'); b.textContent = `+ ${sx.name}`; b.title = sx.doc; b.className = 'addind';
-        b.onclick = () => { const p = {}; for (const q of sx.params) p[q.key] = q.default; this._setInds([...(this.state.indicators || []), { key: `${sx.id}-${Date.now().toString(36)}`, id: sx.id, params: p, lagMs: 0, color: sx.color }]); build(el); }; add.appendChild(b); }
-      el.appendChild(add);
+      el.textContent = ''; el.style.minWidth = '360px'; el.style.maxWidth = '520px'; el.style.maxHeight = '75vh'; el.style.overflow = 'auto';
+      const h = mk('div', { className: 'pophead', textContent: 'Indicators (they only see data up to the clock)' });
+      const rl = mk('button', { className: 'pbtn', textContent: '↻', title: 'reload the plug-in folder (files are also re-read whenever this menu opens)' });
+      rl.onclick = async () => { sp = await indicatorSpecs(true); byId = new Map(sp.indicators.map((i) => [i.id, i])); this._applyIndicators(); build(el); };
+      h.appendChild(rl); el.appendChild(h);
+      // add buttons, grouped by category
+      const cats = new Map(); for (const sx of sp.indicators) { const c = sx.category || 'Other'; if (!cats.has(c)) cats.set(c, []); cats.get(c).push(sx); }
+      for (const [c, list] of cats) {
+        const add = mk('div', { className: 'indcat' }); add.appendChild(mk('span', { className: 'dim small', textContent: c }));
+        for (const sx of list) {
+          const b = mk('button', { className: 'addind', textContent: `+ ${sx.name}`, title: `${sx.doc || ''}\n(${sx.file}.py · ${sx.pane === 'price' ? 'over the price' : 'own pane'})` });
+          b.onclick = () => { const p = {}; for (const q of sx.params) p[q.key] = q.default; this._setInds([...(this.state.indicators || []), { key: `${sx.id}-${Date.now().toString(36)}`, id: sx.id, params: p, lagMs: 0, color: sx.color }]); build(el); };
+          add.appendChild(b);
+        }
+        el.appendChild(add);
+      }
+      // the chart's indicators
       for (const a of this.state.indicators || []) {
-        const sx = byId.get(a.id), row = document.createElement('div'); row.className = 'indrow';
-        const t = document.createElement('b'); t.textContent = sx ? sx.name : `${a.id} (missing)`; t.style.color = a.color; row.appendChild(t);
-        const rm = document.createElement('button'); rm.textContent = '✕'; rm.className = 'pbtn'; rm.title = 'remove'; rm.onclick = () => { this._setInds(this.state.indicators.filter((x) => x.key !== a.key)); build(el); }; row.appendChild(rm);
+        const sx = byId.get(a.id), row = mk('div', { className: 'indrow' });
+        row.appendChild(mk('b', { textContent: sx ? sx.name : `${a.id} (not available)` })).style.color = a.color || (sx && sx.color) || '';
+        const rm = mk('button', { className: 'pbtn', textContent: '✕', title: 'remove' }); rm.onclick = () => { this._setInds(this.state.indicators.filter((x) => x.key !== a.key)); build(el); }; row.appendChild(rm);
+        const err = this.engine && this.engine.x.errors.get(a.key);
+        if (err) row.appendChild(mk('div', { className: 'warnbox', textContent: err }));
+        if (!sx) { const why = Object.entries(sp.errors || {}).find(([k]) => k.endsWith(':' + a.id)); row.appendChild(mk('div', { className: 'dim small', textContent: why ? 'not offered: it fails its self-test (below)' : 'no plug-in with this id is loaded' })); }
         const upd = (patch) => this._setInds(this.state.indicators.map((x) => (x.key === a.key ? { ...x, ...patch, params: { ...x.params, ...(patch.params || {}) } } : x)));
         if (sx) {
           for (const q of sx.params) {
-            const l = document.createElement('label'); l.className = 'setrow'; l.append(Object.assign(document.createElement('span'), { textContent: q.label }));
+            const l = mk('label', { className: 'setrow', title: q.doc || '' }); l.append(mk('span', { textContent: q.label }));
+            const cur = a.params[q.key] ?? q.default;
             let inp;
-            if (q.kind === 'select') { inp = document.createElement('select'); for (const [v, tx] of q.options) inp.add(new Option(tx, v)); inp.value = String(a.params[q.key] ?? q.default); inp.onchange = () => upd({ params: { [q.key]: inp.value } }); }
-            else { inp = Object.assign(document.createElement('input'), { type: 'number', value: a.params[q.key] ?? q.default, min: q.min ?? '', max: q.max ?? '', style: 'width:80px' }); inp.onchange = () => upd({ params: { [q.key]: +inp.value } }); }
+            if (q.kind === 'select') { inp = mk('select'); for (const [v, tx] of q.options) inp.add(new Option(tx, v)); inp.value = String(cur); inp.onchange = () => upd({ params: { [q.key]: inp.value } }); }
+            else if (q.kind === 'bool') { inp = mk('input', { type: 'checkbox', checked: !!cur }); inp.onchange = () => upd({ params: { [q.key]: inp.checked } }); }
+            else {
+              inp = mk('input', { type: 'number', value: cur, min: q.min ?? '', max: q.max ?? '', step: q.kind === 'int' ? 1 : (q.step ?? 'any'), style: 'width:80px' });
+              inp.onchange = () => { let v = +inp.value; if (!Number.isFinite(v)) v = q.default; if (q.min != null) v = Math.max(q.min, v); if (q.max != null) v = Math.min(q.max, v); if (q.kind === 'int') v = Math.round(v); inp.value = v; upd({ params: { [q.key]: v } }); };
+            }
             l.appendChild(inp); row.appendChild(l);
           }
-          const lg = document.createElement('label'); lg.className = 'setrow'; lg.title = 'pipeline latency: every value is computed from data stamped at least this long before its time';
-          lg.append(Object.assign(document.createElement('span'), { textContent: 'Lag (ms)' }));
-          const li = Object.assign(document.createElement('input'), { type: 'number', value: a.lagMs || 0, min: 0, max: 600000, step: 50, style: 'width:80px' }); li.onchange = () => upd({ lagMs: Math.max(0, +li.value || 0) });
+          const lg = mk('label', { className: 'setrow', title: 'pipeline latency: every value is computed from data stamped at least this long before its time' });
+          lg.append(mk('span', { textContent: 'Lag (ms)' }));
+          const li = mk('input', { type: 'number', value: a.lagMs || 0, min: 0, max: 600000, step: 50, style: 'width:80px' }); li.onchange = () => upd({ lagMs: Math.max(0, +li.value || 0) });
           lg.appendChild(li); row.appendChild(lg);
-          const cl = document.createElement('label'); cl.className = 'setrow'; cl.append(Object.assign(document.createElement('span'), { textContent: 'Colour' }));
-          const ci = Object.assign(document.createElement('input'), { type: 'color', value: a.color || sx.color }); ci.oninput = () => upd({ color: ci.value }); cl.appendChild(ci); row.appendChild(cl);
+          const cl = mk('label', { className: 'setrow' }); cl.append(mk('span', { textContent: 'Colour' }));
+          const ci = mk('input', { type: 'color', value: a.color || sx.color }); ci.oninput = () => upd({ color: ci.value }); cl.appendChild(ci); row.appendChild(cl);
         }
         el.appendChild(row);
       }
+      // plug-ins that are not offered, with the reason (import failure or a failed self-test)
       const errs = Object.entries(sp.errors || {});
-      if (errs.length) { const d = document.createElement('div'); d.className = 'warnbox'; d.textContent = errs.map(([f, e]) => `indicators/${f}.py failed to load:\n${e.split('\n').slice(-3).join('\n')}`).join('\n\n'); el.appendChild(d); }
-      const note = document.createElement('div'); note.className = 'dim small'; note.style.padding = '4px 8px 8px';
-      note.textContent = 'Drop a .py file in apps/replay_terminal/indicators/ (see its base.py and the README) and reopen this menu. Event session only; with the setting off, nothing here reads past the replay clock.'; el.appendChild(note);
+      if (errs.length) {
+        el.appendChild(mk('div', { className: 'pophead', textContent: `Not offered (${errs.length})` }));
+        for (const [k, msg] of errs) { const d = mk('div', { className: 'warnbox' }); d.textContent = `indicators/${k.split(':')[0]}.py${k.includes(':') ? ` · ${k.split(':')[1]}` : ''}\n${msg.split('\n').slice(0, 8).join('\n')}`; el.appendChild(d); }
+      }
+      el.appendChild(mk('div', { className: 'dim small', style: 'padding:4px 8px 8px', textContent: 'New indicator: python -m apps.replay_terminal.indicators new my_id (a ready file in apps/replay_terminal/indicators/), edit it, reopen this menu. Each file is self-tested for look-ahead when it loads. Indicators cover every session on the chart.' }));
     };
     showPopover(anchor, build);
   }

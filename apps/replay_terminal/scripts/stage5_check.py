@@ -22,16 +22,20 @@ JS = r"""
   const ch = chart(), E = ch.engine, { ticker, date } = ch.cur; out.ticker = ticker; out.date = date;
   const dm = E.meta.data_ms; const span = dm[1] - dm[0];
 
-  // ---- 1. indicators: three plug-ins, a price overlay and two sub-panes
-  const specs = (await J('/api/indicators')).indicators; out.available = specs.map(s => s.id);
+  // ---- 1. indicators: every plug-in at once (price overlays, several outputs, bands, and one sub-pane each for the rest)
+  const lst = await J('/api/indicators'), specs = lst.indicators; out.available = specs.map(s => s.id);
   if (!['vwap', 'trades_per_min', 'spread_roll'].every(id => out.available.includes(id))) bad('example indicators missing from /api/indicators');
+  if (Object.keys(lst.errors || {}).length) bad(`plug-ins not offered: ${Object.keys(lst.errors).join(', ')}`);
+  const nSubs = specs.filter(s => s.pane === 'sub').length;
   document.querySelector('#viewMode button[data-vm="hindsight"]').click(); await settle(500);
   const defaults = (sx) => Object.fromEntries(sx.params.map(q => [q.key, q.default]));
   ch.setSetting('indicators', specs.map((sx, i) => ({ key: sx.id + '-t', id: sx.id, params: defaults(sx), lagMs: 0, color: sx.color })));
   E.fitData(); await settle(1500);
   out.hindsight = {}; for (const a of E.x.active) { const d = E.x.data.get(a.key); out.hindsight[a.id] = d ? { n: d.t.length, finite: d.v.filter(x => x === x).length } : null; if (!d || !d.v.some(x => x === x)) bad(`indicator ${a.id} drew no values in Hindsight`); }
-  if (E.L.subs.length !== 2) bad(`expected 2 sub-panes, got ${E.L.subs.length}`);
-  const sub0 = E.L.subs[0]; if (!(sub0.h > 20) || !(E.L.ph > 50)) bad('sub-pane layout leaves no room');
+  if (E.L.subs.length !== nSubs) bad(`expected ${nSubs} sub-panes, got ${E.L.subs.length}`);
+  const sub0 = E.L.subs[0]; out.layout = { price_h: E.L.ph, sub_h: sub0 && sub0.h, subs: E.L.subs.length, h: E._h };
+  if (!(sub0.h >= 22) || !(E.L.ph >= 0.38 * (E._h - 22))) bad('sub-pane layout leaves no room for the price pane');
+  for (const a of E.x.active) { if (E.x.errors.get(a.key)) bad(`${a.id}: ${E.x.errors.get(a.key)}`); for (const o of a.outs) { const d = E.x.data.get(a.key); if (!d || !d.lines[o.key] || !d.lines[o.key].some(x => x === x)) bad(`${a.id}.${o.key}: no values`); } }
   if (E.L.bottom > E._h - 22 + 1) bad('panes overflow the chart');
   // ---- replay: values stop at the clock, equal the Hindsight values at the same times, and a stepped-back clock hides what was shown
   const clock = dm[0] + span * 0.5;

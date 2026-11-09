@@ -64,6 +64,8 @@ class App:
         self.tracks = TrackBuilder(self.store.folders)
         self._fcache: OrderedDict = OrderedDict()              # (ticker, date, codes) -> (source Day, filtered Day); print filters, 2 kept
         self._flock = threading.Lock()
+        self._isrc: OrderedDict = OrderedDict()                # indicator Sources (see indicator_source)
+        self._ilock = threading.Lock()
         self.multi.filtered = self.fday
         threading.Thread(target=self.minute_bars.warm, daemon=True).start()      # first DuckDB query costs ~30 s; pay it off the request path
 
@@ -84,6 +86,29 @@ class App:
             while len(self._fcache) > 2:
                 self._fcache.popitem(last=False)
         return fd
+
+    def indicator_source(self, lay, lo_ms: float, hi_ms: float, sessions_back: int, cx=()):
+        """The uncut rows indicators read: the sessions whose slot overlaps [lo_ms, hi_ms] plus `sessions_back` earlier ones, on the
+        chart axis. Built once per (name, day, filter, sessions) and kept (2), so its prefix sums and caches are reused by every
+        request while the clock plays (each stream's caches are capped, see _feed._Base.BUDGET); rebuilt when a day is reloaded."""
+        sess = [s for s in lay.sessions if s["off_ms"] < max(hi_ms, lo_ms + 1.0) and s["off_ms"] + DAY_MS > lo_ms]   # a window ending exactly at 20:00 does not pull in the next session
+        if not sess:
+            sess = [lay.at(hi_ms)]
+        i0 = lay.sessions.index(sess[0])
+        sess = lay.sessions[max(0, i0 - int(sessions_back)): i0] + sess
+        days = self.multi.days(lay, sess, cx)
+        key = (lay.ticker, lay.date, tuple(cx), tuple(s["date"] for s in sess))
+        with self._ilock:
+            ent = self._isrc.get(key)
+            if ent and all(a is b for a, b in zip(ent[0], (days[s["date"]] for s in sess))):
+                self._isrc.move_to_end(key)
+                return ent[1]
+        src = IND.Source.from_days([(days[s["date"]], float(s["off_ms"])) for s in sess], [s["date"] for s in sess])
+        with self._ilock:
+            self._isrc[key] = (tuple(days[s["date"]] for s in sess), src)
+            while len(self._isrc) > 2:
+                self._isrc.popitem(last=False)
+        return src
 
     def sealed_blocked(self, date: str) -> bool:
         return date >= SEALED_FROM and not self.settings.get("show_sealed_2025")
@@ -351,33 +376,44 @@ def make_app() -> web.Application:
     # ---- indicator plug-ins (apps/replay_terminal/indicators/*.py; the interface never hands them rows after the clock)
     @routes.get("/api/indicators")
     async def indicators_list(req):
-        return _json({"indicators": [i.spec() for i in IND.all_indicators()], "errors": IND.errors()})
+        inds = await run(IND.all_indicators)                      # (re)loading a changed file self-tests it: off the event loop
+        return _json({"indicators": [i.spec() for i in inds], "errors": IND.errors(), "status": IND.status()})
 
     @routes.get("/api/indicator")
     async def indicator(req):
-        """Values of one indicator on a grid over the event session. Replay (`clock`) cuts the grid and the feed at the clock;
-        `lag` (ms) is the pipeline latency applied to every value; `verify=1` also recomputes from the uncut day (`peek_free`)."""
+        """Values of one indicator on a grid over the chart's axis (every session the chart shows: the prior session from its close
+        with the start setting, all of them in All days). The server loads the sessions the grid touches (from g - lag) plus the
+        indicator's `sessions_back`. Replay (`clock`) cuts the grid and the feed at the clock; `lag` (ms) is the pipeline latency
+        applied to every value; `verify=1` also recomputes from the uncut sessions (`peek_free`). A plug-in that raises gives 422 with
+        the error, never a 500."""
         tk, date = day_args(req)
-        ind = IND.get(q(req, "id") or "")
+        ind = await run(IND.get, q(req, "id") or "")
         if ind is None:
-            return _json({"error": "unknown indicator"}, 404)
+            return _json({"error": "unknown indicator", "errors": IND.errors()}, 404)
         raw = {k[2:]: v for k, v in req.query.items() if k.startswith("p_")}
         cx = cx_of(req)
 
         def work():
-            day = A.fday(tk, date, cx)
-            t0 = max(q(req, "t0", float, 0.0), 0.0)
-            t1 = min(q(req, "t1", float, (day.t2000 - day.t0400) / 1e6), (day.t2000 - day.t0400) / 1e6)
+            lay = A.multi.layout(tk, date)
+            t0 = max(q(req, "t0", float, 0.0), lay.lo)
+            t1 = min(q(req, "t1", float, DAY_MS), lay.hi)
             n = min(max(q(req, "n", int, 600), 2), 4000)
             grid = np.linspace(t0, t1, n) if t1 > t0 else np.array([t0])
             clock = q(req, "clock", float)
-            res = IND.run(ind, day, grid, raw, clock_ms=clock, lag_ms=max(q(req, "lag", float, 0.0), 0.0), verify=q(req, "verify") == "1")
+            lag = max(q(req, "lag", float, 0.0), 0.0)
+            src = A.indicator_source(lay, t0 - lag, t1 if clock is None else min(t1, clock), ind.sessions_back, cx)
+            res = IND.run(ind, src, grid, raw, clock_ms=clock, lag_ms=lag, verify=q(req, "verify") == "1")
             return {"id": ind.id, "name": ind.name, "pane": ind.pane, "unit": ind.unit, "params": res["params"], "t": res["t"], "v": res["v"],
-                    "clock_ms": clock, "lag_ms": q(req, "lag", float, 0.0), "n_trades_seen": res["n_trades_seen"], "peek_free": res.get("peek_free")}
+                    "lines": res["lines"], "clock_ms": clock, "lag_ms": lag, "n_trades_seen": res["n_trades_seen"],
+                    "compute_ms": round(res["compute_ms"], 2), "sessions": src.dates, "peek_free": res.get("peek_free")}
         try:
             return _json(await run(work))
-        except ValueError as e:
-            return _json({"error": str(e)}, 400)
+        except Exception as e:                                         # noqa: BLE001  (a plug-in may raise anything; report it, keep serving)
+            import traceback
+            tb = traceback.extract_tb(e.__traceback__)
+            mine = [f for f in tb if "indicators" in f.filename.replace("\\", "/")]
+            at = f" (at {mine[-1].filename.replace(chr(92), '/').split('/')[-1]}:{mine[-1].lineno})" if mine else ""
+            return _json({"error": f"{type(e).__name__}: {e}{at}"}, 422)
 
     # ---- annotations and bookmarks (user/annotations.json, user/bookmarks.json)
     def _ann_args(req):

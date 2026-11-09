@@ -84,26 +84,57 @@ Which names: **Alerts so far** (every event whose crossing the clock has reached
 Chart toolbar: **Indicators ▾ · Filter ▾ · Annotate ▾ · ★**. Top bar: **Theme ▾**, **Layout PNG**. Panels ▾ has **Bookmarks**.
 
 ### Indicators (plug-ins that cannot see past the clock)
-Pick them in **Indicators ▾** on a chart: each has its own settings, a **Lag (ms)** (pipeline latency: every value is computed only from data stamped at least that
-long before its time, per the standing lag rule) and a colour. A *price* indicator is drawn over the price pane; a *sub* indicator gets its own pane under the
-chart. Three examples ship: **Session VWAP** (price pane; from 04:00 or 09:30), **Trades per minute** and **Rolling spread (bps)** (sub-panes). Indicators cover the
-event session only. They are computed on the server from the day's ticks; the choice is saved with the layout.
+Pick them in **Indicators ▾** on a chart (grouped by category): each has its own settings, a **Lag (ms)** (pipeline latency: every value is computed only from data
+stamped at least that long before its time, per the standing lag rule) and a colour. A *price* indicator is drawn over the price pane; a *sub* indicator gets its own
+pane under the chart (the panes share at most 60% of the height, so the price pane keeps 40% however many are on). An indicator can draw several lines (line, step,
+histogram or dots, dashed or not), shade a band between two of them, and fix its pane's scale and reference levels. Indicators cover **every session on the chart's
+axis**: yesterday's after-hours from 16:00 with the start setting, all sessions in *All days*. A plug-in that raises shows its error in its legend; the chart keeps
+working. The choice is saved with the layout. Eight ship:
 
-**Why they cannot peek.** A plug-in never receives the day. It receives a `Feed`, and in Replay the Feed's arrays are cut at the clock (minus the lag) and are
-read-only; it asks "how many prints had happened by time t" through `feed.n_trades(t)` / `feed.n_quotes(t)` (lag already subtracted), so values built from prefix sums
-are causal by construction, and the grid of times it is asked about never goes past the clock. The API's `verify=1` recomputes the same grid from the UNCUT day and
-reports `peek_free`; `tests/test_indicators.py` runs that for every plug-in in the folder (and proves a deliberately peeking one is caught).
+| Category | Indicator | Shows |
+|---|---|---|
+| Price | **Session VWAP** | since 04:00 or 09:30 of each session |
+| Price | **EMA of prints (time)** | fast and slow, on a time half-life (two lines, a toggle to weight by size) |
+| Price | **Price bands (mean ± k·sd)** | rolling mean of prints ± k standard deviations, shaded band |
+| Activity | **Trades per minute**, **$ volume per minute** | trailing-window rates (the second as a histogram) |
+| Book | **Rolling spread (bps)** | mean QUOTED spread over valid quotes (not the effective spread) |
+| Book | **Book imbalance** | (bid size - ask size) / (bid size + ask size), time-averaged, fixed -1..1 scale |
+| Oscillators | **RSI (bars)** | Wilder RSI on 10 s / 30 s / 1 min / 5 min bars, levels 30 / 50 / 70 |
+
+**Why they cannot peek.** A plug-in never receives the day. It receives a `Feed`: in Replay its arrays are cut at the clock minus the lag and are read-only, and
+every helper answers from rows stamped at or before `u = g - lag`. On top of that, **every plug-in is self-tested whenever its file loads or changes**
+(`indicators/_selftest.py`, on synthetic sessions with invalid quotes, duplicate stamps and gaps; seeded): *look-ahead* (cut vs uncut at four clocks and two lags),
+*zoom* (fine vs coarse grid), *lag* (the value at g with lag L equals the value at g - L without), *view* (a session's values do not depend on which earlier sessions are
+loaded), *empty* and one-row days, *determinism* and output shape, for the defaults and every select / toggle option and number limit. An indicator that fails is not
+offered; **Indicators ▾ → Not offered** says which check failed, where, and how to fix it. A file that stops importing (a typo mid-edit) keeps serving its last version
+that loaded. The API's `verify=1` repeats the cut-vs-uncut comparison on real data.
 
 **Adding an indicator.**
-1. Copy `apps/replay_terminal/indicators/trades_per_min.py` to a new file in that folder (a name not starting with `_`).
-2. Define an `Indicator` subclass with `compute(self, feed, grid_ms, p)` returning one float per grid time (`NaN` where undefined), and expose
-   `INDICATOR = YourClass(id=..., name=..., pane="price" or "sub", unit=..., params=(Param(...),))`. Times are ms since 04:00 ET; `feed.t / feed.price / feed.size`
-   are the prints and `feed.qt / feed.bid / feed.ask / feed.bsz / feed.asz` the quotes (both already cut at the clock).
-3. Index with `feed.n_trades(grid_ms)` / `feed.n_quotes(grid_ms)`; never use `feed.price[-1]` or any whole-array statistic as a value at an earlier time.
-4. Open **Indicators ▾** again: the file is re-imported when it changes (a file that fails to import is listed in red in that menu, with the error). No restart.
-5. Run `python -m pytest apps/replay_terminal/tests/test_indicators.py -q`: your plug-in is picked up and checked for look-ahead automatically
-   (add a brute-force comparison like the examples if its maths is non-trivial).
-The interface is documented at the top of `indicators/base.py`.
+
+    python -m apps.replay_terminal.indicators new my_id [--from trades|quotes|bars] [--pane price|sub]
+
+writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be this short:
+
+    from .base import RTH_OPEN, S, Int, indicator
+
+    @indicator(id="vwap_rth", name="VWAP since 09:30", pane="price", unit="$", params=(Int("window_s", "Window (s)", 60, min=5),))
+    def compute(feed, grid, p):
+        """Shown as the tooltip."""
+        return feed.trades.mean("price", grid, since=RTH_OPEN, weights="size")
+
+- **Data:** `feed.trades` (columns `t price size dollar`) and `feed.quotes` (`t bid ask bsz asz valid mid spread spread_bps imbalance`; NaN unless 0 < bid <= ask).
+  Times are ms on the chart axis (0 = 04:00 of the event day; a session is a 16 h slot, the prior one starts at -16 h); `S`, `MIN`, `H`, `RTH_OPEN` (09:30) help.
+- **Helpers** (each takes the grid; `values` / `weights` / `where` are column names or per-row arrays; NaN rows are skipped): `count sum mean std max min first last`
+  over a range (`window_ms=` trailing window, `since=` a session-relative anchor such as `RTH_OPEN`, or the whole session so far), `rate` (per minute, not diluted early
+  in a session), `ema` (time half-life, irregular rows, optional weights), `decayed_sum` (a smooth intensity), and `bars(bar_ms)` (open high low close volume count vwap
+  of bars aligned to 04:00, only bars already closed; compute anything over them with numpy, recursions included, then `bars.at(series, grid)`; `bars.ema`,
+  `bars.diff`, `bars.rolling` help). Helpers restart at each session's 04:00; pass `session_local=False` and declare `sessions_back=N` to reach back.
+- **Declaring:** `params=` with `Number`, `Int`, `Choice`, `Toggle`; `outputs=(Output("fast"), Output("slow", dash=True), ...)` and return `{key: array}`;
+  `fills=(("upper", "lower"),)`, `levels=(30, 70)`, `y_range=(0, 100)`, `zero_based=True`, `category="..."`. A class with `compute(self, feed, grid, p)` works too.
+- **Check:** save, reopen **Indicators ▾** (files are re-read; no restart), or run `python -m apps.replay_terminal.indicators check my_id` for the self-test report plus a
+  run on a real day (look-ahead at four clocks, timing, NaN share, value range). `... indicators list` shows every file found and why any is not offered.
+  `tests/test_indicators.py` repeats the no-look-ahead check on a real day for every plug-in in the folder.
+The interface is documented in `indicators/base.py` (declaring) and `indicators/_feed.py` (the Feed and its helpers); the examples are the eight files next to them.
 
 ### Print filter (condition codes)
 **Filter ▾** hides prints carrying any ticked condition code (names from `docs/massive_trade_conditions.json`, partial; type other codes by number). It applies to
@@ -170,7 +201,8 @@ axis. In Replay the sessions before the clock are shown in full and everything a
 
 ## Tests
 
-    python -m pytest apps/replay_terminal/tests -q                           # 101 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (brute force + no look-ahead), print filter, annotations, bookmarks, HTTP
+    python -m pytest apps/replay_terminal/tests -q                           # 173 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, annotations, bookmarks, HTTP
+    python -m apps.replay_terminal.indicators check [ID ...]                 # indicator self-test report + a real-day run (look-ahead, timing); `list` shows what is offered and why not
     python -m apps.replay_terminal.scripts.bench_lod                          # server latency
     python -m apps.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)
     python -m apps.replay_terminal.scripts.replay_check ABOS 2023-05-05 11:00:00   # replay no-peek + step-back + playback checks

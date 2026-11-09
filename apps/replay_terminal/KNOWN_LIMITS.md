@@ -47,11 +47,22 @@ Anything not listed here either works or has not been built yet.
   "% @ clock" may be blank for the first half-minute after the server starts.
 
 ## Indicators, print filter, annotations, bookmarks, theme, layout PNG
-- **Indicators cover the event session only** (04:00-20:00 of the event day), not the other sessions of the multi-day axis, and are computed from the day's ticks on the
-  server (up to 4 requests per second per indicator while Replay plays; fine on localhost). Measured headless on the busiest day (AMC 2021-06-02, 3.6M prints, 3 indicators on, Replay at 60x for 8 s, `scripts/indicator_perf.py`): server time per indicator 29-91 ms at a late clock; frame interval median 10 ms, p95 12.6 ms, p99 17.1 ms, max 27 ms. Not measured on a real display or with several heavy charts open at once.
-- **Look-ahead is enforced by the interface and checked, not impossible.** A plug-in gets read-only arrays cut at the clock, but it is ordinary Python: a file that reaches
-  around the Feed (for example by importing the day store itself) is not stopped. The `verify` check and the test catch an indicator whose numbers differ between the cut and
-  the uncut feed; they cannot catch one that peeks consistently in both. Review a new plug-in before trusting it in research.
+- **Indicators cover the sessions the chart's view touches** (plus `sessions_back` declared by the plug-in), computed on the server from the ticks (up to 4 requests
+  per second per indicator while Replay plays; fine on localhost). The rows are held in a cached Source (2 kept; each stream's caches capped at 320 MB, least recently
+  used dropped first). Measured headless on the busiest day (AMC 2021-06-02, 3.6M prints, all 8 example indicators on one chart, Replay at 60x for 8 s,
+  `scripts/indicator_perf.py`): **first** request per indicator on a new Source 0.1-0.9 s (it builds that indicator's running totals: the time-EMA is the dearest),
+  then **0.5-1.5 ms** of compute per request; frame interval median 10.7 ms, p95 11.9-12.5 ms, p99 13-15 ms, max 15-18 ms, with the start setting off and on. Not
+  measured on a real display or with several heavy charts open at once.
+- **Look-ahead is enforced by the interface and self-tested, not impossible.** A plug-in gets read-only arrays cut at the clock and is self-tested on load (look-ahead,
+  zoom, lag, view, empty day, determinism), but it is ordinary Python: a file that reaches around the Feed (for example by importing the day store itself) is not
+  stopped, and the self-test runs on synthetic sessions and the parameter values it tries (defaults, every option, number limits), not every value in between.
+  The checks compare a cut against an uncut feed, so they cannot catch an indicator that peeks identically in both. Review a new plug-in before trusting it in research.
+- **Helpers restart at each session's 04:00** (windows, anchors, EMAs, bars). A window at 04:00:30 therefore does not include yesterday's 19:59:30 even though the
+  broken axis draws them side by side. A plug-in that wants memory across sessions says so (`session_local=False`, `sessions_back=N`); the self-test's view check
+  fails it otherwise.
+- **`std` is accurate to about 1e-8 of the price level**, not to full float precision: it is a difference of running totals (a window of one print, or of equal
+  prints, is exactly 0). Means, sums, counts, max / min, first / last and the EMA match a brute-force read to 1e-9 relative or better (`tests/test_indicator_toolkit.py`).
+- **A grid time exactly at 20:00 of the last loaded session is NaN** (it belongs to the next slot, which is not loaded unless the view reaches it).
 - **The lag setting is per indicator and starts at 0.** A feature used in research should carry a realistic pipeline latency; the box is there, it is not pre-filled.
 - **The rolling spread is the QUOTED spread** (a description of the book); the research cost standard is the effective spread.
 - **The print filter hides prints on the chart, its candles and its indicators only.** The Tape and quote panels, the per-second tracks (events list, scanner, cross-market
@@ -116,8 +127,8 @@ Anything not listed here either works or has not been built yet.
 - **"Yesterday" is the previous XNYS session**, which on a Monday is Friday; the multi-day axis lays sessions end to end, so no weekend is drawn.
 - **What sees yesterday:** the charts, the clock and scrub bar, the Quote/Tape state, and every panel fed by the per-second tracks (event-list price
   columns, Grid, Overlay, Leaderboard, Activity strip) - the tracks now carry the prior session from its close. **Not** yesterday: the scanner and the
-  "Alerts so far" lists (every alert happens from 04:00, so they are empty before then; use a watchlist to watch names overnight), indicators (event session only),
-  and the minute-bar fallback of the event list.
+  "Alerts so far" lists (every alert happens from 04:00, so they are empty before then; use a watchlist to watch names overnight) and the minute-bar fallback of
+  the event list. Indicators do see yesterday (since 2026-11-09).
 - **With the setting on, "volume today", prints and dollar totals count from 16:00 yesterday** (the day's start), so they include yesterday's after-hours. Off,
   they are event-day only and nothing before a name's first event-day print is shown, exactly as before.
 - **The track cache was rebuilt (signature v4):** the first open of each day after this change rebuilds its per-second tracks, now reading the prior day too. On the

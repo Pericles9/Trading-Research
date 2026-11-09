@@ -5,11 +5,27 @@
 
 const lowerBound = (arr, v) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >>> 1; if (arr[m] < v) lo = m + 1; else hi = m; } return lo; };
 
+const NOW = () => performance.now();
+
+/** Colours of an instance's lines: the spec's per-output colours, re-based on the instance colour when the user picked one. */
+function lineColors(spec, color) {
+  const outs = spec.outputs || [{ key: 'value', color: spec.color }];
+  if (!color || color === spec.color) return outs.map((o) => o.color);
+  return outs.map((o, i) => (i === 0 ? color : shade(color, i, outs.length)));
+}
+function shade(hex, i, n) {
+  const c = hex.replace('#', ''), rgb = [0, 2, 4].map((k) => parseInt(c.length === 3 ? c[k / 2] + c[k / 2] : c.slice(k, k + 2), 16));
+  const f = (i % 2 ? 0.45 : -0.35) * (1 + Math.floor((i - 1) / 2)) / (1 + Math.floor((n - 1) / 2));
+  return '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))).toString(16).padStart(2, '0')).join('');
+}
+function rgba(hex, a) { const c = hex.replace('#', ''), n = c.length === 3 ? c.split('').map((x) => x + x).join('') : c; return `rgba(${parseInt(n.slice(0, 2), 16)},${parseInt(n.slice(2, 4), 16)},${parseInt(n.slice(4, 6), 16)},${a})`; }
+
 export class Extras {
   constructor(engine) {
     this.e = engine;
-    this.active = [];                 // [{key, id, params, lagMs, color, name, pane, unit}]
-    this.data = new Map();            // key -> {t: Float64Array, v: Float64Array, clock}
+    this.active = [];                 // [{key, id, params, lagMs, color, spec, outs: [{key, label, color, style, dash, width}]}]
+    this.data = new Map();            // key -> {t: Float64Array, lines: {outKey: Float64Array}, ms}
+    this.errors = new Map();          // key -> message (the plug-in raised; shown in its legend)
     this.anns = [];                   // [{id, kind: note|hline|vline, t_ms, price, text, color}]
     this.tool = null;                 // null | 'note' | 'hline' | 'vline' | 'erase'
     this.onTool = null;               // ({tool, t_ms, price, hit}) => void
@@ -17,26 +33,31 @@ export class Extras {
   }
 
   // ------------------------------------------------------------------ indicators
-  /** `list`: the chosen indicators; `specs`: Map id -> spec from /api/indicators. Unknown ids are dropped. */
+  /** `list`: the chosen indicators; `specs`: Map id -> spec from /api/indicators. Unknown ids are dropped. A plug-in whose file changed
+   *  (spec version) loses its cached values so they are fetched again. */
   setIndicators(list, specs) {
+    const before = new Map(this.active.map((a) => [a.key, a.spec && a.spec.version]));
     this.active = (list || []).filter((a) => a.on !== false && specs.has(a.id)).map((a) => {
-      const s = specs.get(a.id); return { ...a, name: s.name, pane: s.pane, unit: s.unit, color: a.color || s.color };
+      const s = specs.get(a.id), cols = lineColors(s, a.color);
+      const outs = (s.outputs || [{ key: 'value', label: s.name, style: 'line', dash: false, width: 1.5 }]).map((o, i) => ({ ...o, color: cols[i] }));
+      return { ...a, name: s.name, pane: s.pane, unit: s.unit, color: a.color || s.color, spec: s, outs };
     });
     const keep = new Set(this.active.map((a) => a.key));
     for (const k of [...this.data.keys()]) if (!keep.has(k)) this.data.delete(k);
+    for (const a of this.active) if (before.has(a.key) && before.get(a.key) !== a.spec.version) { this.data.delete(a.key); this.errors.delete(a.key); }
     this.e._layout(); this.e.invalidate(); this.refetch(true);
   }
   subs() { return this.active.filter((a) => a.pane === 'sub'); }
   /** Drop every value (the mode, the print filter or the day changed) and ask again. */
-  reset() { this.data.clear(); for (const c of this._ctrl.values()) c.abort(); this._ctrl.clear(); this.refetch(true); }
+  reset() { this.data.clear(); this.errors.clear(); for (const c of this._ctrl.values()) c.abort(); this._ctrl.clear(); this.refetch(true); }
 
   refetch(force = false) {
     const e = this.e; if (!e.meta || !this.active.length) return;
-    const now = performance.now();
+    const now = NOW();
     if (!force && now - this._last < 250) { if (!this._timer) this._timer = setTimeout(() => { this._timer = null; this.refetch(true); }, 250 - (now - this._last)); return; }
     this._last = now;
-    const span = e.view.x1 - e.view.x0, t0 = Math.max(0, e.view.x0 - span * 0.1), t1 = Math.min(e.dayMs, e.view.x1 + span * 0.1);
-    if (t1 <= t0) return;                                            // the view is outside the event session: indicators are event-session only
+    const span = e.view.x1 - e.view.x0, t0 = Math.max(e.axisLo, e.view.x0 - span * 0.1), t1 = Math.min(e.axisHi, e.view.x1 + span * 0.1);
+    if (t1 <= t0) return;                                            // the view is off the axis
     const rp = e.replay && e.clockMs != null;
     if (rp && e.clockMs < t0) return;
     for (const a of this.active) this._one(a, t0, t1, rp);
@@ -51,18 +72,24 @@ export class Extras {
     if (this._ctrl.has(a.key)) this._ctrl.get(a.key).abort();
     const ctrl = new AbortController(); this._ctrl.set(a.key, ctrl);
     try {
-      const r = await fetch(`/api/indicator?${q}`, { signal: ctrl.signal }); if (!r.ok) return;
-      const j = await r.json(); if (this._seq.get(a.key) !== seq) return;
-      this.data.set(a.key, { t: Float64Array.from(j.t), v: Float64Array.from(j.v, (x) => (x == null ? NaN : x)), clock: j.clock_ms, lag: j.lag_ms });
+      const r = await fetch(`/api/indicator?${q}`, { signal: ctrl.signal });
+      const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (this._seq.get(a.key) !== seq) return;
+      if (!r.ok) { this.errors.set(a.key, j.error || `HTTP ${r.status}`); e.invalidate(); return; }
+      this.errors.delete(a.key);
+      const conv = (arr) => Float64Array.from(arr, (x) => (x == null ? NaN : x));
+      const lines = {}; for (const [k, v] of Object.entries(j.lines || { value: j.v })) lines[k] = conv(v);
+      const first = lines[a.outs[0].key] || conv(j.v);
+      this.data.set(a.key, { t: Float64Array.from(j.t), v: first, lines, clock: j.clock_ms, lag: j.lag_ms, ms: j.compute_ms });
       e.invalidate();
-    } catch (err) { if (err.name !== 'AbortError') console.error(err); }
+    } catch (err) { if (err.name !== 'AbortError') { this.errors.set(a.key, err.message); console.error(err); } }
   }
 
-  /** Last finite value at or before `ms` (never after the Replay clock). */
-  valueAt(a, ms) {
+  /** Last finite value of one output at or before `ms` (never after the Replay clock). `out` defaults to the first output. */
+  valueAt(a, ms, out) {
     const d = this.data.get(a.key); if (!d || !d.t.length) return null;
+    const v = out ? d.lines[out] : d.v; if (!v) return null;
     const e = this.e, lim = e.replay && e.clockMs != null ? Math.min(ms, e.clockMs) : ms;
-    for (let i = Math.min(d.t.length - 1, lowerBound(d.t, lim + 1e-9) - 1); i >= 0; i--) if (d.v[i] === d.v[i]) return d.v[i];
+    for (let i = Math.min(d.t.length - 1, lowerBound(d.t, lim + 1e-9) - 1); i >= 0; i--) if (v[i] === v[i]) return v[i];
     return null;
   }
   _refMs() {
@@ -71,54 +98,104 @@ export class Extras {
     if (e.replay && e.clockMs != null) return e.clockMs;
     return e.view.x1;
   }
+  _lim() { const e = this.e; return e.replay && e.clockMs != null ? e.clockMs : Infinity; }
 
-  _path(ctx, a, Y) {
-    const d = this.data.get(a.key), e = this.e, lim = e.replay && e.clockMs != null ? e.clockMs : Infinity;
-    if (!d) return;
-    ctx.beginPath(); let on = false;
-    for (let i = 0; i < d.t.length; i++) {
-      const t = d.t[i]; if (t > lim) break;
-      const v = d.v[i]; if (v !== v) { on = false; continue; }
-      const x = e._X(t), y = Y(v);
-      if (!on) { ctx.moveTo(x, y); on = true; } else ctx.lineTo(x, y);
+  /** One output, in its style (line | step | histogram | dots). `base`: the y pixel of zero / the pane floor, for histograms. */
+  _drawOut(ctx, a, o, Y, base) {
+    const d = this.data.get(a.key), e = this.e, lim = this._lim(); if (!d) return;
+    const v = d.lines[o.key]; if (!v) return;
+    ctx.strokeStyle = o.color; ctx.fillStyle = o.color; ctx.lineWidth = o.width || 1.5; ctx.setLineDash(o.dash ? [5, 4] : []);
+    if (o.style === 'histogram' || o.style === 'dots') {
+      const bw = d.t.length > 1 ? Math.max(1, (e._X(d.t[1]) - e._X(d.t[0])) * 0.8) : 2;
+      for (let i = 0; i < d.t.length; i++) {
+        const t = d.t[i]; if (t > lim) break; const y = v[i]; if (y !== y) continue;
+        const x = e._X(t), py = Y(y);
+        if (o.style === 'dots') { ctx.fillRect(x - 1.5, py - 1.5, 3, 3); continue; }
+        ctx.globalAlpha = 0.75; ctx.fillRect(x - bw / 2, Math.min(py, base), bw, Math.max(1, Math.abs(base - py))); ctx.globalAlpha = 1;
+      }
+    } else {
+      ctx.beginPath(); let on = false, py = 0;
+      for (let i = 0; i < d.t.length; i++) {
+        const t = d.t[i]; if (t > lim) break;
+        const y = v[i]; if (y !== y) { on = false; continue; }
+        const x = e._X(t), yy = Y(y);
+        if (!on) { ctx.moveTo(x, yy); on = true; } else if (o.style === 'step') { ctx.lineTo(x, py); ctx.lineTo(x, yy); } else ctx.lineTo(x, yy);
+        py = yy;
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
+    ctx.setLineDash([]);
   }
+
+  /** Shade between two outputs (bands), point by point, broken where either is missing. */
+  _fill(ctx, a, [ku, kl], Y, color) {
+    const d = this.data.get(a.key), e = this.e, lim = this._lim(); if (!d || !d.lines[ku] || !d.lines[kl]) return;
+    const U = d.lines[ku], Lo = d.lines[kl]; ctx.fillStyle = rgba(color, 0.09);
+    let seg = [];
+    const flush = () => { if (seg.length > 1) { ctx.beginPath(); seg.forEach(([x, yu], k) => (k ? ctx.lineTo(x, yu) : ctx.moveTo(x, yu))); for (let k = seg.length - 1; k >= 0; k--) ctx.lineTo(seg[k][0], seg[k][2]); ctx.closePath(); ctx.fill(); } seg = []; };
+    for (let i = 0; i < d.t.length; i++) { const t = d.t[i]; if (t > lim) break; const u = U[i], l = Lo[i]; if (u !== u || l !== l) { flush(); continue; } seg.push([e._X(t), Y(u), Y(l)]); }
+    flush();
+  }
+
+  _label(a) { return `${a.name}${a.lagMs ? ` (lag ${a.lagMs} ms)` : ''}`; }
 
   drawPrice(ctx) {
     const list = this.active.filter((a) => a.pane === 'price'); if (!list.length) return;
-    const e = this.e, { L } = e, ref = this._refMs();
+    const e = this.e, { L } = e, ref = this._refMs(), Y = (v) => e._Y(v);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.pw, L.ph); ctx.clip();
-    ctx.lineWidth = 1.6; ctx.font = e.theme.font; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    for (const a of list) for (const f of a.spec.fills || []) this._fill(ctx, a, f, Y, a.outs[0].color);
+    for (const a of list) for (const o of a.outs) this._drawOut(ctx, a, o, Y, L.ph);
+    ctx.font = e.theme.font; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
     let ly = 40;                                                        // below the chart's own two-line header (ticker, date)
     for (const a of list) {
-      ctx.strokeStyle = a.color; this._path(ctx, a, (v) => e._Y(v));
-      const v = this.valueAt(a, ref);
-      ctx.fillStyle = a.color; ctx.fillRect(6, ly + 3, 10, 3);
-      ctx.fillStyle = e.theme.textStrong; ctx.fillText(`${a.name}${a.lagMs ? ` (lag ${a.lagMs} ms)` : ''}  ${v == null ? '–' : e._priceLabel(v)}`, 22, ly); ly += 14;
+      ctx.fillStyle = a.outs[0].color; ctx.fillRect(6, ly + 3, 10, 3);
+      const err = this.errors.get(a.key);
+      let x = 22; ctx.fillStyle = e.theme.textStrong; ctx.fillText(this._label(a), x, ly); x += ctx.measureText(this._label(a)).width + 8;
+      if (err) { ctx.fillStyle = '#ef5b57'; ctx.fillText(`error: ${err}`, x, ly); }
+      else for (const o of a.outs) {
+        const v = this.valueAt(a, ref, o.key), txt = `${a.outs.length > 1 ? o.label + ' ' : ''}${v == null ? '–' : e._priceLabel(v)}`;
+        ctx.fillStyle = a.outs.length > 1 ? o.color : e.theme.textStrong; ctx.fillText(txt, x, ly); x += ctx.measureText(txt).width + 10;
+      }
+      ly += 14;
     }
     ctx.restore();
   }
 
   drawSubs(ctx) {
-    const e = this.e, { L, theme: T } = e;
+    const e = this.e, { L, theme: T } = e, lim = this._lim();
     for (const s of L.subs || []) {
-      const a = s.ind, d = this.data.get(a.key);
+      const a = s.ind, d = this.data.get(a.key), sp = a.spec || {};
       ctx.save(); ctx.beginPath(); ctx.rect(0, s.y, L.pw, s.h); ctx.clip();
       ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fillRect(0, s.y, L.pw, s.h);
       let lo = Infinity, hi = -Infinity;
-      if (d) for (let i = 0; i < d.t.length; i++) { const t = d.t[i]; if (t < e.view.x0 || t > e.view.x1 || (e.replay && e.clockMs != null && t > e.clockMs)) continue; const v = d.v[i]; if (v === v) { if (v < lo) lo = v; if (v > hi) hi = v; } }
+      if (sp.y_range) { [lo, hi] = sp.y_range; }
+      else if (d) {
+        for (const o of a.outs) { const v = d.lines[o.key]; if (!v) continue; for (let i = 0; i < d.t.length; i++) { const t = d.t[i]; if (t < e.view.x0 || t > e.view.x1 || t > lim) continue; const y = v[i]; if (y === y) { if (y < lo) lo = y; if (y > hi) hi = y; } } }
+        for (const lv of sp.levels || []) { if (lo <= hi) { lo = Math.min(lo, lv); hi = Math.max(hi, lv); } }
+      }
       if (lo > hi) { lo = 0; hi = 1; }
-      if (lo > 0 && lo < hi * 0.5) lo = 0;                                   // rates and counts read better from zero
+      const zero = sp.zero_based === true || (sp.zero_based == null && lo > 0 && lo < hi * 0.5);
+      if (zero && lo > 0) lo = 0;
       if (hi === lo) hi = lo + 1;
-      const pad = (hi - lo) * 0.08, top = s.y + 14, base = s.y + s.h - 3, Y = (v) => base - ((v - (lo - 0)) / (hi + pad - lo)) * (base - top);
-      ctx.strokeStyle = T.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Math.round(base) + 0.5); ctx.lineTo(L.pw, Math.round(base) + 0.5); ctx.stroke();
-      ctx.lineWidth = 1.4; ctx.strokeStyle = a.color; this._path(ctx, a, Y);
-      const v = this.valueAt(a, this._refMs());
-      ctx.font = T.font; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = a.color;
-      ctx.fillText(`${a.name}${a.lagMs ? ` (lag ${a.lagMs} ms)` : ''}`, 6, s.y + 2);
-      ctx.fillStyle = T.textStrong; ctx.fillText(`${v == null ? '–' : fmt(v)} ${a.unit}`, 6 + ctx.measureText(`${a.name}${a.lagMs ? ` (lag ${a.lagMs} ms)` : ''}`).width + 10, s.y + 2);
-      ctx.fillStyle = T.text; ctx.textAlign = 'right'; ctx.fillText(`max ${fmt(hi)}`, L.pw - 6, s.y + 2);
+      const pad = sp.y_range ? 0 : (hi - lo) * 0.08, top = s.y + 14, floor = s.y + s.h - 3, Y = (v) => floor - ((v - lo) / (hi + pad - lo)) * (floor - top);
+      ctx.strokeStyle = T.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Math.round(floor) + 0.5); ctx.lineTo(L.pw, Math.round(floor) + 0.5); ctx.stroke();
+      ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(160,170,190,0.35)';
+      const lvls = (sp.levels || []).map((lv) => [lv, Math.round(Y(lv)) + 0.5]).filter(([, y]) => y >= top - 1 && y <= floor);
+      const roomy = lvls.every(([, y], i) => i === 0 || Math.abs(y - lvls[i - 1][1]) >= 12);      // labels only when they do not touch
+      for (const [lv, y] of lvls) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(L.pw, y); ctx.stroke(); if (roomy) { ctx.fillStyle = T.text; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(fmt(lv), L.pw - 30, y - 1); } }
+      ctx.setLineDash([]);
+      for (const f of sp.fills || []) this._fill(ctx, a, f, Y, a.outs[0].color);
+      const zeroY = Math.min(floor, Math.max(top, Y(Math.max(lo, 0))));
+      for (const o of a.outs) this._drawOut(ctx, a, o, Y, zeroY);
+      const ref = this._refMs(), err = this.errors.get(a.key);
+      ctx.font = T.font; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = a.outs[0].color;
+      let x = 6; ctx.fillText(this._label(a), x, s.y + 2); x += ctx.measureText(this._label(a)).width + 10;
+      if (err) { ctx.fillStyle = '#ef5b57'; ctx.fillText(`error: ${err}`, x, s.y + 2); }
+      else for (const o of a.outs) {
+        const v = this.valueAt(a, ref, o.key), txt = `${a.outs.length > 1 ? o.label + ' ' : ''}${v == null ? '–' : fmt(v)}${a.outs.length > 1 ? '' : ' ' + a.unit}`;
+        ctx.fillStyle = a.outs.length > 1 ? o.color : T.textStrong; ctx.fillText(txt, x, s.y + 2); x += ctx.measureText(txt).width + 10;
+      }
+      ctx.fillStyle = T.text; ctx.textAlign = 'right'; ctx.fillText(sp.y_range ? `${fmt(lo)} – ${fmt(hi)}` : `max ${fmt(hi)}`, L.pw - 6, s.y + 2);
       ctx.restore();
     }
   }
@@ -184,4 +261,4 @@ export class Extras {
   }
 }
 
-function fmt(v) { const a = Math.abs(v); return a >= 1000 ? v.toFixed(0) : a >= 100 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3); }
+function fmt(v) { if (Number.isInteger(v)) return String(v); const a = Math.abs(v); return a >= 1000 ? v.toFixed(0) : a >= 100 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3); }

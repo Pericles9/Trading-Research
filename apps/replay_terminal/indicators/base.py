@@ -1,106 +1,289 @@
-"""The indicator plug-in interface.
+"""The indicator plug-in interface. Everything a plug-in needs is importable from here:
 
-An indicator is a small Python file in this folder that defines one `INDICATOR` object (see the three examples next to this
-file). The interface is built so that an indicator CANNOT see data after the replay clock:
+    from .base import indicator, Indicator, Number, Int, Choice, Toggle, Output, S, MIN, H, RTH_OPEN, RTH_CLOSE
 
-* The server hands `compute()` a `Feed`, not the day. In Replay the Feed's arrays are cut at the clock (minus the lag), so rows
-  after it are simply not there. Every array is read-only.
-* The Feed answers "how many trades / quotes had happened by time t" through `feed.n_trades(t)` / `feed.n_quotes(t)`, which
-  already subtract the lag. An indicator built from those counts (prefix sums, `searchsorted` results) is causal by
-  construction: the value at a grid time t depends only on rows stamped at or before t - lag.
-* `compute()` is asked for values on a grid of times that never goes past the clock.
-* `verify=1` on the API (and tests/test_indicators.py for every plug-in found here) recomputes the same grid from the UNCUT
-  day and requires identical numbers. An indicator that peeks fails it. See `apps/replay_terminal/README.md`
-  ("Adding an indicator").
+A plug-in is one `.py` file in this folder (name not starting with `_`). Every Indicator object at module level is registered, so
+the shortest plug-in is a decorated function:
 
-Times are float64 milliseconds since 04:00 ET of the event day (the chart's axis); prices are the tick prices as collected
-(D4: nothing here reads a spine column).
+    @indicator(id="vwap_rth", name="VWAP since 09:30", pane="price", unit="$")
+    def compute(feed, grid, p):
+        return feed.trades.mean("price", grid, since=RTH_OPEN, weights="size")
+
+`compute(feed, grid, p)` gets a Feed (see `_feed.py`: `feed.trades`, `feed.quotes`, their helpers, `bars`), the grid of times
+(float64 ms since 04:00 ET of the event day, the chart axis) and the resolved parameters, and returns one float per grid time (NaN
+where undefined), or a dict {output key: array} when it declares several `outputs`.
+
+No look-ahead, by construction AND by test:
+* In Replay the Feed is cut at the clock minus the lag: later rows are not in any array. Every array is read-only.
+* Every helper answers from rows stamped at or before u = g - lag, session-local by default.
+* When a file is loaded (and whenever it changes) the loader self-tests every indicator in it on synthetic sessions (`_selftest.py`):
+  look-ahead (cut vs uncut), zoom (fine vs coarse grid), lag (value at g with lag L == value at g - L without), view (which earlier
+  sessions are loaded), empty and one-row days, determinism, output shape. An indicator that fails is not offered; the Indicators
+  menu shows why. `python -m apps.replay_terminal.indicators check ID` prints the same report plus a run on a real day.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import math
+import re
+from dataclasses import dataclass
 
 import numpy as np
 
+from ._feed import DAY_MS, H, MIN, MIN_HALF_LIFE_MS, RTH_CLOSE, RTH_OPEN, S, Bars, Feed, Stream, slot_start  # noqa: F401  (re-exported)
 
+KINDS = ("number", "int", "select", "bool")
+PANES = ("price", "sub")
+STYLES = ("line", "step", "histogram", "dots")
+_ID = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+_KEY = re.compile(r"^[a-z_][a-z0-9_]{0,39}$")
+_COLOR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+_TRUE, _FALSE = {"1", "true", "on", "yes"}, {"0", "false", "off", "no"}
+
+
+class IndicatorError(Exception):
+    """A plug-in did something the interface does not allow (wrong output shape, unknown output key...)."""
+
+
+# ---------------------------------------------------------------------------------------------------------- parameters
 @dataclass(frozen=True)
 class Param:
     key: str
     label: str
-    default: float | str
-    kind: str = "number"                 # 'number' | 'select'
+    default: float | int | str | bool
+    kind: str = "number"                 # 'number' | 'int' | 'select' | 'bool'
     min: float | None = None
     max: float | None = None
     options: tuple = ()                  # for 'select': ((value, label), ...)
+    step: float | None = None
+    doc: str = ""
 
     def coerce(self, raw):
-        """Validated value (the default when raw is missing or invalid): clamped for numbers, one of the options for selects."""
+        """Validated value (the default when raw is missing or invalid): clamped numbers, one of the options, a real bool."""
         if raw is None or raw == "":
             return self.default
         if self.kind == "select":
             allowed = {str(v) for v, _ in self.options}
             return str(raw) if str(raw) in allowed else self.default
+        if self.kind == "bool":
+            if isinstance(raw, bool):
+                return raw
+            s = str(raw).strip().lower()
+            return True if s in _TRUE else False if s in _FALSE else self.default
         try:
             x = float(raw)
         except (TypeError, ValueError):
             return self.default
-        if not np.isfinite(x):
+        if not math.isfinite(x):
             return self.default
         if self.min is not None:
             x = max(self.min, x)
         if self.max is not None:
             x = min(self.max, x)
-        return x
+        return int(round(x)) if self.kind == "int" else x
 
-
-class Feed:
-    """What an indicator may read. Cut at `as_of_ms` (the replay clock minus the lag); read-only.
-
-    trades: `t` (ms since 04:00), `price`, `size`.   quotes: `qt`, `bid`, `ask`, `bsz`, `asz`.
-    `lag_ms`: the pipeline latency the user asked to apply; `n_trades(t)` / `n_quotes(t)` already honour it.
-    """
-
-    def __init__(self, t, price, size, qt, bid, ask, bsz, asz, lag_ms: float, as_of_ms: float | None, prior_close: float | None):
-        ro = lambda a: _readonly(a)
-        self.t, self.price, self.size = ro(t), ro(price), ro(size)
-        self.qt, self.bid, self.ask, self.bsz, self.asz = ro(qt), ro(bid), ro(ask), ro(bsz), ro(asz)
-        self.lag_ms = float(lag_ms)
-        self.as_of_ms = as_of_ms                  # None = nothing was cut (Hindsight, or the uncut verification feed)
-        self.prior_close = prior_close
-
-    def n_trades(self, grid_ms) -> np.ndarray:
-        """For each time in `grid_ms`: how many trades are stamped at or before (time - lag)."""
-        return np.searchsorted(self.t, np.asarray(grid_ms, dtype=np.float64) - self.lag_ms, side="right")
-
-    def n_quotes(self, grid_ms) -> np.ndarray:
-        return np.searchsorted(self.qt, np.asarray(grid_ms, dtype=np.float64) - self.lag_ms, side="right")
-
-
-def _readonly(a):
-    a = np.asarray(a)
-    v = a.view()
-    v.flags.writeable = False
-    return v
-
-
-@dataclass
-class Indicator:
-    """Subclass (or instantiate) and implement `compute`."""
-    id: str
-    name: str
-    pane: str                                  # 'price': drawn over the price pane in price units; 'sub': its own pane under the chart
-    unit: str = ""
-    color: str = "#e0a526"
-    params: tuple = field(default_factory=tuple)
-    doc: str = ""
-
-    def compute(self, feed: Feed, grid_ms: np.ndarray, p: dict) -> np.ndarray:    # pragma: no cover - interface
-        raise NotImplementedError
+    def problems(self) -> list[str]:
+        out = []
+        if not _KEY.match(self.key or ""):
+            out.append(f"param key '{self.key}' must be lower_snake_case")
+        if self.kind not in KINDS:
+            out.append(f"param '{self.key}': kind must be one of {KINDS}")
+        if self.kind == "select" and not self.options:
+            out.append(f"param '{self.key}': a select needs options")
+        if self.min is not None and self.max is not None and self.min > self.max:
+            out.append(f"param '{self.key}': min > max")
+        if self.kind in KINDS and self.coerce(self.default) != self.default:
+            out.append(f"param '{self.key}': default {self.default!r} is not a valid value (it would become {self.coerce(self.default)!r})")
+        return out
 
     def spec(self) -> dict:
-        return {"id": self.id, "name": self.name, "pane": self.pane, "unit": self.unit, "color": self.color, "doc": self.doc,
-                "params": [{"key": q.key, "label": q.label, "default": q.default, "kind": q.kind, "min": q.min, "max": q.max,
-                            "options": [list(o) for o in q.options]} for q in self.params]}
+        return {"key": self.key, "label": self.label, "default": self.default, "kind": self.kind, "min": self.min, "max": self.max,
+                "step": self.step, "doc": self.doc, "options": [list(o) for o in self.options]}
 
-    def resolve(self, raw: dict) -> dict:
+
+def Number(key, label, default, min=None, max=None, step=None, doc=""):            # noqa: N802  (reads like a type in a plug-in)
+    """A real-valued parameter, clamped to [min, max]."""
+    return Param(key, label, float(default), "number", min, max, (), step, doc)
+
+
+def Int(key, label, default, min=None, max=None, doc=""):                           # noqa: N802
+    """A whole-number parameter, rounded and clamped."""
+    return Param(key, label, int(default), "int", min, max, (), 1, doc)
+
+
+def Choice(key, label, default, options, doc=""):                                   # noqa: N802
+    """One of several values. options: ["a", "b"] or [("a", "label A"), ("b", "label B")]."""
+    opts = tuple((str(o), str(o)) if not isinstance(o, (tuple, list)) else (str(o[0]), str(o[1])) for o in options)
+    return Param(key, label, str(default), "select", None, None, opts, None, doc)
+
+
+def Toggle(key, label, default=False, doc=""):                                      # noqa: N802
+    """On / off."""
+    return Param(key, label, bool(default), "bool", None, None, (), None, doc)
+
+
+# ---------------------------------------------------------------------------------------------------------- outputs
+@dataclass(frozen=True)
+class Output:
+    """One line an indicator draws. style: line | step | histogram | dots. color None = the indicator's colour (shaded per line)."""
+    key: str
+    label: str = ""
+    color: str | None = None
+    style: str = "line"
+    dash: bool = False
+    width: float = 1.5
+
+    def problems(self) -> list[str]:
+        out = []
+        if not _KEY.match(self.key or ""):
+            out.append(f"output key '{self.key}' must be lower_snake_case")
+        if self.style not in STYLES:
+            out.append(f"output '{self.key}': style must be one of {STYLES}")
+        if self.color is not None and not _COLOR.match(self.color):
+            out.append(f"output '{self.key}': colour {self.color!r} is not #rgb or #rrggbb")
+        if not (0.5 <= float(self.width) <= 6):
+            out.append(f"output '{self.key}': width must be in [0.5, 6]")
+        return out
+
+
+# ---------------------------------------------------------------------------------------------------------- indicator
+class Indicator:
+    """An indicator. Subclass it and implement `compute`, instantiate it with `compute=fn`, or use the `@indicator` decorator.
+
+    id            lower_snake_case, unique across the folder
+    name, doc     shown in the menu (doc: the tooltip; first paragraph of the function's docstring when using @indicator)
+    pane          'price' (drawn over the prices, in price units) | 'sub' (its own pane under the chart)
+    unit          shown next to the value
+    color         default colour (#rrggbb)
+    params        (Number / Int / Choice / Toggle, ...)
+    outputs       (Output, ...): several lines; compute then returns {key: array}. Default: one line.
+    levels        reference values drawn as faint horizontal lines in a sub-pane (e.g. (30, 70))
+    fills         ((upper_key, lower_key), ...): shade between two outputs (bands)
+    y_range       (lo, hi) fixed sub-pane scale; None = fit what is in view
+    zero_based    sub-pane scale starts at 0 (None = automatic: counts and rates do)
+    sessions_back extra earlier sessions to load, for an indicator that reads across sessions (session_local=False)
+    category      groups the menu
+    """
+
+    def __init__(self, id, name, pane="sub", unit="", color="#e0a526", params=(), doc="", outputs=(), levels=(), fills=(),
+                 y_range=None, zero_based=None, sessions_back=0, category="", compute=None):
+        self.id, self.name, self.pane, self.unit, self.color = id, name, pane, unit, color
+        self.params, self.doc = tuple(params), doc
+        self.outputs = tuple(outputs) or (Output("value", name),)
+        self.levels, self.fills = tuple(levels), tuple(tuple(f) for f in fills)
+        self.y_range, self.zero_based, self.sessions_back = (tuple(y_range) if y_range is not None else None), zero_based, int(sessions_back)
+        self.category = category
+        self._fn = compute
+        self._file = None
+        self.version = 0
+
+    def __repr__(self):
+        return f"<Indicator {self.id} ({self.name}) pane={self.pane}>"
+
+    def compute(self, feed: Feed, grid: np.ndarray, p: dict):
+        if self._fn is None:
+            raise NotImplementedError(f"{self.id}: implement compute(feed, grid, p) or pass compute=")
+        return self._fn(feed, grid, p)
+
+    # ------------------------------------------------------------------ checks and evaluation
+    def problems(self) -> list[str]:
+        """Definition errors (empty when the indicator is well formed)."""
+        out = []
+        if not isinstance(self.id, str) or not _ID.match(self.id):
+            out.append(f"id {self.id!r} must be lower_snake_case, start with a letter, at most 40 characters")
+        if not self.name or not isinstance(self.name, str):
+            out.append("name is empty")
+        if self.pane not in PANES:
+            out.append(f"pane must be one of {PANES}")
+        if not isinstance(self.color, str) or not _COLOR.match(self.color):
+            out.append(f"colour {self.color!r} is not #rgb or #rrggbb")
+        keys = [q.key for q in self.params]
+        if len(set(keys)) != len(keys):
+            out.append("two params share a key")
+        for q in self.params:
+            out += q.problems() if isinstance(q, Param) else [f"params must be Param objects (got {type(q).__name__})"]
+        oks = [o.key for o in self.outputs if isinstance(o, Output)]
+        if len(oks) != len(self.outputs):
+            out.append("outputs must be Output objects")
+        if len(set(oks)) != len(oks):
+            out.append("two outputs share a key")
+        for o in self.outputs:
+            if isinstance(o, Output):
+                out += o.problems()
+        for f in self.fills:
+            if len(f) != 2 or any(k not in oks for k in f):
+                out.append(f"fill {f!r} must name two outputs")
+        if any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in self.levels):
+            out.append("levels must be finite numbers")
+        if self.y_range is not None and (len(self.y_range) != 2 or not all(math.isfinite(float(v)) for v in self.y_range) or self.y_range[0] >= self.y_range[1]):
+            out.append("y_range must be (lo, hi) with lo < hi")
+        if not 0 <= self.sessions_back <= 3:
+            out.append("sessions_back must be 0..3")
+        if type(self).compute is Indicator.compute and self._fn is None:
+            out.append("no compute: implement compute(feed, grid, p) or pass compute=")
+        return out
+
+    def resolve(self, raw: dict | None) -> dict:
         return {q.key: q.coerce((raw or {}).get(q.key)) for q in self.params}
+
+    def evaluate(self, feed: Feed, grid: np.ndarray, p: dict) -> dict[str, np.ndarray]:
+        """compute(), normalised: {output key: float64 array of len(grid)}, +-inf -> NaN. Raises IndicatorError on a malformed result."""
+        g = np.asarray(grid, dtype=np.float64)
+        r = self.compute(feed, g, p)
+        keys = [o.key for o in self.outputs]
+        if isinstance(r, dict):
+            missing, extra = [k for k in keys if k not in r], [k for k in r if k not in keys]
+            if missing or extra:
+                raise IndicatorError(f"{self.id}: compute() returned keys {sorted(r)}; the declared outputs are {keys}")
+        elif isinstance(r, tuple) and len(keys) > 1:
+            if len(r) != len(keys):
+                raise IndicatorError(f"{self.id}: compute() returned {len(r)} arrays for {len(keys)} outputs")
+            r = dict(zip(keys, r))
+        else:
+            if len(keys) != 1:
+                raise IndicatorError(f"{self.id}: compute() returned one array but {len(keys)} outputs are declared; return {{key: array}}")
+            r = {keys[0]: r}
+        out = {}
+        for k in keys:
+            try:
+                a = np.array(r[k], dtype=np.float64)                 # a copy: never hand back a read-only view of the feed
+            except (TypeError, ValueError) as e:
+                raise IndicatorError(f"{self.id}: output '{k}' is not numeric ({e})") from None
+            if a.shape != g.shape:
+                raise IndicatorError(f"{self.id}: output '{k}' has shape {a.shape}, expected {g.shape} (one value per grid time)")
+            a[~np.isfinite(a)] = np.nan
+            out[k] = a
+        return out
+
+    def spec(self) -> dict:
+        shades = _shades(self.color, len(self.outputs))
+        return {"id": self.id, "name": self.name, "pane": self.pane, "unit": self.unit, "color": self.color, "doc": self.doc,
+                "category": self.category, "file": self._file, "version": self.version,
+                "params": [q.spec() for q in self.params],
+                "outputs": [{"key": o.key, "label": o.label or (self.name if len(self.outputs) == 1 else o.key), "color": o.color or shades[i],
+                             "style": o.style, "dash": o.dash, "width": o.width} for i, o in enumerate(self.outputs)],
+                "levels": list(self.levels), "fills": [list(f) for f in self.fills], "y_range": list(self.y_range) if self.y_range else None,
+                "zero_based": self.zero_based, "sessions_back": self.sessions_back}
+
+
+def _shades(color: str, n: int) -> list[str]:
+    """n colours from one: the first is the colour itself, the rest step lighter / darker so the lines of one indicator stay a family."""
+    c = color.lstrip("#")
+    if len(c) == 3:
+        c = "".join(ch * 2 for ch in c)
+    rgb = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+    out = []
+    for i in range(n):
+        f = 0.0 if i == 0 else (0.45 if i % 2 else -0.35) * (1 + (i - 1) // 2) / (1 + (n - 1) // 2)
+        mix = [round(v + (255 - v) * f) if f > 0 else round(v * (1 + f)) for v in rgb]
+        out.append("#" + "".join(f"{max(0, min(255, v)):02x}" for v in mix))
+    return out
+
+
+def indicator(**kw):
+    """Decorator: turns `def compute(feed, grid, p)` into a registered Indicator. Takes the Indicator arguments; `doc` defaults to the
+    first paragraph of the function's docstring."""
+    def wrap(fn):
+        if "doc" not in kw:
+            kw["doc"] = " ".join((fn.__doc__ or "").strip().split("\n\n")[0].split())
+        return Indicator(compute=fn, **kw)
+    return wrap

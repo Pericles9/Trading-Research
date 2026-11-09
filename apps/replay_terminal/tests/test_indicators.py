@@ -89,15 +89,15 @@ def test_rolling_spread_matches_brute_force(day):
     assert hit >= 5
 
 
-@pytest.mark.parametrize("ind_id", ["vwap", "trades_per_min", "spread_roll"])
+@pytest.mark.parametrize("ind_id", sorted(i.id for i in I.all_indicators()))          # every plug-in in the folder, found at collection
 @pytest.mark.parametrize("clock_h,lag_s", [(1.0, 0), (6.0, 0), (9.0, 3), (14.0, 10)])
 def test_no_look_ahead(day, ind_id, clock_h, lag_s):
-    """The cut feed and the uncut day give identical numbers on every grid time at or before the clock."""
+    """The cut feed and the uncut day give identical numbers on every grid time at or before the clock, for every output."""
     clock = clock_h * 3600 * 1000
     r = I.run(I.get(ind_id), day, np.linspace(0, clock, 120), {}, clock_ms=clock, lag_ms=lag_s * 1000.0, verify=True)
     assert r["peek_free"], (ind_id, clock_h, lag_s)
     if clock_h >= 9:
-        assert np.isfinite(r["v"]).any()
+        assert any(np.isfinite(v).any() for v in r["lines"].values())
 
 
 def test_lag_is_applied_per_grid_time(day):
