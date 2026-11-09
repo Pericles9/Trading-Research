@@ -86,3 +86,11 @@ kbd { background:#222a3a; border-radius:3px; padding:1px 6px; font:12px Consolas
 
 header#top .leadin { margin-right:14px; }
 header#top .leadin input[type=number] { width:48px; background:var(--bg,#0b0e14); color:inherit; border:1px solid var(--line); border-radius:3px; padding:1px 3px; }
+
+/* Stage 5: indicators, annotations, bookmarks, toast */
+.indrow { border-top:1px solid var(--line); padding:6px 8px; } .indrow > b { display:inline-block; margin-bottom:2px; } .indrow .pbtn { float:right; }
+.addind { font-size:12px; } .warnbox { margin:6px 8px; padding:6px 8px; background:#2a1313; color:#ff9a96; font:11px Consolas, monospace; white-space:pre-wrap; border-radius:4px; }
+.askbox { position:absolute; z-index:20; background:var(--panel); border:1px solid var(--accent); border-radius:4px; padding:4px; box-shadow:0 4px 14px #0008; }
+.bmlist { overflow:auto; flex:1; min-height:0; } .bmrow { display:flex; gap:10px; align-items:center; padding:5px 10px; border-bottom:1px solid var(--line); cursor:pointer; }
+.bmrow:hover { background:#161c29; } .bmlabel { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); }
+.toast { position:fixed; right:16px; bottom:16px; z-index:100; background:#1a2132; border:1px solid var(--accent); color:var(--text); padding:8px 12px; border-radius:6px; box-shadow:0 4px 14px #0009; }

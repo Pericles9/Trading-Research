@@ -84,6 +84,8 @@ def run(ind: Indicator, day, grid_ms: np.ndarray, raw_params: dict, clock_ms: fl
     cut_ns = None
     if clock_ms is not None:
         grid = grid[grid <= clock_ms]
+        if grid.size == 0:
+            return {"t": grid, "v": np.zeros(0), "params": p, "n_trades_seen": 0, "n_quotes_seen": 0, **({"peek_free": True} if verify else {})}
         cut_ns = day.t0400 + int(round((clock_ms - lag_ms) * 1e6))
     feed = make_feed(day, cut_ns, lag_ms, prior_close)
     vals = np.asarray(ind.compute(feed, grid, p), dtype=np.float64)

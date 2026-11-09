@@ -326,6 +326,21 @@ fps (93 fps headless, p99 11.1 ms) are unchanged. Found while testing: 71 leaked
 stale cached page (the harness now kills the whole tree); `replay_perf` assumed Replay started at the first print.
 
 
+## Stage 5: customization (2026-11-08)
+
+Design choices. **Indicators are server-side Python plug-ins** (`indicators/`), because the data they need (every print since 04:00) is not in the browser on a heavy
+day, and because the no-look-ahead guarantee is easiest to enforce where the data is cut. `Feed` (base.py) holds read-only arrays cut at `clock - lag`; values are built
+from `searchsorted` counts, so they are causal by construction; `run(..., verify=True)` recomputes from the uncut feed and compares. The client (`engine/extras.js`) asks for a
+grid of times, draws only what returns and re-drops any point after the clock. Panes: price indicators are drawn in price space; each sub indicator gets a pane under the
+chart (`_layout` generalised with `L.subs`). **Print filter:** `lod.filter_trades` returns a Day with the chosen condition codes' prints removed (side and quote age computed on
+the full day first, then every column masked together); it is cached (2 kept) and threaded through the lod, print, step and indicator endpoints and the multi-day path via `cx=`.
+**Annotations / bookmarks:** plain JSON under `user/` with validation (`userdata.py`), shown by the engine with Replay visibility rules. **Theme:** CSS variables plus the
+engine theme, saved in settings. **Layout PNG:** clone the page, write every computed style inline (Chrome's computed `cssText` is empty, so each property is copied),
+turn canvases into images, draw through an SVG foreignObject.
+Checks: `tests/test_indicators.py` (25: brute force vs ticks for each example, no look-ahead at several clocks and lags, read-only arrays, a peeking indicator is caught),
+`tests/test_stage5_server.py` (print filter vs brute force, storage validation, HTTP), `scripts/stage5_check.py` (browser: replay values equal full-day values with 0 difference,
+lag, sub-pane layout, filter, annotation placement and Replay visibility, bookmarks across tickers, theme, layout PNG not blank).
+
 ## Stage 4: cross-market panels (2026-11-08)
 
 Design choice: no per-cell chart engines (a grid of ChartEngines would each fetch continuously while the clock runs). Everything is

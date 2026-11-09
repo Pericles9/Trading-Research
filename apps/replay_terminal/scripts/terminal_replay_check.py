@@ -13,6 +13,7 @@ from .browser_harness import Browser
 JS = r"""
 (async () => {
   const A = window.__app, App = A.App, sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  App.settings = { ...App.settings, start_prior_close: false };           // these checks assume Replay starts at 04:00; the user's saved setting is not touched
   const out = { problems: [] }, bad = (s) => out.problems.push(s);
   const chart = () => A.panelsOfType('chart')[0], ev = () => A.panelsOfType('events')[0];
   const settle = async (ms = 800) => { for (let i = 0; i < 100; i++) { await sleep(80); const c = chart(); if (c.engine && !c.engine.trades.inflight && !c.engine.quotes.inflight && !c.engine.bars.inflight) break; } await sleep(ms); };

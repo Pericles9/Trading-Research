@@ -22,6 +22,7 @@ JS = r"""
   const date = A.App.groups.A.date; out.date = date;
   const initial = await (await fetch('/api/settings')).json(); out.initial_settings = initial;
   await post({ start_prior_close: false, lead_in_min: 30 });
+  App.settings = { ...App.settings, start_prior_close: false, lead_in_min: 30 };
   document.getElementById('leadOn').checked = false;
 
   // ---- find an event of the day whose prior session is on disk

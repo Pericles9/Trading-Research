@@ -9,6 +9,7 @@
 // Time axis unit: float64 ms since 04:00 ET. Price axis: price | % from prior close, linear | log.
 import { DAY_START_MS, fmtClock, fmtNum, fmtPrice, linearTicks, logTicks, timeTicks, toEpochNs } from './format.js';
 import { LodSource } from './data.js';
+import { Extras } from './extras.js';
 
 export const DEFAULT_THEME = {
   bg: '#0d1017', grid: '#1a2030', axis: '#2b3347', text: '#8e9aaf', textStrong: '#c8d1e0',
@@ -53,6 +54,7 @@ export class ChartEngine {
     this.prior = null; this.markers = []; this.mouse = null; this.hover = null;
     this.clockMs = null; this.replay = false; this.follow = true; this.clockQuote = null; this._hoverQ = null; this._hoverQAt = 0;
     this.frameTimes = []; this.staleFrames = 0; this.staleWidthSum = 0; this.framesDrawn = 0; this.drawn = { n: 0, mode: '-' };
+    this.x = new Extras(this);                                  // indicators + annotations (extras.js)
     this._dirty = true; this._fetchTimer = null; this._lastStatus = 0; this._w = 0; this._h = 0; this._dpr = 1;
     this._bind();
     this._ro = new ResizeObserver(() => { this._resize(); this.invalidate(); this._scheduleFetch(0); });
@@ -70,6 +72,7 @@ export class ChartEngine {
     const m = this.meta;
     const q = new URLSearchParams({ ticker: m.ticker, date: m.date, t0: p.t0, t1: p.t1, nbins: p.nbins || 2048, seq: p.seq });
     if (p.margin) q.set('margin', p.margin);
+    if (this.cfg.cx && kind !== 'quotes') q.set('cx', this.cfg.cx);                // print filter: condition codes whose prints are hidden
     if (kind === 'bars') q.set('seconds', p.seconds || this.cfg.barSeconds);
     if (this.replay && this.clockMs != null) q.set('clock', this.clockMs);
     if (p.force) q.set('force', p.force);
@@ -86,6 +89,7 @@ export class ChartEngine {
     this.prior = meta.prior_close && meta.prior_close.price != null ? meta.prior_close.price : null;
     this.markers = meta.markers || [];
     for (const s of [this.trades, this.bars, this.quotes]) s.reset();
+    this.x.reset(); this.x.setAnnotations([]);
     this.hover = null; this.tip.style.display = 'none';
     this.fitData(false);
     this.invalidate();
@@ -121,11 +125,16 @@ export class ChartEngine {
   setConfig(patch) {
     const modeChanged = patch.mode && patch.mode !== this.cfg.mode;
     const barsChanged = patch.barSeconds && patch.barSeconds !== this.cfg.barSeconds;
+    const cxChanged = 'cx' in patch && (patch.cx || '') !== (this.cfg.cx || '');
     Object.assign(this.cfg, patch);
     if ('yMode' in patch || 'log' in patch) this.cfg.autoY = true;
     if (this.meta && (modeChanged || barsChanged)) {
       this.bars.reset(); this.trades.detail = null;
       if (modeChanged || barsChanged) this._fetchCoarse().then(() => { this.invalidate(); this._scheduleFetch(0); });
+    }
+    if (this.meta && cxChanged) {                                                // buffers built with another filter must never be reused
+      this.trades.reset(); this.bars.reset(); this.x.reset();
+      this._fetchCoarse().then(() => { this.invalidate(); this._scheduleFetch(0); });
     }
     this.invalidate();
     if ('quotes' in patch || 'spread' in patch || 'qageLine' in patch) this._scheduleFetch(0);
@@ -147,7 +156,7 @@ export class ChartEngine {
    *  the latest view change, so the final view is always served. */
   _scheduleFetch(delay = 60) {
     if (this._fetchTimer) return;
-    this._fetchTimer = setTimeout(() => { this._fetchTimer = null; this._ensureData(); }, delay);
+    this._fetchTimer = setTimeout(() => { this._fetchTimer = null; this._ensureData(); this.x.refetch(); }, delay);
   }
 
   _active() { return this.cfg.mode === 'dots' ? [this.trades] : [this.bars]; }
@@ -196,6 +205,7 @@ export class ChartEngine {
     if (on === this.replay) return;
     this.replay = on;
     for (const x of [this.trades, this.bars, this.quotes]) x.reset();           // buffers from the other mode must never be reused
+    this.x.reset();
     this.cfg.autoY = true; this.hover = null; this.tip.style.display = 'none';
     this.invalidate();
     if (this.meta) this._fetchCoarse().then(() => { this.invalidate(); this._scheduleFetch(0); });
@@ -293,11 +303,15 @@ export class ChartEngine {
     const w = this._w, h = this._h, usable = h - AXIS_B;
     const volH = this.cfg.volume ? Math.round(usable * 0.2) : 0, sprH = this.cfg.spread ? Math.round(usable * 0.14) : 0;
     const ageH = this.cfg.qageLine ? Math.round(usable * 0.14) : 0;
-    const gaps = 6 * ((volH ? 1 : 0) + (sprH ? 1 : 0) + (ageH ? 1 : 0));
-    const ph = Math.max(10, usable - volH - sprH - ageH - gaps);
+    const subs = this.x.subs(), subH = subs.length ? Math.max(40, Math.round(usable * 0.14)) : 0;      // one pane per sub-pane indicator
+    const gaps = 6 * ((volH ? 1 : 0) + (sprH ? 1 : 0) + (ageH ? 1 : 0) + subs.length);
+    const ph = Math.max(10, usable - volH - sprH - ageH - subH * subs.length - gaps);
     const L = { pw: Math.max(10, w - AXIS_R), ph, vh: volH, sh: sprH, ah: ageH, W: w, H: h };
     L.vy = ph + (volH ? 6 : 0); L.sy = L.vy + volH + (sprH ? 6 : 0); L.ay = L.sy + sprH + (ageH ? 6 : 0);
     L.bottom = ageH ? L.ay + ageH : sprH ? L.sy + sprH : volH ? L.vy + volH : ph;
+    L.subs = []; let sy = L.bottom;
+    for (const ind of subs) { sy += 6; L.subs.push({ ind, y: sy, h: subH }); sy += subH; }
+    L.bottom = sy;
     this.L = L;
   }
   _pw() { return this.L ? this.L.pw : 1000; }
@@ -371,7 +385,9 @@ export class ChartEngine {
     else { const r = this._drawBars(ctx); drawn = r.n; mode = r.mode; }
     if (this.cfg.spread) this._drawSpread(ctx);
     if (this.cfg.qageLine) this._drawQuoteAgePane(ctx);
+    this.x.drawPrice(ctx); this.x.drawSubs(ctx);
     this._drawMarkers(ctx);
+    this.x.drawAnnotations(ctx);
     this._drawPrior(ctx);
     this._drawAxes(ctx);
     this._drawOverlay();
@@ -799,6 +815,7 @@ export class ChartEngine {
       if (mk.kind !== 'gap' && Math.abs(this._X(mk.t_ms) - m.x) < 4) { html = `${mk.label}\n${fmtClock(mk.t_ms, 6)} ET   ${fmtPrice(mk.price)}${mk.exchange != null ? '   exch ' + mk.exchange : ''}${mk.detail ? '\n' + mk.detail : ''}`; break; }
       if (mk.kind === 'gap' && ms >= mk.t_ms && ms <= mk.t_end_ms) { html = `${mk.label}\n${fmtClock(mk.t_ms, 3)} → ${fmtClock(mk.t_end_ms, 3)}\n${mk.detail}`; }
     }
+    const ah = this.x.hover(m); if (ah) html = ah;
     if (html) {
       this.tip.textContent = html; this.tip.style.display = 'block';
       const tw = this.tip.offsetWidth, th = this.tip.offsetHeight;
@@ -822,18 +839,23 @@ export class ChartEngine {
       }
       this.invalidate();
     }, { passive: false });
-    ov.addEventListener('pointerdown', (e) => { ov.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, x0: this.view.x0, y0: this.view.y0, y1: this.view.y1 }; ov.style.cursor = 'grabbing'; });
+    ov.addEventListener('pointerdown', (e) => { ov.setPointerCapture(e.pointerId); drag = { moved: false, x: e.clientX, y: e.clientY, x0: this.view.x0, y0: this.view.y0, y1: this.view.y1 }; ov.style.cursor = 'grabbing'; });
     ov.addEventListener('pointermove', (e) => {
       const r = ov.getBoundingClientRect(); this.mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y, v = this.view, span = v.x1 - v.x0;
+        if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+        if (this.x.tool && !drag.moved) return;                                          // an annotation tool is armed: a click must not nudge the view
         v.x0 = drag.x0 - dx * span / this.L.pw; v.x1 = v.x0 + span; this._clampView();
         if (!this.cfg.autoY || Math.abs(dy) > 6 && e.altKey) { this.cfg.autoY = false; const k = dy / this.L.ph * (drag.y1 - drag.y0); v.y0 = drag.y0 + k; v.y1 = drag.y1 + k; }
         this._scheduleFetch(); this.tip.style.display = 'none';
       } else this._updateHover();
       this.invalidate();
     });
-    ov.addEventListener('pointerup', () => { drag = null; ov.style.cursor = 'crosshair'; });
+    ov.addEventListener('pointerup', (e) => {
+      const was = drag; drag = null; ov.style.cursor = this.x.tool ? 'cell' : 'crosshair';
+      if (was && !was.moved && this.x.tool) { const r = ov.getBoundingClientRect(); this.x.click({ x: e.clientX - r.left, y: e.clientY - r.top }); }
+    });
     ov.addEventListener('pointerleave', () => { this.mouse = null; this.hover = null; this.tip.style.display = 'none'; this.invalidate(); });
     ov.addEventListener('dblclick', () => this.fitData());
   }

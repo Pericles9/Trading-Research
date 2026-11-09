@@ -15,6 +15,7 @@ from .browser_harness import Browser
 JS = r"""
 (async () => {
   const A = window.__app, App = A.App, sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  App.settings = { ...App.settings, start_prior_close: false };           // these checks assume Replay starts at 04:00; the user's saved setting is not touched
   const out = { problems: [] }, bad = (s) => out.problems.push(s);
   const { trackSet } = await import('/static/app/tracks.js');
   const { Watch, clockSec, columns } = await import('/static/app/crossmarket.js');

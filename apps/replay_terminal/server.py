@@ -31,7 +31,9 @@ VENDOR = C.APP_DIR / "vendor"
 SETTINGS_PATH = C.USER_DIR / "settings.json"
 DEFAULT_SETTINGS = {"show_sealed_2025": False,
                     "start_prior_close": False,      # Replay starts at the end of the prior session instead of 04:00 of the calendar day
-                    "lead_in_min": 30}               # ...this many minutes before that session's last print
+                    "lead_in_min": 30,               # ...this many minutes before that session's last print
+                    "theme": {}}                     # colour overrides from the theme editor: {key: '#rrggbb'}, keys in THEME_KEYS (static/app/theme.js)
+THEME_KEYS = ("bg", "panel", "line", "text", "dim", "accent", "buy", "sell", "chartBg", "chartGrid")
 
 
 def _json(data, status=200):
@@ -129,7 +131,11 @@ def make_app() -> web.Application:
         body = await req.json()
         for k in DEFAULT_SETTINGS:
             if k in body:
-                if k == "lead_in_min":
+                if k == "theme":
+                    t = body[k] if isinstance(body[k], dict) else {}
+                    A.settings[k] = {tk: v for tk, v in t.items() if tk in THEME_KEYS and isinstance(v, str) and len(v) == 7 and v[0] == "#"
+                                     and all(ch in "0123456789abcdefABCDEF" for ch in v[1:])}
+                elif k == "lead_in_min":
                     try:
                         A.settings[k] = min(max(int(body[k]), 1), 960)
                     except (TypeError, ValueError):

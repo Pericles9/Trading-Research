@@ -1,7 +1,8 @@
 # Replay Terminal
 
-A local charting and replay tool for the Mom-DB dataset. **Stages 1 (chart), 2 (replay engine), 3 (timeline, event list, fundamentals, dockable layouts) and 4 (cross-market view) are built**,
-plus the scanner replay and a multi-day chart; the plug-in / customization stage (5) is not.
+A local charting and replay tool for the Mom-DB dataset. **All five stages are built**: chart, replay engine, timeline / event list / fundamentals / dockable
+layouts, the cross-market view, and customization (indicator plug-ins, print filters, annotations, bookmarks, a theme editor, a layout PNG), plus the scanner
+replay, a multi-day chart and the start-at-end-of-yesterday setting.
 See `PLAN_chart_engine.md` (design, tests, measurements), `DATA_NOTES.md` (what is in the data), `KNOWN_LIMITS.md`.
 
 ## Run
@@ -67,6 +68,51 @@ tracks, so they cost no requests while playing:
 Which names: **Alerts so far** (every event whose crossing the clock has reached; in Replay the set grows as alerts fire) or your
 **Watchlist**, filled by the ＋ on event-list and scanner rows, ＋ all, typing a ticker, or **All events**; it is saved with the layout.
 
+## Customizing (Stage 5)
+Chart toolbar: **Indicators ▾ · Filter ▾ · Annotate ▾ · ★**. Top bar: **Theme ▾**, **Layout PNG**. Panels ▾ has **Bookmarks**.
+
+### Indicators (plug-ins that cannot see past the clock)
+Pick them in **Indicators ▾** on a chart: each has its own settings, a **Lag (ms)** (pipeline latency: every value is computed only from data stamped at least that
+long before its time, per the standing lag rule) and a colour. A *price* indicator is drawn over the price pane; a *sub* indicator gets its own pane under the
+chart. Three examples ship: **Session VWAP** (price pane; from 04:00 or 09:30), **Trades per minute** and **Rolling spread (bps)** (sub-panes). Indicators cover the
+event session only. They are computed on the server from the day's ticks; the choice is saved with the layout.
+
+**Why they cannot peek.** A plug-in never receives the day. It receives a `Feed`, and in Replay the Feed's arrays are cut at the clock (minus the lag) and are
+read-only; it asks "how many prints had happened by time t" through `feed.n_trades(t)` / `feed.n_quotes(t)` (lag already subtracted), so values built from prefix sums
+are causal by construction, and the grid of times it is asked about never goes past the clock. The API's `verify=1` recomputes the same grid from the UNCUT day and
+reports `peek_free`; `tests/test_indicators.py` runs that for every plug-in in the folder (and proves a deliberately peeking one is caught).
+
+**Adding an indicator.**
+1. Copy `apps/replay_terminal/indicators/trades_per_min.py` to a new file in that folder (a name not starting with `_`).
+2. Define an `Indicator` subclass with `compute(self, feed, grid_ms, p)` returning one float per grid time (`NaN` where undefined), and expose
+   `INDICATOR = YourClass(id=..., name=..., pane="price" or "sub", unit=..., params=(Param(...),))`. Times are ms since 04:00 ET; `feed.t / feed.price / feed.size`
+   are the prints and `feed.qt / feed.bid / feed.ask / feed.bsz / feed.asz` the quotes (both already cut at the clock).
+3. Index with `feed.n_trades(grid_ms)` / `feed.n_quotes(grid_ms)`; never use `feed.price[-1]` or any whole-array statistic as a value at an earlier time.
+4. Open **Indicators ▾** again: the file is re-imported when it changes (a file that fails to import is listed in red in that menu, with the error). No restart.
+5. Run `python -m pytest apps/replay_terminal/tests/test_indicators.py -q`: your plug-in is picked up and checked for look-ahead automatically
+   (add a brute-force comparison like the examples if its maths is non-trivial).
+The interface is documented at the top of `indicators/base.py`.
+
+### Print filter (condition codes)
+**Filter ▾** hides prints carrying any ticked condition code (names from `docs/massive_trade_conditions.json`, partial; type other codes by number). It applies to
+that chart's prints, candles and indicators, with no change to the side colouring of the prints that remain. The Tape, quote and cross-market panels still count
+every print. *The noise-study-13 fake-print filter is not here: no such filter, code list or study document exists in this repository (searched docs/, research/,
+src/, prompts/, config/, results/phase_13/ and this app), so none was invented. When that study's code list lands in the repo it is one tick-list away.*
+
+### Annotations
+**Annotate ▾**: *Note at a point*, *Price line*, *Time line*, *Erase*. Pick a tool, click the chart, type the text, Enter (Esc cancels). Saved per ticker-day in
+`user/annotations.json`. In Replay an annotation is hidden until the clock reaches its time, and nothing can be placed right of the clock.
+
+### Bookmarks
+`B` (or ★ on a chart) bookmarks the focused chart at the clock; the **Bookmarks** panel lists them (double-click a label to rename, ✕ deletes, click a row to open that
+name and day with the clock put at that time). Saved in `user/bookmarks.json`, shared by every layout.
+
+### Theme and layout PNG
+**Theme ▾** edits the app colours (background, panels, borders, text, accent, up / down) and the chart background and grid, with presets (Default dark, Darker, Slate,
+High contrast, Amber); it applies live and is saved in `user/settings.json`. A chart's own colours (its gear menu) override up / down. The grid, overlay and activity
+canvases keep their fixed palette. **Layout PNG** downloads the whole workspace as one PNG (no library, no network: the page is drawn through an SVG
+`foreignObject`); what is on screen is what you get.
+
 ## Seeing every day we have (multi-day chart)
 Each event folder holds the session of the event plus up to three trading days either side (T-3 .. T+3). The chart lays every
 session we have for the name **end to end on one axis** (nights and weekends skipped, like a daily chart): zoom out with the wheel
@@ -106,12 +152,13 @@ axis. In Replay the sessions before the clock are shown in full and everything a
 ## Where things live
 - `cache/` is deletable and git-ignored: the events catalog and the processed-day cache (`cache/days/`, about 70 MB for a
   3.6M-print day; it makes re-opening a huge day take 0.2 s instead of 4 s).
-- `user/` is git-ignored: `settings.json`, `layouts/` (later: annotations, bookmarks).
+- `user/` is git-ignored: `settings.json` (sealed-2025 switch, start-at-end-of-yesterday, theme), `layouts/` (saved layouts), `annotations.json`, `bookmarks.json`.
+- `indicators/` is the plug-in folder (tracked): one `.py` per indicator, see "Adding an indicator" above.
 - `vendor/dockview/` is dockview-core 8.8.3 (MIT), fetched once with Cooper's authorization; used from Stage 3.
 
 ## Tests
 
-    python -m pytest apps/replay_terminal/tests -q                           # 55 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts
+    python -m pytest apps/replay_terminal/tests -q                           # 101 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (brute force + no look-ahead), print filter, annotations, bookmarks, HTTP
     python -m apps.replay_terminal.scripts.bench_lod                          # server latency
     python -m apps.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)
     python -m apps.replay_terminal.scripts.replay_check ABOS 2023-05-05 11:00:00   # replay no-peek + step-back + playback checks
@@ -122,4 +169,5 @@ axis. In Replay the sessions before the clock are shown in full and everything a
     python -m pytest apps/replay_terminal/tests/test_tracks.py -q                    # per-second tracks vs brute force, cache round trip
     python -m apps.replay_terminal.scripts.multiday_check [TICKER DATE]              # all sessions on one axis: zoom, replay no-peek, candles
     python -m apps.replay_terminal.scripts.leadin_check [DATE]                       # 'start at end of yesterday': range, start, playback through 04:00, off again, no-prior-session name
+    python -m apps.replay_terminal.scripts.stage5_check [DATE TICKER]               # indicators (replay == full-day values, lag), print filter, annotations, bookmarks, theme, layout PNG
     python -m apps.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist

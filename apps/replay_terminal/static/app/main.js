@@ -10,11 +10,14 @@ import { OverlayPanel } from './overlaypanel.js';
 import { LeaderboardPanel } from './leaderboardpanel.js';
 import { ActivityPanel } from './activitypanel.js';
 import { Fundamentals, QuoteBox, Tape } from './infopanels.js';
+import { BookmarksPanel, addBookmarkHere } from './bookmarks.js';
+import { applyTheme, themeEditor } from './theme.js';
+import { downloadLayoutPNG } from './snapshot.js';
 import { BUILTINS, PANEL_LABELS, apply, applyBuiltin, capture, nextId, server } from './layouts.js';
 import { App, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
 
 const $ = (s) => document.querySelector(s);
-const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals };
+const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals, bookmarks: BookmarksPanel };
 const dv = window['dockview-core'];
 let api = null, layoutName = null;
 
@@ -86,7 +89,7 @@ function addPanel(type) {
 const SHORTCUTS = [
   ['Space', 'play / pause the shared clock'], ['← / →', 'step back / forward (1 print, 1 second or 1 minute: the Clock panel’s step selector)'],
   ['↑ / ↓', 'faster / slower (1× … 1000×)'], ['N / Shift+N', 'next / previous marker: crossing, gap start or end, 09:30 open, 16:00 close'],
-  ['A / Shift+A', 'next / previous scanner alert (needs a Scanner panel)'], ['H', 'toggle Replay / Hindsight'], ['[  /  ]', 'previous / next event day in the focused panel’s link group'],
+  ['A / Shift+A', 'next / previous scanner alert (needs a Scanner panel)'], ['B', 'bookmark the focused chart at the clock (Bookmarks panel lists them)'], ['H', 'toggle Replay / Hindsight'], ['[  /  ]', 'previous / next event day in the focused panel’s link group'],
   ['Wheel', 'chart: zoom time about the cursor (Shift: zoom price); timeline: zoom years → days'], ['Drag', 'chart / timeline: pan'], ['Double-click', 'chart: fit the data; timeline: show everything'],
   ['Click a bar', 'timeline: load that day'], ['Click a row', 'events: open that ticker in the linked charts'], ['?', 'this sheet'],
 ];
@@ -96,6 +99,10 @@ function shortcutSheet() {
   m.onclick = (e) => { if (e.target === m || e.target.classList.contains('close')) m.remove(); };
   document.body.appendChild(m);
 }
+
+// ------------------------------------------------------------------ toast, theme, screenshot
+function toast(text) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
+bus.on('toast', toast);
 
 // ------------------------------------------------------------------ keyboard
 window.addEventListener('keydown', (e) => {
@@ -109,6 +116,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'n') jumpMarker(1); else if (k === 'N') jumpMarker(-1);
   else if (k === 'a') jumpAlert(1); else if (k === 'A') jumpAlert(-1);
   else if (k === 'h' || k === 'H') setReplayMode(!App.replay);
+  else if (k === 'b' || k === 'B') addBookmarkHere().then((b) => b && toast(`Bookmarked ${b.label}`));
   else if (k === '?') shortcutSheet();
   else if (k === '[' || k === ']') stepDay(k === ']' ? 1 : -1);
 });
@@ -151,6 +159,7 @@ async function boot() {
   const [cond, settings, cal] = await Promise.all([j('/api/conditions'), j('/api/settings'), j('/api/calendar')]);
   App.cond = cond; App.settings = settings; App.days = cal.days.map((d) => d.d);
   $('#sealed').checked = settings.show_sealed_2025;
+  applyTheme(settings.theme);
   $('#leadOn').checked = !!settings.start_prior_close; $('#leadMin').value = settings.lead_in_min || 30;
   api = dv.createDockview($('#dock'), {
     className: 'dockview-theme-dark',
@@ -162,6 +171,8 @@ async function boot() {
   $('#layoutsBtn').onclick = (e) => layoutMenu(e.currentTarget);
   $('#panelsBtn').onclick = (e) => panelsMenu(e.currentTarget);
   $('#helpBtn').onclick = shortcutSheet;
+  $('#themeBtn').onclick = (e) => themeEditor(e.currentTarget);
+  $('#shotBtn').onclick = async () => { try { const n = await downloadLayoutPNG('replay_terminal'); toast(`Saved layout PNG (${Math.round(n / 1024)} kB)`); } catch (e) { console.error(e); toast('Layout PNG failed: ' + e.message); } };
   await startupLayout();
   window.__ready = true;
 }

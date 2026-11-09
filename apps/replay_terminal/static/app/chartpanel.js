@@ -1,16 +1,24 @@
 // Chart panel: toolbar + the custom canvas engine. Several can coexist (each with its own link group or ticker);
 // all follow the one shared clock and the global Replay/Hindsight mode.
-import { ChartEngine } from '../engine/chart.js';
+import { ChartEngine, DEFAULT_THEME } from '../engine/chart.js';
 import { StatePoller } from '../engine/panels.js';
 import { fmtNum } from '../engine/format.js';
-import { Panel } from './panel.js';
+import { Panel, showPopover, closePopover } from './panel.js';
 import { App, bus, ctxOf, j, setCtx } from './store.js';
+import { engineTheme } from './theme.js';
+import { addBookmarkHere } from './bookmarks.js';
 
 const DEFAULTS = {
   mode: 'dots', barSeconds: 60, yMode: 'price', log: false, quotes: true, volume: true, spread: false, qageLine: false, autoY: true,
   dotSize: 2, quoteWidth: 1, rawPerPx: 50, spreadUnit: 'bps',
-  buyColor: '#2fbf8f', sellColor: '#ef5b57', upColor: '#2fbf8f', downColor: '#ef5b57', bidColor: '#2fbf8f', askColor: '#ef5b57',
+  indicators: [],              // [{key, id, params, lagMs, color}] plug-ins from indicators/ (server computes them from data up to the clock)
+  hideCodes: [],               // print filter: condition codes whose prints are hidden
 };
+// Colours are NOT in the saved state until the user picks one in the gear menu; until then the theme (theme.js) decides.
+const COLOR_DEFAULTS = { buyColor: '#2fbf8f', sellColor: '#ef5b57', upColor: '#2fbf8f', downColor: '#ef5b57', bidColor: '#2fbf8f', askColor: '#ef5b57' };
+
+let specsP = null;                                        // /api/indicators, fetched once per page load (reload the page after adding a plug-in file... or use the menu's refresh)
+export const indicatorSpecs = (force = false) => { if (!specsP || force) specsP = j('/api/indicators').catch(() => ({ indicators: [], errors: {} })); return specsP; };
 
 export class ChartPanel extends Panel {
   constructor() { super('chart', 'Chart'); this.state = { ...this.state, ...DEFAULTS }; this.cur = null; this._tok = 0; this.meta = null; }
@@ -21,9 +29,9 @@ export class ChartPanel extends Panel {
       { key: 'quoteWidth', label: 'Bid/ask line width', type: 'number', min: 1, max: 4, default: 1 },
       { key: 'rawPerPx', label: 'Max dots per pixel column', type: 'number', min: 5, max: 400, default: 50 },
       { key: 'spreadUnit', label: 'Spread pane unit', type: 'select', options: [['bps', 'bps of mid'], ['cents', 'cents']], default: 'bps' },
-      { key: 'buyColor', label: 'Buy (at/above ask)', type: 'color', default: DEFAULTS.buyColor }, { key: 'sellColor', label: 'Sell (at/below bid)', type: 'color', default: DEFAULTS.sellColor },
-      { key: 'upColor', label: 'Up candle / whisker', type: 'color', default: DEFAULTS.upColor }, { key: 'downColor', label: 'Down candle / whisker', type: 'color', default: DEFAULTS.downColor },
-      { key: 'bidColor', label: 'Bid line', type: 'color', default: DEFAULTS.bidColor }, { key: 'askColor', label: 'Ask line', type: 'color', default: DEFAULTS.askColor },
+      { key: 'buyColor', label: 'Buy (at/above ask)', type: 'color', default: COLOR_DEFAULTS.buyColor }, { key: 'sellColor', label: 'Sell (at/below bid)', type: 'color', default: COLOR_DEFAULTS.sellColor },
+      { key: 'upColor', label: 'Up candle / whisker', type: 'color', default: COLOR_DEFAULTS.upColor }, { key: 'downColor', label: 'Down candle / whisker', type: 'color', default: COLOR_DEFAULTS.downColor },
+      { key: 'bidColor', label: 'Bid line', type: 'color', default: COLOR_DEFAULTS.bidColor }, { key: 'askColor', label: 'Ask line', type: 'color', default: COLOR_DEFAULTS.askColor },
     ];
   }
 
@@ -42,6 +50,10 @@ export class ChartPanel extends Panel {
     tg('yMode', '%', 'y-axis as % from prior close'); this.toggles.yMode.onclick = () => this.setSetting('yMode', this.state.yMode === 'pct' ? 'price' : 'pct');
     tg('log', 'Log', 'log price scale'); tg('quotes', 'Bid/ask', 'bid and ask lines'); tg('volume', 'Vol', 'volume pane'); tg('spread', 'Spread', 'spread pane');
     tg('qageLine', 'Q age', 'quote age line (log scale)'); tg('autoY', 'Auto-Y', 'auto-scale price to the visible data');
+    this.indBtn = mk('Indicators ▾', 'indicator plug-ins (files in apps/replay_terminal/indicators/); they only see data up to the clock', () => this.indicatorMenu(this.indBtn)); this.indBtn.setAttribute('data-keep-popover', '');
+    this.filtBtn = mk('Filter ▾', 'hide prints by condition code', () => this.filterMenu(this.filtBtn)); this.filtBtn.setAttribute('data-keep-popover', '');
+    this.annBtn = mk('Annotate ▾', 'draw notes and lines on the chart', () => this.annotateMenu(this.annBtn)); this.annBtn.setAttribute('data-keep-popover', '');
+    tools.append(this.indBtn, this.filtBtn, this.annBtn, mk('★', 'bookmark this place at the clock (B)', () => addBookmarkHere()));
     tools.appendChild(mk('Fit', 'fit the data', () => this.engine.fitData())); tools.appendChild(mk('Session', 'whole 04:00-20:00 session', () => this.engine.fitSession()));
     this.allBtn = mk('All days', 'show every session we have for this name (up to T-3 .. T+3; nights and weekends are skipped)', () => this.engine.fitAll()); tools.appendChild(this.allBtn);
     tools.appendChild(mk('PNG', 'save the chart as PNG', () => { const a = document.createElement('a'); a.href = this.engine.toPNG(); a.download = `${this.cur?.ticker || 'chart'}_${this.cur?.date || ''}.png`; a.click(); }));
@@ -60,6 +72,8 @@ export class ChartPanel extends Panel {
     });
     if (!window.__engine) window.__engine = this.engine;
     this.engine.follow = App.follow !== false;
+    this.engine.x.onTool = (ev) => this._onTool(ev);
+    this.offTheme = bus.on('theme', () => this.applyAll());
     this.poller = new StatePoller(() => (this.cur && App.clock.t != null ? { ticker: this.cur.ticker, date: this.cur.date, clock: App.clock.t, n: 1 } : null),
       (st) => { this.engine.clockQuote = st.quote; this.engine.invalidate(); });
     this.offClock = App.clock.on((kind, c, extra) => {
@@ -72,7 +86,7 @@ export class ChartPanel extends Panel {
   }
 
   onDispose() {
-    this.offClock && this.offClock(); this.offMode && this.offMode(); this.offFollow && this.offFollow();
+    this.offClock && this.offClock(); this.offMode && this.offMode(); this.offFollow && this.offFollow(); this.offTheme && this.offTheme();
     this.engine && this.engine.destroy();
     if (window.__engine === this.engine) window.__engine = null;
   }
@@ -80,14 +94,120 @@ export class ChartPanel extends Panel {
   /** Push every saved setting into the engine and the toolbar. */
   applyAll() {
     const s = this.state, e = this.engine;
-    e.theme = { ...e.theme, buy: s.buyColor, sell: s.sellColor, up: s.upColor, down: s.downColor, bid: s.bidColor, ask: s.askColor, dotSize: s.dotSize, quoteWidth: s.quoteWidth };
-    e.setConfig({ mode: s.mode, barSeconds: s.barSeconds, yMode: s.yMode, log: s.log, quotes: s.quotes, volume: s.volume, spread: s.spread, qageLine: s.qageLine, spreadUnit: s.spreadUnit, rawPerPx: s.rawPerPx, autoY: s.autoY });
+    const T = App.theme || {};
+    e.theme = { ...DEFAULT_THEME, ...engineTheme(), buy: s.buyColor || T.buy || COLOR_DEFAULTS.buyColor, sell: s.sellColor || T.sell || COLOR_DEFAULTS.sellColor,
+      up: s.upColor || T.buy || COLOR_DEFAULTS.upColor, down: s.downColor || T.sell || COLOR_DEFAULTS.downColor, bid: s.bidColor || T.buy || COLOR_DEFAULTS.bidColor,
+      ask: s.askColor || T.sell || COLOR_DEFAULTS.askColor, dotSize: s.dotSize, quoteWidth: s.quoteWidth };
+    e.setConfig({ mode: s.mode, barSeconds: s.barSeconds, yMode: s.yMode, log: s.log, quotes: s.quotes, volume: s.volume, spread: s.spread, qageLine: s.qageLine, spreadUnit: s.spreadUnit, rawPerPx: s.rawPerPx, autoY: s.autoY, cx: (s.hideCodes || []).join(',') });
+    this.filtBtn.textContent = (s.hideCodes || []).length ? `Filter (${s.hideCodes.length}) ▾` : 'Filter ▾';
+    this.filtBtn.classList.toggle('on', (s.hideCodes || []).length > 0);
+    this._applyIndicators();
     this.modeSel.value = s.mode === 'dots' ? 'dots' : String(s.barSeconds);
     for (const k of Object.keys(this.toggles)) this.toggles[k].classList.toggle('on', k === 'yMode' ? s.yMode === 'pct' : !!s[k]);
     e.invalidate();
   }
   onSetting() { this.applyAll(); }
   serialize() { this.state.autoY = this.engine ? this.engine.cfg.autoY : this.state.autoY; return { ...this.state }; }
+
+  // ------------------------------------------------------------------ indicators
+  async _applyIndicators() {
+    const sp = await indicatorSpecs(); if (!this.engine) return;
+    this.engine.x.setIndicators(this.state.indicators || [], new Map(sp.indicators.map((i) => [i.id, i])));
+    this.indBtn.textContent = (this.state.indicators || []).length ? `Indicators (${this.state.indicators.length}) ▾` : 'Indicators ▾';
+    this.indBtn.classList.toggle('on', (this.state.indicators || []).length > 0);
+  }
+  _setInds(list) { this.setSetting('indicators', list); }
+  async indicatorMenu(anchor) {
+    const sp = await indicatorSpecs(true), byId = new Map(sp.indicators.map((i) => [i.id, i]));
+    const build = (el) => {
+      el.textContent = ''; el.style.minWidth = '340px'; el.style.maxHeight = '70vh'; el.style.overflow = 'auto';
+      const h = document.createElement('div'); h.className = 'pophead'; h.textContent = 'Indicators (they only see data up to the clock)'; el.appendChild(h);
+      const add = document.createElement('div'); add.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px';
+      for (const sx of sp.indicators) { const b = document.createElement('button'); b.textContent = `+ ${sx.name}`; b.title = sx.doc; b.className = 'addind';
+        b.onclick = () => { const p = {}; for (const q of sx.params) p[q.key] = q.default; this._setInds([...(this.state.indicators || []), { key: `${sx.id}-${Date.now().toString(36)}`, id: sx.id, params: p, lagMs: 0, color: sx.color }]); build(el); }; add.appendChild(b); }
+      el.appendChild(add);
+      for (const a of this.state.indicators || []) {
+        const sx = byId.get(a.id), row = document.createElement('div'); row.className = 'indrow';
+        const t = document.createElement('b'); t.textContent = sx ? sx.name : `${a.id} (missing)`; t.style.color = a.color; row.appendChild(t);
+        const rm = document.createElement('button'); rm.textContent = '✕'; rm.className = 'pbtn'; rm.title = 'remove'; rm.onclick = () => { this._setInds(this.state.indicators.filter((x) => x.key !== a.key)); build(el); }; row.appendChild(rm);
+        const upd = (patch) => this._setInds(this.state.indicators.map((x) => (x.key === a.key ? { ...x, ...patch, params: { ...x.params, ...(patch.params || {}) } } : x)));
+        if (sx) {
+          for (const q of sx.params) {
+            const l = document.createElement('label'); l.className = 'setrow'; l.append(Object.assign(document.createElement('span'), { textContent: q.label }));
+            let inp;
+            if (q.kind === 'select') { inp = document.createElement('select'); for (const [v, tx] of q.options) inp.add(new Option(tx, v)); inp.value = String(a.params[q.key] ?? q.default); inp.onchange = () => upd({ params: { [q.key]: inp.value } }); }
+            else { inp = Object.assign(document.createElement('input'), { type: 'number', value: a.params[q.key] ?? q.default, min: q.min ?? '', max: q.max ?? '', style: 'width:80px' }); inp.onchange = () => upd({ params: { [q.key]: +inp.value } }); }
+            l.appendChild(inp); row.appendChild(l);
+          }
+          const lg = document.createElement('label'); lg.className = 'setrow'; lg.title = 'pipeline latency: every value is computed from data stamped at least this long before its time';
+          lg.append(Object.assign(document.createElement('span'), { textContent: 'Lag (ms)' }));
+          const li = Object.assign(document.createElement('input'), { type: 'number', value: a.lagMs || 0, min: 0, max: 600000, step: 50, style: 'width:80px' }); li.onchange = () => upd({ lagMs: Math.max(0, +li.value || 0) });
+          lg.appendChild(li); row.appendChild(lg);
+          const cl = document.createElement('label'); cl.className = 'setrow'; cl.append(Object.assign(document.createElement('span'), { textContent: 'Colour' }));
+          const ci = Object.assign(document.createElement('input'), { type: 'color', value: a.color || sx.color }); ci.oninput = () => upd({ color: ci.value }); cl.appendChild(ci); row.appendChild(cl);
+        }
+        el.appendChild(row);
+      }
+      const errs = Object.entries(sp.errors || {});
+      if (errs.length) { const d = document.createElement('div'); d.className = 'warnbox'; d.textContent = errs.map(([f, e]) => `indicators/${f}.py failed to load:\n${e.split('\n').slice(-3).join('\n')}`).join('\n\n'); el.appendChild(d); }
+      const note = document.createElement('div'); note.className = 'dim small'; note.style.padding = '4px 8px 8px';
+      note.textContent = 'Drop a .py file in apps/replay_terminal/indicators/ (see its base.py and the README) and reopen this menu. Event session only; with the setting off, nothing here reads past the replay clock.'; el.appendChild(note);
+    };
+    showPopover(anchor, build);
+  }
+
+  // ------------------------------------------------------------------ print filter
+  filterMenu(anchor) {
+    showPopover(anchor, (el) => {
+      el.style.minWidth = '280px'; el.style.maxHeight = '70vh'; el.style.overflow = 'auto';
+      const h = document.createElement('div'); h.className = 'pophead'; h.textContent = 'Hide prints carrying these condition codes'; el.appendChild(h);
+      const cur = new Set(this.state.hideCodes || []);
+      const commit = () => this.setSetting('hideCodes', [...cur].sort((a, b) => a - b));
+      for (const code of Object.keys(App.cond).map(Number).sort((a, b) => a - b)) {
+        const row = document.createElement('label'); row.className = 'setrow'; row.append(Object.assign(document.createElement('span'), { textContent: `${code}  ${App.cond[code]}` }));
+        const cb = Object.assign(document.createElement('input'), { type: 'checkbox', checked: cur.has(code) }); cb.onchange = () => { if (cb.checked) cur.add(code); else cur.delete(code); commit(); }; row.appendChild(cb); el.appendChild(row);
+      }
+      const other = document.createElement('label'); other.className = 'setrow'; other.append(Object.assign(document.createElement('span'), { textContent: 'Other codes (comma list)' }));
+      const known = new Set(Object.keys(App.cond).map(Number));
+      const oi = Object.assign(document.createElement('input'), { size: 10, value: [...cur].filter((c) => !known.has(c)).join(','), placeholder: 'e.g. 53,55' });
+      oi.onchange = () => { for (const c of [...cur]) if (!known.has(c)) cur.delete(c); for (const x of oi.value.split(',')) { const n = parseInt(x, 10); if (Number.isFinite(n) && n >= 0 && n < 1000) cur.add(n); } commit(); };
+      other.appendChild(oi); el.appendChild(other);
+      const clr = document.createElement('button'); clr.textContent = 'Show all prints'; clr.style.margin = '4px 8px'; clr.onclick = () => { cur.clear(); commit(); closePopover(); }; el.appendChild(clr);
+      const note = document.createElement('div'); note.className = 'dim small'; note.style.padding = '2px 8px 8px';
+      note.textContent = 'Applies to this chart, its candles and its indicators. Names come from docs/massive_trade_conditions.json (partial); a code without a name still filters. The Tape, quote and cross-market panels still count every print.'; el.appendChild(note);
+    });
+  }
+
+  // ------------------------------------------------------------------ annotations
+  async _loadAnns() {
+    if (!this.cur) return; const { ticker, date } = this.cur;
+    try { const r = await j(`/api/annotations?ticker=${ticker}&date=${date}`); if (this.cur && this.cur.ticker === ticker && this.cur.date === date) this.engine.x.setAnnotations(r.annotations); } catch (e) { /* none */ }
+  }
+  annotateMenu(anchor) {
+    showPopover(anchor, (el) => {
+      const h = document.createElement('div'); h.className = 'pophead'; h.textContent = 'Annotate: pick a tool, then click the chart'; el.appendChild(h);
+      for (const [v, t] of [[null, 'Off (pan / zoom)'], ['note', 'Note at a point'], ['hline', 'Price line'], ['vline', 'Time line'], ['erase', 'Erase (click one)']]) {
+        const b = document.createElement('button'); b.className = 'menuitem'; b.textContent = (this.engine.x.tool === v ? '● ' : '○ ') + t;
+        b.onclick = () => { this.setTool(v); closePopover(); }; el.appendChild(b);
+      }
+      const n = this.engine.x.anns.length, d = document.createElement('div'); d.className = 'dim small'; d.style.padding = '4px 8px 8px';
+      d.textContent = `${n} annotation${n === 1 ? '' : 's'} on ${this.cur ? this.cur.ticker + ' ' + this.cur.date : 'this chart'}. In Replay an annotation is hidden until the clock reaches its time, and nothing can be placed right of the clock. Saved in user/annotations.json.`; el.appendChild(d);
+    });
+  }
+  setTool(v) { this.engine.x.tool = v; this.engine.ov.style.cursor = v ? 'cell' : 'crosshair'; this.annBtn.classList.toggle('on', !!v); this.annBtn.textContent = v ? `Annotate: ${v} ▾` : 'Annotate ▾'; }
+  _ask(x, y, title, cb) {
+    const box = document.createElement('div'); box.className = 'askbox'; box.style.left = Math.min(x, this.hostWrap.clientWidth - 260) + 'px'; box.style.top = Math.max(4, y - 10) + 'px';
+    const inp = Object.assign(document.createElement('input'), { placeholder: title, size: 28, maxLength: 500 }); box.appendChild(inp); this.hostWrap.appendChild(box); inp.focus();
+    let done = false; const fin = (v) => { if (done) return; done = true; box.remove(); cb(v); };
+    inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') fin(inp.value.trim()); else if (e.key === 'Escape') fin(null); };
+    inp.onblur = () => fin(null);
+  }
+  async _onTool(ev) {
+    if (!this.cur) return; const { ticker, date } = this.cur;
+    const post = async (text) => { await j(`/api/annotations?ticker=${ticker}&date=${date}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: ev.tool, t_ms: ev.t_ms, price: ev.price, text }) }); await this._loadAnns(); };
+    if (ev.tool === 'erase') { await j(`/api/annotations/${ev.hit.id}?ticker=${ticker}&date=${date}`, { method: 'DELETE' }); await this._loadAnns(); return; }
+    this._ask(ev.x, ev.y, ev.tool === 'note' ? 'note text, Enter to save' : 'label (optional), Enter to save', (v) => { if (v !== null) post(v).catch((e) => console.error(e)); });
+  }
 
   _banner(kind, text) { const d = document.createElement('div'); d.className = 'banner ' + kind; d.textContent = text; this.banners.appendChild(d); }
 
@@ -114,6 +234,7 @@ export class ChartPanel extends Panel {
     this.engine.clockMs = null;
     await this.engine.setDay(meta);
     if (tok !== this._tok) return;
+    this._loadAnns();
     const d = meta.data_ms || [0, meta.day_ms];
     App.setClockRange(d, true, date);
     bus.emit('day-opened', { panel: this, meta });

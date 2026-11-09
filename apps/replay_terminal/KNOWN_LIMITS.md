@@ -1,12 +1,14 @@
 # Known limits (plain words)
 
-Updated 2026-11-08, after Stage 4 (cross-market grid, overlay, leaderboard, activity strip), on top of Stage 3 (timeline, event
+Updated 2026-11-08, after Stage 5 (indicators, print filter, annotations, bookmarks, theme, layout PNG), on top of Stage 4 (cross-market grid, overlay, leaderboard, activity strip) and Stage 3 (timeline, event
 list, fundamentals card, dockable layouts, link groups), the scanner, terminal-wide Replay and the multi-day chart.
 Anything not listed here either works or has not been built yet.
 
-## Not built yet
-- **Stage 5:** indicator plug-ins, print filters by condition code, annotations, bookmarks, theme editor. Per-chart colours,
-  dot size and line width are already settings (⚙ on the chart panel).
+## Not built
+- **The noise-study-13 fake-print filter.** The brief said to add it only if the code exists in the repo. A search of docs/, research/, src/, prompts/, config/,
+  results/phase_13/ and this app found no "noise study 13", no fake-print code list and no filter, so it was not built and nothing was guessed. (A search of the
+  whole repository tree did not finish because of the size of data/; if the study lives somewhere outside those folders, point me at it.)
+- Everything else in the brief's Stage 5 is built; the items below are its limits.
 
 ## Data limits
 - **Row-capped days.** Some of the busiest sessions are missing their start (AMC 2021-06-02 has no trades before
@@ -43,6 +45,27 @@ Anything not listed here either works or has not been built yet.
   and the count shown is "N crossed so far" (never the day's total). Events with no stored crossing time are never listed in Replay.
 - The first query of a session is slow (about 30 s, DuckDB warm-up); the server pays it in the background at startup, so
   "% @ clock" may be blank for the first half-minute after the server starts.
+
+## Indicators, print filter, annotations, bookmarks, theme, layout PNG
+- **Indicators cover the event session only** (04:00-20:00 of the event day), not the other sessions of the multi-day axis, and are computed from the day's ticks on the
+  server (up to 4 requests per second per indicator while Replay plays; fine on localhost, not measured with several heavy names at once or on a 3.6M-print day).
+- **Look-ahead is enforced by the interface and checked, not impossible.** A plug-in gets read-only arrays cut at the clock, but it is ordinary Python: a file that reaches
+  around the Feed (for example by importing the day store itself) is not stopped. The `verify` check and the test catch an indicator whose numbers differ between the cut and
+  the uncut feed; they cannot catch one that peeks consistently in both. Review a new plug-in before trusting it in research.
+- **The lag setting is per indicator and starts at 0.** A feature used in research should carry a realistic pipeline latency; the box is there, it is not pre-filled.
+- **The rolling spread is the QUOTED spread** (a description of the book); the research cost standard is the effective spread.
+- **The print filter hides prints on the chart, its candles and its indicators only.** The Tape and quote panels, the per-second tracks (events list, scanner, cross-market
+  panels) and the minute bars still count every print. It keeps one filtered copy of each of two days in memory (estimated at about 170 MB for a 3.6M-print day: 48 bytes a row; not measured).
+- **Print-filter code names are partial** (15 codes in `docs/massive_trade_conditions.json`); other codes filter by number, with no meaning attached.
+- **Annotations and bookmarks are stored by ticker, date and chart-axis time** (milliseconds since 04:00 of the event day). A price line is anchored at the time you
+  placed it (hidden in Replay before that time) and is not adjusted for corporate actions. A bookmark is navigation only: its label and note are yours, and opening one
+  in Replay does not reveal anything after its time, but the list itself shows every bookmark you made in hindsight.
+- **Theme:** the grid, overlay, leaderboard and activity canvases and some small inline-coloured labels keep a fixed dark palette, so the presets are all dark; a light
+  theme would be only half-applied. Colours picked in a chart's own gear menu override the theme's up / down colours.
+- **Layout PNG** is a picture of what is on screen: pseudo-element icons (some dockview glyphs) and table rows scrolled out of view are not in it; it was checked in Chrome
+  only (the foreignObject method is browser-specific).
+- **My checks** drove these through the page's own functions in headless Chrome (clicking at pixel positions on the canvas, typing into the note box, reading the saved
+  files); a real mouse session on a real display was not tried.
 
 ## Cross-market panels
 - **One day at a time, event tickers only.** The names are the day's events (or tickers you type for that date); there is no
