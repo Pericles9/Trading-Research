@@ -124,3 +124,14 @@ def test_http_indicator_replay_no_peek_and_filter_param(store, userdir):
         assert (await (await cl.get("/api/bookmarks")).json())["bookmarks"][0]["label"] == "L"
         assert (await cl.delete(f"/api/bookmarks/{bm['bookmark']['id']}")).status == 200
     _with_client(body)
+
+
+def test_a_day_with_no_trades_or_quotes_does_not_crash():
+    """A name with no prints at all that day has no columns; every view, step and indicator must answer empty, not raise
+    (this was an HTTP 500 on the busiest day's cross-market check)."""
+    from apps.replay_terminal import indicators as I, replay
+    from apps.replay_terminal.day_store import Day, Side
+    d = Day("ZZ", "2023-05-05", 0, 57600 * 10**9, Side({}), Side({}), {})
+    assert lod.trades_view(d, 0, 10**12)[0]["n"] == 0 and lod.bars_view(d, 0, 10**12, 60)[0]["n"] == 0
+    assert lod.quotes_view(d, 0, 10**12)[0]["n"] == 0 and replay.step_print(d, 5, 1) is None
+    assert I.run(I.get("vwap"), d, np.linspace(0, 1e6, 5), {}, clock_ms=5e5, verify=True)["peek_free"] is True

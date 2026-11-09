@@ -4,7 +4,7 @@
 // 'Cumulative' line is ONE extra white line: every name's line added together at each moment. Tick tracks only; Replay stops every line at the last completed second before the clock. Click a legend row or a line to open it.
 import { fmtClock, linearTicks, logTicks } from '../engine/format.js';
 import { App } from './store.js';
-import { MarketPanel, columns, clockSec, colorOf, fmtPct, pctOf, watchControls, fmtUsd, DAY_S } from './crossmarket.js';
+import { MarketPanel, columns, clockSec, colorOf, fmtPct, pctOf, watchControls, fmtUsd, daySec, DAY_S } from './crossmarket.js';
 
 const LEG_W = 138, PAD_L = 46, PAD_B = 22, PAD_T = 8;
 
@@ -69,7 +69,8 @@ export class OverlayPanel extends MarketPanel {
     // x domain in seconds since 04:00 (time) or seconds relative to each alert (alert)
     const hor = s.windowMin * 60;
     let a, b;
-    if (s.align === 'alert') { a = -300; b = hor; } else if (s.view === 'day') { a = 0; b = DAY_S; } else { a = Math.max(0, Math.floor(ms / 1000) - hor); b = Math.max(a + 60, Math.floor(ms / 1000) + 1); }
+    const d0 = daySec(this.date);
+    if (s.align === 'alert') { a = -300; b = hor; } else if (s.view === 'day') { a = d0; b = DAY_S; } else { a = Math.max(d0, Math.floor(ms / 1000) - hor); b = Math.max(a + 60, Math.floor(ms / 1000) + 1); }
     const series = [];
     let lo = Infinity, hi = -Infinity;
     const tot = s.sum ? new Float64Array(cols) : null, totN = tot ? new Uint16Array(cols) : null;     // cumulative line: sum over EVERY name in the universe, not only the drawn ones

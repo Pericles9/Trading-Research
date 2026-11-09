@@ -207,7 +207,8 @@ def make_app() -> web.Application:
     @routes.get("/api/tracks")
     async def tracks(req):
         """Per-second last price + cumulative volume for a list of tickers on a date (tick-derived; see tracks.py).
-        Packed: header {tickers:[{t, s0, n}]} and columns p<i> (price f32), v<i> (cumulative volume f32), c<i> (cumulative prints u32), d<i> (cumulative dollar volume f64)."""
+        Packed: header {tickers:[{t, s0, n}]} and columns p<i> (price f32), v<i> (cumulative volume f32), c<i> (cumulative prints u32), d<i> (cumulative dollar volume f64).
+        s0 may be negative: the prior session from its regular close (see tracks.py PREFIX); ds0 = first second of the event day's own prints."""
         date = q(req, "date")
         if A.sealed_blocked(date):
             return _json({"error": "sealed"}, 403)
@@ -221,7 +222,7 @@ def make_app() -> web.Application:
                 if tr is None:
                     hdr["tickers"].append({"t": tk, "s0": 0, "n": 0})
                     continue
-                hdr["tickers"].append({"t": tk, "s0": tr["s0"], "n": int(len(tr["price"])), "i": i})
+                hdr["tickers"].append({"t": tk, "s0": tr["s0"], "ds0": tr["ds0"], "n": int(len(tr["price"])), "i": i})
                 arrs[f"p{i}"] = tr["price"]; arrs[f"v{i}"] = tr["vol"]; arrs[f"c{i}"] = tr["cnt"]; arrs[f"d{i}"] = tr["dol"]
             return lod.pack(hdr, arrs)
         return web.Response(body=await run(work), content_type="application/octet-stream")

@@ -114,11 +114,17 @@ Anything not listed here either works or has not been built yet.
   data for yesterday shows an empty stretch from 16:00 to 04:00 (the axis has no overnight gap, so yesterday's 20:00 sits right before today's 04:00). Playing it at 1x takes
   4 hours of clock time to reach 04:00: use a faster speed, the jump keys, or the scanner's next-alert jump.
 - **"Yesterday" is the previous XNYS session**, which on a Monday is Friday; the multi-day axis lays sessions end to end, so no weekend is drawn.
-- **Only the chart, the Quote/Tape state and the clock see yesterday.** The Events, Scanner and cross-market panels list the day's alerts, which all happen from 04:00, so before
-  then they are empty; per-second tracks, list prices and indicators cover the event day only. The Quote panel's % vs prior close for a yesterday print is a cross-session ratio.
+- **What sees yesterday:** the charts, the clock and scrub bar, the Quote/Tape state, and every panel fed by the per-second tracks (event-list price
+  columns, Grid, Overlay, Leaderboard, Activity strip) - the tracks now carry the prior session from its close. **Not** yesterday: the scanner and the
+  "Alerts so far" lists (every alert happens from 04:00, so they are empty before then; use a watchlist to watch names overnight), indicators (event session only),
+  and the minute-bar fallback of the event list.
+- **With the setting on, "volume today", prints and dollar totals count from 16:00 yesterday** (the day's start), so they include yesterday's after-hours. Off,
+  they are event-day only and nothing before a name's first event-day print is shown, exactly as before.
+- **The track cache was rebuilt (signature v4):** the first open of each day after this change rebuilds its per-second tracks, now reading the prior day too. On the
+  busiest day (277 names) the first build took longer than 20 s; afterwards it is cached.
 - **Stored per-install:** the setting lives in `user/settings.json`, not in layouts. (An earlier version had a "minutes before the close" box; it is gone, the start is exactly the close.)
 - Checked in headless Chrome on 2022-12-30 (a name with yesterday's session, a name without, Replay, Hindsight, the scanner layout, switching off and on) and the early-close day 2023-07-05
-  from the calendar; the cross-market panels were only checked to draw without errors with the clock before 04:00.
+  from the calendar; `scripts/start_all_check.py` runs every built-in layout (Single event, Scanner replay, Cross-market, Market day) and checks the cross-market numbers at 18:00 yesterday against the ticks (leaderboard price and volume since 16:00 for 3 names, activity prints per minute for 32 minutes, 0 mismatches).
 
 ## Scanner replay
 - **The alert time is the stored crossing (tau), not a re-run of the live scanner.** It is the tick-derived detection time the

@@ -3,7 +3,7 @@
 // marker appears when the clock reaches it. Click a cell to open that name in the linked chart.
 import { fmtClock } from '../engine/format.js';
 import { App } from './store.js';
-import { MarketPanel, columns, clockSec, colorOf, fmtPct, fmtVol, pctOf, watchControls, DAY_S } from './crossmarket.js';
+import { MarketPanel, columns, clockSec, colorOf, fmtPct, fmtVol, pctOf, watchControls, daySec, DAY_S } from './crossmarket.js';
 
 const LAYOUTS = [[1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 6], [5, 6], [6, 6], [6, 8]];
 
@@ -68,7 +68,7 @@ export class GridPanel extends MarketPanel {
     ctx.strokeStyle = selected ? '#4c8dff' : '#1f2638'; ctx.lineWidth = selected ? 1.5 : 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     const head = 16, plotY = y + head, plotH = h - head - 2, plotX = x + 2, plotW = w - 4;
     // time domain, seconds since 04:00
-    const a = s.view === 'day' ? 0 : Math.max(0, Math.floor(ms / 1000) - s.windowMin * 60), b = s.view === 'day' ? DAY_S : Math.max(a + 60, Math.floor(ms / 1000) + 1);
+    const d0 = daySec(this.date), a = s.view === 'day' ? d0 : Math.max(d0, Math.floor(ms / 1000) - s.windowMin * 60), b = s.view === 'day' ? DAY_S : Math.max(a + 60, Math.floor(ms / 1000) + 1);
     const cols = Math.max(2, Math.floor(plotW)), d = columns(ts, r.ticker, a, b, cols, rp ? sec : null);
     const price = ts.price(r.ticker, sec), pc = pctOf(r, price);
     ctx.font = 'bold 11px "Segoe UI", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = colorOf(r.ticker);

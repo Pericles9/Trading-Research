@@ -84,9 +84,12 @@ export class Scrub {
     canvas.addEventListener('pointerleave', () => { this._hoverX = null; this.draw(); });
     new ResizeObserver(() => this.draw()).observe(canvas);
   }
+  /** The bar spans the shared clock's range (so it works with no chart open, and starts at 16:00 yesterday when the day does);
+   *  before the clock has a range, the chart's data. */
   domain() {
-    const m = this.engine.meta; if (!m) return [0, 1]; const d = m.data_ms, r = d && d[1] > d[0] ? d : [0, m.day_ms];
-    const st = this.engine.startMs; return st != null && st < r[0] ? [st, r[1]] : r;                  // 'start at end of yesterday': the bar begins at the prior close
+    const c = this.clock; if (Number.isFinite(c.lo) && Number.isFinite(c.hi) && c.hi > c.lo) return [c.lo, c.hi];
+    const m = this.engine.meta; if (!m) return [0, 57600000]; const d = m.data_ms, r = d && d[1] > d[0] ? d : [0, m.day_ms];
+    const st = this.engine.startMs; return st != null && st < r[0] ? [st, r[1]] : r;
   }
   _seek(f) { const [a, b] = this.domain(); this.clock.set(a + Math.min(1, Math.max(0, f)) * (b - a), { jump: true }); }
   draw() {
@@ -94,10 +97,11 @@ export class Scrub {
     if (!w || !h) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#0d1017'; ctx.fillRect(0, 0, w, h);
-    const E = this.engine, m = E.meta; if (!m) return;
+    const E = this.engine, m = E.meta;
     const [d0, d1] = this.domain(), X = (ms) => (ms - d0) / (d1 - d0) * w, clk = this.clock.t;
     const rp = E.replay && clk != null;
-    if (m.rth_ms) { ctx.fillStyle = 'rgba(70,100,200,0.10)'; ctx.fillRect(0, 0, Math.max(0, X(m.rth_ms[0])), h); ctx.fillStyle = 'rgba(210,140,60,0.09)'; ctx.fillRect(Math.min(w, X(m.rth_ms[1])), 0, w, h); }
+    if (d0 < 0) { ctx.fillStyle = 'rgba(255,255,255,0.045)'; ctx.fillRect(0, 0, X(0), h); ctx.fillStyle = '#2b3347'; ctx.fillRect(Math.round(X(0)), 0, 1, h); }   // yesterday after its close
+    if (m && m.rth_ms) { ctx.fillStyle = 'rgba(70,100,200,0.10)'; const xa = Math.max(0, X(0)); ctx.fillRect(xa, 0, Math.max(0, X(m.rth_ms[0]) - xa), h); ctx.fillStyle = 'rgba(210,140,60,0.09)'; ctx.fillRect(Math.min(w, X(m.rth_ms[1])), 0, w, h); }
     // profile from the whole-session buffer: closes per bin (agg) or prints (raw), decimated; stops at the clock in replay
     const src = E.cfg.mode === 'dots' ? E.trades : E.bars, c = src.coarse, pts = [];
     if (c && c.hdr.n) {

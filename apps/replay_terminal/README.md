@@ -30,9 +30,11 @@ have several of each.
 - **Start at end of yesterday** (top bar, next to "show sealed 2025"; saved in `user/settings.json`; **on by default**). It is system-wide: with it on, **every
   day starts at the prior regular session's close, 16:00 ET** (13:00 after an early close; taken from the XNYS calendar), not at 04:00 of the calendar day.
   That start is a property of the day, so it applies to everything at once: the shared clock's range and its Replay start (and the clock Start button), the
-  scanner, every chart's time axis and default view (Fit and Session also begin there), the scrub bar, and Hindsight as well as Replay. Yesterday's after-hours
+  scanner, every chart's time axis and default view (Fit and Session also begin there), the Clock panel's scrub bar (with or without a chart open), the
+  cross-market panels (Grid and Overlay windows, the Activity strip, Leaderboard numbers) and the event list's live price columns, in Hindsight as well as Replay. Yesterday's after-hours
   (16:00-20:00) then plays before 04:00 (the overnight gap is not on the axis). A chart shows yesterday's prints up to the clock and nothing after it; the Quote and
-  Tape panels read yesterday's session while the clock is in it. A name with no data for yesterday shows an empty, shaded stretch labelled "prior session: no data
+  Tape panels read yesterday's session while the clock is in it. The per-second tracks behind the list and cross-market panels carry yesterday from its
+  close, so a watchlist name shows its after-hours there too, and volume / print / dollar totals count from 16:00 yesterday while the setting is on. A name with no data for yesterday shows an empty, shaded stretch labelled "prior session: no data
   for this name" (the start is the same for every name). Off: everything starts at 04:00 / the first print again. A clock parked at the start follows the start when you toggle it; one
   mid-day stays put. Replay still keeps the clock when you open another ticker of the same day.
 - **Scanner (replay):** the day's +30% alerts replayed on the shared clock like a live scanner. In Replay a name appears the
@@ -171,6 +173,7 @@ axis. In Replay the sessions before the clock are shown in full and everything a
     python -m apps.replay_terminal.scripts.terminal_replay_check                     # Replay keeps the clock across a ticker change; Hindsight opens at the first print
     python -m pytest apps/replay_terminal/tests/test_tracks.py -q                    # per-second tracks vs brute force, cache round trip
     python -m apps.replay_terminal.scripts.multiday_check [TICKER DATE]              # all sessions on one axis: zoom, replay no-peek, candles
+    python -m apps.replay_terminal.scripts.start_all_check [DATE]                    # start setting across every built-in layout and panel; cross-market numbers before 04:00 vs the ticks
     python -m apps.replay_terminal.scripts.leadin_check [DATE]                       # 'start at end of yesterday': range, start, playback through 04:00, off again, no-prior-session name
     python -m apps.replay_terminal.scripts.stage5_check [DATE TICKER]               # indicators (replay == full-day values, lag), print filter, annotations, bookmarks, theme, layout PNG
     python -m apps.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist

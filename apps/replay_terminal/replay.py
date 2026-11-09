@@ -52,9 +52,9 @@ def state_at(day: Day, clock_ns: int, n_tape: int = 40) -> dict:
 
 def step_print(day: Day, from_ns: int, direction: int, clock_ns: int | None = None) -> float | None:
     """ms (since 04:00) of the next print after / previous print before `from_ns`; never past the clock in replay."""
-    ts = day.trades.cols["ts"]
     if day.trades.n == 0:
         return None
+    ts = day.trades.cols["ts"]
     if direction > 0:
         i = int(np.searchsorted(ts, from_ns, "right"))
         if i >= day.trades.n:

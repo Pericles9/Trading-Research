@@ -118,6 +118,9 @@ def classify_side(day: Day) -> np.ndarray:
     return quote_context(day)[0]
 
 
+_NO_TS = np.zeros(0, dtype=np.int64)
+
+
 def _clip(day_t0400: int, t0: int, t1: int, clock_ns: int | None) -> tuple[int, int]:
     if clock_ns is not None:
         t1 = min(t1, clock_ns)
@@ -154,7 +157,7 @@ def trades_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
                 bin_ns: int | None = None) -> tuple[dict, dict[str, np.ndarray]]:
     t0, t1 = _clip(day.t0400, t0, t1, clock_ns)
     c = day.trades.cols
-    ts = c["ts"]
+    ts = c.get("ts", _NO_TS)                       # a day with no trades has no columns at all
     hdr = {"kind": "trades", "ticker": day.ticker, "date": day.date, "t0400_ns": day.t0400,
            "t0400_ns_s": str(day.t0400), "clock_ns": clock_ns, "clock_ms": None if clock_ns is None else (clock_ns - day.t0400) / 1e6}
     if day.trades.n == 0 or t1 < t0:
@@ -216,7 +219,7 @@ def bars_view(day: Day, t0: int, t1: int, seconds: int, max_bars: int = 8000,
     c = day.trades.cols
     if day.trades.n == 0 or t1 < t0:
         return {**hdr, "n": 0}, {}
-    ts = c["ts"]
+    ts = c.get("ts", _NO_TS)                       # a day with no trades has no columns at all
     w = eff * NS
     b0, b1 = (t0 - day.t0400) // w, (t1 - day.t0400) // w
     edges = day.t0400 + np.arange(b0, b1 + 2, dtype=np.int64) * w
@@ -268,7 +271,7 @@ def quotes_view(day: Day, t0: int, t1: int, nbins: int = 2048, raw_budget: int =
            "t0400_ns_s": str(day.t0400), "clock_ns": clock_ns, "clock_ms": None if clock_ns is None else (clock_ns - day.t0400) / 1e6}
     if day.quotes.n == 0 or t1 < t0:
         return {**hdr, "t0": t0, "t1": t1, "mode": "raw", "n": 0}, {}
-    ts = q["ts"]
+    ts = q.get("ts", _NO_TS)
     n_in = int(np.searchsorted(ts, t1, "right") - np.searchsorted(ts, t0, "left"))
     t0, t1 = _extend(day, ts, t0, t1, margin, clock_ns, raw_budget, "raw" if n_in <= raw_budget else "agg")
     hdr.update({"t0": t0, "t1": t1, "t0_ms": (t0 - day.t0400) / 1e6, "t1_ms": (t1 - day.t0400) / 1e6})

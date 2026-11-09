@@ -66,7 +66,10 @@ def errors() -> dict[str, str]:
 
 def make_feed(day, cut_ns: int | None, lag_ms: float, prior_close: float | None = None) -> Feed:
     """A Feed over `day`. `cut_ns`: nothing stamped after it is included (None = everything). Times become ms since 04:00."""
-    tr, qu, t0 = day.trades.cols, day.quotes.cols, day.t0400
+    t0 = day.t0400
+    e_i, e_f = np.zeros(0, np.int64), np.zeros(0, np.float64)               # a day with no trades / quotes has no columns at all
+    tr = day.trades.cols if day.trades.n else {"ts": e_i, "price": e_f, "size": e_i}
+    qu = day.quotes.cols if day.quotes.n else {"ts": e_i, "bid": e_f, "ask": e_f, "bsz": e_i, "asz": e_i}
     k = int(np.searchsorted(tr["ts"], cut_ns, "right")) if cut_ns is not None else int(day.trades.n)
     kq = int(np.searchsorted(qu["ts"], cut_ns, "right")) if cut_ns is not None else int(day.quotes.n)
     return Feed((tr["ts"][:k] - t0) / 1e6, tr["price"][:k], tr["size"][:k],

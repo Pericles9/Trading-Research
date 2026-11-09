@@ -9,7 +9,7 @@
 // Everything numeric comes from the tick tracks (tracks.js): last print, cumulative volume and print count per second. Replay
 // reads the last COMPLETED second, so nothing after the clock enters any panel.
 import { Panel } from './panel.js';
-import { App, bus, ctxOf, eventsFor, setCtx } from './store.js';
+import { App, bus, ctxOf, eventsFor, setCtx, startFor } from './store.js';
 import { TrackSet, loadTracks, trackSet } from './tracks.js';
 
 export const DAY_S = 57600;                              // 04:00-20:00
@@ -36,7 +36,10 @@ export const fmtPct = (x) => (x == null || !isFinite(x) ? '–' : `${x >= 0 ? '+
 export const pctOf = (r, price) => (price != null && r.prior_close_exact ? (price / r.prior_close_exact - 1) * 100 : null);
 export const fmtUsd = (v) => (v == null || !isFinite(v) ? '–' : `$${fmtVol(v)}`);
 export const fmtVol = (v) => (v == null ? '–' : v >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}K` : String(Math.round(v)));
-export const hhmm = (ms) => { const t = Math.floor(ms / 60000) + 240; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+export const hhmm = (ms) => { let t = Math.floor(ms / 60000); if (t < 0) t = ((t % 960) + 960) % 960; t += 240; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+
+/** First second of the day for the panels' time windows: 16:00 yesterday (-14400) with the 'start at end of yesterday' setting on, else 0 (04:00). */
+export function daySec(date) { const s = startFor(date); return s == null ? 0 : Math.round(s / 1000); }
 
 /** The moment a reader may use at this clock: {sec, ms}. Replay = last completed second; Hindsight = the second holding the clock. */
 export function clockSec() { const c = App.clock.t ?? 0; return { sec: TrackSet.secOf(c, App.replay), ms: c }; }
@@ -48,16 +51,18 @@ export function columns(ts, ticker, a, b, cols, clipSec) {
   const dol = new Float64Array(cols), cd = new Float64Array(cols).fill(NaN), sc = new Float32Array(cols);   // $ traded in the column, cumulative $ at its end, seconds it covers
   if (!t || !t.n || b <= a) return { last, lo, hi, vol, dol, cd, sc, any: false };
   const span = b - a, end = Math.min(b, clipSec == null ? Infinity : clipSec); let any = false;
+  const kf = ts.firstSec(ticker) - t.s0, bv = ts.baseOf(ticker, 'v'), bd = ts.baseOf(ticker, 'd');      // nothing before the first readable second; totals from the day's start
+  if (!(kf < t.n)) return { last, lo, hi, vol, dol, cd, sc, any: false };
   for (let c = 0; c < cols; c++) {
     const s0 = Math.floor(a + (c * span) / cols), s1 = Math.max(s0, Math.min(Math.floor(a + ((c + 1) * span) / cols) - 1, end));
     if (s0 > end) break;
-    const k0 = Math.max(0, s0 - t.s0), k1 = Math.min(s1 - t.s0, t.n - 1);
-    if (k1 < 0) continue;
+    const k0 = Math.max(kf, s0 - t.s0), k1 = Math.min(s1 - t.s0, t.n - 1);
+    if (k1 < kf) continue;
     let mn = Infinity, mx = -Infinity;
     for (let k = k0; k <= k1; k++) { const p = t.p[k]; if (p < mn) mn = p; if (p > mx) mx = p; }
     if (k1 >= k0 && mn <= mx) { last[c] = t.p[k1]; lo[c] = mn; hi[c] = mx; any = true; }
-    const vPrev = k0 > 0 ? t.v[k0 - 1] : 0; vol[c] = Math.max(0, t.v[k1] - vPrev);
-    if (t.d && k1 >= k0) { dol[c] = Math.max(0, t.d[k1] - (k0 > 0 ? t.d[k0 - 1] : 0)); cd[c] = t.d[k1]; sc[c] = k1 - k0 + 1; }
+    const vPrev = k0 > kf ? t.v[k0 - 1] : bv; vol[c] = Math.max(0, t.v[k1] - vPrev);
+    if (t.d && k1 >= k0) { dol[c] = Math.max(0, t.d[k1] - (k0 > kf ? t.d[k0 - 1] : bd)); cd[c] = t.d[k1] - bd; sc[c] = k1 - k0 + 1; }
   }
   return { last, lo, hi, vol, dol, cd, sc, any };
 }
