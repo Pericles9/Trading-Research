@@ -91,6 +91,7 @@ class MultiDay:
         self.store, self.folders = store, folders
         self._counts: dict[tuple, dict[str, tuple[int, int | None, int | None]]] = {}
         self._layouts: dict[tuple, Layout] = {}
+        self.filtered = None            # optional (ticker, date, codes) -> Day with those condition codes' prints hidden (set by the server)
 
     # ------------------------------------------------------------ layout
     def _file_counts(self, folder: str, dates: list[str]) -> dict[str, tuple[int, int | None, int | None]]:
@@ -140,9 +141,10 @@ class MultiDay:
         return lay
 
     # ------------------------------------------------------------ days
-    def days(self, lay: Layout, sess: list[dict]) -> dict[str, object]:
-        """Load (in parallel) the Day objects of the given sessions."""
-        futs = {s["date"]: _POOL.submit(self.store.get, lay.ticker, s["date"]) for s in sess}
+    def days(self, lay: Layout, sess: list[dict], cx=()) -> dict[str, object]:
+        """Load (in parallel) the Day objects of the given sessions (with the prints of the condition codes `cx` hidden)."""
+        get = (lambda t, d: self.filtered(t, d, cx)) if cx and self.filtered else self.store.get
+        futs = {s["date"]: _POOL.submit(get, lay.ticker, s["date"]) for s in sess}
         return {d: f.result() for d, f in futs.items()}
 
     @staticmethod
@@ -169,17 +171,17 @@ class MultiDay:
         return int(cands[-1])
 
     # ------------------------------------------------------------ views
-    def _plan(self, lay, kind, t0, t1, clock_ms, margin, budget, count_fn):
+    def _plan(self, lay, kind, t0, t1, clock_ms, margin, budget, count_fn, cx=()):
         """Clip at the clock, find the sessions, decide raw/agg on the visible total, and extend by the margin inside those sessions."""
         t0, t1 = max(t0, lay.lo), min(t1, lay.hi)
         if clock_ms is not None:
             t1 = min(t1, clock_ms)
         sess = self._overlap(lay, t0, t1) if t1 >= t0 else []
-        days = self.days(lay, sess) if sess else {}
+        days = self.days(lay, sess, cx) if sess else {}
         return t0, t1, sess, days
 
-    def trades(self, lay: Layout, t0: float, t1: float, nbins: int, budget: int, clock_ms, force, margin: float):
-        t0, t1, sess, days = self._plan(lay, "trades", t0, t1, clock_ms, margin, budget, None)
+    def trades(self, lay: Layout, t0: float, t1: float, nbins: int, budget: int, clock_ms, force, margin: float, cx=()):
+        t0, t1, sess, days = self._plan(lay, "trades", t0, t1, clock_ms, margin, budget, None, cx)
         ev = next(s for s in lay.sessions if s["k"] == 0)
         hdr = {"kind": "trades", "ticker": lay.ticker, "date": lay.date, "t0400_ns_s": ev["t0400_ns_s"], "clock_ms": clock_ms, "multi": True}
         if not sess:
@@ -287,8 +289,8 @@ class MultiDay:
         arr["age_max"] = dense
         return {**out_h, "bin_ns": int(w), "bin_ms": w / 1e6, "bin0": int(g0), "carry": parts[0][1].get("carry")}, arr
 
-    def bars(self, lay: Layout, t0: float, t1: float, seconds: int, max_bars: int, clock_ms):
-        t0, t1, sess, days = self._plan(lay, "bars", t0, t1, clock_ms, 0.0, 0, None)
+    def bars(self, lay: Layout, t0: float, t1: float, seconds: int, max_bars: int, clock_ms, cx=()):
+        t0, t1, sess, days = self._plan(lay, "bars", t0, t1, clock_ms, 0.0, 0, None, cx)
         ev = next(s for s in lay.sessions if s["k"] == 0)
         eff = seconds
         while (t1 - t0) / (eff * 1000) > max_bars and eff < 3600:

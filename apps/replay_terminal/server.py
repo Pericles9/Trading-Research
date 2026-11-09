@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import json
 import threading
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,8 @@ from . import dayinfo
 from .tracks import TrackBuilder
 from .multiday import DAY_MS, MultiDay
 from .day_store import DayStore, FolderIndex, NS
+from . import indicators as IND
+from . import userdata as UD
 from .meta import Catalog, SEALED_FROM, conditions_dictionary, markers_for, prior_close_for, rth_bounds
 
 STATIC = C.APP_DIR / "static"
@@ -57,7 +60,28 @@ class App:
         self.cond_names = conditions_dictionary()
         self.minute_bars = dayinfo.MinuteBars()
         self.tracks = TrackBuilder(self.store.folders)
+        self._fcache: OrderedDict = OrderedDict()              # (ticker, date, codes) -> (source Day, filtered Day); print filters, 2 kept
+        self._flock = threading.Lock()
+        self.multi.filtered = self.fday
         threading.Thread(target=self.minute_bars.warm, daemon=True).start()      # first DuckDB query costs ~30 s; pay it off the request path
+
+    def fday(self, tk: str, date: str, cx=()):
+        """The day with every print carrying one of the condition codes `cx` hidden (the plain day when cx is empty)."""
+        day = self.store.get(tk, date)
+        if not cx:
+            return day
+        key = (tk, date, tuple(cx))
+        with self._flock:
+            ent = self._fcache.get(key)
+            if ent and ent[0] is day:
+                self._fcache.move_to_end(key)
+                return ent[1]
+        fd = lod.filter_trades(day, cx)
+        with self._flock:
+            self._fcache[key] = (day, fd)
+            while len(self._fcache) > 2:
+                self._fcache.popitem(last=False)
+        return fd
 
     def sealed_blocked(self, date: str) -> bool:
         return date >= SEALED_FROM and not self.settings.get("show_sealed_2025")
@@ -80,6 +104,14 @@ def make_app() -> web.Application:
             raise web.HTTPForbidden(text=json.dumps({"error": "sealed", "detail": "2025 is sealed (D40); enable show_sealed_2025"}),
                                     content_type="application/json")
         return tk.upper(), date
+
+    def cx_of(req):
+        """`cx=3,7`: condition codes whose prints are hidden (print filter). Sorted, deduplicated, at most 64."""
+        raw = req.query.get("cx", "")
+        try:
+            return tuple(sorted({int(x) for x in raw.split(",") if x.strip() != ""}))[:64]
+        except ValueError:
+            raise web.HTTPBadRequest(text="cx must be a comma list of integers")
 
     def window(req, day):
         """t0/t1/clock arrive as float ms since 04:00 ET and become exact ns here."""
@@ -236,14 +268,14 @@ def make_app() -> web.Application:
                     clock = q(req, "clock", float)
                     nb, bud = q(req, "nbins", int, 2048), q(req, "raw_budget", int, lod.RAW_BUDGET)
                     if kind == "trades":
-                        h, a = A.multi.trades(lay, t0, t1, nb, bud, clock, q(req, "force"), q(req, "margin", float, 0.0))
+                        h, a = A.multi.trades(lay, t0, t1, nb, bud, clock, q(req, "force"), q(req, "margin", float, 0.0), cx_of(req))
                     elif kind == "quotes":
                         h, a = A.multi.quotes(lay, t0, t1, nb, bud, clock, q(req, "margin", float, 0.0))
                     else:
-                        h, a = A.multi.bars(lay, t0, t1, q(req, "seconds", int, 60), q(req, "max_bars", int, 8000), clock)
+                        h, a = A.multi.bars(lay, t0, t1, q(req, "seconds", int, 60), q(req, "max_bars", int, 8000), clock, cx_of(req))
                     h["req"] = q(req, "seq", int)
                     return lod.pack(h, a)
-                day = A.store.get(tk, date)
+                day = A.store.get(tk, date) if kind == "quotes" else A.fday(tk, date, cx_of(req))
                 t0, t1, clock = window(req, day)
                 nb = q(req, "nbins", int, 2048)
                 if kind == "trades":
@@ -267,7 +299,7 @@ def make_app() -> web.Application:
         def work():
             tm = float(req.query["t"])
             sx = A.multi.layout(tk, date).at(tm)
-            day = A.store.get(tk, sx["date"])
+            day = A.fday(tk, sx["date"], cx_of(req))
             t = day.t0400 + int(round((tm - sx["off_ms"]) * 1e6))
             clock = day.t0400 + int(round((float(req.query["clock"]) - sx["off_ms"]) * 1e6)) if "clock" in req.query else None
             return lod.nearest_prints(day, t, q(req, "k", int, 5), clock)
@@ -306,10 +338,95 @@ def make_app() -> web.Application:
         def work():
             fm = float(req.query["from"])
             sx = A.multi.layout(tk, date).at(fm)
-            day = A.store.get(tk, sx["date"])
+            day = A.fday(tk, sx["date"], cx_of(req))
             r = replay.step_print(day, day.t0400 + int(round((fm - sx["off_ms"]) * 1e6)), q(req, "dir", int, 1))
             return None if r is None else r + sx["off_ms"]
         return _json({"t_ms": await run(work)})
+
+    # ---- indicator plug-ins (apps/replay_terminal/indicators/*.py; the interface never hands them rows after the clock)
+    @routes.get("/api/indicators")
+    async def indicators_list(req):
+        return _json({"indicators": [i.spec() for i in IND.all_indicators()], "errors": IND.errors()})
+
+    @routes.get("/api/indicator")
+    async def indicator(req):
+        """Values of one indicator on a grid over the event session. Replay (`clock`) cuts the grid and the feed at the clock;
+        `lag` (ms) is the pipeline latency applied to every value; `verify=1` also recomputes from the uncut day (`peek_free`)."""
+        tk, date = day_args(req)
+        ind = IND.get(q(req, "id") or "")
+        if ind is None:
+            return _json({"error": "unknown indicator"}, 404)
+        raw = {k[2:]: v for k, v in req.query.items() if k.startswith("p_")}
+        cx = cx_of(req)
+
+        def work():
+            day = A.fday(tk, date, cx)
+            t0 = max(q(req, "t0", float, 0.0), 0.0)
+            t1 = min(q(req, "t1", float, (day.t2000 - day.t0400) / 1e6), (day.t2000 - day.t0400) / 1e6)
+            n = min(max(q(req, "n", int, 600), 2), 4000)
+            grid = np.linspace(t0, t1, n) if t1 > t0 else np.array([t0])
+            clock = q(req, "clock", float)
+            res = IND.run(ind, day, grid, raw, clock_ms=clock, lag_ms=max(q(req, "lag", float, 0.0), 0.0), verify=q(req, "verify") == "1")
+            return {"id": ind.id, "name": ind.name, "pane": ind.pane, "unit": ind.unit, "params": res["params"], "t": res["t"], "v": res["v"],
+                    "clock_ms": clock, "lag_ms": q(req, "lag", float, 0.0), "n_trades_seen": res["n_trades_seen"], "peek_free": res.get("peek_free")}
+        try:
+            return _json(await run(work))
+        except ValueError as e:
+            return _json({"error": str(e)}, 400)
+
+    # ---- annotations and bookmarks (user/annotations.json, user/bookmarks.json)
+    def _ann_args(req):
+        tk, date = q(req, "ticker"), q(req, "date")
+        if not tk or not date:
+            raise web.HTTPBadRequest(text="ticker and date required")
+        return tk.upper(), date
+
+    @routes.get("/api/annotations")
+    async def ann_list(req):
+        tk, date = _ann_args(req)
+        try:
+            return _json({"annotations": UD.list_annotations(tk, date)})
+        except ValueError as e:
+            return _json({"error": str(e)}, 400)
+
+    @routes.post("/api/annotations")
+    async def ann_add(req):
+        tk, date = _ann_args(req)
+        try:
+            return _json({"annotation": UD.add_annotation(tk, date, await req.json())})
+        except ValueError as e:
+            return _json({"error": str(e)}, 400)
+
+    @routes.patch("/api/annotations/{id}")
+    async def ann_update(req):
+        tk, date = _ann_args(req)
+        a = UD.update_annotation(tk, date, req.match_info["id"], await req.json())
+        return _json({"annotation": a}) if a else _json({"error": "not found"}, 404)
+
+    @routes.delete("/api/annotations/{id}")
+    async def ann_delete(req):
+        tk, date = _ann_args(req)
+        return _json({"ok": True}) if UD.delete_annotation(tk, date, req.match_info["id"]) else _json({"error": "not found"}, 404)
+
+    @routes.get("/api/bookmarks")
+    async def bm_list(req):
+        return _json({"bookmarks": UD.list_bookmarks()})
+
+    @routes.post("/api/bookmarks")
+    async def bm_add(req):
+        try:
+            return _json({"bookmark": UD.add_bookmark(await req.json())})
+        except ValueError as e:
+            return _json({"error": str(e)}, 400)
+
+    @routes.patch("/api/bookmarks/{id}")
+    async def bm_update(req):
+        b = UD.update_bookmark(req.match_info["id"], await req.json())
+        return _json({"bookmark": b}) if b else _json({"error": "not found"}, 404)
+
+    @routes.delete("/api/bookmarks/{id}")
+    async def bm_delete(req):
+        return _json({"ok": True}) if UD.delete_bookmark(req.match_info["id"]) else _json({"error": "not found"}, 404)
 
     @routes.get("/api/conditions")
     async def conditions(req):

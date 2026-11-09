@@ -86,6 +86,34 @@ def quote_context(day: Day) -> tuple[np.ndarray, np.ndarray]:
     return side, qage
 
 
+def filter_trades(day: Day, codes) -> Day:
+    """A Day whose trades exclude every print carrying ANY of the condition `codes` (a view, the source is untouched).
+
+    Side and quote age are computed on the full day first (they depend only on the print and the quotes), then every column is
+    masked together, so a hidden print never changes the colour or age of a shown one. Quotes are shared with `day`. Codes >= 64
+    live in the spill table and are honoured too."""
+    codes = sorted({int(c) for c in codes})
+    side, qage = quote_context(day)                                   # fills c["side"], c["qage"]
+    c, n = day.trades.cols, day.trades.n
+    low = 0
+    for k in codes:
+        if 0 <= k < 64:
+            low |= 1 << k
+    keep = np.ones(n, dtype=bool)
+    if low:
+        keep &= (c["cond"] & np.uint64(low)) == 0
+    drop_hi = [i for i, cs in day.trades.spill.items() if any(x in codes for x in cs)]
+    if drop_hi:
+        keep[np.array(drop_hi, dtype=np.int64)] = False
+    if keep.all():
+        return day
+    new_index = np.cumsum(keep) - 1
+    cols = {k: v[keep] for k, v in c.items() if isinstance(v, np.ndarray) and v.shape[:1] == (n,)}
+    spill = {int(new_index[i]): cs for i, cs in day.trades.spill.items() if keep[i]}
+    side_obj = type(day.trades)(cols, spill, day.trades.source, day.trades.n_outside_window)
+    return Day(day.ticker, day.date, day.t0400, day.t2000, side_obj, day.quotes, {**day.meta, "print_filter": codes})
+
+
 def classify_side(day: Day) -> np.ndarray:
     return quote_context(day)[0]
 
