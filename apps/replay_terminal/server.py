@@ -30,8 +30,8 @@ STATIC = C.APP_DIR / "static"
 VENDOR = C.APP_DIR / "vendor"
 SETTINGS_PATH = C.USER_DIR / "settings.json"
 DEFAULT_SETTINGS = {"show_sealed_2025": False,
-                    "start_prior_close": True,       # ON by default. Replay starts at the end of the prior session instead of 04:00 of the calendar day
-                    "lead_in_min": 30,               # ...this many minutes before that session's last print
+                    "start_prior_close": True,       # ON by default. Replay starts at the regular close of the prior session instead of 04:00 of the calendar day
+                    "lead_in_min": 30,               # ...this many minutes before that session's regular close (16:00 ET)
                     "theme": {}}                     # colour overrides from the theme editor: {key: '#rrggbb'}, keys in THEME_KEYS (static/app/theme.js)
 THEME_KEYS = ("bg", "panel", "line", "text", "dim", "accent", "buy", "sell", "chartBg", "chartGrid")
 
@@ -137,7 +137,7 @@ def make_app() -> web.Application:
                                      and all(ch in "0123456789abcdefABCDEF" for ch in v[1:])}
                 elif k == "lead_in_min":
                     try:
-                        A.settings[k] = min(max(int(body[k]), 1), 960)
+                        A.settings[k] = min(max(int(body[k]), 0), 960)
                     except (TypeError, ValueError):
                         pass
                 else:

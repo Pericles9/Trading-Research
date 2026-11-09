@@ -1,7 +1,7 @@
 """'Start at end of yesterday' setting (server on :8765). 2020-2024 days only.
 
   Off: Replay starts where it always did. On: the clock range reaches back into the prior session and Replay starts at that
-  session's last print minus N minutes; the chart shows yesterday's tail and nothing after the clock; playback runs on through
+  session's regular close minus N minutes; the chart shows yesterday's tail and nothing after the clock; playback runs on through
   04:00 without a hiccup; turning it off puts the start back; Hindsight is unaffected; the setting persists server-side.
 
     python -m apps.replay_terminal.scripts.leadin_check [DATE]
@@ -47,7 +47,7 @@ JS = r"""
   const on = document.getElementById('leadOn'); on.checked = true; document.getElementById('leadMin').value = 30;
   on.dispatchEvent(new Event('change')); await settle(1500);
   if (!(await (await fetch('/api/settings')).json()).start_prior_close) bad('setting did not persist on the server');
-  const want = Math.max(ps.off_ms, ps.data_ms[1] - 30 * 60000);
+  const want = Math.max(ps.off_ms, ps.rth_ms[1] - 30 * 60000);                // the prior REGULAR close (16:00), not the last after-hours print
   out.on = { lo: App.clock.lo, t: App.clock.t, want };
   if (Math.abs(App.clock.lo - want) > 1) bad(`range start ${App.clock.lo} != prior last print - 30 min (${want})`);
   if (!(App.clock.lo < 0)) bad('range does not reach into yesterday');

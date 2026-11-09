@@ -110,7 +110,7 @@ Anything not listed here either works or has not been built yet.
   The first Replay open of a day still starts at the opened ticker's first print (04:00 with a scanner open).
 
 ## Start at end of yesterday
-- **Anchored on the open charts, not the scanner:** the start is the prior session's last print (minus N minutes) of the earliest-starting
+- **Anchored on the open charts, not the scanner:** the start is the prior session's regular close, 16:00 ET (minus N minutes; the after-hours prints of that session then play before 04:00), of the earliest-starting
   open chart for that date. Charts without a prior session on disk contribute nothing; with none, the start is 04:00.
 - **Only the chart sees yesterday.** The Events, Scanner and cross-market panels list the day's alerts, which all happen from 04:00, so during
   the lead-in they are empty (the clock is before every crossing). Per-second tracks and list prices cover the event day only.

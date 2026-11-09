@@ -144,7 +144,7 @@ $('#sealed').onchange = async (e) => {
 // ------------------------------------------------------------------ start at end of yesterday (Replay lead-in)
 async function leadChanged() {
   const wasAtStart = App.clock.t != null && !App.clock.playing && App.clock.t === App.clock.lo;
-  const min = Math.min(960, Math.max(1, parseInt($('#leadMin').value, 10) || 30));
+  const n = parseInt($('#leadMin').value, 10), min = Math.min(960, Math.max(0, Number.isFinite(n) ? n : 30));
   $('#leadMin').value = min;
   App.settings = await j('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_prior_close: $('#leadOn').checked, lead_in_min: min }) });
   if (App.replay) {

@@ -97,18 +97,21 @@ function clockRangeFor(d, date) {
 }
 
 /** Setting `start_prior_close`: where Replay begins when it starts at the end of yesterday instead of 04:00 of the calendar day.
- *  = the prior session's last print minus `lead_in_min` minutes, on the multi-day axis (prior session = slot k=-1; its 20:00 end is
+ *  = the prior session's REGULAR-session close (16:00 ET; 13:00 on an early close) minus `lead_in_min` minutes, on the multi-day axis (prior session = slot k=-1; its 20:00 end is
  *  axis 0, so the clock runs from there straight into 04:00). The earliest start over the open charts of that date; null when the
  *  setting is off or no open chart has a prior session on disk (nothing to lead in with). */
 export function leadInStart(date) {
   const s = App.settings || {};
   if (!s.start_prior_close || !date) return null;
-  const back = Math.max(1, +s.lead_in_min || 30) * 60000;
+  const back = Math.max(0, Number.isFinite(+s.lead_in_min) ? +s.lead_in_min : 30) * 60000;
   let best = null;
   for (const c of panelsOfType('chart')) {
     const m = c.engine && c.engine.meta; if (!m || m.date !== date || !m.sessions) continue;
     const ps = m.sessions.find((x) => x.k === -1 && x.data_ms);
-    if (ps) { const t = Math.max(ps.off_ms, ps.data_ms[1] - back); best = best == null ? t : Math.min(best, t); }
+    if (ps) {
+      const close = ps.rth_ms ? ps.rth_ms[1] : ps.data_ms[1];                      // the regular close, not the last (after-hours) print
+      const t = Math.max(ps.off_ms, close - back); best = best == null ? t : Math.min(best, t);
+    }
   }
   return best;
 }
