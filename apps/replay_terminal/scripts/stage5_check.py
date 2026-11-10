@@ -35,7 +35,7 @@ JS = r"""
   if (E.L.subs.length + E.L.hiddenSubs !== nSubs) bad(`expected ${nSubs} sub-panes, got ${E.L.subs.length} shown + ${E.L.hiddenSubs} hidden`);
   const sub0 = E.L.subs[0]; out.layout = { price_h: E.L.ph, sub_h: sub0 && sub0.h, subs: E.L.subs.length, hidden: E.L.hiddenSubs, h: E._h };
   if (!(sub0.h >= 16) || !(E.L.ph >= 0.38 * (E._h - 22))) bad('sub-pane layout leaves no room for the price pane');
-  for (const a of E.x.active) { if (E.x.errors.get(a.key)) bad(`${a.id}: ${E.x.errors.get(a.key)}`); for (const o of a.outs) { const d = E.x.data.get(a.key); if (!d || !d.lines[o.key] || !d.lines[o.key].some(x => x === x)) bad(`${a.id}.${o.key}: no values`); } }
+  for (const a of E.x.active) { if (E.x.errors.get(a.key)) bad(`${a.id}: ${E.x.errors.get(a.key)}`); for (const o of a.outs) { const d = E.x.data.get(a.key), hm = a.spec.heatmap; if (hm && o.key === hm.key) { const h = d && d.heat && d.heat[o.key]; if (!h || !h.z.some(x => x === x)) bad(`${a.id}.${o.key}: no heat-map values`); continue; } if (!d || !d.lines[o.key] || !d.lines[o.key].some(x => x === x)) bad(`${a.id}.${o.key}: no values`); } }
   if (E.L.bottom > E._h - 22 + 1) bad('panes overflow the chart');
   // ---- replay: values stop at the clock, equal the Hindsight values at the same times, and a stepped-back clock hides what was shown
   const clock = dm[0] + span * 0.5;

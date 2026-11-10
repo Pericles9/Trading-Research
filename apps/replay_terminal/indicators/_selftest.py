@@ -50,6 +50,10 @@ def _session(rng, off, n_tr=1400, n_q=2600, p0=5.0):
     return (t + off, price, size.astype(np.int64)), (qt + off, bid, ask, rng.integers(1, 50, n_q) * 100, rng.integers(1, 50, n_q) * 100)
 
 
+# what the server supplies for a real event (feed.context); here fixed, so indicators anchored on the event are exercised too
+CONTEXT = {"prior_close": 3.0, "shares_outstanding": 5.0e6, "tau_ms": 2 * H}
+
+
 def synthetic(slots=SLOTS, seed=11, rows=True, one_row=False) -> Source:
     rng = np.random.default_rng(seed)
     tr, qu = [], []
@@ -66,7 +70,9 @@ def synthetic(slots=SLOTS, seed=11, rows=True, one_row=False) -> Source:
     if one_row:
         trades = {k: v[:1] for k, v in trades.items()}
         quotes = {k: v[:1] for k, v in quotes.items()}
-    return Source(trades, quotes, slots)
+    src = Source(trades, quotes, slots)
+    src.context = dict(CONTEXT)
+    return src
 
 
 def stamp(t: float) -> str:
@@ -79,12 +85,14 @@ def stamp(t: float) -> str:
 
 
 def _diff(a: np.ndarray, b: np.ndarray):
-    """Index of the first time two arrays differ (NaN pattern, or beyond 1e-9 relative), else None."""
+    """Index of the first time (row) two arrays differ (NaN pattern, or beyond 1e-9 relative), else None. 2-D: any column of the row."""
     na, nb = np.isnan(a), np.isnan(b)
     bad = na != nb
     both = ~na & ~nb
     scale = max(1.0, float(np.nanmax(np.abs(a))) if (~na).any() else 1.0)
     bad[both] |= ~np.isclose(a[both], b[both], rtol=1e-9, atol=1e-12 * scale)
+    if bad.ndim > 1:
+        bad = bad.any(axis=tuple(range(1, bad.ndim)))
     i = np.flatnonzero(bad)
     return int(i[0]) if i.size else None
 
@@ -98,6 +106,9 @@ def _first_diff(A: dict, B: dict):
 
 
 def _fmt(v):
+    if isinstance(v, np.ndarray):                                      # a heat-map row: show the first value that differs from NaN
+        f = v[np.isfinite(v)]
+        return "a row of NaN" if not f.size else f"a row starting {f[0]:.10g}"
     return "NaN" if math.isnan(v) else f"{v:.10g}"
 
 
@@ -105,6 +116,8 @@ def variants(ind: Indicator) -> list[dict]:
     """The defaults, plus each other select option and the flipped toggles, one at a time (each still a valid parameter set)."""
     base = {q.key: q.default for q in ind.params}
     out = [dict(base)]
+    if getattr(ind, "selftest", "full") == "light":
+        return [{**base, **{k: next(q for q in ind.params if q.key == k).coerce(v) for k, v in ind.selftest_params.items()}}]
     for q in ind.params:
         if q.kind == "select":
             out += [{**base, q.key: v} for v, _ in q.options if v != q.default]

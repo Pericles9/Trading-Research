@@ -24,7 +24,7 @@ from .multiday import DAY_MS, MultiDay
 from .day_store import DayStore, FolderIndex, NS
 from . import indicators as IND
 from . import userdata as UD
-from .meta import Catalog, SEALED_FROM, session_start, conditions_dictionary, markers_for, prior_close_for, rth_bounds
+from .meta import Catalog, SEALED_FROM, session_start, conditions_dictionary, markers_for, prior_close_for, rth_bounds, session_window
 
 STATIC = C.APP_DIR / "static"
 VENDOR = C.APP_DIR / "vendor"
@@ -66,6 +66,7 @@ class App:
         self._flock = threading.Lock()
         self._isrc: OrderedDict = OrderedDict()                # indicator Sources (see indicator_source)
         self._ilock = threading.Lock()
+        self._ctx: dict = {}                                    # (ticker, date) -> event context for indicators
         self.multi.filtered = self.fday
         threading.Thread(target=self.minute_bars.warm, daemon=True).start()      # first DuckDB query costs ~30 s; pay it off the request path
 
@@ -86,6 +87,30 @@ class App:
             while len(self._fcache) > 2:
                 self._fcache.popitem(last=False)
         return fd
+
+    def event_context(self, tk: str, date: str) -> dict:
+        """Per-event facts an indicator may read (feed.context): the tick-derived prior RTH close, the +30% crossing time (ms on the axis,
+        0 = 04:00 of the event day), and the SEC cover-page share count as of before t0 (F1; never the vendor float, D27)."""
+        key = (tk, date)
+        with self._ilock:
+            hit = self._ctx.get(key)
+        if hit is not None:
+            return hit
+        ev = self.catalog.event(tk, date) or {}
+
+        def num(x):
+            try:
+                x = float(x)
+            except (TypeError, ValueError):
+                return None
+            return x if np.isfinite(x) else None
+        ctx = {"prior_close": num(prior_close_for(self.catalog, self.store, tk, date).get("price")),
+               "shares_outstanding": num(ev.get("shs_shares_outstanding"))}
+        tau = num(ev.get("tau_ns"))
+        ctx["tau_ms"] = None if tau is None else (int(tau) - session_window(date)[2]) / 1e6
+        with self._ilock:
+            self._ctx[key] = ctx
+        return ctx
 
     def indicator_source(self, lay, lo_ms: float, hi_ms: float, sessions_back: int, cx=()):
         """The uncut rows indicators read: the sessions whose slot overlaps [lo_ms, hi_ms] plus `sessions_back` earlier ones, on the
@@ -402,9 +427,9 @@ def make_app() -> web.Application:
             clock = q(req, "clock", float)
             lag = max(q(req, "lag", float, 0.0), 0.0)
             src = A.indicator_source(lay, t0 - lag, t1 if clock is None else min(t1, clock), ind.sessions_back, cx)
-            res = IND.run(ind, src, grid, raw, clock_ms=clock, lag_ms=lag, verify=q(req, "verify") == "1")
+            res = IND.run(ind, src, grid, raw, clock_ms=clock, lag_ms=lag, verify=q(req, "verify") == "1", context=A.event_context(tk, date))
             return {"id": ind.id, "name": ind.name, "pane": ind.pane, "unit": ind.unit, "params": res["params"], "t": res["t"], "v": res["v"],
-                    "lines": res["lines"], "clock_ms": clock, "lag_ms": lag, "n_trades_seen": res["n_trades_seen"],
+                    "lines": res["lines"], "heat": res.get("heat") or {}, "clock_ms": clock, "lag_ms": lag, "n_trades_seen": res["n_trades_seen"],
                     "compute_ms": round(res["compute_ms"], 2), "sessions": src.dates, "peek_free": res.get("peek_free")}
         try:
             return _json(await run(work))

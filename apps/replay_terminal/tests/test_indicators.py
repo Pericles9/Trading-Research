@@ -96,10 +96,12 @@ def test_no_look_ahead(day, ind_id, clock_h, lag_s):
     clock = clock_h * 3600 * 1000
     ind = I.get(ind_id)
     raw = {"blank": False} if any(q.key == "blank" for q in ind.params) else {}      # a thin day is all "under-resolved" by design: look at the values too
-    r = I.run(ind, day, np.linspace(0, clock, 120), raw, clock_ms=clock, lag_ms=lag_s * 1000.0, verify=True)
+    raw.update({"fracdiff_z": {"window": 20, "zwin": 20}}.get(ind_id, {}))             # needs window + zwin bars: a thin day has few
+    ctx = {"prior_close": float(day.trades.cols["price"][0]) * 0.95, "tau_ms": 2 * 3600e3, "shares_outstanding": 2.0e7}      # what the server supplies for an event
+    r = I.run(ind, day, np.linspace(0, clock, 120), raw, clock_ms=clock, lag_ms=lag_s * 1000.0, verify=True, context=ctx)
     assert r["peek_free"], (ind_id, clock_h, lag_s)
-    if clock_h >= 9:
-        assert any(np.isfinite(v).any() for v in r["lines"].values())
+    if clock_h >= 9 and ind_id not in ("relative_volume", "participation_block"):      # these two read EARLIER sessions, which a single Day does not have
+        assert any(np.isfinite(v).any() for v in r["lines"].values()) or any(np.isfinite(h["z"]).any() for h in r["heat"].values())
 
 
 def test_lag_is_applied_per_grid_time(day):

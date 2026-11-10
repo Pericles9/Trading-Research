@@ -79,7 +79,13 @@ export class Extras {
       const conv = (arr) => Float64Array.from(arr, (x) => (x == null ? NaN : x));
       const lines = {}; for (const [k, v] of Object.entries(j.lines || { value: j.v })) lines[k] = conv(v);
       const first = lines[a.outs[0].key] || conv(j.v);
-      this.data.set(a.key, { t: Float64Array.from(j.t), v: first, lines, clock: j.clock_ms, lag: j.lag_ms, ms: j.compute_ms });
+      const heat = {};
+      for (const [k, h] of Object.entries(j.heat || {})) {
+        const nt = j.t.length, nr = h.axis.length, z = new Float32Array(nt * nr);
+        for (let i = 0; i < nt; i++) { const row = h.z[i]; for (let r = 0; r < nr; r++) { const v = row[r]; z[i * nr + r] = v == null ? NaN : v; } }
+        heat[k] = { axis: Float64Array.from(h.axis), z, nt, nr, vmin: h.vmin, vmax: h.vmax, palette: h.palette, label: h.label, img: null };
+      }
+      this.data.set(a.key, { t: Float64Array.from(j.t), v: first, lines, heat, clock: j.clock_ms, lag: j.lag_ms, ms: j.compute_ms });
       e.invalidate();
     } catch (err) { if (err.name !== 'AbortError') { this.errors.set(a.key, err.message); console.error(err); } }
   }
@@ -161,6 +167,52 @@ export class Extras {
     ctx.restore();
   }
 
+  /** Colour of a value in a heat map's palette: 'seq' (dark -> yellow) or 'div' (blue below 0, red above, dark at 0). -> [r, g, b]. */
+  _heatColor(h, z) {
+    const lerp = (A, B, t) => [0, 1, 2].map((i) => Math.round(A[i] + (B[i] - A[i]) * t));
+    if (h.palette === 'div') {
+      const mid = [28, 32, 44];
+      return z < 0 ? lerp(mid, [74, 163, 255], Math.min(1, z / (h.vmin || -1))) : lerp(mid, [255, 106, 77], Math.min(1, z / (h.vmax || 1)));
+    }
+    const S = [[18, 16, 40], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]], t = Math.max(0, Math.min(1, (z - h.vmin) / ((h.vmax - h.vmin) || 1))) * (S.length - 1);
+    const i = Math.min(S.length - 2, Math.floor(t));
+    return lerp(S[i], S[i + 1], t - i);
+  }
+  _heatImage(h) {
+    const c = document.createElement('canvas'); c.width = h.nt; c.height = h.nr;
+    const g = c.getContext('2d'), im = g.createImageData(h.nt, h.nr), px = im.data;
+    for (let i = 0; i < h.nt; i++) for (let r = 0; r < h.nr; r++) {
+      const z = h.z[i * h.nr + r]; if (z !== z) continue;
+      const [R, G, B] = this._heatColor(h, z), o = ((h.nr - 1 - r) * h.nt + i) * 4;       // narrow widths at the bottom
+      px[o] = R; px[o + 1] = G; px[o + 2] = B; px[o + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); return c;
+  }
+  /** One heat-map pane: the image (only the columns at or before the Replay clock), the width axis, and a Y function for 'scale'-style lines. */
+  _drawHeat(ctx, a, s, top, floor) {
+    const e = this.e, { L, theme: T } = e, d = this.data.get(a.key), sp = a.spec.heatmap, h = d && d.heat && d.heat[sp.key];
+    const Y0 = (v) => floor;
+    if (!h || !(h.nr > 1) || floor - top < 8) return Y0;
+    if (!h.img) h.img = this._heatImage(h);
+    const lim = this._lim(); let n = h.nt; while (n > 0 && d.t[n - 1] > lim) n--;
+    const dt = h.nt > 1 ? d.t[1] - d.t[0] : 1;
+    if (n > 0) {
+      const x0 = e._X(d.t[0] - dt / 2), x1 = e._X(d.t[n - 1] + dt / 2);
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 0.95;
+      ctx.drawImage(h.img, 0, 0, n, h.nr, x0, top, Math.max(1, x1 - x0), floor - top); ctx.restore();
+    }
+    const a0 = Math.log(h.axis[0]), aN = Math.log(h.axis[h.nr - 1]);
+    const Y = (v) => (v > 0 ? floor - ((((Math.log(v) - a0) / (aN - a0)) * (h.nr - 1) + 0.5) / h.nr) * (floor - top) : NaN);
+    ctx.font = T.font; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
+    for (const v of [0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800, 3600]) {
+      if (v < h.axis[0] * 0.999 || v > h.axis[h.nr - 1] * 1.001) continue;
+      const y = Math.round(Y(v)) + 0.5; if (!(y >= top && y <= floor)) continue;
+      ctx.strokeStyle = 'rgba(200,205,220,0.14)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(L.pw, y); ctx.stroke();
+      ctx.fillStyle = T.text; ctx.fillText(v >= 60 ? `${v / 60}m` : `${v}s`, L.pw - 4, y);
+    }
+    return Y;
+  }
+
   drawSubs(ctx) {
     const e = this.e, { L, theme: T } = e, lim = this._lim();
     for (const s of L.subs || []) {
@@ -178,7 +230,11 @@ export class Extras {
       if (zero && lo > 0) lo = 0;
       if (hi === lo) hi = lo + 1;
       const pad = sp.y_range ? 0 : (hi - lo) * 0.08, top = s.y + 14, floor = s.y + s.h - 3, Y = (v) => floor - ((v - lo) / (hi + pad - lo)) * (floor - top);
-      if (floor - top >= 3) {                                       // a pane squeezed to its legend strip draws no plot
+      const hm = sp.heatmap || null;
+      if (hm) {                                                      // a heat-map pane: the colour map, then the other outputs as lines over it
+        const Yh = this._drawHeat(ctx, a, s, top, floor);
+        for (const o of a.outs) if (o.key !== hm.key) this._drawOut(ctx, a, { ...o, color: o.style === 'scale' ? '#ffffff' : o.color, style: o.style === 'scale' ? 'line' : o.style }, Yh, floor);
+      } else if (floor - top >= 3) {                                // a pane squeezed to its legend strip draws no plot
         ctx.strokeStyle = T.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Math.round(floor) + 0.5); ctx.lineTo(L.pw, Math.round(floor) + 0.5); ctx.stroke();
         ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(160,170,190,0.35)';
         const lvls = (sp.levels || []).map((lv) => [lv, Math.round(Y(lv)) + 0.5]).filter(([, y]) => y >= top - 1 && y <= floor);
@@ -194,11 +250,15 @@ export class Extras {
       let x = 6; ctx.fillText(this._label(a), x, s.y + 2); x += ctx.measureText(this._label(a)).width + 10;
       if (err) { ctx.fillStyle = '#ef5b57'; ctx.fillText(`error: ${err}`, x, s.y + 2); }
       else for (const o of a.outs) {
+        if (hm && o.key === hm.key) continue;
         const v = this.valueAt(a, ref, o.key), txt = `${a.outs.length > 1 ? o.label + ' ' : ''}${v == null ? '–' : fmt(v)}${a.outs.length > 1 ? '' : ' ' + a.unit}`;
         ctx.fillStyle = a.outs.length > 1 ? o.color : T.textStrong; ctx.fillText(txt, x, s.y + 2); x += ctx.measureText(txt).width + 10;
       }
       if (L.hiddenSubs && s === L.subs[L.subs.length - 1]) { ctx.fillStyle = '#ef8f57'; ctx.textAlign = 'left'; ctx.fillText(`+${L.hiddenSubs} more hidden: not enough height`, x, s.y + 2); }
-      ctx.fillStyle = T.text; ctx.textAlign = 'right'; ctx.fillText(sp.y_range ? `${fmt(lo)} – ${fmt(hi)}` : `max ${fmt(hi)}`, L.pw - 6, s.y + 2);
+      if (hm) {
+        const dh = this.data.get(a.key), hh = dh && dh.heat && dh.heat[hm.key];
+        ctx.fillStyle = T.text; ctx.textAlign = 'right'; ctx.fillText(hh ? `${hh.label}  ${fmt(hh.vmin)} … ${fmt(hh.vmax)}` : '', L.pw - 6, s.y + 2);
+      } else { ctx.fillStyle = T.text; ctx.textAlign = 'right'; ctx.fillText(sp.y_range ? `${fmt(lo)} – ${fmt(hi)}` : `max ${fmt(hi)}`, L.pw - 6, s.y + 2); }
       ctx.restore();
     }
   }

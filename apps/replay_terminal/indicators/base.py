@@ -30,11 +30,11 @@ from dataclasses import dataclass
 import numpy as np
 
 from ._feed import (DAY_MS, EULER_GAMMA, H, HG_NEFF_COEF, HG_NORM, LN10, MIN, MIN_HALF_LIFE_MS, RTH_CLOSE, RTH_OPEN, S, Bars, Feed,  # noqa: F401
-                    Stream, slot_start)  # (re-exported)
+                    Lattice, Stream, slot_start)  # (re-exported)
 
 KINDS = ("number", "int", "select", "bool")
 PANES = ("price", "sub")
-STYLES = ("line", "step", "histogram", "dots")
+STYLES = ("line", "step", "histogram", "dots", "scale")
 _ID = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
 _KEY = re.compile(r"^[a-z_][a-z0-9_]{0,39}$")
 _COLOR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
@@ -146,6 +146,20 @@ class Output:
         return out
 
 
+@dataclass(frozen=True)
+class HeatMap:
+    """An output that is a 2-D field drawn as a colour map in the indicator's pane: compute() returns, under `key`, an array of shape
+    (len(grid), rows). `axis(p)` gives the value of each row (ascending, e.g. kernel widths in seconds; log-spaced when `log`), `scale(p)` the colour
+    range as (vmin, vmax, palette 'seq' | 'div', label). `weight`: the pane's height relative to an ordinary sub-pane. Other outputs of the indicator
+    are drawn over it as lines; an Output with style 'scale' is in the row axis' units (e.g. the resolution floor, in seconds)."""
+    key: str
+    axis: object
+    scale: object
+    unit: str = ""
+    log: bool = True
+    weight: float = 2.5
+
+
 # ---------------------------------------------------------------------------------------------------------- indicator
 class Indicator:
     """An indicator. Subclass it and implement `compute`, instantiate it with `compute=fn`, or use the `@indicator` decorator.
@@ -163,16 +177,20 @@ class Indicator:
     zero_based    sub-pane scale starts at 0 (None = automatic: counts and rates do)
     sessions_back extra earlier sessions to load, for an indicator that reads across sessions (session_local=False)
     category      groups the menu
+    selftest      'full' (default) or 'light': a costly plug-in is self-tested with its default parameters only
     """
 
     def __init__(self, id, name, pane="sub", unit="", color="#e0a526", params=(), doc="", outputs=(), levels=(), fills=(),
-                 y_range=None, zero_based=None, sessions_back=0, category="", compute=None):
+                 y_range=None, zero_based=None, sessions_back=0, category="", compute=None, selftest="full", selftest_params=None, heatmap=None):
         self.id, self.name, self.pane, self.unit, self.color = id, name, pane, unit, color
         self.params, self.doc = tuple(params), doc
         self.outputs = tuple(outputs) or (Output("value", name),)
         self.levels, self.fills = tuple(levels), tuple(tuple(f) for f in fills)
         self.y_range, self.zero_based, self.sessions_back = (tuple(y_range) if y_range is not None else None), zero_based, int(sessions_back)
         self.category = category
+        self.selftest = selftest                      # 'light': the load-time self-test tries only the default parameters (for a costly plug-in)
+        self.selftest_params = dict(selftest_params or {})      # 'light' only: parameter values the self-test uses instead of the defaults (a cheaper configuration)
+        self.heatmap = heatmap
         self._fn = compute
         self._file = None
         self.version = 0
@@ -217,6 +235,15 @@ class Indicator:
             out.append("levels must be finite numbers")
         if self.y_range is not None and (len(self.y_range) != 2 or not all(math.isfinite(float(v)) for v in self.y_range) or self.y_range[0] >= self.y_range[1]):
             out.append("y_range must be (lo, hi) with lo < hi")
+        if self.heatmap is not None:
+            if not isinstance(self.heatmap, HeatMap) or self.heatmap.key not in oks:
+                out.append("heatmap must be a HeatMap whose key is one of the outputs")
+            elif oks[0] == self.heatmap.key:
+                out.append("the first output must be an ordinary line (the heat map cannot be the first output)")
+            if self.pane != "sub":
+                out.append("a heat map needs pane='sub'")
+        if self.selftest not in ("full", "light"):
+            out.append("selftest must be 'full' or 'light'")
         if not 0 <= self.sessions_back <= 3:
             out.append("sessions_back must be 0..3")
         if type(self).compute is Indicator.compute and self._fn is None:
@@ -249,7 +276,11 @@ class Indicator:
                 a = np.array(r[k], dtype=np.float64)                 # a copy: never hand back a read-only view of the feed
             except (TypeError, ValueError) as e:
                 raise IndicatorError(f"{self.id}: output '{k}' is not numeric ({e})") from None
-            if a.shape != g.shape:
+            if self.heatmap is not None and k == self.heatmap.key:
+                rows = len(np.asarray(self.heatmap.axis(p)))
+                if a.shape != (g.size, rows):
+                    raise IndicatorError(f"{self.id}: heat map '{k}' has shape {a.shape}, expected {(g.size, rows)} (one row of values per grid time, one column per axis value)")
+            elif a.shape != g.shape:
                 raise IndicatorError(f"{self.id}: output '{k}' has shape {a.shape}, expected {g.shape} (one value per grid time)")
             a[~np.isfinite(a)] = np.nan
             out[k] = a
@@ -263,7 +294,8 @@ class Indicator:
                 "outputs": [{"key": o.key, "label": o.label or (self.name if len(self.outputs) == 1 else o.key), "color": o.color or shades[i],
                              "style": o.style, "dash": o.dash, "width": o.width} for i, o in enumerate(self.outputs)],
                 "levels": list(self.levels), "fills": [list(f) for f in self.fills], "y_range": list(self.y_range) if self.y_range else None,
-                "zero_based": self.zero_based, "sessions_back": self.sessions_back}
+                "zero_based": self.zero_based, "sessions_back": self.sessions_back,
+                "heatmap": None if self.heatmap is None else {"key": self.heatmap.key, "unit": self.heatmap.unit, "log": self.heatmap.log, "weight": self.heatmap.weight}}
 
 
 def _shades(color: str, n: int) -> list[str]:

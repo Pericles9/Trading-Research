@@ -89,24 +89,35 @@ stamped at least that long before its time, per the standing lag rule) and a col
 pane under the chart (the panes share at most 60% of the height, so the price pane keeps 40% however many are on: each pane shrinks, then to a 16 px legend strip, and any that still do not fit are left out, the last one saying how many). An indicator can draw several lines (line, step,
 histogram or dots, dashed or not), shade a band between two of them, and fix its pane's scale and reference levels. Indicators cover **every session on the chart's
 axis**: yesterday's after-hours from 16:00 with the start setting, all sessions in *All days*. A plug-in that raises shows its error in its legend; the chart keeps
-working. The choice is saved with the layout. Sixteen ship:
+working. The choice is saved with the layout. Fifty-nine ship (Indicators ▾ lists them by category):
 
-| Category | Indicator | Shows |
-|---|---|---|
-| Price | **Session VWAP** | since 04:00 or 09:30 of each session |
-| Price | **EMA of prints (time)** | fast and slow, on a time half-life (two lines, a toggle to weight by size) |
-| Price | **Price bands (mean ± k·sd)** | rolling mean of prints ± k standard deviations, shaded band |
-| Activity | **Trades per minute**, **$ volume per minute** | trailing-window rates (the second as a histogram) |
-| Book | **Rolling spread (bps)** | mean QUOTED spread over valid quotes (not the effective spread) |
-| Book | **Book imbalance** | (bid size - ask size) / (bid size + ask size), time-averaged, fixed -1..1 scale |
-| Oscillators | **RSI (bars)** | Wilder RSI on 10 s / 30 s / 1 min / 5 min bars, levels 30 / 50 / 70 |
-| Scale-space | **Log-rate at three scales**, **Kernel resolution n_eff**, **Finest resolvable scale**, **Adaptive-window print rate**, **Rate concentration dL/dln s**, **Rate vs its trailing quantile**, **Mean log inter-print gap**, **Poisson departure D** | the causal half-Gaussian scale-space measures from `research/scale_field` (D23), as displays; see below |
+| Category | Indicators |
+|---|---|
+| Price | **Session VWAP**, **EMA of prints (time)**, **Price bands (mean ± k·sd)** |
+| Price path | **Running high and stop line**, **Drawdown**, **Minutes since the high**, **Price change over W**, **Prior close, +30%, Rule 201 line**, **Move from the prior close**, **Retracement (H − p)/(H − prior close)**, **Leg giveback**, **Leg size**, **Path efficiency (er, er/er0)**, **Path noise**, **Jump share**, **Volume profile (POC, next HVN above)**, **Room to the next HVN** |
+| Activity | **Trades per minute** (raw or collapsed), **$ volume per minute**, **Flow z-score**, **Volume acceleration V''**, **Acceleration ladder**, **Excitation ratio (fast/slow)**, **Burstiness (CV of gaps)**, **Intensity regime (Quiet/Normal/High)** |
+| Participation | **Relative volume vs same clock, 3 sessions**, **Participation: $ volume vs average RTH block**, **EPG participation gate** |
+| Book | **Rolling spread**, **Time-weighted spread**, **Book imbalance**, **Persistent quote imbalance**, **Microprice minus mid**, **Quote age (price unchanged)**, **Depth at the touch ($)**, **Burst magnitude (change in mid over spread)**, **Spread widening**, **Effective spread (unsigned)**, **Cost / noise** |
+| Halts | **LULD bands (reconstructed)**, **Time since the last print** |
+| Oscillators | **RSI (bars)**, **ATR (bars, Wilder)**, **Amihud illiquidity (bars)** |
+| Filters | **Kalman level / drift / innovation**, **CUSUM of bar returns**, **Fractional difference z-score** |
+| Context | **Turnover (% of shares outstanding)** |
+| Scale-space | **Scale space (time × width map)**, **Log-rate at three scales**, **Kernel resolution n_eff**, **Finest resolvable scale**, **Adaptive-window print rate**, **Rate concentration dL/dln s**, **Rate vs its trailing quantile**, **Mean log inter-print gap**, **Poisson departure D** |
+
+Where each came from (the research it was lifted from, its definition, what it is not) is in the plug-in's file docstring and in the Indicators menu tooltip. **None of them uses
+trade classification (buy / sell signing):** Cooper found it inaccurate on this tape, so every order-flow measure that depends on it (CVD, trade OFI, buy/sell intensity,
+signed effective spread) was left out; the unsigned stand-ins are quote-based (imbalance, microprice) or use |price − mid|. **Several are display versions of a research construct,
+and say so:** the excitation ratio is not the fitted Hawkes intensity, the EPG gate anchors on the stored +30% crossing rather than a Hawkes crossing, the LULD bands are reconstructed from the
+Plan's published rules (not the SIP's own), the Kalman / CUSUM / fractional-difference filters run on bar closes with noise tied to the bars' own variance, and cost/noise uses 10 s bar variance.
+Fundamentals appear only as turnover (SEC share count as of before t0; never the vendor float, D27); the Fundamentals panel carries the rest. Nothing here is tested against an outcome.
 
 **Scale-space indicators (display only).** They read the print rate and inter-print gaps through a one-sided half-Gaussian kernel of a chosen width, so each value uses
 only prints before it: *log-rate* (ln prints/s at three widths), *n_eff* (how many prints the kernel really holds; the faint line is 8, the floor below which a reading
 is noise: s >= 4.51 / rate), *finest resolvable scale* (s_min and the ladder scale s* >= 2 s_min), *adaptive-window rate* (rate over the k most recent prints),
 *concentration* (E[z^2] - 1, bounded below by -1), *level* (rate over its own trailing 90th percentile), *interval* (mean log10 gap) and *Poisson departure D*
-(0 for a Poisson process; defaults to a 10 ms collapse, where D26 found it crosses zero). "Blank where under-resolved" hides values with n_eff < 8. **They are not signals:**
+(0 for a Poisson process; defaults to a 10 ms collapse, where D26 found it crosses zero). "Blank where under-resolved" hides values with n_eff < 8. **The scale-space map** draws the
+whole field: time across, kernel width up (log axis, 1 s - 10 min by default), colour = the chosen measure (concentration, ln rate, n_eff, interval or D), blank where under-resolved, with
+the resolution floor s_min as a white curve; it is a heat-map pane (see `HeatMap` in `base.py`). **They are not signals:**
 D22 found the concentration statistic saturates, D23 found its lead over a level test was never separated from a faster-kernel effect, and D26 closed the within-session
 timing line; nothing here is tested against an outcome. Widths run 0.5 s - 10 min; the value at a time is the field at the last bin edge before it (bins of width/16, so
 up to width/16 earlier), within about 1% of the unbinned kernel at that edge.
@@ -139,6 +150,13 @@ writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be 
   in a session), `ema` (time half-life, irregular rows, optional weights), `decayed_sum` (a smooth intensity), and `bars(bar_ms)` (open high low close volume count vwap
   of bars aligned to 04:00, only bars already closed; compute anything over them with numpy, recursions included, then `bars.at(series, grid)`; `bars.ema`,
   `bars.diff`, `bars.rolling` help). Helpers restart at each session's 04:00; pass `session_local=False` and declare `sessions_back=N` to reach back.
+  More helpers: `tw_mean` (time-weighted mean of a step function such as the spread, each quote lasting until the next, with window coverage), `volume_path` (the range's prints
+  cut into equal-share-volume buckets, for legs, giveback and efficiency), `times(where)`, `feed.lattice(step_ms)` (a fixed time lattice for state machines: compute a series
+  on `lat.grid`, run any loop over it, read it back with `lat.at(series, grid)`; the value never depends on the grid or the zoom), `feed.context` (per-event facts: `prior_close`,
+  `tau_ms` the +30% crossing, `shares_outstanding`), and derived columns `px_med3` (median of the last three prints), `hi_raw` / `hi_m3` and their `_t` times (running session
+  high), `microprice`, `micro_tilt_bps`, `chg_t` (when the touch last moved), `imb_run` / `imb_p2..10` (imbalance counted once it persists), `gap_s*`, and on trades
+  `mid_at` / `eff_spread_bps` (the prevailing quote's mid, and 2|p - mid|/mid). A heat-map plug-in returns a 2-D array under an output named in `heatmap=HeatMap(...)`;
+  `selftest="light"` (with optional `selftest_params`) tests a costly plug-in on its defaults only.
   Scale-space helpers (trades or quotes; session-local; rows with `where=`): `kernel_rate`, `kernel_concentration`, `kernel_neff`, `kernel_mean(values=...)`,
   `kernel_rate_quantile` (a causal half-Gaussian of width `scale_ms`, exactly causal at bin edges) and `adaptive_rate(k)`. Trade columns `distinct` / `log_gap`
   (first print of each run of identical stamps; log10 seconds since the previous one) and the same with a 1 / 10 / 100 ms dead-time collapse (`distinct_10ms`, `log_gap_10ms`).
@@ -214,7 +232,7 @@ axis. In Replay the sessions before the clock are shown in full and everything a
 
 ## Tests
 
-    python -m pytest apps/replay_terminal/tests -q                           # 219 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, annotations, bookmarks, HTTP
+    python -m pytest apps/replay_terminal/tests -q                           # 409 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit and library helpers vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, annotations, bookmarks, HTTP
     python -m apps.replay_terminal.indicators check [ID ...]                 # indicator self-test report + a real-day run (look-ahead, timing); `list` shows what is offered and why not
     python -m apps.replay_terminal.scripts.bench_lod                          # server latency
     python -m apps.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)

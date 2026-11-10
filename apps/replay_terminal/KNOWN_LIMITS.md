@@ -49,7 +49,7 @@ Anything not listed here either works or has not been built yet.
 ## Indicators, print filter, annotations, bookmarks, theme, layout PNG
 - **Indicators cover the sessions the chart's view touches** (plus `sessions_back` declared by the plug-in), computed on the server from the ticks (up to 4 requests
   per second per indicator while Replay plays; fine on localhost). The rows are held in a cached Source (2 kept; each stream's caches capped at 320 MB, least recently
-  used dropped first). Measured headless on the busiest day (AMC 2021-06-02, 3.6M prints, all 16 example indicators on one chart, Replay at 60x for 8 s,
+  used dropped first). Measured headless on the busiest day (AMC 2021-06-02, 3.6M prints, all 59 indicators on one chart, Replay at 60x for 8 s,
   `scripts/indicator_perf.py`): **first** request per indicator on a new Source 0.1-1.0 s (it builds that indicator's running totals: the time-EMA and the scale-space Poisson departure, 0.9-1.0 s, are the dearest),
   then **0.3-1.6 ms** of compute per request; frame interval median 10 ms, p95 12.4 ms, p99 15 ms, max 18.5 ms, with the start setting on (the setting off was measured with 8). Not
   measured on a real display or with several heavy charts open at once.
@@ -71,8 +71,22 @@ Anything not listed here either works or has not been built yet.
   is a display version of the research LEVEL: a fixed width (not the scale chosen from the floor) and a quantile sampled on a lattice of about 60 points. The poisson departure D
   collapses prints within 10 ms by default (D26); with a same-stamp collapse it reads below zero almost everywhere (D23's kill condition), a property of how the tape reports.
   The collapse is applied to prints on the SIP stamp; one order that prints as several fills more than 10 ms apart still counts as several.
-- **Loading the plug-in folder self-tests every file: about 7 s the first time** (the scale-space kernel at 0.5 s width is the dearest case). The server does it in a background
-  thread at start-up, so the first menu is normally ready; a file that changes is re-tested alone.
+- **The library's constructs that are not what the research ran.** *Excitation ratio*: an unfitted fast/slow decayed rate, not the Hawkes E(t). *EPG gate*: anchored on the stored
+  tick-derived +30% crossing (`tau`), not the Hawkes crossing the research fired on (65% of its events fired before +30%); sampled every 5 s; never validated against outcomes here.
+  *Intensity regime*: percentiles of the session's own samples so far (the research used the whole series). *LULD bands*: reconstructed from the Plan's published rules (D34 and
+  `docs/data/luld_plan_reference.md`), on a 30 s lattice, all prints, no penny rounding, before the first 5-minute mean the reference is the prior close; the opening-window rule changes on
+  2020-02-24. *Kalman / CUSUM / fractional difference*: run on bar closes with noise tied to the bars' own variance, not the research's constants; no SWT. *Cost/noise*: 10 s bar variance
+  scaled by square-root time, not the chop work's bucket noise. *Volume profile*: log-price bins updated every minute from 04:00. *Depth at the touch*: sizes as stored, without the research's
+  round-lot multiplier. *Turnover*: SEC share count as of before t0, event day onward. Prior close, +30% and Rule 201 lines are event-day only. Relative volume and the participation block read
+  up to three EARLIER sessions of the chart (none: blank). Nothing in the library uses buy/sell classification (Cooper: inaccurate on this tape), so no order-flow measure that depends on it exists here.
+- **State-machine indicators sample on a lattice** (every 5 s for the regime and the EPG gate, 30 s for the LULD reference, 1 min for the volume profile): the value at a time is the
+  state at the last lattice point before it, so a peak or a transition inside a lattice step is seen at the next point. The profile and regime loops cost about 0.1-0.35 s per request on the
+  busiest day (they are not cached across requests); the rest are 5-20 ms.
+- **Many indicators on the busiest day** (AMC 2021-06-02, all 59, one request each in turn): median first request 0.11 s, the scale-space map 2.7 s, the Poisson departure 1.0 s; warm
+  median 6 ms. Each stream's cache budget is 640 MB (least recently used dropped first): turning on many heavy indicators on a 3.6M-print day makes the server process reach about 5 GB
+  and re-builds some caches, which shows as a slow request, not a wrong one.
+- **Loading the plug-in folder self-tests every file: about 25 s the first time** (the loop-based and kernel plug-ins are the dearest; the 'light' ones are tested on their defaults only).
+  Earlier: about 7 s with the first sixteen.
 - **Many sub-pane indicators shrink the panes** (to a 16 px legend strip with no plot) and past that leave the rest out, saying how many; the price pane keeps 40%.
 - **A grid time exactly at 20:00 of the last loaded session is NaN** (it belongs to the next slot, which is not loaded unless the view reaches it).
 - **The lag setting is per indicator and starts at 0.** A feature used in research should carry a realistic pipeline latency; the box is there, it is not pre-filled.

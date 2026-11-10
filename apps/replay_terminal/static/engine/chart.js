@@ -315,23 +315,27 @@ export class ChartEngine {
     const volH = this.cfg.volume ? Math.round(usable * 0.2) : 0, sprH = this.cfg.spread ? Math.round(usable * 0.14) : 0;
     const ageH = this.cfg.qageLine ? Math.round(usable * 0.14) : 0;
     const all = this.x.subs(), fixedGaps = 6 * ((volH ? 1 : 0) + (sprH ? 1 : 0) + (ageH ? 1 : 0));
-    // one pane per sub-pane indicator; together they never take the price pane below 40% of the height. Each pane shrinks (to 22 px, then
-    // to a 16 px legend strip); when even that does not fit the rest are left out, and the last pane says how many
+    // one pane per sub-pane indicator (a heat map counts for several: its spec weight); together they never take the price pane below 40% of
+    // the height. Each pane shrinks (to 22 px per unit, then to a 16 px legend strip); when even that does not fit the rest are left out, and the last pane says how many
+    const wts = all.map((x) => (x.spec && x.spec.heatmap && x.spec.heatmap.weight) || 1), wsum = wts.reduce((u, v) => u + v, 0);
     const avail = Math.max(0, usable - volH - sprH - ageH - fixedGaps - Math.round(usable * 0.4));
-    const fit = all.length ? Math.floor(avail / all.length) - 6 : 0;                       // height each pane can have, its 6 px gap paid
-    let subH = 0, shown = all.length;
+    const fit = all.length ? Math.floor((avail - 6 * all.length) / wsum) : 0;                // height of one unit with every gap paid
+    let unit = 0, shown = all.length;
     if (all.length) {
-      if (fit >= 22) subH = Math.min(Math.max(40, Math.round(usable * 0.14)), fit);
-      else if (fit >= 16) subH = fit;
-      else { subH = 16; shown = Math.min(all.length, Math.max(1, Math.floor(avail / 22))); }
+      if (fit >= 22) unit = Math.min(Math.max(40, Math.round(usable * 0.14)), fit);
+      else if (fit >= 16) unit = fit;
+      else {
+        unit = 16; let used = 0; shown = 0;
+        for (let i = 0; i < all.length; i++) { const need = Math.round(unit * wts[i]) + 6; if (shown > 0 && used + need > avail) break; used += need; shown++; }
+      }
     }
-    const subs = all.slice(0, shown), gaps = fixedGaps + 6 * subs.length;
-    const ph = Math.max(10, usable - volH - sprH - ageH - subH * subs.length - gaps);
+    const subs = all.slice(0, shown), hs = subs.map((_, i) => Math.round(unit * wts[i])), gaps = fixedGaps + 6 * subs.length;
+    const ph = Math.max(10, usable - volH - sprH - ageH - hs.reduce((u, v) => u + v, 0) - gaps);
     const L = { pw: Math.max(10, w - AXIS_R), ph, vh: volH, sh: sprH, ah: ageH, W: w, H: h, hiddenSubs: all.length - shown };
     L.vy = ph + (volH ? 6 : 0); L.sy = L.vy + volH + (sprH ? 6 : 0); L.ay = L.sy + sprH + (ageH ? 6 : 0);
     L.bottom = ageH ? L.ay + ageH : sprH ? L.sy + sprH : volH ? L.vy + volH : ph;
     L.subs = []; let sy = L.bottom;
-    for (const ind of subs) { sy += 6; L.subs.push({ ind, y: sy, h: subH }); sy += subH; }
+    subs.forEach((ind, i) => { sy += 6; L.subs.push({ ind, y: sy, h: hs[i] }); sy += hs[i]; });
     L.bottom = sy;
     this.L = L;
   }

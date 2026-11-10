@@ -105,6 +105,88 @@ def _q_imbalance(b):
         return np.where(den > 0, (bs - as_) / den, np.nan)
 
 
+def _session_bounds(t):
+    k = np.floor(t / DAY_MS)
+    st = np.concatenate(([0], np.flatnonzero(np.diff(k)) + 1)) if t.size else np.zeros(0, np.int64)
+    return st, np.concatenate((st[1:], [t.size]))
+
+
+def _px_med3(b):
+    """Median of the last three prints of the session (the print itself, then the two before it): a single bad print never shows."""
+    P = _f64(b.column("price"))
+    out = P.copy()
+    if P.size >= 3:
+        out[2:] = np.median(np.vstack([P[2:], P[1:-1], P[:-2]]), axis=0)
+        k = np.floor(b.t / DAY_MS)
+        bad = k[2:] != k[:-2]
+        out[2:][bad] = P[2:][bad]
+    return out
+
+
+def _cummax(b, col):
+    """(running maximum of a column since the session's 04:00, the time it was first reached), per row."""
+    def build():
+        P, t = _f64(b.column(col)), b.t
+        hi, ht = np.full(P.size, np.nan), np.full(P.size, np.nan)
+        for s, e in zip(*_session_bounds(t)):
+            x = np.where(np.isfinite(P[s:e]), P[s:e], -np.inf)
+            cm = np.maximum.accumulate(x)
+            new = np.concatenate(([True], cm[1:] > cm[:-1]))
+            idx = np.maximum.accumulate(np.where(new, np.arange(e - s), 0))
+            hi[s:e], ht[s:e] = np.where(np.isfinite(cm), cm, np.nan), t[s:e][idx]
+        return hi, ht
+    return b.memo(("cummax", col), build)
+
+
+def _q_micro(b):
+    bid, ask, bs, as_ = (_f64(b.column(k)) for k in ("bid", "ask", "bsz", "asz"))
+    den = bs + as_
+    ok = b.column("valid") & (den > 0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(ok, (ask * bs + bid * as_) / den, np.nan)
+
+
+def _q_micro_tilt(b):
+    m, mp = b.column("mid"), b.column("microprice")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(m > 0, (mp - m) / m * 1e4, np.nan)
+
+
+def _q_chg_t(b):
+    """Stamp of each valid quote at which the best bid or ask PRICE differed from the previous valid quote (and each session's first valid
+    quote); NaN elsewhere. `last("chg_t")` is the time the touch last moved."""
+    t = b.t
+    out = np.full(t.size, np.nan)
+    idx = np.flatnonzero(b.column("valid"))
+    if idx.size:
+        bid, ask, k = _f64(b.column("bid"))[idx], _f64(b.column("ask"))[idx], np.floor(t[idx] / DAY_MS)
+        chg = np.ones(idx.size, bool)
+        chg[1:] = (bid[1:] != bid[:-1]) | (ask[1:] != ask[:-1]) | (k[1:] != k[:-1])
+        out[idx[chg]] = t[idx[chg]]
+    return out
+
+
+def _q_imb_run(b):
+    """Signed length of the current run of same-sign imbalance updates (+3: three bid-heavy updates in a row), restarting each session."""
+    imb, t = _f64(b.column("imbalance")), b.t
+    out = np.full(t.size, np.nan)
+    idx = np.flatnonzero(np.isfinite(imb))
+    if idx.size:
+        sg, k = np.sign(imb[idx]), np.floor(t[idx] / DAY_MS)
+        new = np.ones(idx.size, bool)
+        new[1:] = (sg[1:] != sg[:-1]) | (k[1:] != k[:-1])
+        run = np.arange(idx.size) - np.maximum.accumulate(np.where(new, np.arange(idx.size), 0)) + 1
+        out[idx] = sg * run
+    return out
+
+
+def _q_imb_persist(n):
+    def f(b):
+        imb, run = _f64(b.column("imbalance")), b.column("imb_run")
+        return np.where(np.isfinite(imb), np.where(np.abs(run) >= n, imb, 0.0), np.nan)
+    return f
+
+
 def _collapse_keep(b, tol_ms: float):
     """The prints kept when ties are collapsed: the first print of each run of identical stamps (tol 0), and with a tolerance also
     dropping a print that follows the last KEPT print by less than tol_ms (a dead time, restarted every session)."""
@@ -147,16 +229,32 @@ def _collapse_cols(sfx: str, tol_ms: float):
                 lg = np.log10(np.diff(tt) / 1000.0)
             out[k[1:][same]] = lg[same]
         return out
-    return {"distinct" + sfx: distinct, "log_gap" + sfx: log_gap}
+
+    def gap_s(b):
+        out = np.full(b.t.size, np.nan)
+        k = np.flatnonzero(_collapse_keep(b, tol_ms))
+        if k.size > 1:
+            tt = b.t[k]
+            same = np.diff(np.floor(tt / DAY_MS)) == 0
+            out[k[1:][same]] = (np.diff(tt) / 1000.0)[same]
+        return out
+    return {"distinct" + sfx: distinct, "log_gap" + sfx: log_gap, "gap_s" + sfx: gap_s}
 
 
 COLLAPSE_TOLERANCES = (("", 0.0), ("_1ms", 1.0), ("_10ms", 10.0), ("_100ms", 100.0))
-TRADE_DERIVED = {"dollar": _trade_dollar}
+TRADE_DERIVED = {"dollar": _trade_dollar, "px_med3": _px_med3,
+                 "hi_raw": lambda b: _cummax(b, "price")[0], "hi_raw_t": lambda b: _cummax(b, "price")[1],
+                 "hi_m3": lambda b: _cummax(b, "px_med3")[0], "hi_m3_t": lambda b: _cummax(b, "px_med3")[1]}
 for _sfx, _tol in COLLAPSE_TOLERANCES:
     TRADE_DERIVED.update(_collapse_cols(_sfx, _tol))
-QUOTE_DERIVED = {"valid": _q_valid, "mid": _q_mid, "spread": _q_spread, "spread_bps": _q_spread_bps, "imbalance": _q_imbalance}
-TRADE_COLUMNS = ("price", "size", "dollar") + tuple(f"{c}{s}" for s, _ in COLLAPSE_TOLERANCES for c in ("distinct", "log_gap"))
-QUOTE_COLUMNS = ("bid", "ask", "bsz", "asz", "valid", "mid", "spread", "spread_bps", "imbalance")
+PERSIST_RUNS = (2, 3, 5, 10)
+QUOTE_DERIVED = {"valid": _q_valid, "mid": _q_mid, "spread": _q_spread, "spread_bps": _q_spread_bps, "imbalance": _q_imbalance,
+                 "microprice": _q_micro, "micro_tilt_bps": _q_micro_tilt, "chg_t": _q_chg_t, "imb_run": _q_imb_run,
+                 **{f"imb_p{n}": _q_imb_persist(n) for n in PERSIST_RUNS}}
+TRADE_COLUMNS = (("price", "size", "dollar", "px_med3", "hi_raw", "hi_raw_t", "hi_m3", "hi_m3_t")
+                 + tuple(f"{c}{s}" for s, _ in COLLAPSE_TOLERANCES for c in ("distinct", "log_gap", "gap_s")))
+QUOTE_COLUMNS = ("bid", "ask", "bsz", "asz", "valid", "mid", "spread", "spread_bps", "imbalance", "microprice", "micro_tilt_bps", "chg_t", "imb_run",
+                 *(f"imb_p{n}" for n in PERSIST_RUNS))
 
 
 class _Base:
@@ -164,13 +262,13 @@ class _Base:
     Every cached structure is forward-only (prefix sums, forward fills, recursions) or is only ever read at rows below the cut, so a
     value computed through it equals the value computed from the cut rows alone (the self-test checks this for every plug-in)."""
 
-    BUDGET = 320 * 2**20                     # bytes of cached columns / sums per stream; least recently used entries go first
+    BUDGET = 640 * 2**20                     # bytes of cached columns / sums per stream; least recently used entries go first
 
     def __init__(self, t, cols: dict, derive: dict, names: tuple):
         self.t = _f64(t)
         self.cols = {k: np.asarray(v) for k, v in cols.items()}
         self.n = int(self.t.size)
-        self.derive, self.names = derive, names
+        self.derive, self.names = dict(derive), tuple(names)          # a copy: a Source may add cross-stream columns
         self.cache: OrderedDict = OrderedDict()
         self._bytes = 0
         self._lock = threading.Lock()
@@ -810,6 +908,91 @@ class Stream:
             out[sel] = v
         return out
 
+    def times(self, where=None):
+        """Stamps of the rows (where `where` holds) up to the cut, read-only, in time order."""
+        return _ro(self._valid_times(where))
+
+    # ---------------------------------------------------------------- time-weighted mean of a step function
+    def _tw(self, values):
+        def build(full):
+            X, _, m = self._mask(values, None, None, full)
+            t = self._b.t if full else self.t
+            n = t.size
+            g, w = np.where(m, X if X is not None else 0.0, 0.0), m.astype(np.float64)
+            Nl, Dl = np.zeros(n), np.zeros(n)
+            for s0, e0 in zip(*_session_bounds(t)):                          # restart per session: bitwise independent of earlier ones
+                dur = np.zeros(e0 - s0)
+                dur[:-1] = np.diff(t[s0:e0])
+                Nl[s0 + 1:e0] = np.cumsum(g[s0:e0] * dur)[:-1]
+                Dl[s0 + 1:e0] = np.cumsum(w[s0:e0] * dur)[:-1]
+            return Nl, Dl, g, w
+        if self._named(values):
+            r = self._b.memo(("tw", values), lambda: build(True))
+            return tuple(a[: self.n] for a in r)
+        return build(False)
+
+    def tw_mean(self, values, grid, window_ms, coverage=False):
+        """TIME-weighted mean of a step function over the trailing window: each row's value lasts until the next row, and a row whose
+        value is NaN drops its time from both the sum and the denominator (the research spread rule). Session-local; NaN when no valid
+        time. coverage=True also returns the share of the window covered by valid rows."""
+        w = float(window_ms)
+        if not w > 0:
+            raise ValueError("window_ms must be > 0")
+        Nl, Dl, g, ww = self._tw(values)
+        u = self.u(grid)
+        ss = slot_start(u)
+        ok = np.isin(ss, self._slots)
+        a = np.maximum(u - w, ss)
+        first = np.searchsorted(self.t, ss, "left")
+
+        def F(x):
+            if not self.n:
+                return np.zeros(x.size), np.zeros(x.size)
+            j = np.searchsorted(self.t, x, "right") - 1
+            good = (j >= first) & (j >= 0)
+            jj = np.maximum(j, 0)
+            d = x - self.t[jj]
+            return np.where(good, Nl[jj] + g[jj] * d, 0.0), np.where(good, Dl[jj] + ww[jj] * d, 0.0)
+        nu, du = F(u)
+        na, da = F(a)
+        dd = du - da
+        with np.errstate(invalid="ignore", divide="ignore"):
+            mean = np.where(ok & (dd > 0), (nu - na) / dd, np.nan)
+            cov = np.where(ok & (u > a), dd / (u - a), np.nan)
+        return (mean, cov) if coverage else mean
+
+    # ---------------------------------------------------------------- equal-volume path
+    def volume_path(self, grid, n_buckets=32, window_ms=None, since=None, min_prints=64):
+        """The range's prints cut into n_buckets of EQUAL SHARE VOLUME (a print straddling an edge is split across the buckets at its own
+        price). For each grid time returns the path so far as arrays of shape (len(grid), n_buckets): `vwap` (bucket VWAP) and `t_end`
+        (stamp of the last print in the bucket), plus `volume`, `last` (last price) and `n` (prints), all NaN where the range holds
+        fewer than min_prints prints or no volume. Trades only (price, size). Session-local; the path depends on the time, not the grid."""
+        nb = int(n_buckets)
+        if nb < 2:
+            raise ValueError("n_buckets must be >= 2")
+        lo, hi, ok, _ = self._range(grid, window_ms, since, True)
+        cv, cd = self._local("x", "size"), self._local("wx", "price", "size")
+        first = self._first_rows(False, True)
+        px, ts = _f64(self.col("price")), self.t
+        m = lo.size
+        out = {"vwap": np.full((m, nb), np.nan), "t_end": np.full((m, nb), np.nan), "volume": np.full(m, np.nan),
+               "last": np.full(m, np.nan), "n": np.full(m, np.nan)}
+        for i in np.flatnonzero(ok & (hi - lo >= max(int(min_prints), 1))):
+            a, b = int(lo[i]), int(hi[i])
+            v0 = 0.0 if first[a] else cv[a - 1]
+            d0 = 0.0 if first[a] else cd[a - 1]
+            tot = cv[b - 1] - v0
+            out["n"][i], out["last"][i] = b - a, px[b - 1]
+            if not tot > 0:
+                continue
+            edges = np.arange(1, nb + 1) * (tot / nb)
+            edges[-1] = tot
+            idx = a + np.minimum(np.searchsorted(cv[a:b], edges + v0, "left"), b - a - 1)       # searches the cumulative sums in place: O(buckets log n)
+            fv = (cd[idx] - d0) - ((cv[idx] - v0) - edges) * px[idx]                        # cumulative value up to each edge, the straddling print at its own price
+            out["vwap"][i] = np.diff(np.concatenate(([0.0], fv))) / (tot / nb)
+            out["t_end"][i], out["volume"][i] = ts[idx], tot
+        return out
+
     def bars(self, bar_ms, price=None, size=None) -> "Bars":
         """Fixed time buckets aligned to 04:00 of each session (only buckets holding rows). Only bars that have CLOSED by the cut are
         included. price defaults to "price" (trades) / "mid" (quotes); size to "size" (trades) / none (quotes)."""
@@ -948,6 +1131,25 @@ class Source:
         self.qu = _Base(quotes["t"], {k: quotes[k] for k in ("bid", "ask", "bsz", "asz")}, QUOTE_DERIVED, ("t",) + QUOTE_COLUMNS)
         self.slots = np.sort(_f64(list(slots)))
         self.dates = list(dates)
+        self.context: dict = {}
+        qb = self.qu
+
+        def mid_at(b):
+            """The valid quote midpoint prevailing at each print (the last valid quote at or before it, same session): causal."""
+            mid = _f64(qb.column("mid"))
+            ok = np.flatnonzero(np.isfinite(mid))
+            out = np.full(b.t.size, np.nan)
+            if ok.size and b.t.size:
+                j = np.searchsorted(qb.t[ok], b.t, "right") - 1
+                good = (j >= 0) & (qb.t[ok][np.maximum(j, 0)] >= slot_start(b.t))
+                out[good] = mid[ok][j[good]]
+            return out
+
+        def eff_spread_bps(b):
+            with np.errstate(invalid="ignore", divide="ignore"):
+                return 2.0 * np.abs(_f64(b.column("price")) - b.column("mid_at")) / b.column("mid_at") * 1e4
+        self.tr.derive.update({"mid_at": mid_at, "eff_spread_bps": eff_spread_bps})
+        self.tr.names = self.tr.names + ("mid_at", "eff_spread_bps")
 
     @classmethod
     def from_days(cls, parts, dates=()):
@@ -973,8 +1175,8 @@ class Source:
         quotes = {k: cat(v, e_f if k in ("t", "bid", "ask") else e_i) for k, v in qu.items()}
         return cls(trades, quotes, [off for _, off in parts], dates)
 
-    def feed(self, as_of_ms=None, lag_ms: float = 0.0) -> "Feed":
-        return Feed(self, as_of_ms, lag_ms)
+    def feed(self, as_of_ms=None, lag_ms: float = 0.0, prior_close=None, context=None) -> "Feed":
+        return Feed(self, as_of_ms, lag_ms, prior_close, context)
 
 
 class Feed:
@@ -988,8 +1190,11 @@ class Feed:
       feed.n_quotes(grid) (rows stamped at or before each g - lag).
     """
 
-    def __init__(self, src: Source, as_of_ms, lag_ms: float, prior_close=None):
+    def __init__(self, src: Source, as_of_ms, lag_ms: float, prior_close=None, context=None):
         lag = float(lag_ms)
+        self.context = {**getattr(src, "context", {}), **(context or {})}                 # per-event facts: prior_close, tau_ms, shares_outstanding
+        if prior_close is None:
+            prior_close = self.context.get("prior_close")
         kt = src.tr.n if as_of_ms is None else int(np.searchsorted(src.tr.t, as_of_ms, "right"))
         kq = src.qu.n if as_of_ms is None else int(np.searchsorted(src.qu.t, as_of_ms, "right"))
         self.lag_ms, self.as_of_ms, self.prior_close = lag, as_of_ms, prior_close
@@ -1011,9 +1216,59 @@ class Feed:
         u = self.u(grid)
         return u - slot_start(u)
 
+    def lattice(self, step_ms, slots=None, for_grid=None) -> "Lattice":
+        """A fixed lattice of times (every step_ms from each loaded session's 04:00, up to the cut) for state machines and other
+        recursions: compute a series on `lat.grid` with the helpers, run any loop over it, then read it at the chart's grid with
+        `lat.at(series, grid)`. The value at a time is that of the last lattice point at or before it in the same session, so it does not
+        depend on the grid or the zoom. `slots`: only these sessions' 04:00s (e.g. [0.0] for the event day); `for_grid`: only the sessions that a
+        grid of chart times falls in (a chart showing one day does not pay for the others)."""
+        if for_grid is not None:
+            g = np.asarray(for_grid, dtype=np.float64) - self.lag_ms
+            slots = np.unique(slot_start(g)) if slots is None else [x for x in slots if x in set(slot_start(g).tolist())]
+        return Lattice(self, float(step_ms), slots)
+
     def n_trades(self, grid_ms) -> np.ndarray:
         """For each time in `grid_ms`: how many trades are stamped at or before (time - lag)."""
         return np.searchsorted(self.t, _f64(grid_ms) - self.lag_ms, side="right")
 
     def n_quotes(self, grid_ms) -> np.ndarray:
         return np.searchsorted(self.qt, _f64(grid_ms) - self.lag_ms, side="right")
+
+
+class Lattice:
+    """Lattice points in u-time (the time values are computed AS OF) for each loaded session up to the cut. `u`: the points; `grid`: u + lag,
+    what to pass to the Stream helpers so each value is computed as of u; `slot`: each point's session 04:00."""
+
+    def __init__(self, feed: Feed, step_ms: float, slots=None):
+        if not step_ms >= 1000.0:
+            raise ValueError("step_ms must be >= 1000")
+        self.step_ms, self.lag_ms, self._slots = step_ms, feed.lag_ms, np.sort(_f64(feed.sessions))
+        want = None if slots is None else {float(x) for x in slots}
+        parts = []
+        for sl in self._slots:
+            if want is not None and float(sl) not in want:
+                continue
+            u = sl + np.arange(int(DAY_MS // step_ms)) * step_ms
+            parts.append(u if feed.as_of_ms is None else u[u <= feed.as_of_ms])
+        self.u = np.concatenate(parts) if parts else np.zeros(0)
+        self.grid = self.u + feed.lag_ms
+        self.slot = slot_start(self.u)
+
+    def __len__(self):
+        return self.u.size
+
+    def at(self, series, grid):
+        """The series' value at the last lattice point at or before u = g - lag in u's own session (NaN before the session's first)."""
+        a = _f64(series)
+        if a.shape != self.u.shape:
+            raise ValueError(f"a lattice series must have one entry per lattice point ({self.u.size}), got shape {a.shape}")
+        u = _f64(grid) - self.lag_ms
+        j = np.searchsorted(self.u, u, "right") - 1
+        jj = np.maximum(j, 0)
+        ok = (j >= 0) & np.isin(slot_start(u), self._slots)
+        if self.u.size:
+            ok &= self.slot[jj] == slot_start(u)
+        out = np.full(u.size, np.nan)
+        if self.u.size:
+            out[ok] = a[jj[ok]]
+        return out

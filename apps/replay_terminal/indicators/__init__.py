@@ -148,7 +148,7 @@ def _same(a: np.ndarray, b: np.ndarray) -> bool:
 
 
 def run(ind: Indicator, src, grid_ms: np.ndarray, raw_params: dict, clock_ms: float | None = None, lag_ms: float = 0.0,
-        verify: bool = False, prior_close: float | None = None) -> dict:
+        verify: bool = False, prior_close: float | None = None, context: dict | None = None) -> dict:
     """Evaluate `ind` on `grid_ms` over `src` (a Source, or one Day). With a clock, the grid is cut at it and the Feed holds only rows
     stamped by clock - lag. verify=True also evaluates the same grid from the UNCUT source and reports whether every output is
     identical (`peek_free`)."""
@@ -164,15 +164,21 @@ def run(ind: Indicator, src, grid_ms: np.ndarray, raw_params: dict, clock_ms: fl
     keys = [o.key for o in ind.outputs]
     if grid.size == 0:
         z = np.zeros(0)
-        return {"t": grid, "v": z, "lines": {k: z for k in keys}, "params": p, "n_trades_seen": 0, "n_quotes_seen": 0, "compute_ms": 0.0,
+        return {"t": grid, "v": z, "lines": {k: z for k in keys if ind.heatmap is None or k != ind.heatmap.key}, "heat": {}, "params": p, "n_trades_seen": 0, "n_quotes_seen": 0, "compute_ms": 0.0,
                 **({"peek_free": True} if verify else {})}
-    feed = Feed(src, as_of, lag, prior_close)
+    feed = Feed(src, as_of, lag, prior_close, context)
     t0 = time.perf_counter()
     lines = ind.evaluate(feed, grid, p)
     ms = (time.perf_counter() - t0) * 1000.0
-    out = {"t": grid, "v": lines[keys[0]], "lines": lines, "params": p, "n_trades_seen": len(feed.trades), "n_quotes_seen": len(feed.quotes),
+    heat = {}
+    if ind.heatmap is not None:                                    # the 2-D output goes to `heat`, with its row axis and colour scale
+        hk = ind.heatmap.key
+        vmin, vmax, pal, label = ind.heatmap.scale(p)
+        heat[hk] = {"axis": [float(x) for x in np.asarray(ind.heatmap.axis(p))], "z": np.round(lines.pop(hk), 4), "vmin": vmin, "vmax": vmax, "palette": pal, "label": label}
+    out = {"t": grid, "v": lines[keys[0]], "lines": lines, "heat": heat, "params": p, "n_trades_seen": len(feed.trades), "n_quotes_seen": len(feed.quotes),
            "compute_ms": ms}
     if verify:
-        full = ind.evaluate(Feed(src, None, lag, prior_close), grid, p)
-        out["peek_free"] = all(_same(lines[k], full[k]) for k in keys)
+        full = ind.evaluate(Feed(src, None, lag, prior_close, context), grid, p)
+        hk = ind.heatmap.key if ind.heatmap is not None else None
+        out["peek_free"] = all(_same(lines[k], full[k]) for k in keys if k != hk) and (hk is None or _same(heat[hk]["z"], np.round(full[hk], 4)))
     return out
