@@ -47,4 +47,5 @@ def compute_drawdown(feed, grid, p):
            outputs=(Output("value", "minutes"),), params=(ph.guard_param(),))
 def compute_since(feed, grid, p):
     """Time from the session high's first print to the clock, in minutes."""
-    return (feed.u(grid) - feed.trades.last("hi_m3_t" if p["guard"] else "hi_raw_t", grid)) / (60 * S)
+    t_hi = feed.trades.last("hi_m3_t" if p["guard"] else "hi_raw_t", grid)
+    return (feed.active(feed.u(grid)) - feed.active(t_hi)) / (60 * S)

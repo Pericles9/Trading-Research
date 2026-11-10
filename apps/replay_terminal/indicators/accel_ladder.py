@@ -19,19 +19,20 @@ def compute(feed, grid, p):
     """ln(n_recent / n_older) at windows H, H/2, H/4, H/8, H/16, H being the time since the segment began."""
     u = feed.u(grid)
     ss = slot_start(u)
-    tod = u - ss
+    tod = u - ss                                                  # the clock of day (segments are real-time windows of the day)
     anchor = np.full(u.size, np.nan)
     for lo, hi, a in SEGMENTS:
         anchor = np.where((tod >= lo) & (tod < hi), a, anchor)
-    T = np.asarray(feed.trades.times("distinct_10ms"))
+    T = np.asarray(feed.trades.times("distinct_10ms", active=True))                # the windows are ACTIVE time: halts do not count
+    ua = feed.active(u)
     live = np.isin(ss, feed.sessions) & np.isfinite(anchor)
-    span = tod - anchor
-    hi_i = np.searchsorted(T, u, "right")
+    span = ua - feed.active(ss + anchor)
+    hi_i = np.searchsorted(T, ua, "right")
     out = {}
     for k in range(5):
         w = span / 2.0 ** k
-        im = np.searchsorted(T, u - w / 2.0, "left")
-        ia = np.searchsorted(T, u - w, "left")
+        im = np.searchsorted(T, ua - w / 2.0, "left")
+        ia = np.searchsorted(T, ua - w, "left")
         n_rec, n_old = hi_i - im, im - ia
         with np.errstate(invalid="ignore", divide="ignore"):
             lam = (n_rec + n_old) / (w / 1000.0)

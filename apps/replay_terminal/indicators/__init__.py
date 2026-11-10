@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ._feed import Feed, Source  # noqa: F401
+from ._feed import Feed, Source, Warp  # noqa: F401
 from .base import Indicator, IndicatorError, Param  # noqa: F401  (re-exported)
 
 DIR = Path(__file__).parent
@@ -142,6 +142,20 @@ def make_feed(day, cut_ns: int | None, lag_ms: float, prior_close: float | None 
     return Feed(src, None if cut_ns is None else (cut_ns - day.t0400) / 1e6, lag_ms, prior_close)
 
 
+def _blank_halts(ind: Indicator, out: dict, feed: Feed, grid: np.ndarray) -> dict:
+    """NaN at every grid time inside a halt known by the cut (the 2-D heat output blanks its whole row of values). Plug-ins that opt out
+    (halts='show') are left alone."""
+    if ind.halts != "blank" or not feed.warp.n:
+        return out
+    inside = feed.halted(grid)
+    if not inside.any():
+        return out
+    res = {}
+    for k, a in out.items():
+        res[k] = np.where(inside[:, None] if a.ndim == 2 else inside, np.nan, a)
+    return res
+
+
 def _same(a: np.ndarray, b: np.ndarray) -> bool:
     na, nb = np.isnan(a), np.isnan(b)
     return bool(np.array_equal(na, nb) and np.allclose(a[~na], b[~nb], rtol=1e-9, atol=1e-9))
@@ -168,7 +182,7 @@ def run(ind: Indicator, src, grid_ms: np.ndarray, raw_params: dict, clock_ms: fl
                 **({"peek_free": True} if verify else {})}
     feed = Feed(src, as_of, lag, prior_close, context)
     t0 = time.perf_counter()
-    lines = ind.evaluate(feed, grid, p)
+    lines = _blank_halts(ind, ind.evaluate(feed, grid, p), feed, grid)
     ms = (time.perf_counter() - t0) * 1000.0
     heat = {}
     if ind.heatmap is not None:                                    # the 2-D output goes to `heat`, with its row axis and colour scale
@@ -178,7 +192,9 @@ def run(ind: Indicator, src, grid_ms: np.ndarray, raw_params: dict, clock_ms: fl
     out = {"t": grid, "v": lines[keys[0]], "lines": lines, "heat": heat, "params": p, "n_trades_seen": len(feed.trades), "n_quotes_seen": len(feed.quotes),
            "compute_ms": ms}
     if verify:
-        full = ind.evaluate(Feed(src, None, lag, prior_close, context), grid, p)
+        hfeed = Feed(src, None, lag, prior_close, context)
+        full = _blank_halts(ind, ind.evaluate(hfeed, grid, p), hfeed, grid)
         hk = ind.heatmap.key if ind.heatmap is not None else None
-        out["peek_free"] = all(_same(lines[k], full[k]) for k in keys if k != hk) and (hk is None or _same(heat[hk]["z"], np.round(full[hk], 4)))
+        ok = ~src.warp.inside(grid - lag) if src.warp.n else np.ones(grid.size, dtype=bool)    # inside a halt not yet knowable at the clock the replay may show a value the hindsight blanks
+        out["peek_free"] = all(_same(lines[k][ok], full[k][ok]) for k in keys if k != hk) and (hk is None or _same(heat[hk]["z"][ok], np.round(full[hk], 4)[ok]))
     return out

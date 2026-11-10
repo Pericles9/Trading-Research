@@ -4,7 +4,7 @@ The Hawkes/OFI work's permanence confirmation: a spread that widens after a burs
 research put a 50 ms persistence filter on the quotes first; this reads the latest valid quote as is."""
 import numpy as np
 
-from .base import S, Choice, Number, Output, indicator, slot_start
+from .base import S, Choice, Number, Output, indicator
 
 
 @indicator(id="spread_widening", name="Spread widening (now - W ago)", pane="sub", unit="bp", color="#e08a4c", category="Book", levels=(0,),
@@ -15,7 +15,6 @@ def compute(feed, grid, p):
     q, g = feed.quotes, np.asarray(grid)
     col = "spread_bps" if p["unit"] == "bp" else "spread"
     w = p["w_s"] * S
-    u = feed.u(g)
-    d = q.last(col, g, where="valid") - q.last(col, g - w, where="valid")
-    d = np.where(u - slot_start(u) >= w, d, np.nan)                  # the earlier time must be in the same session
+    d = q.last(col, g, where="valid") - q.last(col, feed.back(g, w), where="valid")
+    d = np.where(feed.since_start(g) >= w, d, np.nan)                  # the earlier time must be in the same session
     return d if p["unit"] == "bp" else d * 100.0

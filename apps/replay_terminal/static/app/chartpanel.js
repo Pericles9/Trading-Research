@@ -75,6 +75,7 @@ export class ChartPanel extends Panel {
     this.engine.x.onTool = (ev) => this._onTool(ev);
     this.offTheme = bus.on('theme', () => this.applyAll());
     this.offStart = bus.on('start-setting', () => this.engine.setStart(startFor(this.cur ? this.cur.date : null)));
+    this.offHalts = bus.on('halts-setting', () => this.engine.x.reset());                      // the halt setting changes every indicator's values
     this.poller = new StatePoller(() => (this.cur && App.clock.t != null ? { ticker: this.cur.ticker, date: this.cur.date, clock: App.clock.t, n: 1 } : null),
       (st) => { this.engine.clockQuote = st.quote; this.engine.invalidate(); });
     this.offClock = App.clock.on((kind, c, extra) => {
@@ -87,7 +88,7 @@ export class ChartPanel extends Panel {
   }
 
   onDispose() {
-    this.offClock && this.offClock(); this.offMode && this.offMode(); this.offFollow && this.offFollow(); this.offTheme && this.offTheme(); this.offStart && this.offStart();
+    this.offClock && this.offClock(); this.offMode && this.offMode(); this.offFollow && this.offFollow(); this.offTheme && this.offTheme(); this.offStart && this.offStart(); this.offHalts && this.offHalts();
     this.engine && this.engine.destroy();
     if (window.__engine === this.engine) window.__engine = null;
   }

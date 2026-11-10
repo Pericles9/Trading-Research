@@ -98,7 +98,7 @@ working. The choice is saved with the layout. Fifty-nine ship (Indicators ▾ li
 | Activity | **Trades per minute** (raw or collapsed), **$ volume per minute**, **Flow z-score**, **Volume acceleration V''**, **Acceleration ladder**, **Excitation ratio (fast/slow)**, **Burstiness (CV of gaps)**, **Intensity regime (Quiet/Normal/High)** |
 | Participation | **Relative volume vs same clock, 3 sessions**, **Participation: $ volume vs average RTH block**, **EPG participation gate** |
 | Book | **Rolling spread**, **Time-weighted spread**, **Book imbalance**, **Persistent quote imbalance**, **Microprice minus mid**, **Quote age (price unchanged)**, **Depth at the touch ($)**, **Burst magnitude (change in mid over spread)**, **Spread widening**, **Effective spread (unsigned)**, **Cost / noise** |
-| Halts | **LULD bands (reconstructed)**, **Time since the last print** |
+| Halts | **LULD bands (reconstructed)**, **Time since the last print (halts taken out)** |
 | Oscillators | **RSI (bars)**, **ATR (bars, Wilder)**, **Amihud illiquidity (bars)** |
 | Filters | **Kalman level / drift / innovation**, **CUSUM of bar returns**, **Fractional difference z-score** |
 | Context | **Turnover (% of shares outstanding)** |
@@ -173,6 +173,29 @@ that chart's prints, candles and indicators, with no change to the side colourin
 every print. *The noise-study-13 fake-print filter is not here: no such filter, code list or study document exists in this repository (searched docs/, research/,
 src/, prompts/, config/, results/phase_13/ and this app), so none was invented. When that study's code list lands in the repo it is one tick-list away.*
 
+### Halts (detected from the tape; left out of indicator calculations)
+The tape carries no halt messages, so `halts.py` reconstructs halts from what they leave behind, found by reading ~900 sessions (`docs/data/halt_tape_signatures.md` has the evidence and
+the numbers): a silence of *timely* prints (late TRF reports and prints stamped at the instant of the auction cannot end it), the reopen cross (one large listing-exchange print with
+condition 18), the quote tape changing state (limit-state indicators 7 / 8 before, an all-zero quote, non-firm quotes and locked indicative quotes during, a burst of quotes at the reopen),
+and a duration that is a multiple of five minutes. Independent channels are scored; the tier says how sure it is:
+
+| tier | meaning | drawn | indicators |
+|---|---|---|---|
+| **certain** | a reopen cross ends a silence | red band, "LULD pause 5:00" / "halt 12:40" | leave it out |
+| **probable** | no cross recorded (halted into the close; or the 2025 tape, which has no condition codes at all) but the quote tape and the duration say halt | lighter red band, "halt? 5:00" | leave it out |
+| **possible** | five minutes of silence in regular hours and nothing else: thin trading looks the same | grey band, "gap 6.3 min" | **kept** (it may be real silence) |
+
+**Replay shows a halt only once it is knowable**: from its first pause-state quote (the start), or at the reopen when the quote tape left no trace; one still running is drawn up to the
+clock. A halt that is not yet knowable is not excluded from a Replay value either, so Replay never uses it before the trader could have.
+
+**What the indicators do with a certain / probable halt** (checkbox *skip halts in indicators* in the header, on by default; off = the raw tape): the rows stamped inside it (late reports,
+pause-state quotes, the reopen cross) are not in the feed; every duration a helper measures (a 60 s window, a half-life, a kernel width, a time-weighted spread, the time since a print) runs on
+an **active clock** that does not tick during a halt, so a five-minute pause is not five minutes of silence; and the value is blank while the halt lasts. A plug-in reads that clock with
+`feed.active(t)` (active time at a real time), `feed.back(grid, w)` (the grid time W of active time earlier, for "the value W ago"), `feed.since_start(grid)` (active age of the session),
+`stream.times(active=True)` and `lat.active` (False at lattice points inside a halt; a state machine should hold its state there). `Indicator(halts="show")` opts out of the blanking (the
+LULD bands draw through a pause). The load-time self-test runs every plug-in on a tape with three halts (one knowable from its first quote, one only at the reopen) and fails one that
+crashes, looks ahead, differs between a fine and a coarse grid, or has a value inside a halt. `GET /api/halts?ticker=&date=` lists every halt with its evidence.
+
 ### Annotations
 **Annotate ▾**: *Note at a point*, *Price line*, *Time line*, *Erase*. Pick a tool, click the chart, type the text, Enter (Esc cancels). Saved per ticker-day in
 `user/annotations.json`. In Replay an annotation is hidden until the clock reaches its time, and nothing can be placed right of the clock.
@@ -226,13 +249,13 @@ axis. In Replay the sessions before the clock are shown in full and everything a
 ## Where things live
 - `cache/` is deletable and git-ignored: the events catalog and the processed-day cache (`cache/days/`, about 70 MB for a
   3.6M-print day; it makes re-opening a huge day take 0.2 s instead of 4 s).
-- `user/` is git-ignored: `settings.json` (sealed-2025 switch, start-at-end-of-yesterday, theme), `layouts/` (saved layouts), `annotations.json`, `bookmarks.json`.
+- `user/` is git-ignored: `settings.json` (sealed-2025 switch, start-at-end-of-yesterday, skip-halts, theme), `layouts/` (saved layouts), `annotations.json`, `bookmarks.json`.
 - `indicators/` is the plug-in folder (tracked): one `.py` per indicator, see "Adding an indicator" above.
 - `vendor/dockview/` is dockview-core 8.8.3 (MIT), fetched once with Cooper's authorization; used from Stage 3.
 
 ## Tests
 
-    python -m pytest apps/replay_terminal/tests -q                           # 409 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit and library helpers vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, annotations, bookmarks, HTTP
+    python -m pytest apps/replay_terminal/tests -q                           # 453 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit and library helpers vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, halts (detector on synthetic and real tapes, active-clock invariance), annotations, bookmarks, HTTP
     python -m apps.replay_terminal.indicators check [ID ...]                 # indicator self-test report + a real-day run (look-ahead, timing); `list` shows what is offered and why not
     python -m apps.replay_terminal.scripts.bench_lod                          # server latency
     python -m apps.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)

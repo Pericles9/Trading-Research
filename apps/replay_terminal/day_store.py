@@ -24,7 +24,7 @@ from . import config as C
 ET = ZoneInfo(C.ET_NAME)
 NS = 10**9
 
-TRADE_COLS = ["sip_timestamp", "sequence_number", "price", "size", "exchange", "tape", "conditions"]
+TRADE_COLS = ["sip_timestamp", "sequence_number", "price", "size", "exchange", "tape", "conditions", "participant_timestamp"]
 QUOTE_COLS = ["sip_timestamp", "sequence_number", "bid_price", "ask_price", "bid_size", "ask_size",
               "bid_exchange", "ask_exchange", "conditions", "indicators"]
 
@@ -170,7 +170,8 @@ def _finish_trades(t: pa.Table, lo4: int, hi8: int) -> Side:
             order = np.lexsort((seq, ts))
     g = lambda name, dt: _num(t, name, dt)
     cols = {"ts": ts.astype(np.int64), "seq": seq, "price": g("price", np.float64), "size": g("size", np.int64),
-            "exch": g("exchange", np.int16), "tape": g("tape", np.int8)}
+            "exch": g("exchange", np.int16), "tape": g("tape", np.int8),
+            "pts": g("participant_timestamp", np.int64)}           # when the participant executed it (0 = not carried); halts.py: late reports
     cond, spill = _bitmask(t["conditions"], ts.size)
     cols["cond"] = cond
     if order is not None:
@@ -254,7 +255,7 @@ class DayStore:
     # -- internals
     # -- disk cache: processed arrays (union, one copy, sorted, decoded). Deletable; invalidated by a source signature.
     def _signature(self, ticker: str, date: str) -> dict:
-        sig = {"v": 1}
+        sig = {"v": 2}                                            # v2: trades carry `pts` (participant timestamp)
         for side in ("trades", "quotes"):
             folder = self.folders.pick(ticker, date, side)
             files = []

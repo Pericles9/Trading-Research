@@ -31,7 +31,7 @@ def compute(feed, grid, p):
         if lat.slot[i] != prev_slot:
             hist, cur, prev_slot = [], 1, lat.slot[i]
         r = rate[i]
-        if r != r:
+        if r != r or not lat.active[i]:                                   # no sample inside a halt (it would repeat the pre-halt rate)
             continue
         bisect.insort(hist, float(r))
         if len(hist) < p["min_samples"]:

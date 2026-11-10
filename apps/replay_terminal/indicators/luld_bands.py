@@ -31,7 +31,7 @@ def pct_for(prior_close, ref, tier, tod, post_a18):
     return (min(0.15 / ref, 0.75) * k) if base is None else base * k
 
 
-@indicator(id="luld_bands", name="LULD bands (reconstructed)", pane="price", unit="$", color="#e07a7a", category="Halts",
+@indicator(id="luld_bands", name="LULD bands (reconstructed)", pane="price", unit="$", color="#e07a7a", category="Halts", halts="show",
            outputs=(Output("upper", "upper band"), Output("ref", "reference", dash=True), Output("lower", "lower band")),
            params=(Choice("tier", "Tier", "2", [("2", "Tier 2 (most small caps)"), ("1", "Tier 1")]),))
 def compute(feed, grid, p):

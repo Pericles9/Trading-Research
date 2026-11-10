@@ -72,6 +72,62 @@ def _f64(a):
     return np.asarray(a, dtype=np.float64)
 
 
+class Warp:
+    """The ACTIVE CLOCK: real time minus the time spent inside halts. A(x) = x - (halted time in [04:00 of x's session, x]), so a session slot keeps its
+    own 04:00 and `slot_start(A(x)) == slot_start(x)`. Every duration an indicator measures (a window of 60 s, a half-life, a kernel width, the time since a
+    print) is taken on this clock, so a five-minute pause is not five minutes of silence. With no halts it is the identity (the same array comes back).
+    `starts`/`ends`: halt intervals in axis ms, disjoint; a halt is the closed interval [start, end] (the reopen cross sits at `end`)."""
+
+    def __init__(self, starts=(), ends=()):
+        s, e = _f64(starts).ravel(), _f64(ends).ravel()
+        o = np.argsort(s, kind="stable")
+        self.s, self.e = s[o], e[o]
+        self.n = int(self.s.size)
+        self.slot = slot_start(self.s)
+        d = self.e - self.s
+        cum = np.zeros(self.n)
+        for i in range(1, self.n):
+            cum[i] = cum[i - 1] + d[i - 1] if self.slot[i] == self.slot[i - 1] else 0.0
+        self.cum = cum
+
+    def _k(self, x):
+        k = np.searchsorted(self.s, x, "right") - 1
+        kk = np.maximum(k, 0)
+        return k, kk, (k >= 0) & (self.slot[kk] == slot_start(x))
+
+    def A(self, x):
+        """Active time at real time(s) x (inside a halt it is frozen at the halt's start)."""
+        x = _f64(x)
+        if not self.n:
+            return x
+        _, kk, same = self._k(x)
+        done = np.where(same, self.cum[kk] + np.clip(x - self.s[kk], 0.0, self.e[kk] - self.s[kk]), 0.0)
+        return x - done
+
+    def inv(self, y):
+        """The real time at which the active clock read y (the earliest such time; the inverse of A where A is strictly increasing)."""
+        y = _f64(y)
+        if not self.n:
+            return y
+        a = self.s - self.cum                                         # the active time at which each halt happens (increasing across slots too)
+        k = np.searchsorted(a, y, "left")                             # halts that happened strictly before y on the active clock
+        kk = np.maximum(k - 1, 0)
+        d = self.e - self.s
+        before = np.where((k > 0) & (self.slot[kk] == slot_start(y)), self.cum[kk] + d[kk], 0.0)
+        return y + before
+
+    def inside(self, x):
+        """True where the market was halted at real time x: start < x <= end (the reopen cross itself is the first moment it is not)."""
+        x = _f64(x)
+        if not self.n:
+            return np.zeros(x.shape, dtype=bool)
+        _, kk, same = self._k(x)
+        return same & (x > self.s[kk]) & (x <= self.e[kk])
+
+
+NO_WARP = Warp()
+
+
 # ---------------------------------------------------------------------------------------------------------- derived columns
 def _trade_dollar(b):
     return _f64(b.column("price")) * _f64(b.column("size"))
@@ -219,7 +275,7 @@ def _collapse_cols(sfx: str, tol_ms: float):
         return _collapse_keep(b, tol_ms)
 
     def log_gap(b):
-        t = b.t
+        t = b.ta
         out = np.full(t.size, np.nan)
         k = np.flatnonzero(_collapse_keep(b, tol_ms))
         if k.size > 1:
@@ -234,7 +290,7 @@ def _collapse_cols(sfx: str, tol_ms: float):
         out = np.full(b.t.size, np.nan)
         k = np.flatnonzero(_collapse_keep(b, tol_ms))
         if k.size > 1:
-            tt = b.t[k]
+            tt = b.ta[k]
             same = np.diff(np.floor(tt / DAY_MS)) == 0
             out[k[1:][same]] = (np.diff(tt) / 1000.0)[same]
         return out
@@ -266,6 +322,7 @@ class _Base:
 
     def __init__(self, t, cols: dict, derive: dict, names: tuple):
         self.t = _f64(t)
+        self.ta = self.t                                              # the rows' ACTIVE times (halted time removed); the same array when there are no halts
         self.cols = {k: np.asarray(v) for k, v in cols.items()}
         self.n = int(self.t.size)
         self.derive, self.names = dict(derive), tuple(names)          # a copy: a Source may add cross-stream columns
@@ -370,9 +427,10 @@ class Stream:
       session_local   (default True) never reach back past 04:00 of u's session
     """
 
-    def __init__(self, base: _Base, k: int, lag_ms: float, slots: np.ndarray, as_of_ms):
-        self._b, self.n, self.lag_ms, self._slots, self._as_of = base, int(k), float(lag_ms), slots, as_of_ms
+    def __init__(self, base: _Base, k: int, lag_ms: float, slots: np.ndarray, as_of_ms, warp: Warp = NO_WARP):
+        self._b, self.n, self.lag_ms, self._slots, self._as_of, self._w = base, int(k), float(lag_ms), slots, as_of_ms, warp
         self.t = _ro(base.t[: self.n])
+        self.ta = _ro(base.ta[: self.n])                            # the same rows on the active clock (halts removed): what every duration is measured on
 
     def __len__(self):
         return self.n
@@ -422,7 +480,7 @@ class Stream:
             w = float(window_ms)
             if not w > 0:
                 raise ValueError("window_ms must be > 0")
-            lo = np.maximum(lo, np.searchsorted(t, u - w, "right"))
+            lo = np.maximum(lo, np.searchsorted(self.ta, self._w.A(u) - w, "right"))      # a window is W of ACTIVE time: halts do not count
         if since is not None:
             a = ss + float(since)
             lo = np.maximum(lo, np.searchsorted(t, a, "left"))
@@ -637,7 +695,7 @@ class Stream:
             tot = P[hi] - P[lo]
         else:
             tot = (hi - lo).astype(np.float64)
-        span = np.minimum(float(window_ms), u - slot_start(u))
+        span = np.minimum(float(window_ms), self._w.A(u) - slot_start(u))
         with np.errstate(invalid="ignore", divide="ignore"):
             out = tot / (span / float(per_ms))
         return np.where(ok & (span > 0), out, np.nan)
@@ -652,7 +710,7 @@ class Stream:
 
         def build(full):
             X, W, m = self._mask(values, weights, where, full)
-            t = self._b.t if full else self.t
+            t = self._b.ta if full else self.ta
             n = t.size
             xw = np.where(m, (X if X is not None else 1.0) * (W if W is not None else 1.0), 0.0)
             ww = np.where(m, W if W is not None else 1.0, 0.0)
@@ -724,20 +782,22 @@ class Stream:
         out = np.where(np.isin(slot_start(u), self._slots), 0.0, np.nan)
         if ok.any():
             nj = num[j[ok]]
+            ua = self._w.A(u)
             with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
-                mag = np.exp(np.log(np.abs(nj)) - (u[ok] - ref[j[ok]]) / tau)     # in log space: a huge total times a tiny decay does not underflow to 0
+                mag = np.exp(np.log(np.abs(nj)) - (ua[ok] - ref[j[ok]]) / tau)     # in log space: a huge total times a tiny decay does not underflow to 0
             out[ok] = np.where(nj == 0, 0.0, np.sign(nj) * mag)
         return out
 
     # ---------------------------------------------------------------- the causal half-Gaussian kernel (scale-space instrument)
-    def _valid_times(self, where):
-        """Stamps of the rows (where `where` holds) up to the cut, in time order."""
+    def _valid_times(self, where, active=False):
+        """Stamps of the rows (where `where` holds) up to the cut, in time order (active=True: on the active clock, for durations)."""
+        pick = (lambda b: b.ta) if active else (lambda b: b.t)
         if where is None:
-            return self.t
+            return self.ta if active else self.t
         if isinstance(where, str):
-            full = self._b.memo(("vt", where), lambda: _ro(self._b.t[np.asarray(self._b.column(where)).astype(bool)]))
+            full = self._b.memo(("vt", where, active), lambda: _ro(pick(self._b)[np.asarray(self._b.column(where)).astype(bool)]))
             return full[: int(self._prefix("n", where=where)[self.n])]
-        return self.t[np.asarray(self.col(where)).astype(bool)]
+        return (self.ta if active else self.t)[np.asarray(self.col(where)).astype(bool)]
 
     def adaptive_rate(self, grid, k=20, where=None, per_ms=S):
         """Rows per `per_ms` (default per second) over the span of the k most recent rows: k / (u - stamp of the (k+1)-th most recent).
@@ -751,7 +811,8 @@ class Stream:
         ok = np.isin(ss, self._slots)
         u = u0 if self._as_of is None else np.minimum(u0, float(self._as_of))
         ok &= slot_start(u) == ss
-        vt = self._valid_times(where)
+        u = self._w.A(u)
+        vt = self._valid_times(where, active=True)
         out = np.full(u0.size, np.nan)
         if not vt.size:
             return out
@@ -775,6 +836,7 @@ class Stream:
         ok = np.isin(ss, self._slots)
         u = u0 if self._as_of is None else np.minimum(u0, float(self._as_of))
         ok &= slot_start(u) == ss
+        u = self._w.A(u)                                         # bins are on the active clock: a halt is not a stretch of empty bins
         k = np.floor((u - ss) / dt).astype(np.int64)             # the last bin edge at or before u: only rows BEFORE it are used
         ok &= k * dt > HG_TRUNC * scale                          # needs four kernel widths of this session behind it
         return scale, dt, k, ss, ok
@@ -784,7 +846,7 @@ class Stream:
         X0 (kernel * values) when `values` is given. Entry j is the field at edge j + 1, built from bins 0..j only. Bins sit on a lattice
         anchored at 04:00 of the session, so the numbers do not depend on the grid, the zoom or which other sessions are loaded."""
         def counts(full):
-            t = self._b.t if full else self.t
+            t = self._b.ta if full else self.ta
             X, _, m = self._mask(values, None, where, full)
             a, b = np.searchsorted(t, [slot, slot + DAY_MS], "left")
             rows = np.flatnonzero(m[a:b]) + a
@@ -908,15 +970,16 @@ class Stream:
             out[sel] = v
         return out
 
-    def times(self, where=None):
-        """Stamps of the rows (where `where` holds) up to the cut, read-only, in time order."""
-        return _ro(self._valid_times(where))
+    def times(self, where=None, active=False):
+        """Stamps of the rows (where `where` holds) up to the cut, read-only, in time order. active=True: on the active clock (halts removed), for
+        measuring durations between rows and times."""
+        return _ro(self._valid_times(where, active))
 
     # ---------------------------------------------------------------- time-weighted mean of a step function
     def _tw(self, values):
         def build(full):
             X, _, m = self._mask(values, None, None, full)
-            t = self._b.t if full else self.t
+            t = self._b.ta if full else self.ta
             n = t.size
             g, w = np.where(m, X if X is not None else 0.0, 0.0), m.astype(np.float64)
             Nl, Dl = np.zeros(n), np.zeros(n)
@@ -939,19 +1002,20 @@ class Stream:
         if not w > 0:
             raise ValueError("window_ms must be > 0")
         Nl, Dl, g, ww = self._tw(values)
-        u = self.u(grid)
-        ss = slot_start(u)
+        u0 = self.u(grid)
+        ss = slot_start(u0)
         ok = np.isin(ss, self._slots)
+        u = self._w.A(u0)                                            # on the active clock: a held quote does not age through a halt
         a = np.maximum(u - w, ss)
-        first = np.searchsorted(self.t, ss, "left")
+        first = np.searchsorted(self.ta, ss, "left")
 
         def F(x):
             if not self.n:
                 return np.zeros(x.size), np.zeros(x.size)
-            j = np.searchsorted(self.t, x, "right") - 1
+            j = np.searchsorted(self.ta, x, "right") - 1
             good = (j >= first) & (j >= 0)
             jj = np.maximum(j, 0)
-            d = x - self.t[jj]
+            d = x - self.ta[jj]
             return np.where(good, Nl[jj] + g[jj] * d, 0.0), np.where(good, Dl[jj] + ww[jj] * d, 0.0)
         nu, du = F(u)
         na, da = F(a)
@@ -1122,13 +1186,35 @@ class Bars:
 
 
 # ---------------------------------------------------------------------------------------------------------- source and feed
+def _drop_inside(d: dict, warp: Warp) -> dict:
+    """The rows of a column dict that are NOT inside a halt (the closed interval [start, end])."""
+    t = _f64(d["t"])
+    if not t.size:
+        return d
+    k = np.searchsorted(warp.s, t, "right") - 1
+    inside = (k >= 0) & (t <= warp.e[np.maximum(k, 0)])
+    if not inside.any():
+        return d
+    keep = ~inside
+    return {name: np.asarray(v)[keep] for name, v in d.items()}
+
+
 class Source:
     """Every row of the loaded sessions on the chart axis, uncut; built once per (ticker, day, print filter, sessions) and cached by
     the server. `slots`: 04:00 (axis ms) of each loaded session. Plug-ins never see a Source, only Feeds cut from it."""
 
-    def __init__(self, trades: dict, quotes: dict, slots, dates=()):
+    def __init__(self, trades: dict, quotes: dict, slots, dates=(), halts=None, drop_rows: bool = True):
+        """halts: rows of (start, end, known) in axis ms, one per halt to leave out of every calculation (see Warp). With drop_rows the trades and
+        quotes stamped inside a halt (start <= t <= end: late reports, the pause-state quotes, the reopen cross) are not in the source at all."""
+        H = np.asarray(halts if halts is not None else [], dtype=np.float64).reshape(-1, 3)
+        self.halts = H[np.argsort(H[:, 0], kind="stable")] if len(H) else H
+        self.warp = Warp(self.halts[:, 0], self.halts[:, 1]) if len(H) else NO_WARP
+        if self.warp.n and drop_rows:
+            trades, quotes = _drop_inside(trades, self.warp), _drop_inside(quotes, self.warp)
         self.tr = _Base(trades["t"], {k: trades[k] for k in ("price", "size")}, TRADE_DERIVED, ("t",) + TRADE_COLUMNS)
         self.qu = _Base(quotes["t"], {k: quotes[k] for k in ("bid", "ask", "bsz", "asz")}, QUOTE_DERIVED, ("t",) + QUOTE_COLUMNS)
+        if self.warp.n:
+            self.tr.ta, self.qu.ta = self.warp.A(self.tr.t), self.warp.A(self.qu.t)
         self.slots = np.sort(_f64(list(slots)))
         self.dates = list(dates)
         self.context: dict = {}
@@ -1152,8 +1238,9 @@ class Source:
         self.tr.names = self.tr.names + ("mid_at", "eff_spread_bps")
 
     @classmethod
-    def from_days(cls, parts, dates=()):
-        """parts: [(Day, axis offset ms of its 04:00)] in axis order."""
+    def from_days(cls, parts, dates=(), halts=None):
+        """parts: [(Day, axis offset ms of its 04:00)] in axis order. halts: one list of halts.Halt per part (or None): the ones with `.excluded`
+        are left out of every calculation (rows inside them are dropped, durations are measured on the active clock, outputs inside them are blank)."""
         e_i, e_f = np.zeros(0, np.int64), np.zeros(0, np.float64)
         tr = {k: [] for k in ("t", "price", "size")}
         qu = {k: [] for k in ("t", "bid", "ask", "bsz", "asz")}
@@ -1173,10 +1260,15 @@ class Source:
             return lst[0] if len(lst) == 1 else (np.concatenate(lst) if lst else empty)
         trades = {k: cat(v, e_f if k in ("t", "price") else e_i) for k, v in tr.items()}
         quotes = {k: cat(v, e_f if k in ("t", "bid", "ask") else e_i) for k, v in qu.items()}
-        return cls(trades, quotes, [off for _, off in parts], dates)
+        rows = []
+        for (day, off), hs in zip(parts, halts or [None] * len(parts)):
+            for h in hs or ():
+                if getattr(h, "excluded", False):
+                    rows.append(((h.start_ns - day.t0400) / 1e6 + off, (h.end_ns - day.t0400) / 1e6 + off, (h.known_ns - day.t0400) / 1e6 + off))
+        return cls(trades, quotes, [off for _, off in parts], dates, rows)
 
-    def feed(self, as_of_ms=None, lag_ms: float = 0.0, prior_close=None, context=None) -> "Feed":
-        return Feed(self, as_of_ms, lag_ms, prior_close, context)
+    def feed(self, as_of_ms=None, lag_ms: float = 0.0, prior_close=None, context=None, halt_clock="auto") -> "Feed":
+        return Feed(self, as_of_ms, lag_ms, prior_close, context, halt_clock)
 
 
 class Feed:
@@ -1190,7 +1282,7 @@ class Feed:
       feed.n_quotes(grid) (rows stamped at or before each g - lag).
     """
 
-    def __init__(self, src: Source, as_of_ms, lag_ms: float, prior_close=None, context=None):
+    def __init__(self, src: Source, as_of_ms, lag_ms: float, prior_close=None, context=None, halt_clock="auto"):
         lag = float(lag_ms)
         self.context = {**getattr(src, "context", {}), **(context or {})}                 # per-event facts: prior_close, tau_ms, shares_outstanding
         if prior_close is None:
@@ -1200,14 +1292,45 @@ class Feed:
         self.lag_ms, self.as_of_ms, self.prior_close = lag, as_of_ms, prior_close
         self.sessions = _ro(src.slots)
         self.dates = tuple(src.dates)
-        self.trades = Stream(src.tr, kt, lag, src.slots, as_of_ms)
-        self.quotes = Stream(src.qu, kq, lag, src.slots, as_of_ms)
+        # halts: only those KNOWN by the cut (a halt is learned from its first pause-state quote, or at the reopen); one still running ends at the cut
+        hk = as_of_ms if (isinstance(halt_clock, str) and halt_clock == "auto") else halt_clock
+        H = getattr(src, "halts", None)
+        if H is not None and len(H):
+            h = H if hk is None else H[(H[:, 2] <= hk) & (H[:, 0] <= hk)].copy()
+            if hk is not None and len(h):
+                h[:, 1] = np.minimum(h[:, 1], hk)
+        else:
+            h = np.zeros((0, 3))
+        self.halts = _ro(h)
+        self.warp = Warp(h[:, 0], h[:, 1]) if len(h) else NO_WARP
+        self.trades = Stream(src.tr, kt, lag, src.slots, as_of_ms, self.warp)
+        self.quotes = Stream(src.qu, kq, lag, src.slots, as_of_ms, self.warp)
         self.t, self.price, self.size = self.trades.t, self.trades.col("price"), self.trades.col("size")
         self.qt = self.quotes.t
         self.bid, self.ask, self.bsz, self.asz = (self.quotes.col(k) for k in ("bid", "ask", "bsz", "asz"))
 
     def u(self, grid):
         return _f64(grid) - self.lag_ms
+
+    def active(self, x):
+        """Active-clock time of real axis time(s) x: x minus the time spent inside halts (this session, up to x). Durations between two times
+        are `feed.active(b) - feed.active(a)`; with no halts this is x itself."""
+        return self.warp.A(x)
+
+    def back(self, grid, w_ms):
+        """A grid time (like `grid`, lag included) that is `w_ms` of ACTIVE time earlier than each grid time: where a plug-in reads 'the value W ago'
+        (`grid - w` would count a halt as time that passed)."""
+        u = self.u(grid)
+        return self.warp.inv(self.warp.A(u) - float(w_ms)) + self.lag_ms
+
+    def since_start(self, grid):
+        """Active milliseconds since 04:00 of the session holding u = g - lag (the age of the session, halts not counted)."""
+        u = self.u(grid)
+        return self.warp.A(u) - slot_start(u)
+
+    def halted(self, grid):
+        """True where the market was halted at u = g - lag (a halt known by the cut; the values there are blank unless the indicator opts out)."""
+        return self.warp.inside(self.u(grid))
 
     def session_start(self, grid):
         return slot_start(self.u(grid))
@@ -1253,6 +1376,7 @@ class Lattice:
         self.u = np.concatenate(parts) if parts else np.zeros(0)
         self.grid = self.u + feed.lag_ms
         self.slot = slot_start(self.u)
+        self.active = ~feed.warp.inside(self.u)                       # False at the lattice points inside a halt: a loop should hold its state there
 
     def __len__(self):
         return self.u.size

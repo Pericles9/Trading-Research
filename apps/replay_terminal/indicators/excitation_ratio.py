@@ -5,7 +5,7 @@ of the last few minutes and well above 1 in a burst. It is NOT the fitted Hawkes
 research, a buy/sell split); it is the unfitted total-stream version. Blank until the session is as old as the slow half-life."""
 import numpy as np
 
-from .base import S, Choice, Number, Output, indicator, slot_start
+from .base import S, Choice, Number, Output, indicator
 
 
 @indicator(id="excitation_ratio", name="Excitation ratio (fast / slow rate)", pane="sub", unit="x", color="#f06a4d", category="Activity",
@@ -20,7 +20,6 @@ def compute(feed, grid, p):
     tr = feed.trades
     f = tr.decayed_sum(vals, grid, p["fast_s"] * S) / p["fast_s"]
     s = tr.decayed_sum(vals, grid, p["slow_s"] * S) / p["slow_s"]
-    u = feed.u(grid)
     with np.errstate(invalid="ignore", divide="ignore"):
         r = np.where(s > 0, f / s, np.nan)
-    return np.where(u - slot_start(u) >= p["slow_s"] * S, r, np.nan)
+    return np.where(feed.since_start(grid) >= p["slow_s"] * S, r, np.nan)

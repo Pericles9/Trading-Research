@@ -33,16 +33,17 @@ def compute(feed, grid, p):
     hl = p["hl_s"] * S
     lam = feed.trades.decayed_sum("dollar", lat.grid, hl) * (np.log(2.0) / (hl / S))        # dollars per second
     ratio, gate = np.full(len(lat), np.nan), np.full(len(lat), np.nan)
+    ua, ta0 = feed.active(lat.u), float(feed.active(tau))                       # the warm-up is ACTIVE time
     peak, state = 0.0, 0
     for i in range(len(lat)):
-        if lat.u[i] < tau or lam[i] != lam[i]:
+        if lat.u[i] < tau or lam[i] != lam[i] or not lat.active[i]:
             continue
         peak = max(peak, lam[i])
         if peak <= 0:
             continue
         r = lam[i] / peak
         ratio[i] = r
-        if lat.u[i] < tau + p["warmup_s"] * S:
+        if ua[i] < ta0 + p["warmup_s"] * S:
             continue
         if state == 0 and r >= p["p_open"]:
             state = 1

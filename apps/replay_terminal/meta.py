@@ -200,8 +200,45 @@ def prior_close_for(cat: Catalog, store: DayStore, ticker: str, date: str) -> di
     return {"price": None, "source": "none", "note": "no regular-hours print in prior session"}
 
 
-def markers_for(cat: Catalog, day: Day, prior: dict) -> list[dict]:
-    """Crossing (+30% of prior close), >=5 min regular-hours gaps (likely halts), closing / official prints."""
+def _fmt_dur(s: float) -> str:
+    s = int(round(s))
+    return f"{s // 3600}h{(s % 3600) // 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+def halt_markers(day: Day, halts) -> list[dict]:
+    """Markers for the halts of halts.py. certain / probable -> kind 'halt' (drawn red, taken out of indicator calculations); a bare silence of 5+
+    minutes in regular hours ('possible') stays kind 'gap' (grey: it may only be a thin name). `known_ns` is when the halt is first knowable."""
+    out = []
+    c = day.trades.cols
+    for h in halts:
+        i = int(np.searchsorted(c["ts"], h.last_print_ns, "right")) - 1
+        price = float(c["price"][max(i, 0)]) if c["ts"].size else None
+        ev = h.evidence
+        bits = []
+        if h.reopen_ns:
+            bits.append("reopen cross recorded (condition 18)")
+        if ev.get("limit_state_pre"):
+            bits.append(f"limit-state indicator on {ev['limit_state_pre']} quotes just before")
+        if ev.get("zero"):
+            bits.append(f"{ev['zero']} empty (0 x 0) quotes")
+        if ev.get("pause_conds"):
+            bits.append(f"{ev['pause_conds']} pause-state quotes")
+        if ev.get("locked", 0) >= 5:
+            bits.append(f"{ev['locked']} locked indicative quotes")
+        if ev.get("burst100", 0) >= 3:
+            bits.append(f"{ev['burst100']} quotes in the first 100 ms after")
+        halting = h.tier in ("certain", "probable")
+        kind_word = {"luld": "LULD pause", "halt": "halt", "open": "halt, no reopen"}.get(h.kind, "halt")
+        label = f"{kind_word} {_fmt_dur(h.duration_s)}" if h.tier == "certain" else (f"{kind_word}? {_fmt_dur(h.duration_s)}" if halting else f"gap {h.duration_s / 60:.1f} min")
+        detail = (f"{h.tier}: silence from the last timely print; " + ("; ".join(bits) or "no quote-tape evidence") if halting
+                  else "no prints for >= 5 min during regular hours, and nothing else says halt: a thin name looks the same")
+        out.append({"kind": "halt" if halting else "gap", "t_ns": h.start_ns, "t_end_ns": h.end_ns, "known_ns": h.known_ns, "price": price, "tier": h.tier,
+                    "halt_kind": h.kind, "score": round(h.score, 2), "label": label, "detail": detail})
+    return out
+
+
+def markers_for(cat: Catalog, day: Day, prior: dict, halts=None) -> list[dict]:
+    """Crossing (+30% of prior close), halts (halts.py; without `halts` the old rule: >=5 min regular-hours gaps), closing / official prints."""
     out: list[dict] = []
     c = day.trades.cols
     if day.trades.n == 0:
@@ -227,7 +264,9 @@ def markers_for(cat: Catalog, day: Day, prior: dict) -> list[dict]:
     if tau:
         out.append(tau)
     b = rth_bounds(day.date)
-    if b:
+    if halts is not None:
+        out += halt_markers(day, halts)
+    elif b:
         ts = c["ts"]
         i0, i1 = np.searchsorted(ts, b[0], "left"), np.searchsorted(ts, b[1], "right")
         if i1 - i0 > 1:

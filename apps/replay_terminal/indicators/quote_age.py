@@ -13,7 +13,7 @@ from .base import S, Output, Toggle, indicator
 def compute(feed, grid, p):
     """Seconds from the last change of the best bid or ask price to the clock."""
     u = feed.u(grid)
-    age = (u - feed.quotes.last("chg_t", grid)) / S
+    age = (feed.active(u) - feed.active(feed.quotes.last("chg_t", grid))) / S
     if p["log"]:
         with np.errstate(divide="ignore", invalid="ignore"):
             return np.log10(np.maximum(age, 1e-3))

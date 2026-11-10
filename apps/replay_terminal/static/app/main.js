@@ -153,6 +153,10 @@ async function startChanged() {
   if (wasAtStart && App.clock.t !== App.clock.lo) App.clock.set(App.clock.lo, { jump: true });      // a clock parked at the start moves with it; one mid-day stays put
 }
 $('#leadOn').onchange = startChanged;
+$('#haltsOn').onchange = async () => {                      // indicators re-read the source: every chart refetches its indicators
+  App.settings = await j('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ exclude_halts: $('#haltsOn').checked }) });
+  bus.emit('halts-setting');
+};
 
 // ------------------------------------------------------------------ boot
 async function boot() {
@@ -161,6 +165,7 @@ async function boot() {
   $('#sealed').checked = settings.show_sealed_2025;
   applyTheme(settings.theme);
   $('#leadOn').checked = !!settings.start_prior_close;
+  $('#haltsOn').checked = settings.exclude_halts !== false;
   api = dv.createDockview($('#dock'), {
     className: 'dockview-theme-dark',
     createComponent: (options) => new TYPES[options.name](),

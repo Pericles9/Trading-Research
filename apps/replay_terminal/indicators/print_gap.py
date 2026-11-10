@@ -1,8 +1,9 @@
-"""Time since the last print, in seconds: a halt proxy.
+"""Time since the last print, in seconds, with detected halts taken out.
 
 The chop work flagged a halt when a regular-hours session went 300 s or more without a print (the faint line); the scanner work's halt labelling used 30 s VWAP
-bands plus a 5-minute gap. Outside regular hours long gaps are normal, so by default only 09:30-16:00 is drawn. A gap is not proof of a halt (a name can simply stop
-trading); the Phase 12 route comparison showed how little the tape alone identifies."""
+bands plus a 5-minute gap. A bare gap is not proof of a halt (a name can simply stop trading), so this line is now the QUIET-TAPE measure: the time between prints
+on the active clock, i.e. with every detected halt (halts.py: certain and probable) removed, and blank while one is on. Outside regular hours long gaps are normal,
+so by default only 09:30-16:00 is drawn."""
 import numpy as np
 
 from .base import RTH_CLOSE, RTH_OPEN, S, Output, Toggle, indicator, slot_start
@@ -13,6 +14,6 @@ from .base import RTH_CLOSE, RTH_OPEN, S, Output, Toggle, indicator, slot_start
 def compute(feed, grid, p):
     """Seconds from the latest print to the clock."""
     u = feed.u(grid)
-    gap = (u - feed.trades.last("t", grid)) / S
+    gap = (feed.active(u) - feed.active(feed.trades.last("t", grid))) / S
     tod = u - slot_start(u)
     return np.where((tod >= RTH_OPEN) & (tod < RTH_CLOSE), gap, np.nan) if p["rth_only"] else gap

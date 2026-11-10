@@ -11,6 +11,8 @@ and quiet stretches; seeded, so a failure reproduces), never on research data, a
   lag          the value at g with lag L equals the value at g - L with no lag (lag is pure latency)
   view         values in a session do not depend on which earlier sessions are loaded (the chart's view decides that)
   determinism  the same call twice gives the same numbers
+  halts        on a tape with trading halts (one knowable from its first quote, one only at the reopen): it still runs, a value never depends on rows or
+               halts after the clock, a fine and a coarse grid agree, and (unless it opts out with halts='show') the value is blank inside a halt
 
 Each failure is one line saying what differed, where, and how to fix it.
 """
@@ -54,7 +56,13 @@ def _session(rng, off, n_tr=1400, n_q=2600, p0=5.0):
 CONTEXT = {"prior_close": 3.0, "shares_outstanding": 5.0e6, "tau_ms": 2 * H}
 
 
-def synthetic(slots=SLOTS, seed=11, rows=True, one_row=False) -> Source:
+# halts of the synthetic tape (start, end, known; axis ms): the first two are knowable from their first pause-state quote, the last one only at the reopen
+HALTS = ((-1 * DAY_MS + 6.0 * H, -1 * DAY_MS + 6.0 * H + 300_000.0, -1 * DAY_MS + 6.0 * H),
+         (5.5 * H + 600_000.0, 5.5 * H + 900_000.0, 5.5 * H + 600_000.0),
+         (9.0 * H, 9.0 * H + 600_000.0, 9.0 * H + 600_000.0))
+
+
+def synthetic(slots=SLOTS, seed=11, rows=True, one_row=False, halts=False) -> Source:
     rng = np.random.default_rng(seed)
     tr, qu = [], []
     for i, off in enumerate(SLOTS):
@@ -70,7 +78,7 @@ def synthetic(slots=SLOTS, seed=11, rows=True, one_row=False) -> Source:
     if one_row:
         trades = {k: v[:1] for k, v in trades.items()}
         quotes = {k: v[:1] for k, v in quotes.items()}
-    src = Source(trades, quotes, slots)
+    src = Source(trades, quotes, slots, halts=[h for h in HALTS if slot_start(h[0]) in slots] if halts else None)
     src.context = dict(CONTEXT)
     return src
 
@@ -212,8 +220,53 @@ def check(ind: Indicator, full: bool = True) -> tuple[list[str], dict]:
                          f"indicator if it really needs N earlier sessions.")
         if fails:
             break
+    if full and not fails:
+        fails += _halt_checks(ind, ev, fine)
     info["ms"] = (time.perf_counter() - t_start) * 1000.0
     return fails, info
+
+
+def _halt_checks(ind: Indicator, ev, fine: np.ndarray) -> list[str]:
+    """The indicator on a tape with halts (defaults only): runs, causal (halt knowledge included), grid independent, blank inside a halt."""
+    from . import run
+    p = ind.resolve({})
+    if getattr(ind, "selftest", "full") == "light":
+        p = {**p, **{k: next(q for q in ind.params if q.key == k).coerce(v) for k, v in ind.selftest_params.items()}}
+    hs = synthetic(halts=True)
+    out: list[str] = []
+    try:
+        ref = ev(hs, fine, p)
+    except Exception as e:                                               # noqa: BLE001
+        return [f"HALTS: crashes on a tape with trading halts: {type(e).__name__}: {e}\n{_where(e)}  (rows inside a halt are not in the feed; durations "
+                f"between two times belong on the active clock: feed.active(x), feed.back(grid, w), feed.since_start(grid), stream.times(active=True))"]
+    for clock in CLOCKS[1:]:
+        g = fine[fine <= clock]
+        cut = ind.evaluate(hs.feed(clock, 0.0), g, p)
+        unc = ind.evaluate(hs.feed(None, 0.0), g, p)
+        outside = ~hs.warp.inside(g)                  # inside a halt the replay cannot know yet (no pause-state quote) the hindsight value is blank: not comparable
+        d = _first_diff({k: v[outside] for k, v in cut.items()}, {k: v[outside] for k, v in unc.items()})
+        if d:
+            k, i = d
+            gi = g[outside][i]
+            out.append(f"HALTS look-ahead: output '{k}' at {stamp(gi)} (clock {stamp(clock)}) is {_fmt(cut[k][outside][i])} with the rows after the clock removed but "
+                       f"{_fmt(unc[k][outside][i])} with them present, on a tape with halts.")
+            return out
+    coarse = fine[::8]
+    a = ev(hs, coarse, p)
+    d = _first_diff(a, {k: v[::8] for k, v in ref.items()})
+    if d:
+        k, i = d
+        out.append(f"HALTS zoom: output '{k}' at {stamp(coarse[i])} is {_fmt(a[k][i])} on a coarse grid but {_fmt(ref[k][i * 8])} on a fine one, on a tape with halts "
+                   f"(a recursion over grid points, or time measured on the real clock across a halt).")
+        return out
+    if getattr(ind, "halts", "blank") == "blank":
+        r = run(ind, hs, fine, {k: v for k, v in p.items()}, context=CONTEXT)
+        inside = hs.feed(None, 0.0).halted(fine)
+        for k, v in r["lines"].items():
+            if np.isfinite(v[inside]).any():
+                out.append(f"HALTS blank: output '{k}' has a value inside a halt (the runner blanks it; an indicator that wants to draw through halts declares halts='show').")
+                break
+    return out
 
 
 def _where(e: Exception) -> str:

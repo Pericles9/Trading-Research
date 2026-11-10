@@ -15,7 +15,7 @@ export const DEFAULT_THEME = {
   bg: '#0d1017', grid: '#1a2030', axis: '#2b3347', text: '#8e9aaf', textStrong: '#c8d1e0',
   buy: '#2fbf8f', sell: '#ef5b57', neutral: '#8793a8', up: '#2fbf8f', down: '#ef5b57',
   bid: '#2fbf8f', ask: '#ef5b57', pre: 'rgba(70,100,200,0.10)', post: 'rgba(210,140,60,0.09)',
-  prior: '#d7b13a', cross: '#ffb300', close: '#b388ff', gap: 'rgba(255,255,255,0.07)',
+  prior: '#d7b13a', cross: '#ffb300', close: '#b388ff', gap: 'rgba(255,255,255,0.07)', halt: 'rgba(235,80,80,0.20)', halt2: 'rgba(235,80,80,0.11)', haltText: '#ff9a94',
   crosshair: '#6f7b94', dotSize: 2, quoteWidth: 1, font: '11px "Segoe UI", system-ui, sans-serif',
 };
 
@@ -247,6 +247,8 @@ export class ChartEngine {
     const c = this.clockMs, out = [];
     for (const m of this.markers) {
       if (m.t_ms > c) continue;
+      if (m.kind === 'halt' && m.known_ms != null && m.known_ms > c) continue;         // a halt is only drawn once it is knowable (its first pause-state quote, or the reopen)
+      if (m.kind === 'halt' && m.t_end_ms > c) { out.push({ ...m, t_end_ms: c, label: 'halted', detail: 'a halt that is still running at the replay clock (' + m.tier + ')' }); continue; }
       if (m.kind === 'gap' && m.t_end_ms > c) { out.push({ ...m, t_end_ms: c, label: 'no prints', detail: 'a gap that is still open at the replay clock' }); continue; }
       out.push(m);
     }
@@ -464,7 +466,7 @@ export class ChartEngine {
       const x = this._X(this.startMs), xe = this._X(0);
       if (xe > 60) { ctx.save(); ctx.fillStyle = T.text; ctx.font = T.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('prior session: no data for this name', Math.max(6, x + 6), 6); ctx.restore(); }
     }
-    for (const m of this._visibleMarkers()) if (m.kind === 'gap') band(m.t_ms, m.t_end_ms, T.gap);
+    for (const m of this._visibleMarkers()) if (m.kind === 'gap') band(m.t_ms, m.t_end_ms, T.gap); else if (m.kind === 'halt') band(m.t_ms, m.t_end_ms, m.tier === 'certain' ? T.halt : T.halt2);
   }
 
   _drawGrid(ctx) {
@@ -536,7 +538,7 @@ export class ChartEngine {
   _drawMarkers(ctx) {
     const { L, theme: T } = this; ctx.font = T.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     for (const m of this._visibleMarkers()) {
-      if (m.kind === 'gap') continue;
+      if (m.kind === 'gap' || m.kind === 'halt') continue;
       const x = this._X(m.t_ms); if (x < -4 || x > L.pw + 4) continue;
       const col = m.kind === 'cross30' ? T.cross : T.close;
       ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
@@ -544,9 +546,9 @@ export class ChartEngine {
       ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, L.ph); ctx.stroke(); ctx.setLineDash([]);
       if (m.kind === 'cross30' || (this.view.x1 - this.view.x0) < 120000) ctx.fillText(m.label, x + 3, 14 + (m.kind === 'cross30' ? 0 : 12));
     }
-    for (const m of this._visibleMarkers()) if (m.kind === 'gap') {
+    for (const m of this._visibleMarkers()) if (m.kind === 'gap' || m.kind === 'halt') {
       const x = this._X(m.t_ms), x2 = this._X(m.t_end_ms);
-      if (x2 - x > 40 && x2 > 0 && x < L.pw) { ctx.fillStyle = T.text; ctx.fillText(m.label, Math.max(x, 0) + 3, L.ph - 14); }
+      if (x2 - x > 40 && x2 > 0 && x < L.pw) { ctx.fillStyle = m.kind === 'halt' ? T.haltText : T.text; ctx.fillText(m.label, Math.max(x, 0) + 3, m.kind === 'halt' ? L.ph - 28 : L.ph - 14); }
     }
     if (this.clockMs != null) {
       const x = this._X(this.clockMs);
@@ -842,8 +844,8 @@ export class ChartEngine {
       }
     }
     for (const mk of this._visibleMarkers()) {      // marker tooltips win when the cursor sits on a marker line
-      if (mk.kind !== 'gap' && Math.abs(this._X(mk.t_ms) - m.x) < 4) { html = `${mk.label}\n${fmtClock(mk.t_ms, 6)} ET   ${fmtPrice(mk.price)}${mk.exchange != null ? '   exch ' + mk.exchange : ''}${mk.detail ? '\n' + mk.detail : ''}`; break; }
-      if (mk.kind === 'gap' && ms >= mk.t_ms && ms <= mk.t_end_ms) { html = `${mk.label}\n${fmtClock(mk.t_ms, 3)} → ${fmtClock(mk.t_end_ms, 3)}\n${mk.detail}`; }
+      if (mk.kind !== 'gap' && mk.kind !== 'halt' && Math.abs(this._X(mk.t_ms) - m.x) < 4) { html = `${mk.label}\n${fmtClock(mk.t_ms, 6)} ET   ${fmtPrice(mk.price)}${mk.exchange != null ? '   exch ' + mk.exchange : ''}${mk.detail ? '\n' + mk.detail : ''}`; break; }
+      if ((mk.kind === 'gap' || mk.kind === 'halt') && ms >= mk.t_ms && ms <= mk.t_end_ms) { html = `${mk.label}\n${fmtClock(mk.t_ms, 3)} → ${fmtClock(mk.t_end_ms, 3)}\n${mk.detail}`; }
     }
     const ah = this.x.hover(m); if (ah) html = ah;
     if (html) {

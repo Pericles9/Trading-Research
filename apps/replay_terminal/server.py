@@ -22,6 +22,7 @@ from . import dayinfo
 from .tracks import TrackBuilder
 from .multiday import DAY_MS, MultiDay
 from .day_store import DayStore, FolderIndex, NS
+from . import halts as HLT
 from . import indicators as IND
 from . import userdata as UD
 from .meta import Catalog, SEALED_FROM, session_start, conditions_dictionary, markers_for, prior_close_for, rth_bounds, session_window
@@ -30,6 +31,7 @@ STATIC = C.APP_DIR / "static"
 VENDOR = C.APP_DIR / "vendor"
 SETTINGS_PATH = C.USER_DIR / "settings.json"
 DEFAULT_SETTINGS = {"show_sealed_2025": False,
+                    "exclude_halts": True,           # indicators leave detected halts out (halts.py: certain + probable): rows dropped, durations on the active clock, blank inside
                     "start_prior_close": True,       # ON by default. Replay starts at the regular close of the prior session instead of 04:00 of the calendar day
                     "theme": {}}                     # colour overrides from the theme editor: {key: '#rrggbb'}, keys in THEME_KEYS (static/app/theme.js)
 THEME_KEYS = ("bg", "panel", "line", "text", "dim", "accent", "buy", "sell", "chartBg", "chartGrid")
@@ -67,6 +69,7 @@ class App:
         self._isrc: OrderedDict = OrderedDict()                # indicator Sources (see indicator_source)
         self._ilock = threading.Lock()
         self._ctx: dict = {}                                    # (ticker, date) -> event context for indicators
+        self._halts: OrderedDict = OrderedDict()                # (ticker, date) -> (source Day, [Halt]); see halts_for
         self.multi.filtered = self.fday
         threading.Thread(target=self.minute_bars.warm, daemon=True).start()      # first DuckDB query costs ~30 s; pay it off the request path
 
@@ -112,6 +115,22 @@ class App:
             self._ctx[key] = ctx
         return ctx
 
+    def halts_for(self, tk: str, date: str) -> list:
+        """The halts of one session (halts.py), from the UNFILTERED day (a print filter must not hide the reopen cross). Cached per loaded day."""
+        day = self.store.get(tk, date)
+        key = (tk, date)
+        with self._ilock:
+            ent = self._halts.get(key)
+            if ent is not None and ent[0] is day:
+                self._halts.move_to_end(key)
+                return ent[1]
+        hs = HLT.detect(day.trades.cols, day.quotes.cols if day.quotes.n else None, rth_bounds(date), end_ns=day.t2000) if day.trades.n >= 2 else []
+        with self._ilock:
+            self._halts[key] = (day, hs)
+            while len(self._halts) > 24:
+                self._halts.popitem(last=False)
+        return hs
+
     def indicator_source(self, lay, lo_ms: float, hi_ms: float, sessions_back: int, cx=()):
         """The uncut rows indicators read: the sessions whose slot overlaps [lo_ms, hi_ms] plus `sessions_back` earlier ones, on the
         chart axis. Built once per (name, day, filter, sessions) and kept (2), so its prefix sums and caches are reused by every
@@ -122,13 +141,15 @@ class App:
         i0 = lay.sessions.index(sess[0])
         sess = lay.sessions[max(0, i0 - int(sessions_back)): i0] + sess
         days = self.multi.days(lay, sess, cx)
-        key = (lay.ticker, lay.date, tuple(cx), tuple(s["date"] for s in sess))
+        skip = bool(self.settings.get("exclude_halts"))
+        key = (lay.ticker, lay.date, tuple(cx), tuple(s["date"] for s in sess), skip)
         with self._ilock:
             ent = self._isrc.get(key)
             if ent and all(a is b for a, b in zip(ent[0], (days[s["date"]] for s in sess))):
                 self._isrc.move_to_end(key)
                 return ent[1]
-        src = IND.Source.from_days([(days[s["date"]], float(s["off_ms"])) for s in sess], [s["date"] for s in sess])
+        hl = [self.halts_for(lay.ticker, s["date"]) for s in sess] if skip else None
+        src = IND.Source.from_days([(days[s["date"]], float(s["off_ms"])) for s in sess], [s["date"] for s in sess], hl)
         with self._ilock:
             self._isrc[key] = (tuple(days[s["date"]] for s in sess), src)
             while len(self._isrc) > 2:
@@ -212,11 +233,13 @@ def make_app() -> web.Application:
             day = A.store.get(tk, date)
             prior = prior_close_for(A.catalog, A.store, tk, date)
             rb = rth_bounds(date)
-            mk = markers_for(A.catalog, day, prior)
+            mk = markers_for(A.catalog, day, prior, A.halts_for(tk, date))
             for m in mk:                                   # ms since 04:00 ET for the chart (ns ints exceed JS 2^53)
                 m["t_ms"] = (m["t_ns"] - day.t0400) / 1e6
                 if "t_end_ns" in m:
                     m["t_end_ms"] = (m["t_end_ns"] - day.t0400) / 1e6
+                if "known_ns" in m:
+                    m["known_ms"] = (m["known_ns"] - day.t0400) / 1e6
             lay = A.multi.layout(tk, date)
             sessions = []
             for sx in lay.sessions:
@@ -232,6 +255,19 @@ def make_app() -> web.Application:
                     "day_ms": (day.t2000 - day.t0400) / 1e6, "trades": day.meta.get("trades"), "quotes": day.meta.get("quotes"),
                     "prior_close": prior, "markers": mk, "sessions": sessions, "axis_ms": [lay.lo, lay.hi],
                     "event": A.catalog.event(tk, date), "sealed_day": date >= SEALED_FROM, "start": session_start(date)}
+        return _json(await run(work))
+
+    @routes.get("/api/halts")
+    async def halts(req):
+        """The halts of one session (halts.py), every tier, with the evidence each rests on. Times are ns ints as strings and ms since 04:00."""
+        tk, date = day_args(req)
+
+        def work():
+            day = A.store.get(tk, date)
+            return {"ticker": tk, "date": date, "codes_available": HLT.codes_available(day.trades.cols) if day.trades.n else False,
+                    "halts": [{**h.as_dict(), "start_ms": (h.start_ns - day.t0400) / 1e6, "end_ms": (h.end_ns - day.t0400) / 1e6,
+                               "known_ms": (h.known_ns - day.t0400) / 1e6, "start_ns": str(h.start_ns), "end_ns": str(h.end_ns), "known_ns": str(h.known_ns),
+                               "last_print_ns": str(h.last_print_ns), "reopen_ns": str(h.reopen_ns), "excluded": h.excluded} for h in A.halts_for(tk, date)]}
         return _json(await run(work))
 
     @routes.get("/api/fundamentals")

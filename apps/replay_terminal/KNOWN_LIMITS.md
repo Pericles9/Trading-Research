@@ -85,7 +85,21 @@ Anything not listed here either works or has not been built yet.
 - **Many indicators on the busiest day** (AMC 2021-06-02, all 59, one request each in turn): median first request 0.11 s, the scale-space map 2.7 s, the Poisson departure 1.0 s; warm
   median 6 ms. Each stream's cache budget is 640 MB (least recently used dropped first): turning on many heavy indicators on a 3.6M-print day makes the server process reach about 5 GB
   and re-builds some caches, which shows as a slow request, not a wrong one.
-- **Loading the plug-in folder self-tests every file: about 25 s the first time** (the loop-based and kernel plug-ins are the dearest; the 'light' ones are tested on their defaults only).
+- **Halts are an inference, not a record.** The tape has no halt messages. `halts.py` reads silence, the reopen cross (condition 18), the quote tape's state and the duration
+  (`docs/data/halt_tape_signatures.md`: numbers on 361 tuned-on and 543 held-out sessions). Condition 18 and the quote conditions / indicators it leans on (19, 20, 7, 8) are **not in the repo's
+  vendor dictionary** (D35: unresolved); they are used as co-occurrence evidence, measured, never as meanings, and a detector that did not use them would still find about three pauses in four
+  (codeless recall 77% held out, 0.3% of other silences wrongly flagged). That is the 2025 estimate: the 2025 tape has **no condition codes, indicators, exchange ids or participant
+  timestamps**, so only silence, empty / locked quotes, quote collapse, the reopen burst and the duration work there.
+- **A halt that leaves no quote-tape trace is a `possible` silence** (not excluded) unless a reopen cross ends it: a news halt on a thin name looks exactly like a thin name. The start of a halt
+  with no pause-state quote is the last timely print (it can be early by any quiet stretch before it), and the true trigger can be up to ~15 s later than the detected start (the limit state).
+  LULD vs news vs market-wide is a duration reading. A reopen print after a silence shorter than a pause is reported as certain (WAL 2023-03-13: 72 s).
+- **Replay and Hindsight agree outside halts, not inside one the clock cannot yet know.** A halt with no pause-state quote is learned at the reopen; before it Replay shows ordinary values
+  for the times inside it, Hindsight shows blanks. `peek_free` (verify=1) compares only the times outside halts. A halt known from its start is blank in both.
+- **Late reports and the reopen cross are not in an indicator's feed when the halt is excluded**, and with *skip halts* off they are (the raw tape). The chart's tape, quote and price drawing
+  always show the raw rows. Volume-type indicators lose the cross's size (a 250,000-share auction print) along with the halt; price-path ones see the jump across the halt as one move.
+- **Clock-of-day logic stays on the real clock** (the LULD bands, the +30% lines, RTH anchors, relative volume's clock matching, the leg / bar plug-ins' buckets): a halt shifts no 09:30 or
+  15:35, only durations are on the active clock.
+- **Loading the plug-in folder self-tests every file: about 30 s the first time** (the halt checks added a few seconds) (the loop-based and kernel plug-ins are the dearest; the 'light' ones are tested on their defaults only).
   Earlier: about 7 s with the first sixteen.
 - **Many sub-pane indicators shrink the panes** (to a 16 px legend strip with no plot) and past that leave the rest out, saying how many; the price pane keeps 40%.
 - **A grid time exactly at 20:00 of the last loaded session is NaN** (it belongs to the next slot, which is not loaded unless the view reaches it).
