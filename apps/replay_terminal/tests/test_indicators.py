@@ -94,7 +94,9 @@ def test_rolling_spread_matches_brute_force(day):
 def test_no_look_ahead(day, ind_id, clock_h, lag_s):
     """The cut feed and the uncut day give identical numbers on every grid time at or before the clock, for every output."""
     clock = clock_h * 3600 * 1000
-    r = I.run(I.get(ind_id), day, np.linspace(0, clock, 120), {}, clock_ms=clock, lag_ms=lag_s * 1000.0, verify=True)
+    ind = I.get(ind_id)
+    raw = {"blank": False} if any(q.key == "blank" for q in ind.params) else {}      # a thin day is all "under-resolved" by design: look at the values too
+    r = I.run(ind, day, np.linspace(0, clock, 120), raw, clock_ms=clock, lag_ms=lag_s * 1000.0, verify=True)
     assert r["peek_free"], (ind_id, clock_h, lag_s)
     if clock_h >= 9:
         assert any(np.isfinite(v).any() for v in r["lines"].values())

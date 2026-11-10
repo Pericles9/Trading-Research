@@ -86,10 +86,10 @@ Chart toolbar: **Indicators ▾ · Filter ▾ · Annotate ▾ · ★**. Top bar:
 ### Indicators (plug-ins that cannot see past the clock)
 Pick them in **Indicators ▾** on a chart (grouped by category): each has its own settings, a **Lag (ms)** (pipeline latency: every value is computed only from data
 stamped at least that long before its time, per the standing lag rule) and a colour. A *price* indicator is drawn over the price pane; a *sub* indicator gets its own
-pane under the chart (the panes share at most 60% of the height, so the price pane keeps 40% however many are on). An indicator can draw several lines (line, step,
+pane under the chart (the panes share at most 60% of the height, so the price pane keeps 40% however many are on: each pane shrinks, then to a 16 px legend strip, and any that still do not fit are left out, the last one saying how many). An indicator can draw several lines (line, step,
 histogram or dots, dashed or not), shade a band between two of them, and fix its pane's scale and reference levels. Indicators cover **every session on the chart's
 axis**: yesterday's after-hours from 16:00 with the start setting, all sessions in *All days*. A plug-in that raises shows its error in its legend; the chart keeps
-working. The choice is saved with the layout. Eight ship:
+working. The choice is saved with the layout. Sixteen ship:
 
 | Category | Indicator | Shows |
 |---|---|---|
@@ -100,6 +100,16 @@ working. The choice is saved with the layout. Eight ship:
 | Book | **Rolling spread (bps)** | mean QUOTED spread over valid quotes (not the effective spread) |
 | Book | **Book imbalance** | (bid size - ask size) / (bid size + ask size), time-averaged, fixed -1..1 scale |
 | Oscillators | **RSI (bars)** | Wilder RSI on 10 s / 30 s / 1 min / 5 min bars, levels 30 / 50 / 70 |
+| Scale-space | **Log-rate at three scales**, **Kernel resolution n_eff**, **Finest resolvable scale**, **Adaptive-window print rate**, **Rate concentration dL/dln s**, **Rate vs its trailing quantile**, **Mean log inter-print gap**, **Poisson departure D** | the causal half-Gaussian scale-space measures from `research/scale_field` (D23), as displays; see below |
+
+**Scale-space indicators (display only).** They read the print rate and inter-print gaps through a one-sided half-Gaussian kernel of a chosen width, so each value uses
+only prints before it: *log-rate* (ln prints/s at three widths), *n_eff* (how many prints the kernel really holds; the faint line is 8, the floor below which a reading
+is noise: s >= 4.51 / rate), *finest resolvable scale* (s_min and the ladder scale s* >= 2 s_min), *adaptive-window rate* (rate over the k most recent prints),
+*concentration* (E[z^2] - 1, bounded below by -1), *level* (rate over its own trailing 90th percentile), *interval* (mean log10 gap) and *Poisson departure D*
+(0 for a Poisson process; defaults to a 10 ms collapse, where D26 found it crosses zero). "Blank where under-resolved" hides values with n_eff < 8. **They are not signals:**
+D22 found the concentration statistic saturates, D23 found its lead over a level test was never separated from a faster-kernel effect, and D26 closed the within-session
+timing line; nothing here is tested against an outcome. Widths run 0.5 s - 10 min; the value at a time is the field at the last bin edge before it (bins of width/16, so
+up to width/16 earlier), within about 1% of the unbinned kernel at that edge.
 
 **Why they cannot peek.** A plug-in never receives the day. It receives a `Feed`: in Replay its arrays are cut at the clock minus the lag and are read-only, and
 every helper answers from rows stamped at or before `u = g - lag`. On top of that, **every plug-in is self-tested whenever its file loads or changes**
@@ -129,6 +139,9 @@ writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be 
   in a session), `ema` (time half-life, irregular rows, optional weights), `decayed_sum` (a smooth intensity), and `bars(bar_ms)` (open high low close volume count vwap
   of bars aligned to 04:00, only bars already closed; compute anything over them with numpy, recursions included, then `bars.at(series, grid)`; `bars.ema`,
   `bars.diff`, `bars.rolling` help). Helpers restart at each session's 04:00; pass `session_local=False` and declare `sessions_back=N` to reach back.
+  Scale-space helpers (trades or quotes; session-local; rows with `where=`): `kernel_rate`, `kernel_concentration`, `kernel_neff`, `kernel_mean(values=...)`,
+  `kernel_rate_quantile` (a causal half-Gaussian of width `scale_ms`, exactly causal at bin edges) and `adaptive_rate(k)`. Trade columns `distinct` / `log_gap`
+  (first print of each run of identical stamps; log10 seconds since the previous one) and the same with a 1 / 10 / 100 ms dead-time collapse (`distinct_10ms`, `log_gap_10ms`).
 - **Declaring:** `params=` with `Number`, `Int`, `Choice`, `Toggle`; `outputs=(Output("fast"), Output("slow", dash=True), ...)` and return `{key: array}`;
   `fills=(("upper", "lower"),)`, `levels=(30, 70)`, `y_range=(0, 100)`, `zero_based=True`, `category="..."`. A class with `compute(self, feed, grid, p)` works too.
 - **Check:** save, reopen **Indicators ▾** (files are re-read; no restart), or run `python -m apps.replay_terminal.indicators check my_id` for the self-test report plus a
@@ -201,7 +214,7 @@ axis. In Replay the sessions before the clock are shown in full and everything a
 
 ## Tests
 
-    python -m pytest apps/replay_terminal/tests -q                           # 173 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, annotations, bookmarks, HTTP
+    python -m pytest apps/replay_terminal/tests -q                           # 219 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, annotations, bookmarks, HTTP
     python -m apps.replay_terminal.indicators check [ID ...]                 # indicator self-test report + a real-day run (look-ahead, timing); `list` shows what is offered and why not
     python -m apps.replay_terminal.scripts.bench_lod                          # server latency
     python -m apps.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)

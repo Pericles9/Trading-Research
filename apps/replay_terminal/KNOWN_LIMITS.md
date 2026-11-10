@@ -49,9 +49,9 @@ Anything not listed here either works or has not been built yet.
 ## Indicators, print filter, annotations, bookmarks, theme, layout PNG
 - **Indicators cover the sessions the chart's view touches** (plus `sessions_back` declared by the plug-in), computed on the server from the ticks (up to 4 requests
   per second per indicator while Replay plays; fine on localhost). The rows are held in a cached Source (2 kept; each stream's caches capped at 320 MB, least recently
-  used dropped first). Measured headless on the busiest day (AMC 2021-06-02, 3.6M prints, all 8 example indicators on one chart, Replay at 60x for 8 s,
-  `scripts/indicator_perf.py`): **first** request per indicator on a new Source 0.1-0.9 s (it builds that indicator's running totals: the time-EMA is the dearest),
-  then **0.5-1.5 ms** of compute per request; frame interval median 10.7 ms, p95 11.9-12.5 ms, p99 13-15 ms, max 15-18 ms, with the start setting off and on. Not
+  used dropped first). Measured headless on the busiest day (AMC 2021-06-02, 3.6M prints, all 16 example indicators on one chart, Replay at 60x for 8 s,
+  `scripts/indicator_perf.py`): **first** request per indicator on a new Source 0.1-1.0 s (it builds that indicator's running totals: the time-EMA and the scale-space Poisson departure, 0.9-1.0 s, are the dearest),
+  then **0.3-1.6 ms** of compute per request; frame interval median 10 ms, p95 12.4 ms, p99 15 ms, max 18.5 ms, with the start setting on (the setting off was measured with 8). Not
   measured on a real display or with several heavy charts open at once.
 - **Look-ahead is enforced by the interface and self-tested, not impossible.** A plug-in gets read-only arrays cut at the clock and is self-tested on load (look-ahead,
   zoom, lag, view, empty day, determinism), but it is ordinary Python: a file that reaches around the Feed (for example by importing the day store itself) is not
@@ -62,6 +62,18 @@ Anything not listed here either works or has not been built yet.
   fails it otherwise.
 - **`std` is accurate to about 1e-8 of the price level**, not to full float precision: it is a difference of running totals (a window of one print, or of equal
   prints, is exactly 0). Means, sums, counts, max / min, first / last and the EMA match a brute-force read to 1e-9 relative or better (`tests/test_indicator_toolkit.py`).
+- **The scale-space indicators are displays, not signals.** D22: the concentration statistic saturates (>= -1). D23: its lead over a level test under the causal kernel
+  (19/19 events, 58 matched onsets) was never separated from a faster-kernel effect, because the fixed-kernel control was not run. D26 closed the within-session timing
+  line and bars further work on burst objects and rate-shape state descriptors on this cohort; the terminal shows them and tests nothing against an outcome. Cooper approved displaying them
+  (2026-11-09); no decision number is registered for that.
+- **Scale-space values are the field at the last bin edge before the clock**, not at the clock: bins are width/16 wide, so a value can be up to width/16 old, and it is within
+  about 1% of the unbinned kernel at that edge (measured). Widths run 0.5 s - 10 min. Until a session holds 4 kernel widths nothing is drawn. The trailing-quantile "level"
+  is a display version of the research LEVEL: a fixed width (not the scale chosen from the floor) and a quantile sampled on a lattice of about 60 points. The poisson departure D
+  collapses prints within 10 ms by default (D26); with a same-stamp collapse it reads below zero almost everywhere (D23's kill condition), a property of how the tape reports.
+  The collapse is applied to prints on the SIP stamp; one order that prints as several fills more than 10 ms apart still counts as several.
+- **Loading the plug-in folder self-tests every file: about 7 s the first time** (the scale-space kernel at 0.5 s width is the dearest case). The server does it in a background
+  thread at start-up, so the first menu is normally ready; a file that changes is re-tested alone.
+- **Many sub-pane indicators shrink the panes** (to a 16 px legend strip with no plot) and past that leave the rest out, saying how many; the price pane keeps 40%.
 - **A grid time exactly at 20:00 of the last loaded session is NaN** (it belongs to the next slot, which is not loaded unless the view reaches it).
 - **The lag setting is per indicator and starts at 0.** A feature used in research should carry a realistic pipeline latency; the box is there, it is not pre-filled.
 - **The rolling spread is the QUOTED spread** (a description of the book); the research cost standard is the effective spread.

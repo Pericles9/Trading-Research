@@ -34,6 +34,17 @@ MIN_HALF_LIFE_MS = 100.0
 _LN2 = math.log(2.0)
 _CHUNK = 500.0                              # e-folding times per EMA chunk: exp(500) ~ 1e217 stays far from overflow
 _BLOCK = 256                                # rows per block of the range-max / range-min structure
+LN10 = math.log(10.0)
+EULER_GAMMA = 0.5772156649015329
+HG_SIGMA = 16.0                             # bins per kernel width in the half-Gaussian helpers
+HG_TRUNC = 4.0                              # the kernel is cut at this many widths (and a session needs this much history first)
+HG_MIN_MS, HG_MAX_MS = 500.0, 3_600_000.0   # scale range of the half-Gaussian helpers
+HG_NEFF_COEF = math.sqrt(math.pi)           # n_eff = HG_NEFF_COEF * scale * rate for the one-sided kernel
+HG_NORM = math.sqrt(math.pi / 2.0)          # integral of the one-sided kernel exp(-u^2 / 2 s^2), u >= 0, in units of s
+_HG_Z = (np.arange(int(HG_SIGMA * HG_TRUNC) + 1) + 0.5) / HG_SIGMA      # lag of tap j, in kernel widths (bin midpoints)
+_HG_K0 = np.exp(-0.5 * _HG_Z ** 2)                                       # kernel
+_HG_K2 = _HG_K0 * _HG_Z ** 2                                             # kernel * z^2  (the d/dln s partner)
+_HG_KH = np.exp(-_HG_Z ** 2)                                             # squared kernel (for n_eff)
 
 
 def _ro(a):
@@ -94,9 +105,57 @@ def _q_imbalance(b):
         return np.where(den > 0, (bs - as_) / den, np.nan)
 
 
+def _collapse_keep(b, tol_ms: float):
+    """The prints kept when ties are collapsed: the first print of each run of identical stamps (tol 0), and with a tolerance also
+    dropping a print that follows the last KEPT print by less than tol_ms (a dead time, restarted every session)."""
+    def build():
+        t = b.t
+        keep = np.ones(t.size, bool)
+        if t.size > 1:
+            keep[1:] = t[1:] != t[:-1]
+        if tol_ms > 0 and t.size > 1:
+            idx = np.flatnonzero(keep)
+            tt = t[idx]
+            new = np.concatenate(([True], (np.diff(tt) >= tol_ms) | (np.diff(np.floor(tt / DAY_MS)) != 0)))   # starts a chain: always kept
+            out = new.copy()
+            tl, last, chain = tt.tolist(), 0.0, -1
+            head = np.maximum.accumulate(np.where(new, np.arange(tt.size), 0)).tolist()     # index of each print's chain start
+            for i in np.flatnonzero(~new).tolist():
+                if head[i] != chain:
+                    chain, last = head[i], tl[head[i]]
+                if tl[i] - last >= tol_ms:
+                    out[i] = True
+                    last = tl[i]
+            keep = np.zeros(t.size, bool)
+            keep[idx[out]] = True
+        return keep
+    return b.memo(("keep", float(tol_ms)), build)
+
+
+def _collapse_cols(sfx: str, tol_ms: float):
+    def distinct(b):
+        return _collapse_keep(b, tol_ms)
+
+    def log_gap(b):
+        t = b.t
+        out = np.full(t.size, np.nan)
+        k = np.flatnonzero(_collapse_keep(b, tol_ms))
+        if k.size > 1:
+            tt = t[k]
+            same = np.diff(np.floor(tt / DAY_MS)) == 0                 # no gap across a session boundary
+            with np.errstate(divide="ignore", invalid="ignore"):
+                lg = np.log10(np.diff(tt) / 1000.0)
+            out[k[1:][same]] = lg[same]
+        return out
+    return {"distinct" + sfx: distinct, "log_gap" + sfx: log_gap}
+
+
+COLLAPSE_TOLERANCES = (("", 0.0), ("_1ms", 1.0), ("_10ms", 10.0), ("_100ms", 100.0))
 TRADE_DERIVED = {"dollar": _trade_dollar}
+for _sfx, _tol in COLLAPSE_TOLERANCES:
+    TRADE_DERIVED.update(_collapse_cols(_sfx, _tol))
 QUOTE_DERIVED = {"valid": _q_valid, "mid": _q_mid, "spread": _q_spread, "spread_bps": _q_spread_bps, "imbalance": _q_imbalance}
-TRADE_COLUMNS = ("price", "size", "dollar")
+TRADE_COLUMNS = ("price", "size", "dollar") + tuple(f"{c}{s}" for s, _ in COLLAPSE_TOLERANCES for c in ("distinct", "log_gap"))
 QUOTE_COLUMNS = ("bid", "ask", "bsz", "asz", "valid", "mid", "spread", "spread_bps", "imbalance")
 
 
@@ -200,7 +259,10 @@ class Stream:
     """The rows of one side (trades or quotes) up to the cut, read-only, with causal helpers evaluated on a grid of times.
 
     Columns (also attributes: `feed.trades.price`):
-      trades: t, price, size, dollar (= price * size)
+      trades: t, price, size, dollar (= price * size); distinct (first print of each run of identical stamps), log_gap (log10 of the
+              seconds since the previous distinct print, NaN on the others and at each session's first); the same two with a dead-time
+              collapse: distinct_1ms / _10ms / _100ms and log_gap_1ms / _10ms / _100ms (a print within the tolerance of the last kept
+              print is dropped). Pass them as `where="distinct"` / `values="log_gap"` to the kernel and rate helpers.
       quotes: t, bid, ask, bsz, asz, valid (0 < bid <= ask), mid, spread, spread_bps (NaN unless valid), imbalance ((bsz-asz)/(bsz+asz))
 
     `values` / `weights` / `where` arguments take a column name (fast: cached) or an array with one entry per row (`len(stream)`).
@@ -567,6 +629,185 @@ class Stream:
             with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
                 mag = np.exp(np.log(np.abs(nj)) - (u[ok] - ref[j[ok]]) / tau)     # in log space: a huge total times a tiny decay does not underflow to 0
             out[ok] = np.where(nj == 0, 0.0, np.sign(nj) * mag)
+        return out
+
+    # ---------------------------------------------------------------- the causal half-Gaussian kernel (scale-space instrument)
+    def _valid_times(self, where):
+        """Stamps of the rows (where `where` holds) up to the cut, in time order."""
+        if where is None:
+            return self.t
+        if isinstance(where, str):
+            full = self._b.memo(("vt", where), lambda: _ro(self._b.t[np.asarray(self._b.column(where)).astype(bool)]))
+            return full[: int(self._prefix("n", where=where)[self.n])]
+        return self.t[np.asarray(self.col(where)).astype(bool)]
+
+    def adaptive_rate(self, grid, k=20, where=None, per_ms=S):
+        """Rows per `per_ms` (default per second) over the span of the k most recent rows: k / (u - stamp of the (k+1)-th most recent).
+        The window shrinks when the tape is busy and stretches when it is quiet, so it is always about k rows wide. NaN until the
+        session holds k+1 rows. Never reaches back past 04:00 of u's session."""
+        k = int(k)
+        if k < 2:
+            raise ValueError("k must be >= 2")
+        u0 = self.u(grid)
+        ss = slot_start(u0)
+        ok = np.isin(ss, self._slots)
+        u = u0 if self._as_of is None else np.minimum(u0, float(self._as_of))
+        ok &= slot_start(u) == ss
+        vt = self._valid_times(where)
+        out = np.full(u0.size, np.nan)
+        if not vt.size:
+            return out
+        i = np.searchsorted(vt, u, "right")
+        lo = i - k
+        ok &= lo >= 0
+        t_lo = vt[np.clip(lo, 0, vt.size - 1)]
+        ok &= t_lo >= ss
+        span = u - t_lo
+        ok &= span > 0
+        out[ok] = k / span[ok] * float(per_ms)
+        return out
+
+    def _hg_setup(self, grid, scale_ms):
+        scale = float(scale_ms)
+        if not HG_MIN_MS <= scale <= HG_MAX_MS:
+            raise ValueError(f"scale must be between {HG_MIN_MS / S:g} and {HG_MAX_MS / S:g} seconds")
+        dt = scale / HG_SIGMA
+        u0 = self.u(grid)
+        ss = slot_start(u0)
+        ok = np.isin(ss, self._slots)
+        u = u0 if self._as_of is None else np.minimum(u0, float(self._as_of))
+        ok &= slot_start(u) == ss
+        k = np.floor((u - ss) / dt).astype(np.int64)             # the last bin edge at or before u: only rows BEFORE it are used
+        ok &= k * dt > HG_TRUNC * scale                          # needs four kernel widths of this session behind it
+        return scale, dt, k, ss, ok
+
+    def _hg_part(self, slot, scale, values, where, part):
+        """Per session, one kernel sum of the row counts at every bin RIGHT edge: S0 (kernel), S2 (kernel * z^2), Sh (squared kernel), and
+        X0 (kernel * values) when `values` is given. Entry j is the field at edge j + 1, built from bins 0..j only. Bins sit on a lattice
+        anchored at 04:00 of the session, so the numbers do not depend on the grid, the zoom or which other sessions are loaded."""
+        def counts(full):
+            t = self._b.t if full else self.t
+            X, _, m = self._mask(values, None, where, full)
+            a, b = np.searchsorted(t, [slot, slot + DAY_MS], "left")
+            rows = np.flatnonzero(m[a:b]) + a
+            idx = np.floor((t[rows] - slot) / (scale / HG_SIGMA)).astype(np.int64)
+            n = int(idx.max()) + 1 if idx.size else 0
+            cnt = np.bincount(idx, minlength=n).astype(np.float64)
+            return cnt, (np.bincount(idx, weights=X[rows], minlength=n) if values is not None else None)
+
+        def build(full):
+            cnt, cx = (self._b.memo(("hgc", float(slot), scale, values, where), lambda: counts(True)) if full else counts(False))
+            src, kern = (cx, _HG_K0) if part == "X0" else (cnt, {"S0": _HG_K0, "S2": _HG_K2, "Sh": _HG_KH}[part])
+            out = np.convolve(src, kern) if src.size else np.zeros(0)
+            out.flags.writeable = False
+            return out
+        if self._named(values, where):
+            return self._b.memo(("hgp", float(slot), scale, values, where, part), lambda: build(True))
+        return build(False)
+
+    def _hg_get(self, grid, scale_ms, values, where, parts):
+        scale, dt, k, ss, ok = self._hg_setup(grid, scale_ms)
+        out = {p: np.zeros(k.size) for p in parts}
+        for slot in np.unique(ss[ok]):
+            sel = ok & (ss == slot)
+            j = k[sel] - 1                                        # the field at edge k is entry k - 1 (entries past the data are 0)
+            for p in parts:
+                a = self._hg_part(float(slot), scale, values, where, p)
+                v = np.zeros(j.size)
+                inr = (j >= 0) & (j < a.size)
+                v[inr] = a[j[inr]]
+                out[p][sel] = v
+        return out, scale, ok
+
+    def kernel_neff(self, grid, scale_ms, values=None, where=None):
+        """Effective number of rows under the one-sided half-Gaussian kernel of width `scale_ms` (u in [0, 4 widths], weight
+        exp(-u^2 / 2 s^2)): (sum w)^2 / sum w^2. About sqrt(pi) * s * rate. With `values`, the rows are those with a finite value (the
+        interval channel). Below ~8 the kernel holds too little data to read: the resolution floor s >= 4.51 / rate.
+
+        Evaluated at the last bin edge (bins of scale/8 anchored at 04:00) at or before u, from rows before that edge only, so it is
+        exactly causal and lags u by at most scale/8. NaN until the session holds 4 widths of history."""
+        a, _, ok = self._hg_get(grid, scale_ms, values, where, ("S0", "Sh"))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            n = a["S0"] ** 2 / a["Sh"]
+        return np.where(ok & (a["Sh"] > 0), n, np.nan)
+
+    def kernel_rate(self, grid, scale_ms, where=None, min_neff=8.0, per_ms=S):
+        """Rows per `per_ms` (default per second) smoothed with the causal half-Gaussian of width `scale_ms` (see kernel_neff for the
+        evaluation rule). NaN where the kernel holds fewer than min_neff effective rows (0 disables that blanking)."""
+        a, scale, ok = self._hg_get(grid, scale_ms, None, where, ("S0", "Sh"))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            neff = a["S0"] ** 2 / a["Sh"]
+        good = ok & (a["S0"] > 0) & (a["Sh"] > 0) & (neff >= float(min_neff))
+        return np.where(good, a["S0"] / (HG_NORM * scale) * float(per_ms), np.nan)
+
+    def kernel_concentration(self, grid, scale_ms, where=None, min_neff=8.0):
+        """d ln(rate) / d ln(scale) of kernel_rate = E_w[z^2] - 1 with z = lag / scale: -1 when all the weight sits at zero lag (a
+        cluster centred on now), 0 for a steady rate, positive when the nearest rows are far behind. Bounded below by -1 (it saturates)."""
+        a, _, ok = self._hg_get(grid, scale_ms, None, where, ("S0", "S2", "Sh"))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            neff = a["S0"] ** 2 / a["Sh"]
+            out = a["S2"] / a["S0"] - 1.0
+        return np.where(ok & (a["S0"] > 0) & (a["Sh"] > 0) & (neff >= float(min_neff)), out, np.nan)
+
+    def kernel_mean(self, grid, scale_ms, values, where=None, min_neff=8.0):
+        """Kernel-weighted mean of `values` over the rows with a finite value (e.g. "log_gap": the interval channel). NaN where those
+        rows hold fewer than min_neff effective rows."""
+        a, _, ok = self._hg_get(grid, scale_ms, values, where, ("S0", "Sh", "X0"))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            neff = a["S0"] ** 2 / a["Sh"]
+            out = a["X0"] / a["S0"]
+        return np.where(ok & (a["S0"] > 0) & (a["Sh"] > 0) & (neff >= float(min_neff)), out, np.nan)
+
+    def _hg_lattice(self, slot, scale, where, min_neff, lookback_ms, q):
+        """Trailing quantile of kernel_rate over the last W lattice samples (the lattice spaced so a lookback holds about 60), per session."""
+        def build():
+            dt = scale / HG_SIGMA
+            step = max(1, int(round(lookback_ms / dt / 60.0)))
+            w = max(2, int(math.ceil(lookback_ms / (step * dt))))
+            a0, ah = self._hg_part(slot, scale, None, where, "S0"), self._hg_part(slot, scale, None, where, "Sh")
+            # past the last row's kernel tail every sample is empty, and a window is empty w samples later: nothing to compute beyond
+            n = min(int(DAY_MS / dt // step) + 2, int(a0.size // step) + w + 2)
+            edge = np.arange(n, dtype=np.int64) * step                       # bin-edge index of each lattice sample
+
+            def gather(a):
+                v, j = np.zeros(n), edge - 1
+                inr = (j >= 0) & (j < a.size)
+                v[inr] = a[j[inr]]
+                return v
+            s0, sh = gather(a0), gather(ah)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                neff = s0 ** 2 / sh
+            good = (edge * dt > HG_TRUNC * scale) & (s0 > 0) & (sh > 0) & (neff >= float(min_neff))
+            v = np.where(good, s0 / (HG_NORM * scale), np.nan)
+            win = np.lib.stride_tricks.sliding_window_view(np.concatenate((np.full(w, np.nan), v)), w)[1:n + 1]
+            srt = np.sort(win, axis=1)                                       # NaNs sort last
+            c = np.isfinite(win).sum(axis=1)
+            pos = np.maximum(c - 1, 0) * q                                   # linear-interpolated quantile of the c finite samples
+            lo = np.floor(pos).astype(np.int64)
+            hi = np.minimum(lo + 1, np.maximum(c - 1, 0))
+            ii = np.arange(n)
+            qs = srt[ii, lo] * (1.0 - (pos - lo)) + srt[ii, hi] * (pos - lo)
+            qs[c < 30] = np.nan
+            qs.flags.writeable = False
+            return step, qs
+        key = ("hgq", float(slot), scale, where, float(min_neff), float(lookback_ms), float(q))
+        return self._b.memo(key, build) if self._named(where) else build()
+
+    def kernel_rate_quantile(self, grid, scale_ms, q=0.9, lookback_ms=300_000.0, where=None, min_neff=8.0, per_ms=S):
+        """The q-quantile of kernel_rate over the lookback BEFORE u (sampled on a lattice of about 60 points; needs 30 valid samples),
+        in the same units as kernel_rate, so kernel_rate / kernel_rate_quantile > 1 means 'above its own recent q-quantile'."""
+        if not 0.0 < q < 1.0:
+            raise ValueError("q must be in (0, 1)")
+        scale, dt, k, ss, ok = self._hg_setup(grid, scale_ms)
+        out = np.full(k.size, np.nan)
+        for slot in np.unique(ss[ok]):
+            sel = ok & (ss == slot)
+            step, qs = self._hg_lattice(float(slot), scale, where, min_neff, float(lookback_ms), float(q))
+            jh = np.maximum((k[sel] - 1) // step, 0)                 # newest lattice sample strictly before the bin edge
+            inr = jh < qs.size                                       # past the lattice every window is empty: NaN
+            v = np.full(jh.size, np.nan)
+            v[inr] = qs[jh[inr]] * float(per_ms)
+            out[sel] = v
         return out
 
     def bars(self, bar_ms, price=None, size=None) -> "Bars":

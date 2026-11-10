@@ -178,15 +178,17 @@ export class Extras {
       if (zero && lo > 0) lo = 0;
       if (hi === lo) hi = lo + 1;
       const pad = sp.y_range ? 0 : (hi - lo) * 0.08, top = s.y + 14, floor = s.y + s.h - 3, Y = (v) => floor - ((v - lo) / (hi + pad - lo)) * (floor - top);
-      ctx.strokeStyle = T.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Math.round(floor) + 0.5); ctx.lineTo(L.pw, Math.round(floor) + 0.5); ctx.stroke();
-      ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(160,170,190,0.35)';
-      const lvls = (sp.levels || []).map((lv) => [lv, Math.round(Y(lv)) + 0.5]).filter(([, y]) => y >= top - 1 && y <= floor);
-      const roomy = lvls.every(([, y], i) => i === 0 || Math.abs(y - lvls[i - 1][1]) >= 12);      // labels only when they do not touch
-      for (const [lv, y] of lvls) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(L.pw, y); ctx.stroke(); if (roomy) { ctx.fillStyle = T.text; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(fmt(lv), L.pw - 30, y - 1); } }
-      ctx.setLineDash([]);
-      for (const f of sp.fills || []) this._fill(ctx, a, f, Y, a.outs[0].color);
-      const zeroY = Math.min(floor, Math.max(top, Y(Math.max(lo, 0))));
-      for (const o of a.outs) this._drawOut(ctx, a, o, Y, zeroY);
+      if (floor - top >= 3) {                                       // a pane squeezed to its legend strip draws no plot
+        ctx.strokeStyle = T.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Math.round(floor) + 0.5); ctx.lineTo(L.pw, Math.round(floor) + 0.5); ctx.stroke();
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(160,170,190,0.35)';
+        const lvls = (sp.levels || []).map((lv) => [lv, Math.round(Y(lv)) + 0.5]).filter(([, y]) => y >= top - 1 && y <= floor);
+        const roomy = lvls.every(([, y], i) => i === 0 || Math.abs(y - lvls[i - 1][1]) >= 12);      // labels only when they do not touch
+        for (const [lv, y] of lvls) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(L.pw, y); ctx.stroke(); if (roomy) { ctx.fillStyle = T.text; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(fmt(lv), L.pw - 30, y - 1); } }
+        ctx.setLineDash([]);
+        for (const f of sp.fills || []) this._fill(ctx, a, f, Y, a.outs[0].color);
+        const zeroY = Math.min(floor, Math.max(top, Y(Math.max(lo, 0))));
+        for (const o of a.outs) this._drawOut(ctx, a, o, Y, zeroY);
+      }
       const ref = this._refMs(), err = this.errors.get(a.key);
       ctx.font = T.font; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = a.outs[0].color;
       let x = 6; ctx.fillText(this._label(a), x, s.y + 2); x += ctx.measureText(this._label(a)).width + 10;
@@ -195,6 +197,7 @@ export class Extras {
         const v = this.valueAt(a, ref, o.key), txt = `${a.outs.length > 1 ? o.label + ' ' : ''}${v == null ? '–' : fmt(v)}${a.outs.length > 1 ? '' : ' ' + a.unit}`;
         ctx.fillStyle = a.outs.length > 1 ? o.color : T.textStrong; ctx.fillText(txt, x, s.y + 2); x += ctx.measureText(txt).width + 10;
       }
+      if (L.hiddenSubs && s === L.subs[L.subs.length - 1]) { ctx.fillStyle = '#ef8f57'; ctx.textAlign = 'left'; ctx.fillText(`+${L.hiddenSubs} more hidden: not enough height`, x, s.y + 2); }
       ctx.fillStyle = T.text; ctx.textAlign = 'right'; ctx.fillText(sp.y_range ? `${fmt(lo)} – ${fmt(hi)}` : `max ${fmt(hi)}`, L.pw - 6, s.y + 2);
       ctx.restore();
     }

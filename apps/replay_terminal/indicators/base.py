@@ -29,7 +29,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ._feed import DAY_MS, H, MIN, MIN_HALF_LIFE_MS, RTH_CLOSE, RTH_OPEN, S, Bars, Feed, Stream, slot_start  # noqa: F401  (re-exported)
+from ._feed import (DAY_MS, EULER_GAMMA, H, HG_NEFF_COEF, HG_NORM, LN10, MIN, MIN_HALF_LIFE_MS, RTH_CLOSE, RTH_OPEN, S, Bars, Feed,  # noqa: F401
+                    Stream, slot_start)  # (re-exported)
 
 KINDS = ("number", "int", "select", "bool")
 PANES = ("price", "sub")

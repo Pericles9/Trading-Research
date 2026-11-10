@@ -32,9 +32,9 @@ JS = r"""
   ch.setSetting('indicators', specs.map((sx, i) => ({ key: sx.id + '-t', id: sx.id, params: defaults(sx), lagMs: 0, color: sx.color })));
   E.fitData(); await settle(1500);
   out.hindsight = {}; for (const a of E.x.active) { const d = E.x.data.get(a.key); out.hindsight[a.id] = d ? { n: d.t.length, finite: d.v.filter(x => x === x).length } : null; if (!d || !d.v.some(x => x === x)) bad(`indicator ${a.id} drew no values in Hindsight`); }
-  if (E.L.subs.length !== nSubs) bad(`expected ${nSubs} sub-panes, got ${E.L.subs.length}`);
-  const sub0 = E.L.subs[0]; out.layout = { price_h: E.L.ph, sub_h: sub0 && sub0.h, subs: E.L.subs.length, h: E._h };
-  if (!(sub0.h >= 22) || !(E.L.ph >= 0.38 * (E._h - 22))) bad('sub-pane layout leaves no room for the price pane');
+  if (E.L.subs.length + E.L.hiddenSubs !== nSubs) bad(`expected ${nSubs} sub-panes, got ${E.L.subs.length} shown + ${E.L.hiddenSubs} hidden`);
+  const sub0 = E.L.subs[0]; out.layout = { price_h: E.L.ph, sub_h: sub0 && sub0.h, subs: E.L.subs.length, hidden: E.L.hiddenSubs, h: E._h };
+  if (!(sub0.h >= 16) || !(E.L.ph >= 0.38 * (E._h - 22))) bad('sub-pane layout leaves no room for the price pane');
   for (const a of E.x.active) { if (E.x.errors.get(a.key)) bad(`${a.id}: ${E.x.errors.get(a.key)}`); for (const o of a.outs) { const d = E.x.data.get(a.key); if (!d || !d.lines[o.key] || !d.lines[o.key].some(x => x === x)) bad(`${a.id}.${o.key}: no values`); } }
   if (E.L.bottom > E._h - 22 + 1) bad('panes overflow the chart');
   // ---- replay: values stop at the clock, equal the Hindsight values at the same times, and a stepped-back clock hides what was shown
