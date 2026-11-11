@@ -48,8 +48,7 @@ export class ChartPanel extends Panel {
     this.toggles = {};
     const tg = (key, txt, title) => { const b = mk(txt, title, () => this.setSetting(key, !this.state[key])); this.toggles[key] = b; tools.appendChild(b); };
     tg('yMode', '%', 'y-axis as % from prior close'); this.toggles.yMode.onclick = () => this.setSetting('yMode', this.state.yMode === 'pct' ? 'price' : 'pct');
-    tg('log', 'Log', 'log price scale'); tg('quotes', 'Bid/ask', 'bid and ask lines'); tg('volume', 'Vol', 'volume pane'); tg('spread', 'Spread', 'spread pane');
-    tg('qageLine', 'Q age', 'quote age line (log scale)'); tg('autoY', 'Auto-Y', 'auto-scale price to the visible data');
+    tg('log', 'Log', 'log price scale'); tg('autoY', 'Auto-Y', 'auto-scale price to the visible data');       // bid/ask, volume, spread and quote age live in the Indicators menu (Chart layers)
     this.indBtn = mk('Indicators ▾', 'indicator plug-ins (files in Terminal/replay_terminal/indicators/); they only see data up to the clock', () => this.indicatorMenu(this.indBtn)); this.indBtn.setAttribute('data-keep-popover', '');
     this.filtBtn = mk('Filter ▾', 'hide prints by condition code', () => this.filterMenu(this.filtBtn)); this.filtBtn.setAttribute('data-keep-popover', '');
     this.annBtn = mk('Annotate ▾', 'draw notes and lines on the chart', () => this.annotateMenu(this.annBtn)); this.annBtn.setAttribute('data-keep-popover', '');
@@ -129,6 +128,14 @@ export class ChartPanel extends Panel {
       const rl = mk('button', { className: 'pbtn', textContent: '↻', title: 'reload the plug-in folder (files are also re-read whenever this menu opens)' });
       rl.onclick = async () => { sp = await indicatorSpecs(true); byId = new Map(sp.indicators.map((i) => [i.id, i])); this._applyIndicators(); build(el); };
       h.appendChild(rl); el.appendChild(h);
+      // the chart's own layers (they were toolbar buttons): same settings, so saved layouts keep working
+      const lay = mk('div', { className: 'indcat' }); lay.appendChild(mk('span', { className: 'dim small', textContent: 'Chart layers' }));
+      for (const [key, txt, title] of [['quotes', 'Bid/ask', 'bid and ask lines'], ['volume', 'Vol', 'volume pane'], ['spread', 'Spread', 'spread pane'], ['qageLine', 'Q age', 'quote age line (log scale)']]) {
+        const l = mk('label', { className: 'setrow', title }); l.append(mk('span', { textContent: txt }));
+        const cb = mk('input', { type: 'checkbox', checked: !!this.state[key] }); cb.onchange = () => this.setSetting(key, cb.checked);
+        l.appendChild(cb); lay.appendChild(l);
+      }
+      el.appendChild(lay);
       // add buttons, grouped by category
       const cats = new Map(); for (const sx of sp.indicators) { const c = sx.category || 'Other'; if (!cats.has(c)) cats.set(c, []); cats.get(c).push(sx); }
       for (const [c, list] of cats) {
