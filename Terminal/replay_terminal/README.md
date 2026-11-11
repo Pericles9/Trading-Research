@@ -1,0 +1,273 @@
+# Replay Terminal
+
+A local charting and replay tool for the Mom-DB dataset. **All five stages are built**: chart, replay engine, timeline / event list / fundamentals / dockable
+layouts, the cross-market view, and customization (indicator plug-ins, print filters, annotations, bookmarks, a theme editor, a layout PNG), plus the scanner
+replay, a multi-day chart and the start-at-end-of-yesterday setting.
+See `PLAN_chart_engine.md` (design, tests, measurements), `DATA_NOTES.md` (what is in the data), `KNOWN_LIMITS.md`.
+
+## Run
+
+    python -m Terminal.replay_terminal            # or run_terminal.bat on Windows; opens http://127.0.0.1:8765/
+    python -m Terminal.replay_terminal --no-browser --port 8765
+
+Read-only on the dataset (`src/data/paths.py` env precedence applies; nothing touches D:). First start loads the event
+catalog from `cache/events_catalog.parquet`. If that file is missing, build it once (about 7 minutes, it scans the whole
+DuckDB): `python -m Terminal.replay_terminal.scripts.build_events_catalog`.
+
+## The workspace (Stage 3)
+Everything is a dockable panel: drag a tab to split, tab or resize; the ⧉ button floats a panel or docks it back. Panel types
+(Panels ▾): **Chart**, **Clock** (transport and scrub bar), **Events**, **Scanner**, **Timeline**, **Quote**, **Tape**, **Fundamentals**. You can
+have several of each.
+- **Link groups.** The coloured dot in a panel's title bar is its link group (A-D, or unlinked). Panels in the same group
+  share one ticker and date: click an event row, a timeline bar or type a ticker, and every panel in the group follows.
+  Unlinked panels keep their own. The **clock is always shared** by every panel.
+- **Timeline:** events per day as a histogram, coloured by the session of the +30% crossing (or by year, or in/out of
+  scope; ⚙). Wheel zooms years → months → days, drag pans, click a bar to load that day, double-click shows everything.
+- **Day bar** (the strip above the header, always there in every layout): the same histogram, smaller, between **‹ ›** (previous / next
+  day with events) and **« »** (a week back / forward: 7 calendar days, then the nearest day with events that way), plus a **date field**
+  (type a date and press Enter, or use the picker; a day with no events opens the nearest event day and a toast says so; a 2025 date
+  opens the last open day while 2025 is sealed). Click a bar to open that day; wheel zooms, drag pans, double-click shows everything;
+  the strip re-centres when the day leaves it, and its zoom is remembered in this browser. It moves **one link group**, A by default:
+  click the coloured chip at its left to cycle A → B → C → D. Every panel linked to that group follows (as on a Timeline click);
+  unlinked panels do not. Keyboard: `[` `]` a day, `{` `}` a week, in the focused panel's group.
+- **Replay is terminal-wide.** The clock belongs to the day, not to one ticker. In Replay its range is the whole 04:00-20:00
+  session; clicking another ticker (events list, scanner, ticker box) keeps the clock where it is, keeps playback running, and
+  the new chart replays from that clock with nothing after it drawn. In Hindsight a new ticker still opens at its first print.
+  Choosing another *day* starts that day fresh.
+- **Start at end of yesterday** (top bar, next to "show sealed 2025"; saved in `user/settings.json`; **on by default**). It is system-wide: with it on, **every
+  day starts at the prior regular session's close, 16:00 ET** (13:00 after an early close; taken from the XNYS calendar), not at 04:00 of the calendar day.
+  That start is a property of the day, so it applies to everything at once: the shared clock's range and its Replay start (and the clock Start button), the
+  scanner, every chart's time axis and default view (Fit and Session also begin there), the Clock panel's scrub bar (with or without a chart open), the
+  cross-market panels (Grid and Overlay windows, the Activity strip, Leaderboard numbers) and the event list's live price columns, in Hindsight as well as Replay. Yesterday's after-hours
+  (16:00-20:00) then plays before 04:00 (the overnight gap is not on the axis). A chart shows yesterday's prints up to the clock and nothing after it; the Quote and
+  Tape panels read yesterday's session while the clock is in it. The per-second tracks behind the list and cross-market panels carry yesterday from its
+  close, so a watchlist name shows its after-hours there too, and volume / print / dollar totals count from 16:00 yesterday while the setting is on. A name with no data for yesterday shows an empty, shaded stretch labelled "prior session: no data
+  for this name" (the start is the same for every name). Off: everything starts at 04:00 / the first print again. A clock parked at the start follows the start when you toggle it; one
+  mid-day stays put. Replay still keeps the clock when you open another ticker of the same day.
+- **Scanner (replay):** the day's +30% alerts replayed on the shared clock like a live scanner. In Replay a name appears the
+  moment the clock reaches its stored crossing time (plus an optional **alert delay**, for pipeline latency), newest on top,
+  and the number of names still to come is never shown. Columns: alert time, age, alert price, price now, % vs prior close,
+  % since the alert, session, shares out, last filing, flags. A fresh alert flashes; ⚙ can also beep, pause the clock, or
+  open each new alert in the linked chart. ⏮ / ⏭ (or `A` / `Shift+A`) jump the clock to the previous / next alert. With a
+  scanner open the clock covers the whole 04:00-20:00 session, and clicking an alert opens that name **without moving the
+  clock**. In Hindsight it lists every alert, those after the clock dimmed. Built-in layout: **Scanner replay**.
+- **Events:** every event on the day; click a header to sort, type to filter; columns include the crossing time (ET), live **price, % @ clock and volume** (from per-second tick tracks, so they move with the clock while it plays; in Replay the list is sorted by the live %),
+  session, detection price, **% at the clock** (minute resolution, from the minute bars), shares outstanding and the last
+  filing form. In Replay the list plays back with the clock: an event is not listed until the clock reaches its crossing, and the total is not shown.
+- **Fundamentals:** shares outstanding with the reverse-split caveat, short interest with its settlement date, last filing
+  and acceptance time, financials. Caveats are printed on the card.
+- **⚙ settings** on a panel (chart: dot size, line width, colours, dots per pixel column, spread unit; events: scope and
+  session; timeline: colouring; tape: rows) save with the layout.
+- **Layouts ▾:** two built-ins (*Single event*, *Market day*), save by name, load, ★ default (loaded at startup), delete,
+  export to a JSON file, import one. Saved layouts live in `user/layouts/`.
+- `?` opens the shortcut sheet; `[` and `]` step the focused group to the previous / next event day.
+
+## Cross-market view (many names at once)
+Four more panels (Panels ▾; built-in layout **Cross-market**), all on the one replay clock and all reading the per-second tick
+tracks, so they cost no requests while playing:
+- **Grid:** rows x columns of small price charts (1x1 up to 6x8, paged), each with its alert marker, prior-close line and volume
+  bars; the window is the last N minutes (follows the clock) or the whole session; order by alert time, % from prior close,
+  volume or trades per minute. Click a cell to open that name in the linked chart.
+- **Overlay:** every name on ONE chart as % from the prior close (or from the alert price), by time of day or aligned on each
+  name's own alert ("minutes since alert"), optional log scale; the legend ranks them live. Click a line or a legend row to open it.
+  **Measure** (toolbar, or the panel's gear): *% change* (default) or *$ volume*: dollar volume = price x size summed over the prints, from the tick tracks,
+  drawn as dollars per minute (averaged over each pixel column). In either measure **Cumulative** adds ONE dashed white line: every name's line added
+  together at each moment (all names in the list, not only the drawn ones). Log axis is optional.
+- **Leaderboard:** ranked live by % from prior close, % since alert, volume or trades per minute over the last 1-60 minutes, volume today
+  or newest alert.
+- **Activity:** a strip of prints per minute for every name across 04:00-20:00 (rows = names, colour = prints that minute, log
+  scale) with the total on top. Click it to put the clock there; click a name to open it.
+Which names: **Alerts so far** (every event whose crossing the clock has reached; in Replay the set grows as alerts fire) or your
+**Watchlist**, filled by the ＋ on event-list and scanner rows, ＋ all, typing a ticker, or **All events**; it is saved with the layout.
+
+## Customizing (Stage 5)
+Chart toolbar: **Indicators ▾ · Filter ▾ · Annotate ▾ · ★**. Top bar: **Theme ▾**, **Layout PNG**. Panels ▾ has **Bookmarks**.
+
+### Indicators (plug-ins that cannot see past the clock)
+Pick them in **Indicators ▾** on a chart (grouped by category): each has its own settings, a **Lag (ms)** (pipeline latency: every value is computed only from data
+stamped at least that long before its time, per the standing lag rule) and a colour. A *price* indicator is drawn over the price pane; a *sub* indicator gets its own
+pane under the chart (the panes share at most 60% of the height, so the price pane keeps 40% however many are on: each pane shrinks, then to a 16 px legend strip, and any that still do not fit are left out, the last one saying how many). An indicator can draw several lines (line, step,
+histogram or dots, dashed or not), shade a band between two of them, and fix its pane's scale and reference levels. Indicators cover **every session on the chart's
+axis**: yesterday's after-hours from 16:00 with the start setting, all sessions in *All days*. A plug-in that raises shows its error in its legend; the chart keeps
+working. The choice is saved with the layout. Fifty-nine ship (Indicators ▾ lists them by category):
+
+| Category | Indicators |
+|---|---|
+| Price | **Session VWAP**, **EMA of prints (time)**, **Price bands (mean ± k·sd)** |
+| Price path | **Running high and stop line**, **Drawdown**, **Minutes since the high**, **Price change over W**, **Prior close, +30%, Rule 201 line**, **Move from the prior close**, **Retracement (H − p)/(H − prior close)**, **Leg giveback**, **Leg size**, **Path efficiency (er, er/er0)**, **Path noise**, **Jump share**, **Volume profile (POC, next HVN above)**, **Room to the next HVN** |
+| Activity | **Trades per minute** (raw or collapsed), **$ volume per minute**, **Flow z-score**, **Volume acceleration V''**, **Acceleration ladder**, **Excitation ratio (fast/slow)**, **Burstiness (CV of gaps)**, **Intensity regime (Quiet/Normal/High)** |
+| Participation | **Relative volume vs same clock, 3 sessions**, **Participation: $ volume vs average RTH block**, **EPG participation gate** |
+| Book | **Rolling spread**, **Time-weighted spread**, **Book imbalance**, **Persistent quote imbalance**, **Microprice minus mid**, **Quote age (price unchanged)**, **Depth at the touch ($)**, **Burst magnitude (change in mid over spread)**, **Spread widening**, **Effective spread (unsigned)**, **Cost / noise** |
+| Halts | **LULD bands (reconstructed)**, **Time since the last print (halts taken out)** |
+| Oscillators | **RSI (bars)**, **ATR (bars, Wilder)**, **Amihud illiquidity (bars)** |
+| Filters | **Kalman level / drift / innovation**, **CUSUM of bar returns**, **Fractional difference z-score** |
+| Context | **Turnover (% of shares outstanding)** |
+| Scale-space | **Scale space (time × width map)**, **Log-rate at three scales**, **Kernel resolution n_eff**, **Finest resolvable scale**, **Adaptive-window print rate**, **Rate concentration dL/dln s**, **Rate vs its trailing quantile**, **Mean log inter-print gap**, **Poisson departure D** |
+
+Where each came from (the research it was lifted from, its definition, what it is not) is in the plug-in's file docstring and in the Indicators menu tooltip. **None of them uses
+trade classification (buy / sell signing):** Cooper found it inaccurate on this tape, so every order-flow measure that depends on it (CVD, trade OFI, buy/sell intensity,
+signed effective spread) was left out; the unsigned stand-ins are quote-based (imbalance, microprice) or use |price − mid|. **Several are display versions of a research construct,
+and say so:** the excitation ratio is not the fitted Hawkes intensity, the EPG gate anchors on the stored +30% crossing rather than a Hawkes crossing, the LULD bands are reconstructed from the
+Plan's published rules (not the SIP's own), the Kalman / CUSUM / fractional-difference filters run on bar closes with noise tied to the bars' own variance, and cost/noise uses 10 s bar variance.
+Fundamentals appear only as turnover (SEC share count as of before t0; never the vendor float, D27); the Fundamentals panel carries the rest. Nothing here is tested against an outcome.
+
+**Scale-space indicators (display only).** They read the print rate and inter-print gaps through a one-sided half-Gaussian kernel of a chosen width, so each value uses
+only prints before it: *log-rate* (ln prints/s at three widths), *n_eff* (how many prints the kernel really holds; the faint line is 8, the floor below which a reading
+is noise: s >= 4.51 / rate), *finest resolvable scale* (s_min and the ladder scale s* >= 2 s_min), *adaptive-window rate* (rate over the k most recent prints),
+*concentration* (E[z^2] - 1, bounded below by -1), *level* (rate over its own trailing 90th percentile), *interval* (mean log10 gap) and *Poisson departure D*
+(0 for a Poisson process; defaults to a 10 ms collapse, where D26 found it crosses zero). "Blank where under-resolved" hides values with n_eff < 8. **The scale-space map** draws the
+whole field: time across, kernel width up (log axis, 1 s - 10 min by default), colour = the chosen measure (concentration, ln rate, n_eff, interval or D), blank where under-resolved, with
+the resolution floor s_min as a white curve; it is a heat-map pane (see `HeatMap` in `base.py`). **They are not signals:**
+D22 found the concentration statistic saturates, D23 found its lead over a level test was never separated from a faster-kernel effect, and D26 closed the within-session
+timing line; nothing here is tested against an outcome. Widths run 0.5 s - 10 min; the value at a time is the field at the last bin edge before it (bins of width/16, so
+up to width/16 earlier), within about 1% of the unbinned kernel at that edge.
+
+**Why they cannot peek.** A plug-in never receives the day. It receives a `Feed`: in Replay its arrays are cut at the clock minus the lag and are read-only, and
+every helper answers from rows stamped at or before `u = g - lag`. On top of that, **every plug-in is self-tested whenever its file loads or changes**
+(`indicators/_selftest.py`, on synthetic sessions with invalid quotes, duplicate stamps and gaps; seeded): *look-ahead* (cut vs uncut at four clocks and two lags),
+*zoom* (fine vs coarse grid), *lag* (the value at g with lag L equals the value at g - L without), *view* (a session's values do not depend on which earlier sessions are
+loaded), *empty* and one-row days, *determinism* and output shape, for the defaults and every select / toggle option and number limit. An indicator that fails is not
+offered; **Indicators ▾ → Not offered** says which check failed, where, and how to fix it. A file that stops importing (a typo mid-edit) keeps serving its last version
+that loaded. The API's `verify=1` repeats the cut-vs-uncut comparison on real data.
+
+**Adding an indicator.**
+
+    python -m Terminal.replay_terminal.indicators new my_id [--from trades|quotes|bars] [--pane price|sub]
+
+writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be this short:
+
+    from .base import RTH_OPEN, S, Int, indicator
+
+    @indicator(id="vwap_rth", name="VWAP since 09:30", pane="price", unit="$", params=(Int("window_s", "Window (s)", 60, min=5),))
+    def compute(feed, grid, p):
+        """Shown as the tooltip."""
+        return feed.trades.mean("price", grid, since=RTH_OPEN, weights="size")
+
+- **Data:** `feed.trades` (columns `t price size dollar`) and `feed.quotes` (`t bid ask bsz asz valid mid spread spread_bps imbalance`; NaN unless 0 < bid <= ask).
+  Times are ms on the chart axis (0 = 04:00 of the event day; a session is a 16 h slot, the prior one starts at -16 h); `S`, `MIN`, `H`, `RTH_OPEN` (09:30) help.
+- **Helpers** (each takes the grid; `values` / `weights` / `where` are column names or per-row arrays; NaN rows are skipped): `count sum mean std max min first last`
+  over a range (`window_ms=` trailing window, `since=` a session-relative anchor such as `RTH_OPEN`, or the whole session so far), `rate` (per minute, not diluted early
+  in a session), `ema` (time half-life, irregular rows, optional weights), `decayed_sum` (a smooth intensity), and `bars(bar_ms)` (open high low close volume count vwap
+  of bars aligned to 04:00, only bars already closed; compute anything over them with numpy, recursions included, then `bars.at(series, grid)`; `bars.ema`,
+  `bars.diff`, `bars.rolling` help). Helpers restart at each session's 04:00; pass `session_local=False` and declare `sessions_back=N` to reach back.
+  More helpers: `tw_mean` (time-weighted mean of a step function such as the spread, each quote lasting until the next, with window coverage), `volume_path` (the range's prints
+  cut into equal-share-volume buckets, for legs, giveback and efficiency), `times(where)`, `feed.lattice(step_ms)` (a fixed time lattice for state machines: compute a series
+  on `lat.grid`, run any loop over it, read it back with `lat.at(series, grid)`; the value never depends on the grid or the zoom), `feed.context` (per-event facts: `prior_close`,
+  `tau_ms` the +30% crossing, `shares_outstanding`), and derived columns `px_med3` (median of the last three prints), `hi_raw` / `hi_m3` and their `_t` times (running session
+  high), `microprice`, `micro_tilt_bps`, `chg_t` (when the touch last moved), `imb_run` / `imb_p2..10` (imbalance counted once it persists), `gap_s*`, and on trades
+  `mid_at` / `eff_spread_bps` (the prevailing quote's mid, and 2|p - mid|/mid). A heat-map plug-in returns a 2-D array under an output named in `heatmap=HeatMap(...)`;
+  `selftest="light"` (with optional `selftest_params`) tests a costly plug-in on its defaults only.
+  Scale-space helpers (trades or quotes; session-local; rows with `where=`): `kernel_rate`, `kernel_concentration`, `kernel_neff`, `kernel_mean(values=...)`,
+  `kernel_rate_quantile` (a causal half-Gaussian of width `scale_ms`, exactly causal at bin edges) and `adaptive_rate(k)`. Trade columns `distinct` / `log_gap`
+  (first print of each run of identical stamps; log10 seconds since the previous one) and the same with a 1 / 10 / 100 ms dead-time collapse (`distinct_10ms`, `log_gap_10ms`).
+- **Declaring:** `params=` with `Number`, `Int`, `Choice`, `Toggle`; `outputs=(Output("fast"), Output("slow", dash=True), ...)` and return `{key: array}`;
+  `fills=(("upper", "lower"),)`, `levels=(30, 70)`, `y_range=(0, 100)`, `zero_based=True`, `category="..."`. A class with `compute(self, feed, grid, p)` works too.
+- **Check:** save, reopen **Indicators ▾** (files are re-read; no restart), or run `python -m Terminal.replay_terminal.indicators check my_id` for the self-test report plus a
+  run on a real day (look-ahead at four clocks, timing, NaN share, value range). `... indicators list` shows every file found and why any is not offered.
+  `tests/test_indicators.py` repeats the no-look-ahead check on a real day for every plug-in in the folder.
+The interface is documented in `indicators/base.py` (declaring) and `indicators/_feed.py` (the Feed and its helpers); the examples are the eight files next to them.
+
+### Print filter (condition codes)
+**Filter ▾** hides prints carrying any ticked condition code (names from `docs/massive_trade_conditions.json`, partial; type other codes by number). It applies to
+that chart's prints, candles and indicators, with no change to the side colouring of the prints that remain. The Tape, quote and cross-market panels still count
+every print. *The noise-study-13 fake-print filter is not here: no such filter, code list or study document exists in this repository (searched docs/, research/,
+src/, prompts/, config/, results/phase_13/ and this app), so none was invented. When that study's code list lands in the repo it is one tick-list away.*
+
+### Halts (detected from the tape; left out of indicator calculations)
+The tape carries no halt messages, so `halts.py` reconstructs halts from what they leave behind, found by reading ~900 sessions (`Terminal/replay_terminal/docs/halt_tape_signatures.md` has the evidence and
+the numbers): a silence of *timely* prints (late TRF reports and prints stamped at the instant of the auction cannot end it), the reopen cross (one large listing-exchange print with
+condition 18), the quote tape changing state (limit-state indicators 7 / 8 before, an all-zero quote, non-firm quotes and locked indicative quotes during, a burst of quotes at the reopen),
+and a duration that is a multiple of five minutes. Independent channels are scored; the tier says how sure it is:
+
+| tier | meaning | drawn | indicators |
+|---|---|---|---|
+| **certain** | a reopen cross ends a silence | red band, "LULD pause 5:00" / "halt 12:40" | leave it out |
+| **probable** | no cross recorded (halted into the close; or the 2025 tape, which has no condition codes at all) but the quote tape and the duration say halt | lighter red band, "halt? 5:00" | leave it out |
+| **possible** | five minutes of silence in regular hours and nothing else: thin trading looks the same | grey band, "gap 6.3 min" | **kept** (it may be real silence) |
+
+**Replay shows a halt only once it is knowable**: from its first pause-state quote (the start), or at the reopen when the quote tape left no trace; one still running is drawn up to the
+clock. A halt that is not yet knowable is not excluded from a Replay value either, so Replay never uses it before the trader could have.
+
+**What the indicators do with a certain / probable halt** (checkbox *skip halts in indicators* in the header, on by default; off = the raw tape): the rows stamped inside it (late reports,
+pause-state quotes, the reopen cross) are not in the feed; every duration a helper measures (a 60 s window, a half-life, a kernel width, a time-weighted spread, the time since a print) runs on
+an **active clock** that does not tick during a halt, so a five-minute pause is not five minutes of silence; and the value is blank while the halt lasts. A plug-in reads that clock with
+`feed.active(t)` (active time at a real time), `feed.back(grid, w)` (the grid time W of active time earlier, for "the value W ago"), `feed.since_start(grid)` (active age of the session),
+`stream.times(active=True)` and `lat.active` (False at lattice points inside a halt; a state machine should hold its state there). `Indicator(halts="show")` opts out of the blanking (the
+LULD bands draw through a pause). The load-time self-test runs every plug-in on a tape with three halts (one knowable from its first quote, one only at the reopen) and fails one that
+crashes, looks ahead, differs between a fine and a coarse grid, or has a value inside a halt. `GET /api/halts?ticker=&date=` lists every halt with its evidence.
+
+### Annotations
+**Annotate ▾**: *Note at a point*, *Price line*, *Time line*, *Erase*. Pick a tool, click the chart, type the text, Enter (Esc cancels). Saved per ticker-day in
+`user/annotations.json`. In Replay an annotation is hidden until the clock reaches its time, and nothing can be placed right of the clock.
+
+### Bookmarks
+`B` (or ★ on a chart) bookmarks the focused chart at the clock; the **Bookmarks** panel lists them (double-click a label to rename, ✕ deletes, click a row to open that
+name and day with the clock put at that time). Saved in `user/bookmarks.json`, shared by every layout.
+
+### Theme and layout PNG
+**Theme ▾** edits the app colours (background, panels, borders, text, accent, up / down) and the chart background and grid, with presets (Default dark, Darker, Slate,
+High contrast, Amber); it applies live and is saved in `user/settings.json`. A chart's own colours (its gear menu) override up / down. The grid, overlay and activity
+canvases keep their fixed palette. **Layout PNG** downloads the whole workspace as one PNG (no library, no network: the page is drawn through an SVG
+`foreignObject`); what is on screen is what you get.
+
+## Seeing every day we have (multi-day chart)
+Each event folder holds the session of the event plus up to three trading days either side (T-3 .. T+3). The chart lays every
+session we have for the name **end to end on one axis** (nights and weekends skipped, like a daily chart): zoom out with the wheel
+(or press **All days**) to see all seven; zoom in anywhere and individual prints are drawn exactly as for one day. Each session is
+shaded (pre / regular / after hours), separated by a line and labelled with its date and T-offset; the event day is marked. The
+default view is still the event day, **Session** fits the event's 04:00-20:00, **Fit** fits its prints, **All days** fits the whole
+axis. In Replay the sessions before the clock are shown in full and everything after the clock (later sessions included) is hidden.
+
+## Using the chart
+- Pick a date (or step with the arrows), click an event; or type a ticker and press Enter.
+- **Wheel** zooms time about the cursor; **Shift+wheel** zooms price; **drag** pans; **double-click** fits the data.
+- Zoomed out you see per-time-bin high-low whiskers; zoomed in, every print is a dot (green at/above ask, red
+  at/below bid, grey between). The switch is automatic and the picture never blanks while data loads.
+- Hover a print: time (ET, to the microsecond), exact nanosecond epoch, price, % vs prior close, size, exchange id,
+  side, condition codes. Marker lines (+30% crossing, official/closing prints) and gaps of 5 minutes or more have
+  tooltips too.
+- Buttons: Prints / 1s / 10s / 1m / 5m candles, Price / % prior close, Log, Bid/ask, Volume, Spread, Quote age, Auto-Y, PNG.
+- **Quote age line** (button *Quote age*): a sub-pane under the chart, like Spread. It plots the age of the standing quote over
+  time on a log scale (10 ms to 10 min), the maximum per 2-pixel column, so a quote that sits for minutes shows as a long
+  climb that drops when a new quote arrives. Bands and colours match the readout: green under 1 s, amber under 10 s, red
+  beyond. In replay the line stops at the clock.
+- **Sealed 2025 (decision D40):** 2025 dates are hidden and refused by the server (HTTP 403) until you tick
+  "show sealed 2025"; a red banner shows while a 2025 day is open. The setting persists in `user/settings.json`.
+
+## Replay
+- One shared clock drives the chart, the quote panel, the tape and the scrub bar. **Hindsight** draws the whole day and
+  shows the clock as a dashed white line. **Replay** draws only what has happened: nothing after the clock is plotted,
+  scaled, marked or listed (see `PLAN_chart_engine.md`, "How replay stays peek-free").
+- Space play/pause, Left/Right step (1 print, 1 second or 1 minute: the selector next to the buttons), Up/Down speed
+  (1x 2x 5x 10x 30x 60x 300x 1000x), N / Shift+N next / previous marker (crossing, gap start or end, 09:30 open, 16:00
+  close, official prints), H toggles Replay / Hindsight. Type `HH:MM:SS.mmm` (ET) and press Enter to jump. Drag the scrub
+  bar to move the clock. **Follow** keeps the clock in view while playing.
+- **Quote age** (how long the standing bid/ask has been there): shown in the chart's top-right readout (at the cursor,
+  or at the clock when the cursor is off the plot), in the print tooltip, as a `q age` column in the tape, and as a meter
+  in the quote panel. Green under 1 s, amber under 10 s, red beyond.
+
+## Where things live
+- `cache/` is deletable and git-ignored: the events catalog and the processed-day cache (`cache/days/`, about 70 MB for a
+  3.6M-print day; it makes re-opening a huge day take 0.2 s instead of 4 s).
+- `user/` is git-ignored: `settings.json` (sealed-2025 switch, start-at-end-of-yesterday, skip-halts, theme), `layouts/` (saved layouts), `annotations.json`, `bookmarks.json`.
+- `indicators/` is the plug-in folder (tracked): one `.py` per indicator, see "Adding an indicator" above.
+- `vendor/dockview/` is dockview-core 8.8.3 (MIT), fetched once with Cooper's authorization; used from Stage 3.
+
+## Tests
+
+    python -m pytest Terminal/replay_terminal/tests -q                           # 453 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit and library helpers vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, halts (detector on synthetic and real tapes, active-clock invariance), annotations, bookmarks, HTTP
+    python -m Terminal.replay_terminal.indicators check [ID ...]                 # indicator self-test report + a real-day run (look-ahead, timing); `list` shows what is offered and why not
+    python -m Terminal.replay_terminal.scripts.bench_lod                          # server latency
+    python -m Terminal.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)
+    python -m Terminal.replay_terminal.scripts.replay_check ABOS 2023-05-05 11:00:00   # replay no-peek + step-back + playback checks
+    python -m Terminal.replay_terminal.scripts.replay_perf AMC 2021-06-02 8 30            # playback fps at 1x / 60x / 1000x
+    python -m Terminal.replay_terminal.scripts.stage3_check                              # link groups, layouts, settings round trip, timeline, replay masking
+    python -m Terminal.replay_terminal.scripts.scanner_check                             # scanner replay: no-peek alert list, jumps, pause-on-alert, click keeps the clock
+    python -m Terminal.replay_terminal.scripts.terminal_replay_check                     # Replay keeps the clock across a ticker change; Hindsight opens at the first print
+    python -m pytest Terminal/replay_terminal/tests/test_tracks.py -q                    # per-second tracks vs brute force, cache round trip
+    python -m Terminal.replay_terminal.scripts.multiday_check [TICKER DATE]              # all sessions on one axis: zoom, replay no-peek, candles
+    python -m Terminal.replay_terminal.scripts.start_all_check [DATE]                    # start setting across every built-in layout and panel; cross-market numbers before 04:00 vs the ticks
+    python -m Terminal.replay_terminal.scripts.leadin_check [DATE]                       # 'start at end of yesterday': range, start, playback through 04:00, off again, no-prior-session name
+    python -m Terminal.replay_terminal.scripts.daybar_check [DATE]                       # day bar: day / week arrows vs the calendar, bar click, date field (no-event day, sealed 2025), group chip, [ ] { }, Timeline still works
+    python -m Terminal.replay_terminal.scripts.stage5_check [DATE TICKER]               # indicators (replay == full-day values, lag), print filter, annotations, bookmarks, theme, layout PNG
+    python -m Terminal.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist
