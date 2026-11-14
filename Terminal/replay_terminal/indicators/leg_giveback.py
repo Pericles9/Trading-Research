@@ -5,10 +5,10 @@ giveback = ln(high / price now) / ln(high / low) of the leg (the largest rise fr
 import numpy as np
 
 from . import _path as ph
-from .base import Output, indicator
+from .base import Output, indicator, Overlay
 
 
-@indicator(id="leg_giveback", selftest="light", name="Leg giveback", pane="sub", unit="", color="#e08a60", category="Price path", levels=(0, 1),
+@indicator(id="leg_giveback", overlays=(Overlay("giveback", "up", 0.5, "gave back half the leg", "#e0a526"),), selftest="light", name="Leg giveback", pane="sub", unit="", color="#e08a60", category="Price path", levels=(0, 1),
            outputs=(Output("giveback", "giveback"), Output("since_high", "volume share since high", dash=True)),
            params=(ph.span_param(), ph.buckets_param(), ph.prints_param(), ))
 def compute(feed, grid, p):

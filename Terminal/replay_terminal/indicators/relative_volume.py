@@ -7,10 +7,10 @@ import warnings
 
 import numpy as np
 
-from .base import DAY_MS, Output, indicator
+from .base import DAY_MS, Output, indicator, Overlay
 
 
-@indicator(id="relative_volume", name="Relative volume vs same clock, 3 sessions", pane="sub", unit="log10", color="#36c2a0", category="Participation",
+@indicator(id="relative_volume", overlays=(Overlay("value", "up", 0.477, "3x the volume of the same clock", "#6fd0a0"),), name="Relative volume vs same clock, 3 sessions", pane="sub", unit="log10", color="#36c2a0", category="Participation",
            outputs=(Output("value", "log10 rv"),), levels=(0,), sessions_back=3)
 def compute(feed, grid, p):
     """log10(volume since 04:00 / median over the previous three sessions of the volume since 04:00 at the same time of day)."""

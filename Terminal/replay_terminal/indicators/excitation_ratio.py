@@ -5,10 +5,10 @@ of the last few minutes and well above 1 in a burst. It is NOT the fitted Hawkes
 research, a buy/sell split); it is the unfitted total-stream version. Blank until the session is as old as the slow half-life."""
 import numpy as np
 
-from .base import S, Choice, Number, Output, indicator
+from .base import S, Choice, Number, Output, indicator, Overlay
 
 
-@indicator(id="excitation_ratio", name="Excitation ratio (fast / slow rate)", pane="sub", unit="x", color="#f06a4d", category="Activity",
+@indicator(id="excitation_ratio", overlays=(Overlay("value", "up", 3.0, "burst: fast rate > 3x slow", "#f06a4d"),), name="Excitation ratio (fast / slow rate)", pane="sub", unit="x", color="#f06a4d", category="Activity",
            outputs=(Output("value", "fast / slow"),), levels=(1,), zero_based=True,
            params=(Number("fast_s", "Fast half-life (seconds)", 10.0, min=0.5, max=300, step=0.5), Number("slow_s", "Slow half-life (seconds)", 300.0, min=5, max=3600, step=5),
                    Choice("what", "Rate of", "dollar", [("dollar", "dollars traded"), ("prints", "prints")])))

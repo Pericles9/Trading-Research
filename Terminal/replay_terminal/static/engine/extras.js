@@ -85,7 +85,7 @@ export class Extras {
         for (let i = 0; i < nt; i++) { const row = h.z[i]; for (let r = 0; r < nr; r++) { const v = row[r]; z[i * nr + r] = v == null ? NaN : v; } }
         heat[k] = { axis: Float64Array.from(h.axis), z, nt, nr, vmin: h.vmin, vmax: h.vmax, palette: h.palette, label: h.label, img: null };
       }
-      this.data.set(a.key, { t: Float64Array.from(j.t), v: first, lines, heat, clock: j.clock_ms, lag: j.lag_ms, ms: j.compute_ms });
+      this.data.set(a.key, { t: Float64Array.from(j.t), v: first, lines, heat, px: j.px ? conv(j.px) : null, clock: j.clock_ms, lag: j.lag_ms, ms: j.compute_ms });
       e.invalidate();
     } catch (err) { if (err.name !== 'AbortError') { this.errors.set(a.key, err.message); console.error(err); } }
   }
@@ -144,6 +144,67 @@ export class Extras {
   }
 
   _label(a) { return `${a.name}${a.lagMs ? ` (lag ${a.lagMs} ms)` : ''}`; }
+
+  /** What the indicators mark ON the price chart (spec.overlays; see indicators/base.py Overlay): shaded stretches where an output is above / below a level, and a
+   *  triangle at the price of each upward / downward crossing. Derived here from the values the server already returned, so nothing can come from after the
+   *  clock (points past it are dropped). a.overlay === false turns an indicator's marks off; a.ovl[i] overrides overlay i's level. */
+  overlayLevel(a, i, ov) { return a.ovl && a.ovl[i] != null && Number.isFinite(+a.ovl[i]) ? +a.ovl[i] : ov.level; }
+  drawOverlays(ctx) {
+    const e = this.e, { L } = e, lim = this._lim(); this._bands = []; this._marks = [];
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.pw, L.ph); ctx.clip();
+    const near = (e.view.x1 - e.view.x0) < 600000;                     // labels next to markers only when zoomed in (under 10 minutes in view)
+    for (const a of this.active) {
+      const ovs = (a.spec && a.spec.overlays) || []; if (a.overlay === false || !ovs.length) continue;
+      const d = this.data.get(a.key); if (!d || !d.t.length) continue;
+      ovs.forEach((ov, oi) => {
+        const v = d.lines[ov.output]; if (!v) return;
+        const lvl = this.overlayLevel(a, oi, ov), col = ov.color || ((a.outs.find((o) => o.key === ov.output) || a.outs[0]).color), text = `${a.name}: ${ov.label || ov.op}`;
+        if (ov.op === 'above' || ov.op === 'below') {
+          const hit = (i) => { const x = v[i]; return x === x && (ov.op === 'above' ? x > lvl : x < lvl); };
+          ctx.fillStyle = rgba(col, 0.13);
+          for (let i = 0; i < d.t.length; i++) {
+            if (d.t[i] > lim) break; if (!hit(i)) continue;
+            let k = i; while (k + 1 < d.t.length && d.t[k + 1] <= lim && hit(k + 1)) k++;
+            const t0 = d.t[i], t1 = k + 1 < d.t.length && d.t[k + 1] <= lim ? d.t[k + 1] : d.t[k];
+            const x0 = Math.max(0, e._X(t0)), x1 = Math.min(L.pw, e._X(t1));
+            if (x1 > x0) { ctx.fillRect(x0, 0, x1 - x0, L.ph); ctx.fillStyle = rgba(col, 0.55); ctx.fillRect(x0, 0, 2, L.ph); ctx.fillStyle = rgba(col, 0.13); this._bands.push({ x0, x1, t0, t1, text, col }); }
+            i = k;
+          }
+          return;
+        }
+        if (!d.px) return;
+        const up = ov.op === 'up';
+        for (let i = 1; i < d.t.length; i++) {
+          if (d.t[i] > lim) break;
+          const p = v[i - 1], c = v[i]; if (!(p === p && c === c) || !(up ? (p < lvl && c >= lvl) : (p > lvl && c <= lvl))) continue;
+          const px = d.px[i]; if (px !== px) continue;
+          const x = e._X(d.t[i]), y = e._Y(px); if (x < -6 || x > L.pw + 6 || y < -20 || y > L.ph + 20) continue;
+          const dy = up ? 11 : -11;                                      // the triangle sits just below (up) / above (down) the print so it does not hide it
+          ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1; ctx.beginPath();
+          if (up) { ctx.moveTo(x, y + dy - 5); ctx.lineTo(x - 5, y + dy + 4); ctx.lineTo(x + 5, y + dy + 4); } else { ctx.moveTo(x, y + dy + 5); ctx.lineTo(x - 5, y + dy - 4); ctx.lineTo(x + 5, y + dy - 4); }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          this._marks.push({ x, y: y + dy, t: d.t[i], px, text });
+          if (near) { ctx.fillStyle = e.theme.text; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = e.theme.font; ctx.fillText(ov.label || ov.op, x + 8, y + dy); }
+        }
+      });
+    }
+    // a one-line key for the shaded stretches: the label at the start of each wide-enough band
+    ctx.font = e.theme.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const placed = [];                                                    // label boxes already drawn: a later label moves up rather than overprint
+    for (const b of this._bands) if (b.x1 - b.x0 > 60) {
+      const txt = b.text.split(': ')[1] || b.text, w = ctx.measureText(txt).width;
+      let y = L.ph - 14; while (placed.some((q) => q.y === y && b.x0 + 5 < q.x1 && b.x0 + 5 + w > q.x0)) y -= 13;
+      placed.push({ x0: b.x0 + 5, x1: b.x0 + 5 + w, y }); ctx.fillStyle = rgba(b.col, 0.95); ctx.fillText(txt, b.x0 + 5, y);
+    }
+    ctx.restore();
+  }
+  /** Tooltip of the overlay mark (or band) under the pointer, or null. */
+  overlayHover(m) {
+    const e = this.e;
+    for (const k of this._marks || []) if (Math.hypot(k.x - m.x, k.y - m.y) < 8) return `${k.text}\n${e._stamp(k.t, 3)} ET   ${e._priceLabel(k.px)}`;
+    if (m.y <= e.L.ph) for (const b of this._bands || []) if (m.x >= b.x0 && m.x <= b.x1) return `${b.text}\n${e._stamp(b.t0, 3)} -> ${e._stamp(b.t1, 3)} ET`;
+    return null;
+  }
 
   drawPrice(ctx) {
     const list = this.active.filter((a) => a.pane === 'price'); if (!list.length) return;
@@ -308,7 +369,7 @@ export class Extras {
     return best;
   }
   hover(m) {
-    const a = this.hit(m.x, m.y); if (!a) return null;
+    const a = this.hit(m.x, m.y); if (!a) return this.overlayHover(m);
     return `${a.kind === 'note' ? 'note' : a.kind === 'hline' ? 'price line' : 'time line'}${a.text ? ': ' + a.text : ''}\n${this.e._stamp(a.t_ms, 3)} ET${a.price != null ? '   ' + this.e._priceLabel(a.price) : ''}`;
   }
   /** A click (not a drag) while a tool is chosen. In Replay nothing can be placed right of the clock. */

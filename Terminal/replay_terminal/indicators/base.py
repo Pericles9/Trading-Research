@@ -160,6 +160,35 @@ class HeatMap:
     weight: float = 2.5
 
 
+@dataclass(frozen=True)
+class Overlay:
+    """What an indicator marks ON THE PRICE CHART (not only in its own pane), derived from one of its outputs:
+      op 'above' / 'below'  shade the price pane over every stretch where the output is above / below `level`
+      op 'up' / 'down'      put a triangle at the price of each moment the output crosses `level` upward / downward
+    `label` names it (tooltip and legend); `color` None = the output's colour. `level` is the default: the user can change it per indicator in the menu
+    (a display threshold, not a fitted one). Computed in the page from the values the indicator already returned, so it can never see past the clock."""
+    output: str
+    op: str
+    level: float
+    label: str = ""
+    color: str | None = None
+
+    def problems(self, keys) -> list[str]:
+        out = []
+        if self.output not in keys:
+            out.append(f"overlay on '{self.output}': no such output")
+        if self.op not in OVERLAY_OPS:
+            out.append(f"overlay op must be one of {OVERLAY_OPS}")
+        if not isinstance(self.level, (int, float)) or not math.isfinite(self.level):
+            out.append("overlay level must be a finite number")
+        if self.color is not None and not _COLOR.match(self.color):
+            out.append(f"overlay colour {self.color!r} is not #rgb or #rrggbb")
+        return out
+
+
+OVERLAY_OPS = ("above", "below", "up", "down")
+
+
 # ---------------------------------------------------------------------------------------------------------- indicator
 class Indicator:
     """An indicator. Subclass it and implement `compute`, instantiate it with `compute=fn`, or use the `@indicator` decorator.
@@ -178,13 +207,14 @@ class Indicator:
     sessions_back extra earlier sessions to load, for an indicator that reads across sessions (session_local=False)
     category      groups the menu
     selftest      'full' (default) or 'light': a costly plug-in is self-tested with its default parameters only
+    overlays      (Overlay, ...): what the indicator marks on the price chart (shaded stretches, crossing markers); see Overlay
     halts         'blank' (default): the value is blank at every time inside a known trading halt (and every duration the helpers measure
                   skips halts, see feed.active); 'show': the plug-in draws through halts itself (e.g. the LULD bands)
     """
 
     def __init__(self, id, name, pane="sub", unit="", color="#e0a526", params=(), doc="", outputs=(), levels=(), fills=(),
                  y_range=None, zero_based=None, sessions_back=0, category="", compute=None, selftest="full", selftest_params=None, heatmap=None,
-                 halts="blank"):
+                 halts="blank", overlays=()):
         self.id, self.name, self.pane, self.unit, self.color = id, name, pane, unit, color
         self.params, self.doc = tuple(params), doc
         self.outputs = tuple(outputs) or (Output("value", name),)
@@ -195,6 +225,7 @@ class Indicator:
         self.selftest_params = dict(selftest_params or {})      # 'light' only: parameter values the self-test uses instead of the defaults (a cheaper configuration)
         self.heatmap = heatmap
         self.halts = halts
+        self.overlays = tuple(overlays)
         self._fn = compute
         self._file = None
         self.version = 0
@@ -250,6 +281,8 @@ class Indicator:
             out.append("selftest must be 'full' or 'light'")
         if self.halts not in ("blank", "show"):
             out.append("halts must be 'blank' or 'show'")
+        for ov in self.overlays:
+            out += ov.problems(oks) if isinstance(ov, Overlay) else ["overlays must be Overlay objects"]
         if not 0 <= self.sessions_back <= 3:
             out.append("sessions_back must be 0..3")
         if type(self).compute is Indicator.compute and self._fn is None:
@@ -301,6 +334,7 @@ class Indicator:
                              "style": o.style, "dash": o.dash, "width": o.width} for i, o in enumerate(self.outputs)],
                 "levels": list(self.levels), "fills": [list(f) for f in self.fills], "y_range": list(self.y_range) if self.y_range else None,
                 "zero_based": self.zero_based, "sessions_back": self.sessions_back, "halts": self.halts,
+                "overlays": [{"output": o.output, "op": o.op, "level": o.level, "label": o.label, "color": o.color} for o in self.overlays],
                 "heatmap": None if self.heatmap is None else {"key": self.heatmap.key, "unit": self.heatmap.unit, "log": self.heatmap.log, "weight": self.heatmap.weight}}
 
 

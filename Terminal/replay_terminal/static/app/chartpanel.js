@@ -156,6 +156,19 @@ export class ChartPanel extends Panel {
         if (err) row.appendChild(mk('div', { className: 'warnbox', textContent: err }));
         if (!sx) { const why = Object.entries(sp.errors || {}).find(([k]) => k.endsWith(':' + a.id)); row.appendChild(mk('div', { className: 'dim small', textContent: why ? 'not offered: it fails its self-test (below)' : 'no plug-in with this id is loaded' })); }
         const upd = (patch) => this._setInds(this.state.indicators.map((x) => (x.key === a.key ? { ...x, ...patch, params: { ...x.params, ...(patch.params || {}) } } : x)));
+        if (sx && (sx.overlays || []).length) {                      // what it marks on the price chart (see indicators/base.py Overlay)
+          const oc = mk('label', { className: 'setrow', title: 'draw this indicator\'s marks on the price chart: shaded stretches and crossing triangles' });
+          oc.append(mk('span', { textContent: 'Mark on chart' }));
+          const ob = mk('input', { type: 'checkbox', checked: a.overlay !== false }); ob.onchange = () => upd({ overlay: ob.checked }); oc.appendChild(ob); row.appendChild(oc);
+          sx.overlays.forEach((ov, oi) => {
+            const l = mk('label', { className: 'setrow', title: `${ov.op === 'above' ? 'shades while above' : ov.op === 'below' ? 'shades while below' : ov.op === 'up' ? 'marks each upward crossing of' : 'marks each downward crossing of'} this level (a display threshold)` });
+            l.append(mk('span', { textContent: `  ${ov.label || ov.output} at` }));
+            const cur = a.ovl && a.ovl[oi] != null ? a.ovl[oi] : ov.level;
+            const li2 = mk('input', { type: 'number', value: cur, step: 'any', style: 'width:80px' });
+            li2.onchange = () => { const v = +li2.value; if (!Number.isFinite(v)) { li2.value = ov.level; return; } const fresh = this.state.indicators.find((x) => x.key === a.key) || a; upd({ ovl: { ...(fresh.ovl || {}), [oi]: v } }); };
+            l.appendChild(li2); row.appendChild(l);
+          });
+        }
         if (sx) {
           for (const q of sx.params) {
             const l = mk('label', { className: 'setrow', title: q.doc || '' }); l.append(mk('span', { textContent: q.label }));

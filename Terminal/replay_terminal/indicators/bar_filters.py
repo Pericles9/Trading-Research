@@ -10,7 +10,7 @@ to the bars' own return variance instead of the research's fixed constants, and 
 * FracDiff: López de Prado's fractional difference of log price (d = 0.45), z-scored over its own recent values; memory-preserving stationarity."""
 import numpy as np
 
-from .base import S, Choice, Int, Number, Output, indicator
+from .base import S, Choice, Int, Number, Output, indicator, Overlay
 
 BAR = Choice("bar_s", "Bar", "60", [("10", "10 s"), ("30", "30 s"), ("60", "1 min"), ("300", "5 min")])
 
@@ -66,7 +66,7 @@ def compute_trend(feed, grid, p):
     return np.full(len(grid), np.nan) if bars is None else bars.at(drift, grid)
 
 
-@indicator(id="kalman_innovation", selftest="light", name="Kalman innovation (sigma)", pane="sub", unit="σ", color="#e0a0a0", category="Filters", levels=(-2, 0, 2),
+@indicator(id="kalman_innovation", overlays=(Overlay("value", "up", 2.0, "surprise up (+2 sigma)", "#3fbf7f"), Overlay("value", "down", -2.0, "surprise down (-2 sigma)", "#ef5b57"),), selftest="light", name="Kalman innovation (sigma)", pane="sub", unit="σ", color="#e0a0a0", category="Filters", levels=(-2, 0, 2),
            outputs=(Output("value", "innovation", style="histogram"),), params=_KP)
 def compute_innov(feed, grid, p):
     """(bar close - predicted level) / sqrt(innovation variance)."""
@@ -74,7 +74,7 @@ def compute_innov(feed, grid, p):
     return np.full(len(grid), np.nan) if bars is None else bars.at(z, grid)
 
 
-@indicator(id="cusum_bars", name="CUSUM of bar returns", pane="sub", unit="σ", color="#e0c070", category="Filters", levels=(-4, 0, 4),
+@indicator(id="cusum_bars", overlays=(Overlay("up", "up", 4.0, "CUSUM up alarm", "#3fbf7f"), Overlay("down", "down", -4.0, "CUSUM down alarm", "#ef5b57"),), name="CUSUM of bar returns", pane="sub", unit="σ", color="#e0c070", category="Filters", levels=(-4, 0, 4),
            outputs=(Output("up", "S+"), Output("down", "S-", dash=True)),
            params=(BAR, Number("k", "Allowance k (sigma)", 0.5, min=0.0, max=3, step=0.1), Number("h", "Resets past h (sigma)", 4.0, min=1, max=20, step=0.5),
                    Int("span", "Return-sd span (bars)", 60, min=10, max=1000)))
@@ -104,7 +104,7 @@ def compute_cusum(feed, grid, p):
     return {"up": bars.at(up, grid), "down": bars.at(dn, grid)}
 
 
-@indicator(id="fracdiff_z", name="Fractional difference z-score", pane="sub", unit="σ", color="#c090e0", category="Filters", levels=(-2, 0, 2),
+@indicator(id="fracdiff_z", overlays=(Overlay("value", "up", 2.0, "z crosses +2", "#3fbf7f"), Overlay("value", "down", -2.0, "z crosses -2", "#ef5b57"),), name="Fractional difference z-score", pane="sub", unit="σ", color="#c090e0", category="Filters", levels=(-2, 0, 2),
            outputs=(Output("value", "z"),),
            params=(BAR, Number("d", "Order d", 0.45, min=0.05, max=0.95, step=0.05), Int("window", "Weights window (bars)", 100, min=10, max=500),
                    Int("zwin", "z-score window (bars)", 100, min=20, max=500)))

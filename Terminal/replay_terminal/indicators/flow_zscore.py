@@ -4,10 +4,10 @@ From the research's `Flow Z-Score Indicator` (20 s bars, span 360 bars, about tw
 and hour; below -2 unusually light. Only bars that traded exist, so a quiet stretch is a gap, not a run of low values."""
 import numpy as np
 
-from .base import S, Choice, Int, Output, indicator
+from .base import S, Choice, Int, Output, indicator, Overlay
 
 
-@indicator(id="flow_zscore", name="Flow z-score (log volume)", pane="sub", unit="σ", color="#e87d4c", category="Activity",
+@indicator(id="flow_zscore", overlays=(Overlay("value", "up", 3.0, "flow z > 3", "#e0a526"),), name="Flow z-score (log volume)", pane="sub", unit="σ", color="#e87d4c", category="Activity",
            outputs=(Output("value", "z", style="histogram"),), levels=(-2, 2, 3),
            params=(Choice("bar_s", "Bar", "20", [("10", "10 s"), ("20", "20 s"), ("60", "1 min")]), Int("span", "Span (bars)", 360, min=10, max=5000)))
 def compute(feed, grid, p):

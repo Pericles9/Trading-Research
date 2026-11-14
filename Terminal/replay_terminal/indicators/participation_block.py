@@ -5,10 +5,10 @@ mean dollar volume per 10-minute regular-hours block (39 per day) over the prior
 of the chart, and the line is the trailing window's dollar volume (scaled to a 10-minute block) over B_e. The faint line is 3."""
 import numpy as np
 
-from .base import DAY_MS, RTH_CLOSE, RTH_OPEN, S, Int, Output, indicator, slot_start
+from .base import DAY_MS, RTH_CLOSE, RTH_OPEN, S, Int, Output, indicator, slot_start, Overlay
 
 
-@indicator(id="participation_block", name="Participation: $ volume vs average RTH block", pane="sub", unit="x", color="#4cc0e0", category="Participation",
+@indicator(id="participation_block", overlays=(Overlay("value", "up", 3.0, "participation live (3x B_e)", "#4cc0e0"),), name="Participation: $ volume vs average RTH block", pane="sub", unit="x", color="#4cc0e0", category="Participation",
            outputs=(Output("value", "x B_e"),), levels=(1, 3), zero_based=True, sessions_back=3,
            params=(Int("window_min", "Window (minutes)", 10, min=1, max=60),))
 def compute(feed, grid, p):

@@ -6,10 +6,10 @@ in the arrays), then read it on the grid with `bars.at`, which returns the last 
 reference levels for the pane."""
 import numpy as np
 
-from .base import S, Choice, Int, indicator
+from .base import S, Choice, Int, indicator, Overlay
 
 
-@indicator(id="rsi_bars", name="RSI (bars)", pane="sub", unit="", color="#ef8f57", category="Oscillators",
+@indicator(id="rsi_bars", overlays=(Overlay("value", "above", 70.0, "RSI > 70", "#e0a526"), Overlay("value", "below", 30.0, "RSI < 30", "#5c9aff"),), name="RSI (bars)", pane="sub", unit="", color="#ef8f57", category="Oscillators",
            levels=(30, 50, 70), y_range=(0, 100),
            params=(Int("n", "Bars", 14, min=2, max=200), Choice("bar_s", "Bar", "60", [("10", "10 s"), ("30", "30 s"), ("60", "1 min"), ("300", "5 min")])))
 def compute(feed, grid, p):

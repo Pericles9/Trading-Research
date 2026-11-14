@@ -85,6 +85,9 @@ Anything not listed here either works or has not been built yet.
 - **Many indicators on the busiest day** (AMC 2021-06-02, all 59, one request each in turn): median first request 0.11 s, the scale-space map 2.7 s, the Poisson departure 1.0 s; warm
   median 6 ms. Each stream's cache budget is 640 MB (least recently used dropped first): turning on many heavy indicators on a 3.6M-print day makes the server process reach about 5 GB
   and re-builds some caches, which shows as a slow request, not a wrong one.
+- **Overlay marks are at the grid's resolution.** A crossing is marked at the first grid time at which the output is past the level (about 1.2 points per pixel), so a triangle moves a little with the zoom, and
+  it sits at the last print's price at that time, not at the exact crossing print. A shaded stretch runs from its first grid time to the next one after it ends. The levels are display choices (editable per
+  indicator), not tuned thresholds; a mark is not a signal, and nothing here was tested against an outcome.
 - **Halts are an inference, not a record.** The tape has no halt messages. `halts.py` reads silence, the reopen cross (condition 18), the quote tape's state and the duration
   (`Terminal/replay_terminal/docs/halt_tape_signatures.md`: numbers on 361 tuned-on and 543 held-out sessions). Condition 18 and the quote conditions / indicators it leans on (19, 20, 7, 8) are **not in the repo's
   vendor dictionary** (D35: unresolved); they are used as co-occurrence evidence, measured, never as meanings, and a detector that did not use them would still find about three pauses in four

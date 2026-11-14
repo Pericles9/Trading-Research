@@ -173,6 +173,15 @@ that chart's prints, candles and indicators, with no change to the side colourin
 every print. *The noise-study-13 fake-print filter is not here: no such filter, code list or study document exists in this repository (searched docs/, research/,
 src/, prompts/, config/, results/phase_13/ and this app), so none was invented. When that study's code list lands in the repo it is one tick-list away.*
 
+### Marks on the price chart (overlays)
+An indicator can mark what it found on the price pane, not only in its own sub-pane: a **shaded stretch** while an output is above / below a level (intensity regime High / Quiet, EPG gate PASS,
+RSI > 70 / < 30, five minutes without prints) and a **triangle at the price** of each crossing (CUSUM alarms, Kalman / fractional-difference surprises beyond 2 sigma, flow z > 3, an excitation burst,
+a book move over a quarter spread, participation reaching 3 x B_e, drawdown 2% off the high, retracement half / all the way back, half the leg given back, volume 3 x the same clock). In
+the Indicators menu each such indicator has **Mark on chart** (on by default) and the level of each mark, editable per instance (a display threshold, not a fitted one). Hover a triangle or a band
+for what it is and when; zoomed under ten minutes the triangles carry their label. The marks are computed in the page from the values the server already returned, so in Replay nothing is drawn
+after the clock. An indicator declares them with `overlays=(Overlay("value", "up", 3.0, "flow z > 3"),)` (ops `above`, `below`, `up`, `down`; see `Overlay` in `base.py`); the response then carries `px`,
+the last print's price at each time, to place the triangles. The scale-space indicators declare none on purpose (D22 / D23 / D26: displays, not signals).
+
 ### Halts (detected from the tape; left out of indicator calculations)
 The tape carries no halt messages, so `halts.py` reconstructs halts from what they leave behind, found by reading ~900 sessions (`Terminal/replay_terminal/docs/halt_tape_signatures.md` has the evidence and
 the numbers): a silence of *timely* prints (late TRF reports and prints stamped at the instant of the auction cannot end it), the reopen cross (one large listing-exchange print with
@@ -255,7 +264,7 @@ axis. In Replay the sessions before the clock are shown in full and everything a
 
 ## Tests
 
-    python -m pytest Terminal/replay_terminal/tests -q                           # 453 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit and library helpers vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, halts (detector on synthetic and real tapes, active-clock invariance), annotations, bookmarks, HTTP
+    python -m pytest Terminal/replay_terminal/tests -q                           # 457 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit and library helpers vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, halts (detector on synthetic and real tapes, active-clock invariance), annotations, bookmarks, HTTP
     python -m Terminal.replay_terminal.indicators check [ID ...]                 # indicator self-test report + a real-day run (look-ahead, timing); `list` shows what is offered and why not
     python -m Terminal.replay_terminal.scripts.bench_lod                          # server latency
     python -m Terminal.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)

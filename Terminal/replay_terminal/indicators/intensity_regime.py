@@ -8,10 +8,10 @@ import bisect
 
 import numpy as np
 
-from .base import S, Choice, Int, Number, Output, indicator
+from .base import S, Choice, Int, Number, Output, indicator, Overlay
 
 
-@indicator(id="intensity_regime", name="Intensity regime (Quiet / Normal / High)", pane="sub", unit="0 / 1 / 2", color="#ff9a5c", category="Activity", selftest="light",
+@indicator(id="intensity_regime", overlays=(Overlay("state", "above", 1.5, "High intensity", "#ff9a5c"), Overlay("state", "below", 0.5, "Quiet", "#5c9aff"),), name="Intensity regime (Quiet / Normal / High)", pane="sub", unit="0 / 1 / 2", color="#ff9a5c", category="Activity", selftest="light",
            outputs=(Output("state", "state", style="step"),), levels=(0, 1, 2), y_range=(-0.3, 2.3),
            params=(Int("window_s", "Rate window (seconds)", 60, min=10, max=600), Choice("step_s", "Sampled every", "5", [("5", "5 s"), ("10", "10 s"), ("30", "30 s")]),
                    Number("quiet_pct", "Quiet below percentile", 0.75, min=0.3, max=0.9, step=0.05), Number("high_pct", "High above percentile", 0.95, min=0.8, max=0.99, step=0.01),

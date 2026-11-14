@@ -6,10 +6,10 @@ them changes the basis; Phase 9 reports it with and without a magnitude-flagged 
 import numpy as np
 
 from . import _path as ph
-from .base import Output, indicator, slot_start
+from .base import Output, indicator, slot_start, Overlay
 
 
-@indicator(id="retrace_from_high", name="Retracement (H - p) / (H - prior close)", pane="sub", unit="", color="#d08a70", category="Price path", levels=(0, 1),
+@indicator(id="retrace_from_high", overlays=(Overlay("value", "up", 0.5, "half retraced", "#e0a526"), Overlay("value", "up", 1.0, "back to the prior close", "#ef5b57"),), name="Retracement (H - p) / (H - prior close)", pane="sub", unit="", color="#d08a70", category="Price path", levels=(0, 1),
            outputs=(Output("value", "retrace"),), params=(ph.guard_param(),))
 def compute(feed, grid, p):
     """(running high - last price) / (running high - prior close)."""

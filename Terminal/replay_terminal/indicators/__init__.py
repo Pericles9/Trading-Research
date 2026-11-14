@@ -191,6 +191,8 @@ def run(ind: Indicator, src, grid_ms: np.ndarray, raw_params: dict, clock_ms: fl
         heat[hk] = {"axis": [float(x) for x in np.asarray(ind.heatmap.axis(p))], "z": np.round(lines.pop(hk), 4), "vmin": vmin, "vmax": vmax, "palette": pal, "label": label}
     out = {"t": grid, "v": lines[keys[0]], "lines": lines, "heat": heat, "params": p, "n_trades_seen": len(feed.trades), "n_quotes_seen": len(feed.quotes),
            "compute_ms": ms}
+    if ind.overlays:                                               # the last print's price at each time: where a crossing marker sits on the chart
+        out["px"] = np.round(feed.trades.last("price", grid), 6)
     if verify:
         hfeed = Feed(src, None, lag, prior_close, context)
         full = _blank_halts(ind, ind.evaluate(hfeed, grid, p), hfeed, grid)

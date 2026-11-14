@@ -7,10 +7,10 @@ time, `feed.context['tau_ms']`), not the Hawkes crossing the original fires on (
 Event day only. Sampled every 5 s, so the peak is a sampled peak. The gate was never validated against outcomes here; it is shown, not endorsed."""
 import numpy as np
 
-from .base import S, Choice, Int, Number, Output, indicator
+from .base import S, Choice, Int, Number, Output, indicator, Overlay
 
 
-@indicator(id="epg_gate", name="EPG participation gate", pane="sub", unit="x peak", color="#5cc0ff", category="Participation", selftest="light",
+@indicator(id="epg_gate", overlays=(Overlay("gate", "above", 0.5, "EPG gate PASS", "#3fbf7f"), Overlay("gate", "up", 0.5, "gate opens", "#3fbf7f"), Overlay("gate", "down", 0.5, "gate closes", "#ef5b57"),), name="EPG participation gate", pane="sub", unit="x peak", color="#5cc0ff", category="Participation", selftest="light",
            outputs=(Output("ratio", "lambda_V / peak"), Output("gate", "gate", style="step", dash=True)), levels=(0.3, 0.65), y_range=(-0.05, 1.1),
            params=(Number("hl_s", "Half-life tau (seconds)", 300.0, min=10, max=3600, step=10), Number("p_open", "Open at ratio", 0.65, min=0.1, max=1.0, step=0.05),
                    Number("p_close", "Close below ratio", 0.30, min=0.0, max=0.95, step=0.05), Int("warmup_s", "Warm-up (seconds)", 300, min=0, max=1800),

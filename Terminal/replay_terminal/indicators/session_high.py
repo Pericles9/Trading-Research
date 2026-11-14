@@ -7,7 +7,7 @@ neither sets a high nor triggers a drawdown."""
 import numpy as np
 
 from . import _path as ph
-from .base import S, Choice, Number, Output, indicator
+from .base import S, Choice, Number, Output, indicator, Overlay
 
 
 def _col(p):
@@ -33,7 +33,7 @@ def compute(feed, grid, p):
     return {"high": h, "stop": h * (1.0 - p["pct"] / 100.0)}
 
 
-@indicator(id="drawdown", name="Drawdown from the running high", pane="sub", unit="%", color="#e0605c", category="Price path", levels=(0,),
+@indicator(id="drawdown", overlays=(Overlay("value", "down", -2.0, "2% below the running high", "#ef5b57"),), name="Drawdown from the running high", pane="sub", unit="%", color="#e0605c", category="Price path", levels=(0,),
            outputs=(Output("value", "drawdown"),), params=(WINDOW, ph.guard_param()))
 def compute_drawdown(feed, grid, p):
     """(last price / running high - 1) x 100, never above 0."""
