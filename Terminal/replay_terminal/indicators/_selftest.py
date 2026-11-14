@@ -222,8 +222,32 @@ def check(ind: Indicator, full: bool = True) -> tuple[list[str], dict]:
             break
     if full and not fails:
         fails += _halt_checks(ind, ev, fine)
+    if full and not fails and ind.profile is not None:
+        fails += _profile_checks(ind)
     info["ms"] = (time.perf_counter() - t_start) * 1000.0
     return fails, info
+
+
+def _profile_checks(ind: Indicator) -> list[str]:
+    """A profile as of a clock is the same with the rows after the clock removed, with and without halts, and an empty day gives None."""
+    p = ind.resolve({})
+    for label, src in (("", synthetic()), (" (tape with halts)", synthetic(halts=True))):
+        for clock in CLOCKS[1:]:
+            for lag in LAGS:
+                try:
+                    a = ind.profile(src.feed(clock - lag, lag), clock, p)
+                    b = ind.profile(src.feed(None, lag), clock, p)
+                except Exception as e:                                       # noqa: BLE001
+                    return [f"PROFILE{label}: crashes: {type(e).__name__}: {e}\n{_where(e)}"]
+                same = (a is None and b is None) or (a is not None and b is not None and all(np.array_equal(np.asarray(a[k]), np.asarray(b[k])) for k in ("lo", "hi", "vol", "hvn")))
+                if not same:
+                    return [f"PROFILE look-ahead{label}: the profile as of {stamp(clock)} (lag {lag:g} ms) changes when the rows after the clock are removed. Use only rows stamped at or before grid_time - lag."]
+    try:
+        if ind.profile(synthetic(rows=False).feed(None, 0.0), CLOCKS[1], p) is not None:
+            return ["PROFILE: an empty day must give None"]
+    except Exception as e:                                                   # noqa: BLE001
+        return [f"PROFILE: crashes on an empty day: {type(e).__name__}: {e}"]
+    return []
 
 
 def _halt_checks(ind: Indicator, ev, fine: np.ndarray) -> list[str]:

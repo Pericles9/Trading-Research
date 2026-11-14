@@ -182,6 +182,12 @@ for what it is and when; zoomed under ten minutes the triangles carry their labe
 after the clock. An indicator declares them with `overlays=(Overlay("value", "up", 3.0, "flow z > 3"),)` (ops `above`, `below`, `up`, `down`; see `Overlay` in `base.py`); the response then carries `px`,
 the last print's price at each time, to place the triangles. The scale-space indicators declare none on purpose (D22 / D23 / D26: displays, not signals).
 
+**Volume profile.** `Volume profile: distribution, HVN nodes, POC` draws the distribution of volume over price on the chart: bars along the right edge (the top-`hvn_top`% bins brighter, 20% by
+default), a dashed line and a band through every high-volume node across the chart (heavier nodes stronger, the six heaviest named), and a line at the POC. It is the profile as of the right edge of
+the view (the clock in Replay) of the session so far, the regular session so far, or the last 30 / 60 minutes; halts are left out; hover a bar for its price range, volume and share. Nodes are the research's
+definition (bins in the top 20% of the non-empty ones, Phase M) with adjacent bins, or bins one empty bin apart, merged into one. A plug-in draws such a distribution by passing `profile=fn(feed, grid_time, params)`
+to `Indicator` (the self-test checks it never uses a row after the clock).
+
 ### Halts (detected from the tape; left out of indicator calculations)
 The tape carries no halt messages, so `halts.py` reconstructs halts from what they leave behind, found by reading ~900 sessions (`Terminal/replay_terminal/docs/halt_tape_signatures.md` has the evidence and
 the numbers): a silence of *timely* prints (late TRF reports and prints stamped at the instant of the auction cannot end it), the reopen cross (one large listing-exchange print with
@@ -264,7 +270,7 @@ axis. In Replay the sessions before the clock are shown in full and everything a
 
 ## Tests
 
-    python -m pytest Terminal/replay_terminal/tests -q                           # 457 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit and library helpers vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, halts (detector on synthetic and real tapes, active-clock invariance), annotations, bookmarks, HTTP
+    python -m pytest Terminal/replay_terminal/tests -q                           # 460 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit and library helpers vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, halts (detector on synthetic and real tapes, active-clock invariance), annotations, bookmarks, HTTP
     python -m Terminal.replay_terminal.indicators check [ID ...]                 # indicator self-test report + a real-day run (look-ahead, timing); `list` shows what is offered and why not
     python -m Terminal.replay_terminal.scripts.bench_lod                          # server latency
     python -m Terminal.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)

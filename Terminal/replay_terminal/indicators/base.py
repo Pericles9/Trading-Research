@@ -208,13 +208,15 @@ class Indicator:
     category      groups the menu
     selftest      'full' (default) or 'light': a costly plug-in is self-tested with its default parameters only
     overlays      (Overlay, ...): what the indicator marks on the price chart (shaded stretches, crossing markers); see Overlay
+    profile       fn(feed, grid_time, params) -> dict | None: a distribution over PRICE as of the last grid time (the right edge of the view, the clock in Replay), drawn
+                  on the price chart as bars at the right edge (volume profile). Must use only rows at or before grid_time - lag; the self-test checks it.
     halts         'blank' (default): the value is blank at every time inside a known trading halt (and every duration the helpers measure
                   skips halts, see feed.active); 'show': the plug-in draws through halts itself (e.g. the LULD bands)
     """
 
     def __init__(self, id, name, pane="sub", unit="", color="#e0a526", params=(), doc="", outputs=(), levels=(), fills=(),
                  y_range=None, zero_based=None, sessions_back=0, category="", compute=None, selftest="full", selftest_params=None, heatmap=None,
-                 halts="blank", overlays=()):
+                 halts="blank", overlays=(), profile=None):
         self.id, self.name, self.pane, self.unit, self.color = id, name, pane, unit, color
         self.params, self.doc = tuple(params), doc
         self.outputs = tuple(outputs) or (Output("value", name),)
@@ -226,6 +228,7 @@ class Indicator:
         self.heatmap = heatmap
         self.halts = halts
         self.overlays = tuple(overlays)
+        self.profile = profile
         self._fn = compute
         self._file = None
         self.version = 0
@@ -334,6 +337,7 @@ class Indicator:
                              "style": o.style, "dash": o.dash, "width": o.width} for i, o in enumerate(self.outputs)],
                 "levels": list(self.levels), "fills": [list(f) for f in self.fills], "y_range": list(self.y_range) if self.y_range else None,
                 "zero_based": self.zero_based, "sessions_back": self.sessions_back, "halts": self.halts,
+                "profile": self.profile is not None,
                 "overlays": [{"output": o.output, "op": o.op, "level": o.level, "label": o.label, "color": o.color} for o in self.overlays],
                 "heatmap": None if self.heatmap is None else {"key": self.heatmap.key, "unit": self.heatmap.unit, "log": self.heatmap.log, "weight": self.heatmap.weight}}
 

@@ -85,7 +85,7 @@ export class Extras {
         for (let i = 0; i < nt; i++) { const row = h.z[i]; for (let r = 0; r < nr; r++) { const v = row[r]; z[i * nr + r] = v == null ? NaN : v; } }
         heat[k] = { axis: Float64Array.from(h.axis), z, nt, nr, vmin: h.vmin, vmax: h.vmax, palette: h.palette, label: h.label, img: null };
       }
-      this.data.set(a.key, { t: Float64Array.from(j.t), v: first, lines, heat, px: j.px ? conv(j.px) : null, clock: j.clock_ms, lag: j.lag_ms, ms: j.compute_ms });
+      this.data.set(a.key, { t: Float64Array.from(j.t), v: first, lines, heat, px: j.px ? conv(j.px) : null, profile: j.profile || null, clock: j.clock_ms, lag: j.lag_ms, ms: j.compute_ms });
       e.invalidate();
     } catch (err) { if (err.name !== 'AbortError') { this.errors.set(a.key, err.message); console.error(err); } }
   }
@@ -198,9 +198,63 @@ export class Extras {
     }
     ctx.restore();
   }
+  /** A volume profile (spec.profile; indicators/volume_profile.py): the distribution of volume over price as of the right edge of the view (the clock in Replay), drawn as bars
+   *  growing leftward from the price axis (the top-volume bins brighter), a dashed line and a faint band through every high-volume node across the chart, and a solid line at the
+   *  POC. The server computed it from rows stamped at or before that time only. params.show_profile / show_nodes / width_pct control it. */
+  drawProfiles(ctx) {
+    const e = this.e, { L } = e; this._prof = [];
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.pw, L.ph); ctx.clip(); ctx.font = e.theme.font; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
+    const taken = [];
+    for (const a of this.active) {
+      if (!(a.spec && a.spec.profile)) continue;
+      const d = this.data.get(a.key), P = d && d.profile; if (!P || !P.vol || !P.vol.length) continue;
+      const col = a.color || a.spec.color, prm = a.params || {}, W = Math.max(0.05, Math.min(0.7, (prm.width_pct ?? 22) / 100)) * L.pw;
+      const maxV = Math.max(...P.vol); if (!(maxV > 0)) continue;
+      if (prm.show_nodes !== false) {
+        const nodes = P.nodes || [], big = Math.max(1, ...nodes.map((n) => n.vol));
+        for (const nd of nodes) {                                           // every node a line + band, the heavier ones stronger
+          const y0 = e._Y(nd.hi), y1 = e._Y(nd.lo), yc = e._Y(nd.price); if (y1 < 0 || y0 > L.ph) continue;
+          const k = nd.vol / big;
+          ctx.fillStyle = rgba(col, 0.04 + 0.07 * k); ctx.fillRect(0, y0, L.pw, Math.max(1, y1 - y0));
+          ctx.strokeStyle = rgba(col, 0.22 + 0.4 * k); ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(0, Math.round(yc) + 0.5); ctx.lineTo(L.pw, Math.round(yc) + 0.5); ctx.stroke(); ctx.setLineDash([]);
+        }
+        for (const nd of [...nodes].sort((p, q) => q.vol - p.vol).slice(0, 6)) {   // only the six heaviest are named, none on top of another
+          const yc = e._Y(nd.price); if (yc < 8 || yc > L.ph || taken.some((y) => Math.abs(y - yc) < 13)) continue;
+          taken.push(yc); ctx.fillStyle = rgba(col, 0.95); ctx.fillText(`HVN ${e._priceLabel(nd.price)}`, 6, yc - 2);
+        }
+      }
+      if (prm.show_profile !== false) {
+        for (let i = 0; i < P.vol.length; i++) {
+          const v = P.vol[i]; if (!(v > 0)) continue;
+          const y0 = e._Y(P.hi[i]), y1 = e._Y(P.lo[i]); if (y1 < 0 || y0 > L.ph) continue;
+          const w = v / maxV * W;
+          ctx.fillStyle = rgba(col, P.hvn[i] ? 0.6 : 0.26); ctx.fillRect(L.pw - w, y0, w, Math.max(1, y1 - y0 - (y1 - y0 > 3 ? 1 : 0)));
+        }
+        const ya = e._Y(P.hi[P.poc]), yb = e._Y(P.lo[P.poc]);
+        ctx.strokeStyle = rgba(col, 0.95); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L.pw - W, Math.round((ya + yb) / 2) + 0.5); ctx.lineTo(L.pw, Math.round((ya + yb) / 2) + 0.5); ctx.stroke();
+        ctx.fillStyle = rgba(col, 0.95); ctx.textAlign = 'right'; ctx.fillText(`POC ${e._priceLabel(P.poc_price)}`, L.pw - 4, Math.min(L.ph, Math.max(12, (ya + yb) / 2 - 3))); ctx.textAlign = 'left';
+        this._prof.push({ a, P, W, name: a.name });
+      }
+      const ypoc = e._Y(P.poc_price);                                   // the POC across the chart as well: a solid thin line
+      ctx.strokeStyle = rgba(col, 0.55); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Math.round(ypoc) + 0.5); ctx.lineTo(L.pw - (prm.show_profile !== false ? W : 0), Math.round(ypoc) + 0.5); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  profileHover(m) {
+    const e = this.e;
+    for (const q of this._prof || []) {
+      if (m.x < e.L.pw - q.W || m.x > e.L.pw || m.y > e.L.ph) continue;
+      const price = e._priceAt(m.y), P = q.P;
+      let i = -1; for (let k = 0; k < P.vol.length; k++) if (price >= P.lo[k] && price < P.hi[k]) { i = k; break; }
+      if (i < 0) continue;
+      return `${q.name}  (profile as of ${e._stamp(P.as_of_ms, 0)} ET, ${P.span === 'session' ? 'session so far' : P.span === 'rth' ? 'regular hours so far' : 'last ' + P.span + ' min'})\n${e._priceLabel(P.lo[i])} - ${e._priceLabel(P.hi[i])}: ${fmt(P.vol[i])} shares (${(100 * P.vol[i] / P.total).toFixed(1)}% of ${fmt(P.total)})${P.hvn[i] ? '\nhigh-volume node (top ' + P.hvn_top + '% of bins)' : ''}${i === P.poc ? '\nPOC: the most-traded bin' : ''}`;
+    }
+    return null;
+  }
   /** Tooltip of the overlay mark (or band) under the pointer, or null. */
   overlayHover(m) {
     const e = this.e;
+    const pr = this.profileHover(m); if (pr) return pr;
     for (const k of this._marks || []) if (Math.hypot(k.x - m.x, k.y - m.y) < 8) return `${k.text}\n${e._stamp(k.t, 3)} ET   ${e._priceLabel(k.px)}`;
     if (m.y <= e.L.ph) for (const b of this._bands || []) if (m.x >= b.x0 && m.x <= b.x1) return `${b.text}\n${e._stamp(b.t0, 3)} -> ${e._stamp(b.t1, 3)} ET`;
     return null;

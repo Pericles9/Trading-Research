@@ -466,7 +466,7 @@ def make_app() -> web.Application:
             res = IND.run(ind, src, grid, raw, clock_ms=clock, lag_ms=lag, verify=q(req, "verify") == "1", context=A.event_context(tk, date))
             return {"id": ind.id, "name": ind.name, "pane": ind.pane, "unit": ind.unit, "params": res["params"], "t": res["t"], "v": res["v"],
                     "lines": res["lines"], "heat": res.get("heat") or {}, "clock_ms": clock, "lag_ms": lag, "n_trades_seen": res["n_trades_seen"],
-                    "compute_ms": round(res["compute_ms"], 2), "sessions": src.dates, "peek_free": res.get("peek_free"), "px": res.get("px")}
+                    "compute_ms": round(res["compute_ms"], 2), "sessions": src.dates, "peek_free": res.get("peek_free"), "px": res.get("px"), "profile": res.get("profile")}
         try:
             return _json(await run(work))
         except Exception as e:                                         # noqa: BLE001  (a plug-in may raise anything; report it, keep serving)

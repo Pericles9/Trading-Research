@@ -191,6 +191,8 @@ def run(ind: Indicator, src, grid_ms: np.ndarray, raw_params: dict, clock_ms: fl
         heat[hk] = {"axis": [float(x) for x in np.asarray(ind.heatmap.axis(p))], "z": np.round(lines.pop(hk), 4), "vmin": vmin, "vmax": vmax, "palette": pal, "label": label}
     out = {"t": grid, "v": lines[keys[0]], "lines": lines, "heat": heat, "params": p, "n_trades_seen": len(feed.trades), "n_quotes_seen": len(feed.quotes),
            "compute_ms": ms}
+    if ind.profile is not None:                                    # a distribution over price, as of the last grid time (the cut at the clock in Replay)
+        out["profile"] = ind.profile(feed, float(grid[-1]), p)
     if ind.overlays:                                               # the last print's price at each time: where a crossing marker sits on the chart
         out["px"] = np.round(feed.trades.last("price", grid), 6)
     if verify:
@@ -198,5 +200,9 @@ def run(ind: Indicator, src, grid_ms: np.ndarray, raw_params: dict, clock_ms: fl
         full = _blank_halts(ind, ind.evaluate(hfeed, grid, p), hfeed, grid)
         hk = ind.heatmap.key if ind.heatmap is not None else None
         ok = ~src.warp.inside(grid - lag) if src.warp.n else np.ones(grid.size, dtype=bool)    # inside a halt not yet knowable at the clock the replay may show a value the hindsight blanks
-        out["peek_free"] = all(_same(lines[k][ok], full[k][ok]) for k in keys if k != hk) and (hk is None or _same(heat[hk]["z"][ok], np.round(full[hk], 4)[ok]))
+        pf_ok = True
+        if ind.profile is not None:
+            a, b = out.get("profile"), ind.profile(hfeed, float(grid[-1]), p)
+            pf_ok = (a is None and b is None) or (a is not None and b is not None and all(np.array_equal(np.asarray(a[k]), np.asarray(b[k])) for k in ("lo", "hi", "vol", "hvn")))
+        out["peek_free"] = pf_ok and all(_same(lines[k][ok], full[k][ok]) for k in keys if k != hk) and (hk is None or _same(heat[hk]["z"][ok], np.round(full[hk], 4)[ok]))
     return out

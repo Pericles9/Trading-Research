@@ -85,6 +85,9 @@ Anything not listed here either works or has not been built yet.
 - **Many indicators on the busiest day** (AMC 2021-06-02, all 59, one request each in turn): median first request 0.11 s, the scale-space map 2.7 s, the Poisson departure 1.0 s; warm
   median 6 ms. Each stream's cache budget is 640 MB (least recently used dropped first): turning on many heavy indicators on a 3.6M-print day makes the server process reach about 5 GB
   and re-builds some caches, which shows as a slow request, not a wrong one.
+- **The volume profile is as of the right edge of the view** (the clock in Replay), so in Hindsight it changes as you pan or zoom; it is a profile of the session (or regular hours, or the last 30 / 60
+  minutes) up to that time, in log-price bins of `bin_pct` percent, not of the whole day. A node is a run of high-volume bins (top `hvn_top`% of the non-empty ones), so a thin day has few and a busy one
+  many; the line through a node is its volume-weighted centre. Prices are as printed (no corporate-action adjustment), and halted rows (the reopen cross included) are not in it.
 - **Overlay marks are at the grid's resolution.** A crossing is marked at the first grid time at which the output is past the level (about 1.2 points per pixel), so a triangle moves a little with the zoom, and
   it sits at the last print's price at that time, not at the exact crossing print. A shaded stretch runs from its first grid time to the next one after it ends. The levels are display choices (editable per
   indicator), not tuned thresholds; a mark is not a signal, and nothing here was tested against an outcome.

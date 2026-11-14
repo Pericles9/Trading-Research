@@ -412,7 +412,7 @@ export class ChartEngine {
     else { const r = this._drawBars(ctx); drawn = r.n; mode = r.mode; }
     if (this.cfg.spread) this._drawSpread(ctx);
     if (this.cfg.qageLine) this._drawQuoteAgePane(ctx);
-    this.x.drawOverlays(ctx); this.x.drawPrice(ctx); this.x.drawSubs(ctx);
+    this.x.drawProfiles(ctx); this.x.drawOverlays(ctx); this.x.drawPrice(ctx); this.x.drawSubs(ctx);
     this._drawMarkers(ctx);
     this.x.drawAnnotations(ctx);
     this._drawPrior(ctx);
