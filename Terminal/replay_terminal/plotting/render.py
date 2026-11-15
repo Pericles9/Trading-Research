@@ -69,13 +69,13 @@ def _resolve_opts(view: str, opts: dict) -> dict:
     return o
 
 
-def config_hash(view: str, opts: dict, events, step_s, session, lag_ms, ranges) -> str:
+def config_hash(view: str, opts: dict, events, step_s, session, lag_ms, ranges, until_ms=None) -> str:
     blob = json.dumps(_clean({"view": view, "opts": opts, "events": [list(e) if not isinstance(e, str) else e for e in events], "step": step_s, "session": session, "lag": lag_ms,
-                              "ranges": ranges}), sort_keys=True, default=str)
+                              "ranges": ranges, "until": until_ms}), sort_keys=True, default=str)
     return hashlib.sha1(blob.encode()).hexdigest()[:10]
 
 
-def _caption(tbl: Table, view: str, h: str, res, opts: dict, ranges, spec) -> str:
+def _caption(tbl: Table, view: str, h: str, res, opts: dict, ranges, spec, until_ms=None) -> str:
     evs = tbl.event_names
     ev = ", ".join(evs[:6]) + (f" and {len(evs) - 6} more" if len(evs) > 6 else "")
     d = tbl.dropped
@@ -83,7 +83,7 @@ def _caption(tbl: Table, view: str, h: str, res, opts: dict, ranges, spec) -> st
         f"<b>Sample:</b> {len(evs)} event{'s' if len(evs) != 1 else ''} ({html.escape(ev)}); {tbl.n_grid:,} grid points at {tbl.step_s:g} s; session = {tbl.session}; pipeline lag = {tbl.lag_ms:g} ms; "
         f"<b>n = {res.n:,}</b> complete rows (dropped: {d.get('not finite', 0):,} with a blank value, {d.get('outside session', 0):,} outside the session"
         + (f", {d.get('outside range', 0):,} outside the range filter" if ranges else "") + ").",
-        f"<b>Filters:</b> halts blanked in the indicators (as on the chart); " + (f"ranges {html.escape(json.dumps(ranges))}; " if ranges else "no range filters; ") + "points are grid samples, so neighbouring rows are serially dependent (n_eff, where shown, adjusts for it).",
+        f"<b>Filters:</b> halts blanked in the indicators (as on the chart); " + (f"as of the replay clock ({until_ms / 3.6e6 + 4:.2f} h since midnight ET): nothing after it is read; " if until_ms is not None else "") + (f"ranges {html.escape(json.dumps(ranges))}; " if ranges else "no range filters; ") + "points are grid samples, so neighbouring rows are serially dependent (n_eff, where shown, adjusts for it).",
         f"<b>Config hash:</b> {h}",
         f"<b>Question:</b> {html.escape(spec['question'])} &nbsp; <b>Encoding:</b> {html.escape(res.encoding)} &nbsp; <b>n shown:</b> {html.escape(res.n_shown)}",
         f"<b>Looks like this if the hypothesis is wrong:</b> {html.escape(spec['failure'])}",
@@ -107,29 +107,31 @@ def _write(fig, path: Path, caption: str):
     path.write_text(s, encoding="utf-8")
 
 
+def build(view: str, dataset: Dataset, *, session: str = "all", ranges: dict | None = None, labels: dict | None = None, **opts):
+    """Everything about one chart except writing it: (resolved options, view spec, Table, Result, config hash, caption html). The terminal's /api/plot and plot() both call this."""
+    o = _resolve_opts(view, opts)
+    spec = VIEWS[view]
+    exprs = list(dict.fromkeys(wanted(view, o)))
+    with dataset.lock:
+        tbl = dataset.table(*exprs, session=session, ranges=ranges, labels=labels, dropna=not spec["grid"])
+    if not len(tbl):
+        raise ValueError("no complete rows for this request (the indicators are blank at every grid point of this session; try session='all', check earlier sessions are on the chart, or a different expression)")
+    res = spec["fn"](tbl, **o)
+    h = config_hash(view, o, dataset.names, dataset.step_s, session, dataset.lag_ms, ranges, dataset.until_ms)
+    return o, spec, tbl, res, h, _caption(tbl, view, h, res, o, ranges, spec, dataset.until_ms)
+
+
 def plot(view: str, events=None, dataset: Dataset | None = None, *, session: str = "all", step_s: float = 10.0, lag_ms: float = 0.0, ranges: dict | None = None,
          out_dir=None, name: str | None = None, png: bool = False, labels: dict | None = None, return_fig: bool = False, write: bool = True, **opts) -> Chart:
     """Render one view. events: [(ticker, date), ...] (loaded from disk) or pass a ready `dataset`. view: see `VIEWS` (regplot, binned, resid, qq, acf, leadlag, matrix, rolling,
     forest, dist). Everything else the view takes goes in **opts (x=, y=, color=, facet=, fits=, ...). ranges={expr: (lo, hi)} filters rows. session = all | pre | rth | post.
     Returns a Chart with the file path, the statistics behind the picture and the caption."""
-    o = _resolve_opts(view, opts)
-    spec = VIEWS[view]
     if dataset is None:
         if not events:
             raise ValueError("give events=[(ticker, date), ...] or a dataset")
         dataset = Dataset.from_events(events, step_s=step_s, lag_ms=lag_ms)
-        ev_for_hash = events
-    else:
-        ev_for_hash = list(dataset.sources)
-        step_s, lag_ms = dataset.step_s, dataset.lag_ms
-    exprs = list(dict.fromkeys(wanted(view, o)))
-    needs_back = dataset.sessions_back([X.parse(e) for e in exprs])
-    tbl = dataset.table(*exprs, session=session, ranges=ranges, labels=labels, dropna=not spec["grid"])
-    if not len(tbl):
-        raise ValueError("no complete rows for this request (the indicators are blank at every grid point of this session; try session='all', check earlier sessions are loaded, or a different expression)")
-    res = spec["fn"](tbl, **o)
-    h = config_hash(view, o, ev_for_hash, step_s, session, lag_ms, ranges)
-    cap = _caption(tbl, view, h, res, o, ranges, spec)
+    o, spec, tbl, res, h, cap = build(view, dataset, session=session, ranges=ranges, labels=labels, **opts)
+    step_s, lag_ms = dataset.step_s, dataset.lag_ms
     out = Path(out_dir) if out_dir else OUT
     out.mkdir(parents=True, exist_ok=True)
     stem = name or f"{view}_{h}"

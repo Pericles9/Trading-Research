@@ -52,7 +52,8 @@ export class ChartPanel extends Panel {
     this.indBtn = mk('Indicators ▾', 'indicator plug-ins (files in Terminal/replay_terminal/indicators/); they only see data up to the clock', () => this.indicatorMenu(this.indBtn)); this.indBtn.setAttribute('data-keep-popover', '');
     this.filtBtn = mk('Filter ▾', 'hide prints by condition code', () => this.filterMenu(this.filtBtn)); this.filtBtn.setAttribute('data-keep-popover', '');
     this.annBtn = mk('Annotate ▾', 'draw notes and lines on the chart', () => this.annotateMenu(this.annBtn)); this.annBtn.setAttribute('data-keep-popover', '');
-    tools.append(this.indBtn, this.filtBtn, this.annBtn, mk('★', 'bookmark this place at the clock (B)', () => addBookmarkHere()));
+    this.relBtn = mk('Relate ↗', 'open relationship plots for this chart in a new tab: regressions, binned distributions, lead / lag, matrices; it uses this chart\'s indicators and, in Replay, only data up to the clock', () => this.openPlots());
+    tools.append(this.indBtn, this.filtBtn, this.annBtn, this.relBtn, mk('★', 'bookmark this place at the clock (B)', () => addBookmarkHere()));
     tools.appendChild(mk('Fit', 'fit the data', () => this.engine.fitData())); tools.appendChild(mk('Session', 'whole 04:00-20:00 session', () => this.engine.fitSession()));
     this.allBtn = mk('All days', 'show every session we have for this name (up to T-3 .. T+3; nights and weekends are skipped)', () => this.engine.fitAll()); tools.appendChild(this.allBtn);
     tools.appendChild(mk('PNG', 'save the chart as PNG', () => { const a = document.createElement('a'); a.href = this.engine.toPNG(); a.download = `${this.cur?.ticker || 'chart'}_${this.cur?.date || ''}.png`; a.click(); }));
@@ -90,6 +91,22 @@ export class ChartPanel extends Panel {
     this.offClock && this.offClock(); this.offMode && this.offMode(); this.offFollow && this.offFollow(); this.offTheme && this.offTheme(); this.offStart && this.offStart(); this.offHalts && this.offHalts();
     this.engine && this.engine.destroy();
     if (window.__engine === this.engine) window.__engine = null;
+  }
+
+  /** The chart's context for the relationship-plots page (opened in a new tab): its event, its indicators written as plot expressions, and the Replay clock. */
+  async openPlots() {
+    const e = this.engine, m = e && e.meta; if (!m) return;
+    const sp = await indicatorSpecs(), byId = new Map(sp.indicators.map((i) => [i.id, i])), inds = [];
+    for (const a of this.state.indicators || []) {
+      const s = byId.get(a.id); if (!s) continue;
+      const pr = (s.params || []).filter((p) => a.params && a.params[p.key] !== undefined && String(a.params[p.key]) !== String(p.default) && /^[A-Za-z0-9_.\-]+$/.test(String(a.params[p.key]))).map((p) => `${p.key}=${a.params[p.key]}`);
+      if (a.lagMs) pr.push(`lag=${a.lagMs}`);
+      const suf = pr.length ? `{${pr.join(',')}}` : '', outs = (s.outputs || []).map((o) => o.key);
+      if (outs.length <= 1) inds.push({ expr: `${s.id}${suf}`, label: s.name }); else for (const o of outs) inds.push({ expr: `${s.id}.${o}${suf}`, label: `${s.name}: ${o}` });
+    }
+    const replay = !!(e.replay && e.clockMs != null), ctx = { events: [[m.ticker, m.date]], inds, clock: replay ? e.clockMs : null, replay };
+    if (replay) { const s = Math.floor(e.clockMs / 1000) + 4 * 3600; ctx.clockText = `(${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')} ET)`; }
+    window.open(`/plots?ctx=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(ctx)))))}`, '_blank');
   }
 
   /** Push every saved setting into the engine and the toolbar. */

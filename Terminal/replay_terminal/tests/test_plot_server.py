@@ -1,0 +1,90 @@
+"""The terminal's relationship-plots feature over HTTP: the page, Plotly.js served offline, the meta endpoint, /api/plot (figure + caption + statistics), the replay-clock cut, the
+dataset cache, and the errors."""
+import asyncio
+
+import pytest
+
+TK, DATE = "ABOS", "2023-05-05"
+
+
+def _with_client(body):
+    from aiohttp.test_utils import TestClient, TestServer
+    from Terminal.replay_terminal.server import make_app
+
+    async def go():
+        async with TestClient(TestServer(make_app())) as cl:
+            return await body(cl)
+    return asyncio.run(go())
+
+
+def _req(**kw):
+    r = {"events": [f"{TK}:{DATE}"], "session": "all", "step": 60, "view": "regplot", "opts": {"x": "trades_per_min", "y": "fwd(price, 300)"}}
+    r.update(kw)
+    return r
+
+
+def test_the_plot_page_plotly_and_meta_are_served_offline(store):
+    async def body(cl):
+        page = await cl.get("/plots")
+        assert page.status == 200 and "/vendor-plotly/plotly.min.js" in await page.text()
+        js = await cl.get("/vendor-plotly/plotly.min.js")
+        assert js.status == 200 and len(await js.read()) > 1_000_000
+        m = await (await cl.get("/api/plots/meta")).json()
+        assert {"regplot", "binned", "resid", "qq", "acf", "leadlag", "matrix", "rolling", "forest", "dist"} <= {v["name"] for v in m["views"]}
+        fn = {f["name"]: f for f in m["functions"]}
+        assert fn["fwd"]["causal"] is False and fn["ret"]["causal"] is True and "price" in m["builtins"]
+        assert {"hawkes_excitation", "trades_per_min"} <= {i["id"] for i in m["indicators"]}
+        assert "ols" in m["choices"]["fits"]["multi"]
+    _with_client(body)
+
+
+def test_plot_endpoint_returns_a_figure_its_caption_and_the_numbers(store):
+    async def body(cl):
+        r = await cl.post("/api/plot", json=_req())
+        j = await r.json()
+        assert r.status == 200 and j["figure"]["data"] and j["figure"]["layout"]
+        m = j["meta"]
+        assert m["n"] > 20 and len(m["hash"]) == 10 and "Hindsight" in m["caption"] and f"n = {m['n']:,}" in m["caption"] and m["hindsight"] == ["fwd(price, 300)"]
+        f = m["stats"]["facets"][0]["fit"]
+        assert f["n"] == m["n"] and f["n_eff"] <= f["n"]
+        # same request again: same hash and numbers (seeded), and a different view reuses the cached dataset
+        j2 = await (await cl.post("/api/plot", json=_req())).json()
+        assert j2["meta"]["hash"] == m["hash"] and j2["meta"]["stats"] == m["stats"]
+        b = await (await cl.post("/api/plot", json=_req(view="binned", opts={"x": "trades_per_min", "y": "fwd(price, 300)", "bins": 5}))).json()
+        assert b["meta"]["stats"]["bin_n"] and sum(b["meta"]["stats"]["bin_n"]) == b["meta"]["n"]
+        # the same plots for every view the page offers
+        for v, o in (("resid", {"x": "trades_per_min", "y": "price"}), ("qq", {"x": "trades_per_min", "y": "price"}), ("dist", {"x": "spread_bps"}),
+                     ("leadlag", {"x": "trades_per_min", "y": "price", "max_lag_s": 600}), ("forest", {"y": "price", "xs": ["trades_per_min", "spread_bps"]}),
+                     ("matrix", {"vars": ["trades_per_min", "price"]})):
+            rr = await cl.post("/api/plot", json=_req(view=v, opts=o))
+            assert rr.status == 200, (v, await rr.text())
+    _with_client(body)
+
+
+def test_the_replay_clock_cuts_what_is_read(store):
+    async def body(cl):
+        full = await (await cl.post("/api/plot", json=_req(view="dist", opts={"x": "trades_per_min"}))).json()
+        clock = 9.0 * 3600 * 1000
+        cut = await (await cl.post("/api/plot", json=_req(view="dist", opts={"x": "trades_per_min"}, until=clock))).json()
+        assert 0 < cut["meta"]["n"] < full["meta"]["n"] and "as of the replay clock" in cut["meta"]["caption"]
+        assert cut["meta"]["hash"] != full["meta"]["hash"]
+        # a forward return is blank where its window would pass the clock: a 1-hour horizon leaves fewer rows than a 1-minute one
+        short = await (await cl.post("/api/plot", json=_req(opts={"x": "trades_per_min", "y": "fwd(price, 60)"}, until=clock))).json()
+        long_ = await (await cl.post("/api/plot", json=_req(opts={"x": "trades_per_min", "y": "fwd(price, 3600)"}, until=clock))).json()
+        assert long_["meta"]["n"] < short["meta"]["n"]
+    _with_client(body)
+
+
+def test_bad_requests_get_a_status_and_a_message(store):
+    async def body(cl):
+        r = await cl.post("/api/plot", json=_req(opts={"x": "nope_nope", "y": "price"}))
+        assert r.status == 422 and "unknown indicator" in (await r.json())["error"]
+        r = await cl.post("/api/plot", json=_req(opts={"x": "trades_per_min"}))
+        assert r.status == 422 and "needs y" in (await r.json())["error"]
+        assert (await cl.post("/api/plot", json=_req(events=[]))).status == 400
+        assert (await cl.post("/api/plot", json=_req(events=["ABOS"]))).status == 400
+        assert (await cl.post("/api/plot", json=_req(events=["A:2023-01-02"] * 41))).status == 400
+        assert (await cl.post("/api/plot", json=_req(events=["ABOS:2025-03-03"]))).status == 403            # D40: 2025 is sealed
+        assert (await cl.post("/api/plot", json=_req(view="nope"))).status == 422
+        assert (await cl.post("/api/plot", data=b"not json")).status == 400
+    _with_client(body)

@@ -24,6 +24,13 @@ GRID, AXIS, BG, TXT = "rgba(128,128,128,0.18)", "rgba(128,128,128,0.45)", "rgba(
 SPECIAL_COLOR, SPECIAL_FACET = ("time", "event", "phase"), ("phase", "event")
 
 VIEWS: dict = {}
+CHOICES = {                                    # option -> what the plot page offers (multi: several at once; suggest: free text with suggestions)
+    "fits": {"multi": ["ols", "theilsen", "huber", "poly2", "poly3", "q10", "q50", "q90"]},
+    "fit": {"one": ["ols", "theilsen", "huber", "poly2", "poly3"]},
+    "method": {"one": ["spearman", "pearson"]},
+    "color": {"suggest": ["time", "event", "phase"]},
+    "facet": {"suggest": ["phase", "event", "terc:", "quart:"]},
+}
 
 
 @dataclass

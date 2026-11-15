@@ -22,6 +22,19 @@ import numpy as np
 
 FUNCS = {"log": 1, "sqrt": 1, "abs": 1, "lag": 2, "diff": 2, "ret": 2, "fwd": 2, "roll": 2, "rollstd": 2, "z": 1, "rank": 1}
 HINDSIGHT = {"fwd", "z", "rank"}
+FUNC_DOCS = {                                  # name -> (signature, causal?, one line): what the terminal's plot page shows as help
+    "log": ("log(x)", True, "natural log (blank where x <= 0)"),
+    "sqrt": ("sqrt(x)", True, "square root (blank where x < 0)"),
+    "abs": ("abs(x)", True, "absolute value"),
+    "lag": ("lag(x, s)", True, "the value s seconds ago (never across sessions)"),
+    "diff": ("diff(x, s)", True, "x - lag(x, s)"),
+    "ret": ("ret(x, s)", True, "BACKWARD log return over s seconds (blank across a halt)"),
+    "roll": ("roll(x, s)", True, "trailing mean over s seconds"),
+    "rollstd": ("rollstd(x, s)", True, "trailing standard deviation over s seconds"),
+    "fwd": ("fwd(x, s)", False, "FORWARD log return over the next s seconds: an outcome (hindsight); blank across a halt"),
+    "z": ("z(x)", False, "standardised over the whole day (hindsight normalisation)"),
+    "rank": ("rank(x)", False, "percentile rank over the whole day (hindsight normalisation)"),
+}
 BUILTINS = ("price", "mid", "spread_bps", "tod")
 _TOK = re.compile(r"\s*(?:(\d+\.?\d*(?:[eE][-+]?\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|(.))")
 

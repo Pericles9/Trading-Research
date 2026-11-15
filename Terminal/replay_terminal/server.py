@@ -25,6 +25,7 @@ from .day_store import DayStore, FolderIndex, NS
 from . import halts as HLT
 from . import indicators as IND
 from . import userdata as UD
+from . import plotting as PL
 from .meta import Catalog, SEALED_FROM, session_start, conditions_dictionary, markers_for, prior_close_for, rth_bounds, session_window
 
 STATIC = C.APP_DIR / "static"
@@ -538,6 +539,95 @@ def make_app() -> web.Application:
     @routes.get("/")
     async def index(req):
         return web.FileResponse(STATIC / "index.html")
+
+    # ---- relationship plots (plotting/): a page in its own browser tab, drawn from the same indicator engine as the chart
+    @routes.get("/plots")
+    async def plots_page(req):
+        return web.FileResponse(STATIC / "plots.html")
+
+    @routes.get("/vendor-plotly/plotly.min.js")
+    async def plotly_js(req):
+        """Plotly.js from the installed plotly package (offline; the version that matches the figures the server writes)."""
+        import plotly
+        return web.FileResponse(Path(plotly.__file__).parent / "package_data" / "plotly.min.js")
+
+    @routes.get("/api/plots/meta")
+    async def plots_meta(req):
+        from .plotting import expr as PX
+        from .plotting.views import CHOICES, VIEWS
+
+        def plain(v):
+            return list(v) if isinstance(v, (tuple, list)) else v
+        views = [{"name": n, "question": v["question"], "failure": v["failure"], "doc": v["doc"], "keys": list(v["keys"]), "grid": v["grid"],
+                  "defaults": {k: plain(d) for k, d in v["defaults"].items()}} for n, v in VIEWS.items()]
+        order = ["regplot", "binned", "resid", "qq", "acf", "leadlag", "matrix", "rolling", "forest", "dist"]
+        views.sort(key=lambda v: order.index(v["name"]) if v["name"] in order else 99)
+        inds = await run(IND.all_indicators)
+        return _json({"views": views, "choices": CHOICES, "builtins": list(PX.BUILTINS), "functions": [{"name": k, "sig": s, "causal": c, "doc": d} for k, (s, c, d) in PX.FUNC_DOCS.items()],
+                      "indicators": [{"id": i.id, "name": i.name, "category": i.category, "outputs": [o.key for o in i.outputs], "params": [{"key": p.key, "default": p.default, "kind": p.kind}
+                                                                                                                                 for p in i.params]} for i in inds],
+                      "sealed": A.settings["show_sealed_2025"]})
+
+    plot_sets: OrderedDict = OrderedDict()                       # recent plot datasets, so changing a view or a fit does not recompute the indicators
+    plot_lock = threading.Lock()
+
+    @routes.post("/api/plot")
+    async def plot_api(req):
+        """One chart. Body: {events: ["MLGO:2024-02-08", ...], session, step, lag, until, ranges: {expr: [lo, hi]}, view, opts}. Returns {figure, caption, stats, n, ...}.
+        `until` (ms on the axis) cuts everything at the replay clock: nothing after it is read."""
+        try:
+            b = await req.json()
+        except Exception:                                          # noqa: BLE001
+            return _json({"error": "body must be JSON"}, 400)
+        try:
+            evs = []
+            for e in b.get("events") or []:
+                tk, _, d = str(e).partition(":")
+                tk, d = tk.strip().upper(), d.strip()
+                if not tk or not d:
+                    raise ValueError(f"event '{e}' must be TICKER:YYYY-MM-DD")
+                if A.sealed_blocked(d):
+                    return _json({"error": "sealed", "detail": "2025 is sealed (D40); enable show_sealed_2025"}, 403)
+                evs.append((tk, d))
+            if not evs:
+                raise ValueError("add at least one event (TICKER:YYYY-MM-DD)")
+            if len(evs) > 40:
+                raise ValueError("at most 40 events per plot")
+            step = min(max(float(b.get("step") or 10), 1.0), 600.0)
+            lag = max(float(b.get("lag") or 0), 0.0)
+            until = b.get("until")
+            until = None if until in (None, "") else float(until)
+            if len(evs) * (57_600.0 / step) > 800_000:
+                raise ValueError("too many grid points (events x day / step): raise the step or use fewer events")
+            ranges = {k: tuple(None if x in (None, "") else float(x) for x in v) for k, v in (b.get("ranges") or {}).items()}
+            view, opts, session = str(b.get("view")), dict(b.get("opts") or {}), str(b.get("session") or "all")
+            opts = {k: v for k, v in opts.items() if v not in (None, "", [])}
+            key = (tuple(evs), step, lag, until, bool(A.settings.get("exclude_halts")))
+        except (ValueError, TypeError) as e:
+            return _json({"error": str(e)}, 400)
+
+        def work():
+            import time as _t
+            t0 = _t.perf_counter()
+            with plot_lock:
+                ds = plot_sets.get(key)
+                if ds is None:
+                    ds = PL.Dataset.from_app(A, evs, step_s=step, lag_ms=lag, until_ms=until)
+                    plot_sets[key] = ds
+                    while len(plot_sets) > 4:
+                        plot_sets.popitem(last=False)
+                else:
+                    plot_sets.move_to_end(key)
+            o, spec, tbl, res, h, cap = PL.build(view, ds, session=session, ranges=ranges or None, **opts)
+            meta = {"caption": cap, "stats": PL.render._clean(res.stats), "n": res.n, "hash": h, "question": spec["question"], "failure": spec["failure"], "notes": res.notes,
+                    "hindsight": tbl.hindsight, "compute_ms": round((_t.perf_counter() - t0) * 1000, 1), "opts": PL.render._clean(o)}
+            return b'{"figure":' + res.fig.to_json().encode() + b',"meta":' + orjson.dumps(meta) + b"}"
+        try:
+            return web.Response(body=await run(work), content_type="application/json")
+        except Exception as e:                                         # noqa: BLE001  (a bad expression, a blank column, a plug-in that raises: say what, keep serving)
+            import traceback
+            traceback.print_exc()
+            return _json({"error": f"{type(e).__name__}: {e}"}, 422)
 
     @web.middleware
     async def no_stale_assets(request, handler):

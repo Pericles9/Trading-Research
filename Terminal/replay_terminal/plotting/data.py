@@ -8,6 +8,7 @@ uses (`indicators.run`: causal, halts blanked, the pipeline lag applied), so a v
 Nothing in this module draws or fits; views (views.py) and statistics (fits.py) take a Table."""
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -58,25 +59,64 @@ class Dataset:
     """Indicator values and builtins for a set of events on a common grid. Build it from sources already in memory (`Dataset(sources)`, used by the tests) or straight from
     disk with `Dataset.from_events([("MLGO", "2024-02-08"), ...])`."""
 
-    def __init__(self, sources: dict, step_s: float = 10.0, lag_ms: float = 0.0, skip_halt_windows: bool = True):
-        """sources: {event name: (Source, context dict)}. skip_halt_windows: a forward / backward return whose window touches a known halt is blank (default), so a
-        reopen gap is not read as a move over the horizon."""
-        if not sources:
+    def __init__(self, sources: dict | None = None, step_s: float = 10.0, lag_ms: float = 0.0, skip_halt_windows: bool = True, *, loader=None, names=None, until_ms: float | None = None):
+        """sources: {event name: (Source, context dict)}, or `loader(name, sessions_back) -> (Source, context)` with `names` (sources are then built on first use, with the
+        earlier sessions the expressions need). skip_halt_windows: a forward / backward return whose window touches a known halt is blank (default), so a reopen gap is not read as a move
+        over the horizon. until_ms: the replay clock (ms on the axis): nothing after it is read, so `fwd()` is blank where its window would pass it."""
+        if not sources and not loader:
             raise ValueError("no events")
         if step_s < 1.0:
             raise ValueError("step_s must be at least 1 second")
-        self.sources, self.step_s, self.lag_ms, self.skip_halt_windows = dict(sources), float(step_s), float(lag_ms), bool(skip_halt_windows)
+        self._fixed = dict(sources or {})
+        self._loader = loader
+        self.names = list(names) if names is not None else list(self._fixed)
+        if not self.names:
+            raise ValueError("no events")
+        self._srcs: dict = {}
+        self._back = 0
+        self.step_s, self.lag_ms, self.skip_halt_windows, self.until_ms = float(step_s), float(lag_ms), bool(skip_halt_windows), until_ms
         self._cache: dict = {}
+        self.lock = threading.RLock()                 # one table() at a time per dataset: the per-event cache is shared
+
+    @property
+    def sources(self) -> dict:
+        """Name -> (Source, context) of a fixed dataset (the tests); a lazily loaded one has them in `_srcs`."""
+        return dict(self._fixed)
+
+    def _source(self, name: str, back: int):
+        if name in self._fixed:
+            return self._fixed[name]
+        key = (name, back)
+        if key not in self._srcs:
+            self._srcs[key] = self._loader(name, back)
+        return self._srcs[key]
 
     @classmethod
     def from_events(cls, events, sessions_back: int = 3, **kw) -> "Dataset":
+        """Load from disk with the terminal's own source builder (a fresh Loader: slow the first time, for scripts and the command line)."""
         from .load import Loader
         ld = Loader()
-        return cls({f"{tk} {d}": ld.source(tk, d, sessions_back) for tk, d in events}, **kw)
+        names = [f"{tk} {d}" for tk, d in events]
+        by = dict(zip(names, events))
+        return cls(loader=lambda n, back: ld.source(by[n][0], by[n][1], max(back, sessions_back)), names=names, **kw)
+
+    @classmethod
+    def from_app(cls, app, events, **kw) -> "Dataset":
+        """Build from the running terminal's App (its caches, settings and halts), events = [(ticker, date), ...]. Used by the server's /api/plot."""
+        from ..indicators._feed import DAY_MS as _D
+        names = [f"{tk} {d}" for tk, d in events]
+        by = dict(zip(names, events))
+
+        def load(n, back):
+            tk, d = by[n]
+            lay = app.multi.layout(tk, d)
+            return app.indicator_source(lay, 0.0, _D, back), app.event_context(tk, d)
+        return cls(loader=load, names=names, **kw)
 
     # ------------------------------------------------------------------ one event
     def grid(self, name: str) -> np.ndarray:
-        return np.arange(0.0, DAY_MS, self.step_s * 1000.0)
+        g = np.arange(0.0, DAY_MS, self.step_s * 1000.0)
+        return g if self.until_ms is None else g[g <= self.until_ms]
 
     def _halt_flags(self, src, g: np.ndarray) -> np.ndarray:
         h = getattr(src, "halts", None)
@@ -88,13 +128,13 @@ class Dataset:
         return flag
 
     def _resolve(self, name: str, node: X.Node, g: np.ndarray):
-        src, ctx = self.sources[name]
+        src, ctx = self._source(name, self._back)
         pd = dict(node.params)
         lag = float(pd.pop("lag", self.lag_ms))
-        key = (name, node.name, node.output, tuple(sorted(pd.items())), lag)
+        key = (name, self._back, node.name, node.output, tuple(sorted(pd.items())), lag)
         if key in self._cache:
             return self._cache[key]
-        feed = src.feed(None, lag, context=ctx)
+        feed = src.feed(self.until_ms, lag, context=ctx)
         if node.name == "price":
             v = np.asarray(feed.trades.last("price", g), float)
         elif node.name == "mid":
@@ -108,7 +148,7 @@ class Dataset:
             if ind is None:
                 raise X.ExprError(f"unknown indicator or builtin '{node.name}' (builtins: {', '.join(X.BUILTINS)}; see `indicators list`)")
             raw = {k: v for k, v in pd.items()}
-            res = IND.run(ind, src, g, raw, lag_ms=lag, context=ctx)
+            res = IND.run(ind, src, g, raw, lag_ms=lag, clock_ms=self.until_ms, context=ctx)
             outs = res["lines"]
             out = node.output or next(iter(outs))
             if out not in outs:
@@ -138,7 +178,8 @@ class Dataset:
         nodes = [X.parse(e) for e in exprs]
         keys = [X.canonical(n) for n in nodes]
         rnodes = {k: X.parse(k) for k in (ranges or {})}
-        names = list(events) if events is not None else list(self.sources)
+        names = list(events) if events is not None else list(self.names)
+        self._back = self.sessions_back(nodes + list(rnodes.values()))
         cols = {k: [] for k in keys}
         ev, tt, ph = [], [], []
         dropped = {"not finite": 0, "outside session": 0, "outside range": 0}
@@ -149,7 +190,7 @@ class Dataset:
             phase = np.where(tod < RTH_OPEN, "pre", np.where(tod < RTH_CLOSE, "rth", "post"))
             grid = X.Grid(self.step_s, slot_start(g))
             if self.skip_halt_windows:
-                grid.cache["halt"] = self._halt_flags(self.sources[name][0], g)
+                grid.cache["halt"] = self._halt_flags(self._source(name, self._back)[0], g)
             res = lambda node, _n=name, _g=g: self._resolve(_n, node, _g)          # noqa: E731
             vals = {k: X.evaluate(n, res, grid) for k, n in zip(keys, nodes)}
             ok = np.ones(g.size, bool)

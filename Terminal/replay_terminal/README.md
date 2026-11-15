@@ -188,13 +188,17 @@ writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be 
 The interface is documented in `indicators/base.py` (declaring) and `indicators/_feed.py` (the Feed and its helpers); the examples are the eight files next to them.
 
 ### Relationship plots (regressions, distributions, lead / lag: off the price chart)
-`Terminal/replay_terminal/plotting/` draws how series relate to each other and to what price did next, as standalone offline Plotly files (one chart per file, `plotly.min.js` beside them,
-no CDN) in `user/charts/` (git-ignored). It runs the SAME indicator engine as the terminal (causal, halts blanked, the pipeline lag applied), so a value here is the value on the chart.
+**Press "Relate ↗" on a chart** (toolbar, after Annotate): a new browser tab opens at `/plots` with this chart's event, its indicators (as chips you click into any field) and, if the chart is in
+Replay, "as of the replay clock" ticked, so nothing after the clock is read (a forward return is blank where its window would pass it). The page holds the controls and keeps its whole state in the URL
+(**Copy link** gives exactly this page back): events (add more by `TICKER:DATE`, or every event of a date), session, grid step, pipeline lag, range filters, and any number of plot cards. Each card is a view
+(below) with its own options; **it redraws as you change anything** (an orange bar and "computing 0.8 s" while the server works; changing a view or a fit does not recompute the indicators), PNG per card, duplicate,
+remove. The server (`/api/plot`, `plotting/`) runs the SAME indicator engine as the chart (causal, halts blanked, the pipeline lag applied), so a value here is the value on the chart; Plotly.js is served from the
+installed plotly package (offline). The sealed-2025 rule applies. `scripts/plots_check.py` drives the whole flow in headless Chrome.
+
+The same engine can be used from code (files in `user/charts/`, git-ignored):
 
     from Terminal.replay_terminal.plotting import plot, plot_many, Dataset
     plot("regplot", events=[("MLGO", "2024-02-08")], x="hawkes_excitation", y="fwd(price, 60)", session="rth", fits=("ols", "theilsen"), fan=True, color="time")
-    ds = Dataset.from_events([("MLGO", "2024-02-08"), ("HKIT", "2024-02-08")], step_s=10)          # load once, draw many
-    plot_many([dict(view="binned", x="kalman_intensity", y="ret(price, 30)", bins=8), dict(view="matrix", vars=["rsi_bars", "hawkes_excitation", "spread_bps"])], dataset=ds)
     python -m Terminal.replay_terminal.plotting MLGO:2024-02-08 regplot x=hawkes_excitation "y=fwd(price,60)" session=rth fits=ols,theilsen      # and: ... plotting views
 
 **What you plot is an expression:** an indicator output (`hawkes_excitation`, `kalman_intensity.ref`, `rsi_bars{period=7}`; `{lag=500}` sets the pipeline latency), a builtin (`price`, `mid`,
@@ -227,7 +231,7 @@ gives the same file name and the same numbers (seeded). `png=True` also writes a
     def mine(tbl, **o): ...
 
 Layers, each usable alone: `expr.py` (the language) -> `data.py` (`Dataset` -> `Table` on a common grid) -> `fits.py` (estimators) -> `views.py` (the registry) -> `render.py` (`plot`, `plot_many`).
-`tests/test_plotting.py` checks the estimators against known answers (HAC vs iid, n_eff vs the AR(1) formula, robust fits against leverage outliers, quantile fits, bootstrap coverage, a known lead),
+`tests/test_plotting.py` and `tests/test_plot_server.py` (the page, the endpoints, the replay-clock cut, the errors) check the estimators against known answers (HAC vs iid, n_eff vs the AR(1) formula, robust fits against leverage outliers, quantile fits, bootstrap coverage, a known lead),
 the transforms against brute force, and every view end to end on the synthetic tape.
 
 ### Print filter (condition codes)

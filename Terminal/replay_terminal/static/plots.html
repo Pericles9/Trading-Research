@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Relationship plots</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/app.css">
+<style>
+  html, body { height: auto; min-height: 100%; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 50; overflow: hidden; opacity: 0; transition: opacity .15s; background: rgba(240,160,60,.18); }
+  #bar.on { opacity: 1; }
+  #bar i { position: absolute; top: 0; bottom: 0; width: 18%; background: rgba(240,160,60,.95); animation: slide 0.9s linear infinite; }
+  @keyframes slide { from { left: -20%; } to { left: 100%; } }
+  header#ptop { display: flex; gap: 12px; align-items: baseline; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40; }
+  header#ptop b { font-size: 14px; } #status { color: var(--dim); font: 11px Consolas, monospace; }
+  #wrap { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 0; align-items: start; }
+  aside { padding: 12px 14px; border-right: 1px solid var(--line); position: sticky; top: 38px; max-height: calc(100vh - 38px); overflow: auto; }
+  aside h4 { margin: 14px 0 6px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+  aside h4:first-child { margin-top: 0; }
+  .row { display: flex; gap: 6px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
+  .row label { color: var(--dim); font-size: 11px; min-width: 52px; }
+  input[type=text], input[type=number], select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; font: 12px Consolas, monospace; }
+  input[type=text] { flex: 1; min-width: 0; } textarea { width: 100%; box-sizing: border-box; min-height: 46px; }
+  button.p { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: 3px 9px; cursor: pointer; font: 12px "Segoe UI", sans-serif; }
+  button.p:hover { border-color: var(--accent); }
+  .chip { display: inline-flex; gap: 4px; align-items: center; background: #1a2233; border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 2px 3px 2px 0; font: 11px Consolas, monospace; cursor: pointer; }
+  .chip.ev b { color: var(--dim); cursor: pointer; margin-left: 2px; } .chip.ev b:hover { color: var(--sell); }
+  .chip.h { border-color: #7a5a1a; } .dim { color: var(--dim); } .small { font-size: 11px; }
+  #help { font-size: 11px; line-height: 1.5; } #help code { color: #9ec7ff; } #help .hind { color: #E69F00; }
+  main { padding: 12px 16px 60px; min-width: 0; }
+  .card { border: 1px solid var(--line); border-radius: 5px; background: var(--panel); margin-bottom: 18px; }
+  .card > .ch { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .card .q { color: var(--dim); font-size: 11px; flex: 1; min-width: 200px; } .card .busy { color: #f0a03c; font: 11px Consolas, monospace; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 14px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .opts .o { display: flex; flex-direction: column; gap: 2px; } .opts .o.bool { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 6px; }
+  .opts.adv { border-bottom: 0; background: #0e121a; } details.more { border-bottom: 1px solid var(--line); } details.more > summary { padding: 4px 10px; cursor: pointer; } .opts .o > span { font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+  .opts .o .multi label { margin-right: 8px; font-size: 11px; color: var(--text); }
+  .fig { min-height: 120px; } .err { color: #ef5b57; padding: 14px; font: 12px Consolas, monospace; white-space: pre-wrap; }
+  .cap { padding: 8px 12px 10px; font-size: 11.5px; line-height: 1.55; color: #aab1bd; border-top: 1px solid var(--line); }
+  details.stats { padding: 0 12px 10px; } details.stats pre { margin: 6px 0 0; max-height: 280px; overflow: auto; font: 11px Consolas, monospace; color: #9aa6ba; }
+</style>
+</head>
+<body>
+<div id="bar"><i></i></div>
+<header id="ptop"><b>Relationship plots</b><span id="status"></span><span style="flex:1"></span><button class="p" id="copyUrl" title="copy a link to exactly this page (events, settings and plots)">Copy link</button></header>
+<div id="wrap">
+  <aside>
+    <h4>Events</h4>
+    <div id="events"></div>
+    <div class="row"><input type="text" id="evIn" placeholder="TICKER:YYYY-MM-DD  (Enter)" spellcheck="false"><button class="p" id="evAll" title="add every event of the first event's date">+ all of date</button></div>
+    <h4>Sample</h4>
+    <div class="row"><label>session</label><select id="session"><option value="all">all (04:00-20:00)</option><option value="pre">pre-market</option><option value="rth">regular hours</option><option value="post">after-hours</option></select></div>
+    <div class="row"><label>step</label><select id="step"><option>5</option><option selected>10</option><option>30</option><option>60</option><option>120</option></select><span class="dim small">seconds between grid points</span></div>
+    <div class="row"><label>lag</label><input type="number" id="lag" value="0" min="0" step="100" style="width:80px"><span class="dim small">ms pipeline latency on every indicator</span></div>
+    <div class="row" id="clockRow" hidden><label>clock</label><label style="color:var(--text)"><input type="checkbox" id="useClock"> as of the replay clock <span id="clockTxt" class="dim"></span></label></div>
+    <div class="dim small" id="clockNote" hidden>Nothing after the clock is read: a forward return is blank where its window would pass it.</div>
+    <h4>Keep rows where</h4>
+    <div id="ranges"></div>
+    <div class="row"><button class="p" id="addRange">+ range filter</button><span class="dim small">expression between lo and hi</span></div>
+    <h4>From your chart</h4>
+    <div id="mine" class="small dim">(open this page from a chart's “Relate” button to get its indicators here)</div>
+    <h4>Expressions</h4>
+    <div class="small dim">Click a chip to put it in the field you last used. Anything can be an expression: <code>log(kalman_intensity)</code>, <code>fwd(price,60)</code>, <code>a - b</code>.</div>
+    <div id="help"></div>
+  </aside>
+  <main><div id="cards"></div><button class="p" id="addCard">+ add plot</button></main>
+</div>
+<datalist id="exprs"></datalist><datalist id="suggest-color"></datalist><datalist id="suggest-facet"></datalist>
+<script src="/vendor-plotly/plotly.min.js"></script>
+<script type="module" src="/static/app/plots.js"></script>
+</body>
+</html>
