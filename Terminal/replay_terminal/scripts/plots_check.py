@@ -45,6 +45,29 @@ DRAG = r"""
 })()
 """
 
+REGIME_Z = r"""
+(async () => {
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  document.querySelector('#addCond').click(); await sleep(300);
+  const c = document.querySelector('#regConds .cond');
+  const ex = c.querySelector('input[type=text]'); ex.value = 'kalman_intensity'; ex.dispatchEvent(new Event('change')); await sleep(300);
+  const kind = document.querySelector('#regConds .cond select'); kind.value = 'z'; kind.dispatchEvent(new Event('change')); await sleep(300);
+  const band = document.querySelectorAll('#regConds .cond input[type=text]')[1]; band.value = '>0.5'; band.dispatchEvent(new Event('change'));
+  return true;
+})()
+"""
+
+REGIME_STATES = r"""
+(async () => {
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const ex = document.querySelector('#regConds .cond input[type=text]'); ex.value = 'hawkes_regime'; ex.dispatchEvent(new Event('change')); await sleep(300);
+  const kind = document.querySelector('#regConds .cond select'); kind.value = 'states'; kind.dispatchEvent(new Event('change')); await sleep(300);
+  const labs = [...document.querySelectorAll('#regConds .cond label.cb')].map(l => l.textContent.trim()).filter(t => /\(\d\)/.test(t));
+  const cb = [...document.querySelectorAll('#regConds .cond label.cb input')].filter(i => i.parentElement.textContent.includes('Building'))[0]; cb.click();
+  return labs;
+})()
+"""
+
 STATE = "JSON.stringify({tabs: document.querySelectorAll('#tabs .tab').length, errs: [...document.querySelectorAll('.err')].map(e => e.textContent), chips: [...document.querySelectorAll('#mine .chip')].map(e => e.textContent), clock: document.querySelector('#useClock') ? document.querySelector('#useClock').checked : null, cap: (document.querySelector('#reading .cap') || {textContent: ''}).textContent, plotted: !!document.querySelector('#figHost.js-plotly-plot'), chart: !!window.__engine})"
 
 
@@ -78,6 +101,22 @@ async def main(tk, date, out=None):
             if out:
                 await b.screenshot(out)
             print("crop: n", n_before, "->", n_crop, "-> cleared")
+            await b.js(REGIME_Z)
+            await b.wait_js("document.querySelector('#reading .cap') && document.querySelector('#reading .cap').textContent.includes('regime: z-score of kalman_intensity over 30 min')", 90)
+            await b.wait_js("window.__engine.x.regions && window.__engine.x.regions.list.length > 0", 60)
+            summ = await b.js("document.querySelector('#regSummary').textContent")
+            s = json.loads(await b.js(STATE))
+            n_reg = int(re.search(r"n = ([\d,]+) complete", s["cap"]).group(1).replace(",", ""))
+            assert 0 < n_reg < n_before and not s["errs"], (n_reg, n_before, s["errs"])
+            print("regime z: n", n_before, "->", n_reg, "|", summ[:150])
+            labs = await b.js(REGIME_STATES)
+            assert any("Building (1)" in t for t in labs), labs
+            await b.wait_js("document.querySelector('#reading .cap').textContent.includes('Building (1)')", 90)
+            print("regime states:", labs, "|", (await b.js("document.querySelector('#regSummary').textContent"))[:120])
+            if out:
+                await b.screenshot(out)
+            await b.js("document.querySelector('#clearCond').click()")
+            await b.wait_js("!document.querySelector('#reading .cap').textContent.includes('regime:')", 60)
     print("plots check ok")
 
 

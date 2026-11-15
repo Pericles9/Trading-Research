@@ -8,6 +8,7 @@
     ret(price, 30)                          BACKWARD log return over 30 s            (causal)
     lag(x, 30)   diff(x, 30)                the value 30 s ago; x - lag(x, 30)       (causal)
     roll(x, 60)  rollstd(x, 60)             trailing mean / std over 60 s            (causal)
+    rz(x, 1800)  rpct(x, 1800)              trailing z-score / percentile (0-1) of x among the last 1800 s, itself included   (causal)
     fwd(price, 60)                          FORWARD log return over 60 s             (HINDSIGHT: an outcome, not a feature)
     z(x)  rank(x)                           standardised / percentile-ranked within each event over the whole sample   (HINDSIGHT normalisation)
     a + b   a - b   a * b   a / b   -a      arithmetic, with the usual precedence
@@ -20,7 +21,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-FUNCS = {"log": 1, "sqrt": 1, "abs": 1, "lag": 2, "diff": 2, "ret": 2, "fwd": 2, "roll": 2, "rollstd": 2, "z": 1, "rank": 1}
+FUNCS = {"log": 1, "sqrt": 1, "abs": 1, "lag": 2, "diff": 2, "ret": 2, "fwd": 2, "roll": 2, "rollstd": 2, "rz": 2, "rpct": 2, "z": 1, "rank": 1}
 HINDSIGHT = {"fwd", "z", "rank"}
 FUNC_DOCS = {                                  # name -> (signature, causal?, one line): what the terminal's plot page shows as help
     "log": ("log(x)", True, "natural log (blank where x <= 0)"),
@@ -31,6 +32,8 @@ FUNC_DOCS = {                                  # name -> (signature, causal?, on
     "ret": ("ret(x, s)", True, "BACKWARD log return over s seconds (blank across a halt)"),
     "roll": ("roll(x, s)", True, "trailing mean over s seconds"),
     "rollstd": ("rollstd(x, s)", True, "trailing standard deviation over s seconds"),
+    "rz": ("rz(x, s)", True, "trailing z-score: (x - mean) / std over the last s seconds, this point included (blank until half the window is filled)"),
+    "rpct": ("rpct(x, s)", True, "trailing percentile rank, 0 to 1: where x sits among the last s seconds of itself, this point included (blank until half the window is filled)"),
     "fwd": ("fwd(x, s)", False, "FORWARD log return over the next s seconds: an outcome (hindsight); blank across a halt"),
     "z": ("z(x)", False, "standardised over the whole day (hindsight normalisation)"),
     "rank": ("rank(x)", False, "percentile rank over the whole day (hindsight normalisation)"),
@@ -234,6 +237,28 @@ def _roll(a: np.ndarray, w: int, slot: np.ndarray, std: bool) -> np.ndarray:
     return out
 
 
+def _roll_pct(a: np.ndarray, w: int, slot: np.ndarray) -> np.ndarray:
+    """Mid-rank percentile (0-1) of each point among the last w points of its session, itself included; blank until half the window holds finite values."""
+    out = np.full(a.size, np.nan)
+    need = max(2, w // 2)
+    for s in np.unique(slot):
+        m = np.flatnonzero(slot == s)
+        x = a[m]
+        less, eq, cnt = np.zeros(x.size), np.zeros(x.size), np.zeros(x.size)
+        for k in range(min(w, x.size)):                              # k points back, vectorised over every position
+            b = np.full(x.size, np.nan)
+            b[k:] = x[:x.size - k]
+            f = np.isfinite(b) & np.isfinite(x)
+            cnt += f
+            less += f & (b < x)
+            eq += f & (b == x)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            v = (less + 0.5 * eq) / cnt
+        v[(cnt < need) | ~np.isfinite(x)] = np.nan
+        out[m] = v
+    return out
+
+
 def apply(fn: str, args: list, g: Grid) -> np.ndarray:
     a = args[0]
     steps = lambda s: max(1, int(round(float(np.asarray(s).ravel()[0]) / g.step_s)))        # noqa: E731
@@ -257,6 +282,11 @@ def apply(fn: str, args: list, g: Grid) -> np.ndarray:
             return _no_halt(np.log(_shift(b, -k, g.slot) / b), g, k, True)
         if fn in ("roll", "rollstd"):
             return _roll(a, steps(args[1]), g.slot, fn == "rollstd")
+        if fn == "rz":
+            mu, sd = _roll(a, steps(args[1]), g.slot, False), _roll(a, steps(args[1]), g.slot, True)
+            return np.where(sd > 1e-12 * np.maximum(1.0, np.abs(mu)), (a - mu) / np.where(sd > 0, sd, 1.0), np.nan)
+        if fn == "rpct":
+            return _roll_pct(a, steps(args[1]), g.slot)
         if fn in ("z", "rank"):
             out = np.full(a.size, np.nan)
             from .fits import rank as _rank

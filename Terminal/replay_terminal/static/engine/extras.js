@@ -32,6 +32,7 @@ export class Extras {
     this._last = 0; this._timer = null; this._seq = new Map(); this._ctrl = new Map();
     this.busy = new Map();            // indicator key -> when its (latest) request started: the loading bar and the legends say it is computing
     this.band = null; this.bandOn = false; this.onBand = null; this._bd = null;      // a time crop {t0, t1} (ms on the axis) drawn over every pane; see bandDown
+    this.regions = null;              // regime episodes [[t0, t1], ...] (ms on the axis) shaded behind every pane; see setRegions
     this._anim = null;
   }
 
@@ -99,6 +100,22 @@ export class Extras {
   /** How long this indicator's current request has been running (ms), or 0 when it is not computing or has only just started (under 300 ms: no flicker). */
   _busyMs(a) { const t0 = this.busy.get(a.key); const d = t0 == null ? 0 : NOW() - t0; return d > 300 ? d : 0; }
   _busyTag(a) { const d = this._busyMs(a); return d ? `computing ${(d / 1000).toFixed(1)} s` : ''; }
+
+  // ------------------------------------------------------------------ regime episodes (the relationship-plots page shades when the regime classifier says "in")
+  /** `list`: [[from_ms, to_ms], ...] or null; `label`: what the regime is (shown in the strip). */
+  setRegions(list, label = '') { this.regions = list && list.length ? { list, label } : null; this.e.invalidate(); }
+  drawRegions(ctx) {
+    const e = this.e, { L } = e, r = this.regions; if (!r) return;
+    const H = L.bottom || L.ph; ctx.save();
+    for (const [a, b] of r.list) {
+      const x0 = Math.max(0, e._X(a)), x1 = Math.min(L.pw, e._X(b)); if (x1 < 0 || x0 > L.pw || x1 <= x0) continue;
+      const w = Math.max(1, x1 - x0);
+      ctx.fillStyle = 'rgba(64,196,170,0.11)'; ctx.fillRect(x0, 0, w, H);
+      ctx.fillStyle = 'rgba(64,196,170,0.9)'; ctx.fillRect(x0, 0, w, 3);
+    }
+    if (r.label) { ctx.font = e.theme.font; ctx.textBaseline = 'top'; ctx.textAlign = 'right'; const t = `regime: ${r.label.length > 90 ? r.label.slice(0, 89) + '…' : r.label}`, tw = ctx.measureText(t).width, x1 = L.pw - 8; ctx.fillStyle = 'rgba(20,22,28,0.8)'; ctx.fillRect(x1 - tw - 4, 5, tw + 8, 15); ctx.fillStyle = 'rgba(64,196,170,1)'; ctx.fillText(t, x1, 8); }
+    ctx.restore();
+  }
 
   // ------------------------------------------------------------------ a time crop (the relationship-plots page uses it to say which stretch of the day to read)
   /** Set (or clear, with null) the crop {t0, t1}. */

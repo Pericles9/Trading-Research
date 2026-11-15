@@ -39,6 +39,9 @@
   .opts .o input[type=text], .opts .o select { width: 100%; box-sizing: border-box; }
   .indrow { border: 1px solid var(--line); border-radius: 4px; margin: 4px 0; background: #0e121a; } .indrow summary { padding: 3px 8px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
   .indrow summary .sw { width: 10px; height: 10px; border-radius: 2px; } .indrow .ip { padding: 4px 8px 8px; } .indrow .rm { margin-left: auto; color: var(--dim); } .indrow .rm:hover { color: var(--sell); }
+  .cond { border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px 6px; margin: 6px 0; background: #0e121a; } .cond .bad { color: #ef5b57; font-size: 11px; }
+  .cond .x { margin-left: auto; color: var(--dim); cursor: pointer; } .cond .x:hover { color: var(--sell); } .cond label.cb { color: var(--text); min-width: 0; margin-right: 8px; }
+  .chip.ep { border-color: #2f7f72; } #regSummary { margin: 4px 0; } #regSummary .h { color: #E69F00; }
   .cap { font-size: 11.5px; line-height: 1.55; color: #aab1bd; } .qline { font-size: 12px; margin-bottom: 8px; } .qline b { color: var(--text); }
   details.stats pre { margin: 6px 0 0; max-height: 300px; overflow: auto; font: 11px Consolas, monospace; color: #9aa6ba; } #help { font-size: 11px; line-height: 1.5; }
 </style>
@@ -75,6 +78,15 @@
     <div class="row"><button class="p" data-crop="pre">Pre 04:00-09:30</button><button class="p" data-crop="rth">Regular 09:30-16:00</button><button class="p" data-crop="post">After 16:00-20:00</button><button class="p" data-crop="first30">First 30 min of regular</button></div>
     <div class="row"><label style="color:var(--text);min-width:0"><input type="checkbox" id="stopCrop"> read nothing after the crop's end</label></div>
     <div class="dim small">Indicators are computed on the whole day first (they only look back), so a value at the crop's start already carries what came before. A forward return may read a little past the end unless this is ticked.</div>
+    <h4>Regime: which moments the plots read</h4>
+    <div class="dim small">Made from any indicator. A state indicator (Hawkes regime, intensity regime, gates): tick its states. Anything else: value bands, or a rolling z-score / percentile of it. Only moments the regime calls "in" are read, inside the crop; the episodes are shaded on the chart.</div>
+    <div class="row"><label class="cb" style="color:var(--text);min-width:0"><input type="checkbox" id="regOn" checked> use the regime</label><label>conditions</label><select id="regCombine"><option value="all">all must hold</option><option value="any">any one holds</option></select></div>
+    <div id="regConds"></div>
+    <div class="row"><button class="p" id="addCond">+ condition</button><button class="p" id="clearCond" title="remove every condition">Clear</button></div>
+    <div class="row"><label title="a moment counts as in only after the conditions have held this long without a break (causal)">confirm</label><input type="number" id="regConfirm" min="0" step="10" value="0" style="width:70px"><span class="dim small">s held before it counts</span></div>
+    <div class="row"><label title="stay in this long after the conditions last held, so one flicker does not split an episode (causal)">hold</label><input type="number" id="regHold" min="0" step="10" value="0" style="width:70px"><span class="dim small">s kept after it last held</span></div>
+    <div id="regSummary" class="small dim">no regime: the plots read the whole crop</div>
+    <div id="regEps"></div>
     <h4>Sample</h4>
     <div class="row"><label>session</label><select id="session"><option value="all">all (04:00-20:00)</option><option value="pre">pre-market</option><option value="rth">regular hours</option><option value="post">after-hours</option></select></div>
     <div class="row"><label>step</label><select id="step"><option>5</option><option selected>10</option><option>30</option><option>60</option><option>120</option></select><span class="dim small">seconds between grid points</span></div>

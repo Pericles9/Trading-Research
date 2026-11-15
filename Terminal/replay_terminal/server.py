@@ -566,71 +566,118 @@ def make_app() -> web.Application:
         return _json({"views": views, "choices": CHOICES, "builtins": list(PX.BUILTINS), "functions": [{"name": k, "sig": s, "causal": c, "doc": d} for k, (s, c, d) in PX.FUNC_DOCS.items()],
                       "indicators": [{"id": i.id, "name": i.name, "category": i.category, "outputs": [o.key for o in i.outputs], "params": [{"key": p.key, "default": p.default, "kind": p.kind}
                                                                                                                                  for p in i.params]} for i in inds],
+                      "states": PL.regime.state_info(inds), "state_names": {k: {str(i): n for i, n in v.items()} for k, v in PL.regime.STATE_NAMES.items()},
                       "sealed": A.settings["show_sealed_2025"]})
 
     plot_sets: OrderedDict = OrderedDict()                       # recent plot datasets, so changing a view or a fit does not recompute the indicators
     plot_lock = threading.Lock()
 
+    class Sealed(Exception):
+        pass
+
+    def plot_request(b: dict) -> dict:
+        """The part of a /api/plot or /api/regime body that picks the sample: events, grid, replay clock, filters, crop, regime. Raises ValueError (400) or Sealed (403)."""
+        evs = []
+        for e in b.get("events") or []:
+            tk, _, d = str(e).partition(":")
+            tk, d = tk.strip().upper(), d.strip()
+            if not tk or not d:
+                raise ValueError(f"event '{e}' must be TICKER:YYYY-MM-DD")
+            if A.sealed_blocked(d):
+                raise Sealed("2025 is sealed (D40); enable show_sealed_2025")
+            evs.append((tk, d))
+        if not evs:
+            raise ValueError("add at least one event (TICKER:YYYY-MM-DD)")
+        if len(evs) > 40:
+            raise ValueError("at most 40 events per plot")
+        step = min(max(float(b.get("step") or 10), 1.0), 600.0)
+        lag = max(float(b.get("lag") or 0), 0.0)
+        until = b.get("until")
+        until = None if until in (None, "") else float(until)
+        if len(evs) * (57_600.0 / step) > 800_000:
+            raise ValueError("too many grid points (events x day / step): raise the step or use fewer events")
+        ranges = {k: tuple(None if x in (None, "") else float(x) for x in v) for k, v in (b.get("ranges") or {}).items()}
+        crop = b.get("crop")
+        crop = None if not crop else tuple(None if x in (None, "") else float(x) for x in crop)
+        if crop and crop[0] is not None and crop[1] is not None and crop[1] <= crop[0]:
+            raise ValueError("the crop must end after it starts")
+        if b.get("stop_at_crop") and crop and crop[1] is not None:
+            until = crop[1] if until is None else min(until, crop[1])             # nothing after the end of the crop is read (the replay-clock rule)
+        regime = PL.regime.normalize(b.get("regime"))
+        return {"evs": evs, "step": step, "lag": lag, "until": until, "ranges": ranges, "crop": crop, "regime": regime, "session": str(b.get("session") or "all"),
+                "key": (tuple(evs), step, lag, until, bool(A.settings.get("exclude_halts")))}
+
+    def plot_dataset(q: dict):
+        with plot_lock:
+            ds = plot_sets.get(q["key"])
+            if ds is None:
+                ds = PL.Dataset.from_app(A, q["evs"], step_s=q["step"], lag_ms=q["lag"], until_ms=q["until"])
+                plot_sets[q["key"]] = ds
+                while len(plot_sets) > 4:
+                    plot_sets.popitem(last=False)
+            else:
+                plot_sets.move_to_end(q["key"])
+        return ds
+
     @routes.post("/api/plot")
     async def plot_api(req):
-        """One chart. Body: {events: ["MLGO:2024-02-08", ...], session, step, lag, until, ranges: {expr: [lo, hi]}, view, opts}. Returns {figure, caption, stats, n, ...}.
-        `until` (ms on the axis) cuts everything at the replay clock: nothing after it is read."""
+        """One chart. Body: {events: ["MLGO:2024-02-08", ...], session, step, lag, until, ranges: {expr: [lo, hi]}, crop: [from_ms, to_ms], stop_at_crop, regime: {...}, view, opts}.
+        Returns {figure, meta: {caption, stats, n, ...}}. `until` (ms on the axis) cuts everything at the replay clock: nothing after it is read."""
         try:
             b = await req.json()
         except Exception:                                          # noqa: BLE001
             return _json({"error": "body must be JSON"}, 400)
         try:
-            evs = []
-            for e in b.get("events") or []:
-                tk, _, d = str(e).partition(":")
-                tk, d = tk.strip().upper(), d.strip()
-                if not tk or not d:
-                    raise ValueError(f"event '{e}' must be TICKER:YYYY-MM-DD")
-                if A.sealed_blocked(d):
-                    return _json({"error": "sealed", "detail": "2025 is sealed (D40); enable show_sealed_2025"}, 403)
-                evs.append((tk, d))
-            if not evs:
-                raise ValueError("add at least one event (TICKER:YYYY-MM-DD)")
-            if len(evs) > 40:
-                raise ValueError("at most 40 events per plot")
-            step = min(max(float(b.get("step") or 10), 1.0), 600.0)
-            lag = max(float(b.get("lag") or 0), 0.0)
-            until = b.get("until")
-            until = None if until in (None, "") else float(until)
-            if len(evs) * (57_600.0 / step) > 800_000:
-                raise ValueError("too many grid points (events x day / step): raise the step or use fewer events")
-            ranges = {k: tuple(None if x in (None, "") else float(x) for x in v) for k, v in (b.get("ranges") or {}).items()}
-            crop = b.get("crop")
-            crop = None if not crop else tuple(None if x in (None, "") else float(x) for x in crop)
-            if crop and crop[0] is not None and crop[1] is not None and crop[1] <= crop[0]:
-                raise ValueError("the crop must end after it starts")
-            if b.get("stop_at_crop") and crop and crop[1] is not None:
-                until = crop[1] if until is None else min(until, crop[1])             # nothing after the end of the crop is read (the replay-clock rule)
-            view, opts, session = str(b.get("view")), dict(b.get("opts") or {}), str(b.get("session") or "all")
+            q = plot_request(b)
+            view, opts = str(b.get("view")), dict(b.get("opts") or {})
             opts = {k: v for k, v in opts.items() if v not in (None, "", [])}
-            key = (tuple(evs), step, lag, until, bool(A.settings.get("exclude_halts")))
+        except Sealed as e:
+            return _json({"error": "sealed", "detail": str(e)}, 403)
         except (ValueError, TypeError) as e:
             return _json({"error": str(e)}, 400)
 
         def work():
             import time as _t
             t0 = _t.perf_counter()
-            with plot_lock:
-                ds = plot_sets.get(key)
-                if ds is None:
-                    ds = PL.Dataset.from_app(A, evs, step_s=step, lag_ms=lag, until_ms=until)
-                    plot_sets[key] = ds
-                    while len(plot_sets) > 4:
-                        plot_sets.popitem(last=False)
-                else:
-                    plot_sets.move_to_end(key)
-            o, spec, tbl, res, h, cap = PL.build(view, ds, session=session, ranges=ranges or None, crop=crop, **opts)
+            ds = plot_dataset(q)
+            o, spec, tbl, res, h, cap = PL.build(view, ds, session=q["session"], ranges=q["ranges"] or None, crop=q["crop"], regime=q["regime"], **opts)
             meta = {"caption": cap, "stats": PL.render._clean(res.stats), "n": res.n, "hash": h, "question": spec["question"], "failure": spec["failure"], "notes": res.notes,
                     "hindsight": tbl.hindsight, "compute_ms": round((_t.perf_counter() - t0) * 1000, 1), "opts": PL.render._clean(o)}
             return b'{"figure":' + res.fig.to_json().encode() + b',"meta":' + orjson.dumps(meta) + b"}"
         try:
             return web.Response(body=await run(work), content_type="application/json")
         except Exception as e:                                         # noqa: BLE001  (a bad expression, a blank column, a plug-in that raises: say what, keep serving)
+            import traceback
+            traceback.print_exc()
+            return _json({"error": f"{type(e).__name__}: {e}"}, 422)
+
+    @routes.post("/api/regime")
+    async def regime_api(req):
+        """When is each event in the regime? Same body as /api/plot without view / opts. Returns {events: {"TICKER DATE": {episodes: [[from_ms, to_ms], ...], coverage, n_on,
+        n_window, n_blank}}, total: {coverage, episodes, text, hindsight}}: the page shades the episodes on the chart."""
+        try:
+            b = await req.json()
+        except Exception:                                          # noqa: BLE001
+            return _json({"error": "body must be JSON"}, 400)
+        try:
+            q = plot_request(b)
+            if q["regime"] is None:
+                raise ValueError("no regime: give at least one condition")
+        except Sealed as e:
+            return _json({"error": "sealed", "detail": str(e)}, 403)
+        except (ValueError, TypeError) as e:
+            return _json({"error": str(e)}, 400)
+
+        def work():
+            import time as _t
+            t0 = _t.perf_counter()
+            out = plot_dataset(q).regime(q["regime"], session=q["session"], crop=q["crop"])
+            tot = out.pop("_all")
+            tot["compute_ms"] = round((_t.perf_counter() - t0) * 1000, 1)
+            return orjson.dumps({"events": out, "total": tot, "spec": q["regime"]})
+        try:
+            return web.Response(body=await run(work), content_type="application/json")
+        except Exception as e:                                         # noqa: BLE001
             import traceback
             traceback.print_exc()
             return _json({"error": f"{type(e).__name__}: {e}"}, 422)

@@ -13,7 +13,7 @@ const parseHMS = (t) => { t = (t || '').trim(); if (!t) return null; const m = t
 const HOUR = 3600000, RTH0 = 5.5 * HOUR, RTH1 = 12 * HOUR, DAY = 16 * HOUR;
 
 let META = null, SPECS = new Map(), lastInput = null, engine = null, chartTok = 0, nextId = 1;
-const S = { events: [], chartEvent: 0, session: 'all', step: 10, lag: 0, useClock: false, stopCrop: false, crop: null, ranges: [], inds: [], cards: [], active: null, mode: 'dots' };
+const S = { events: [], chartEvent: 0, session: 'all', step: 10, lag: 0, useClock: false, stopCrop: false, crop: null, ranges: [], inds: [], cards: [], active: null, mode: 'dots', regime: { on: true, combine: 'all', confirm_s: 0, hold_s: 0, conds: [] } };
 const CTX = (() => { try { const p = new URLSearchParams(location.search).get('ctx'); return p ? b64.dec(p) : null; } catch { return null; } })();
 let pending = 0;
 const busy = (d) => { pending = Math.max(0, pending + d); $('#bar').classList.toggle('on', pending > 0); };
@@ -46,7 +46,7 @@ async function loadChart() {
   if (tok !== chartTok) return;
   engine.clockMs = null; engine.startMs = null;
   await engine.setDay(meta);
-  applyReplay(); engine.x.setIndicators(S.inds, SPECS); syncBand();
+  applyReplay(); engine.x.setIndicators(S.inds, SPECS); syncBand(); shadeRegime();
 }
 function applyReplay() {
   if (!engine) return;
@@ -78,6 +78,95 @@ function cropFromInputs() {
   if (Number.isNaN(a) || Number.isNaN(b)) { status('times are written HH:MM:SS (Eastern)', true); return; }
   if (a != null && b != null && b <= a) { status('the crop must end after it starts', true); return; }
   setCrop(a == null && b == null ? null : [a, b]);
+}
+
+// ---------------------------------------------------------------------------------------------------------- the regime (when the plots read, from an indicator)
+const KIND_LABEL = { states: 'is one of these states', range: 'value is in these bands', z: 'rolling z-score is in these bands', pctile: 'rolling percentile (0-100) is in these bands' };
+const indOf = (expr) => { const m = (expr || '').trim().match(/^([A-Za-z_][A-Za-z0-9_]*)(?:\.([A-Za-z_][A-Za-z0-9_]*))?/); if (!m) return null; const i = META.indicators.find((x) => x.id === m[1]); return i ? { ind: i, out: m[2] || i.outputs[0] } : null; };
+const stateInfo = (expr) => { const o = indOf(expr); if (!o || (expr.trim().match(/^[^{]*[+\-*/(]/))) return null; const si = META.states && META.states[o.ind.id]; return si && si[o.out] ? { ...si[o.out], id: o.ind.id } : null; };
+function parseBands(text) {
+  const out = [], num = /^[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?$/;
+  for (const raw of String(text || '').split(/[;,]/).map((t) => t.trim()).filter(Boolean)) {
+    let m;
+    if ((m = raw.match(/^>=?\s*(\S+)$/)) && num.test(m[1])) out.push([+m[1], null]);
+    else if ((m = raw.match(/^<=?\s*(\S+)$/)) && num.test(m[1])) out.push([null, +m[1]]);
+    else if (raw.includes('..')) { const [a, b] = raw.split('..').map((t) => t.trim()); if ((a && !num.test(a)) || (b && !num.test(b))) return { err: `'${raw}' is not lo..hi` }; out.push([a ? +a : null, b ? +b : null]); }
+    else return { err: `'${raw}': write a band as lo..hi, >x or <x` };
+  }
+  return { bands: out };
+}
+function condIssue(c) {
+  if (!(c.expr || '').trim()) return 'needs an expression';
+  if (c.kind === 'states') return (c.states || []).length ? null : 'tick at least one state';
+  const p = parseBands(c.text); if (p.err) return p.err; if (!p.bands.length) return 'give at least one band, e.g. >1.5  or  -1..1';
+  return null;
+}
+function activeRegime() {
+  const R = S.regime; if (!R || !R.on) return null;
+  const conds = R.conds.filter((c) => !condIssue(c)).map((c) => c.kind === 'states' ? { expr: c.expr.trim(), kind: 'states', states: c.states, invert: !!c.invert }
+    : { expr: c.expr.trim(), kind: c.kind, bands: parseBands(c.text).bands, ...(c.kind === 'range' ? {} : { window_s: Math.round((+c.window_min || 30) * 60) }), invert: !!c.invert });
+  return conds.length ? { conditions: conds, combine: R.combine, confirm_s: +R.confirm_s || 0, hold_s: +R.hold_s || 0 } : null;
+}
+function newCond() {
+  const ce = chartExprs()[0], expr = (ce && ce.expr) || '', si = stateInfo(expr);
+  return si ? { expr, kind: 'states', states: [], text: '', window_min: 30, invert: false } : { expr, kind: 'z', states: [], text: '>1', window_min: 30, invert: false };
+}
+function drawRegime() {
+  const R = S.regime, box = $('#regConds'); box.textContent = '';
+  R.conds.forEach((c, i) => {
+    const issue = condIssue(c), upd = () => { drawRegime(); regimeChanged(); };
+    const ex = mk('input', { type: 'text', value: c.expr || '', placeholder: 'indicator or expression', spellcheck: false }); ex.setAttribute('list', 'exprs'); ex.onfocus = () => { lastInput = ex; };
+    ex.onchange = () => { c.expr = ex.value.trim(); if (c.kind === 'states' && !stateInfo(c.expr)) { /* free-form state numbers still work */ } upd(); };
+    const kind = mk('select'); for (const k of Object.keys(KIND_LABEL)) kind.add(new Option(KIND_LABEL[k], k, false, k === c.kind));
+    kind.onchange = () => { c.kind = kind.value; if (c.kind !== 'states' && !c.text) c.text = c.kind === 'pctile' ? '>80' : '>1'; upd(); };
+    const inv = mk('input', { type: 'checkbox', checked: !!c.invert }); inv.onchange = () => { c.invert = inv.checked; upd(); };
+    const row3 = mk('div', { className: 'row' });
+    if (c.kind === 'states') {
+      const si = stateInfo(c.expr), vals = si ? si.values : [0, 1, 2, 3];
+      if (!si) row3.append(mk('span', { className: 'dim small', textContent: 'state values:' }));
+      for (const v of vals) {
+        const cb = mk('input', { type: 'checkbox', checked: (c.states || []).includes(v) }); cb.onchange = () => { const on = new Set(c.states || []); cb.checked ? on.add(v) : on.delete(v); c.states = [...on].sort((a, b) => a - b); upd(); };
+        row3.append(mk('label', { className: 'cb' }, cb, ` ${si && si.names && si.names[String(v)] ? `${si.names[String(v)]} (${v})` : v}`));
+      }
+    } else {
+      const t = mk('input', { type: 'text', value: c.text || '', placeholder: c.kind === 'pctile' ? '>80   or   0..20; 90..' : '>1.5   or   -1..1; 2..', spellcheck: false, title: 'bands of the value that count as in: lo..hi (either end may be blank), >x, <x. Several, separated by ; = in any of them' });
+      t.onchange = () => { c.text = t.value; upd(); }; row3.append(t);
+      if (c.kind !== 'range') { const w = mk('input', { type: 'number', value: c.window_min ?? 30, min: 1, step: 5, style: 'width:64px', title: 'trailing window' }); w.onchange = () => { c.window_min = Math.max(1, +w.value || 30); upd(); }; row3.append(mk('span', { className: 'dim small', textContent: 'window' }), w, mk('span', { className: 'dim small', textContent: 'min' })); }
+    }
+    box.append(mk('div', { className: 'cond' }, mk('div', { className: 'row' }, ex, mk('span', { className: 'x', textContent: '×', title: 'remove this condition', onclick: () => { R.conds.splice(i, 1); upd(); } })),
+      mk('div', { className: 'row' }, kind, mk('label', { className: 'cb' }, inv, ' not')), row3, ...(issue ? [mk('div', { className: 'bad', textContent: issue + ' (not used until fixed)' })] : [])));
+  });
+  $('#regOn').checked = !!R.on; $('#regCombine').value = R.combine; $('#regConfirm').value = R.confirm_s; $('#regHold').value = R.hold_s;
+}
+let regTok = 0, regLast = null;
+function regimeChanged() { save(); changed(); }
+function shadeRegime() {
+  if (!engine) return;
+  const ev = S.events[S.chartEvent], r = regLast && ev ? regLast.events[`${ev[0]} ${ev[1]}`] : null;
+  engine.x.setRegions(r ? r.episodes : null, regLast ? regLast.total.text : '');
+}
+async function refreshRegime() {
+  const rg = activeRegime(), tok = ++regTok, sum = $('#regSummary'), eps = $('#regEps');
+  if (!rg || !S.events.length) { regLast = null; shadeRegime(); sum.className = 'small dim'; sum.textContent = rg ? 'add an event' : 'no regime: the plots read the whole crop'; eps.textContent = ''; return; }
+  busy(1); sum.className = 'small dim'; sum.textContent = 'working out when the regime holds…';
+  try {
+    const r = await j('/api/regime', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...common(), regime: rg }) });
+    if (tok !== regTok) return;
+    regLast = r; shadeRegime();
+    const T = r.total, per = Object.entries(r.events), blank = per.reduce((a, [, v]) => a + v.n_blank, 0);
+    sum.className = 'small'; sum.textContent = '';
+    sum.append(mk('div', { textContent: `In the regime for ${(100 * T.coverage).toFixed(1)}% of the window · ${T.episodes} episode${T.episodes === 1 ? '' : 's'} · ${T.n_on.toLocaleString()} of ${T.n_window.toLocaleString()} grid points` + (blank ? ` · ${blank.toLocaleString()} could not be judged (indicator still warming up, or a halt)` : '') }));
+    if (per.length > 1) sum.append(mk('div', { className: 'dim', textContent: per.map(([k, v]) => `${k} ${(100 * v.coverage).toFixed(0)}% (${v.episodes})`).join(' · ') }));
+    if (T.hindsight) sum.append(mk('div', { className: 'h', textContent: 'This regime uses a hindsight transform (z, rank or fwd): it describes the day, it is not something known at the time.' }));
+    if (!T.n_on) sum.append(mk('div', { className: 'h', textContent: 'The regime is never on in this window: the plots will have no rows. Loosen a band or a state.' }));
+    eps.textContent = '';
+    const ev = S.events[S.chartEvent], mine = ev ? r.events[`${ev[0]} ${ev[1]}`] : null;
+    if (mine && mine.episodes.length) {
+      eps.append(mk('div', { className: 'dim small', textContent: `episodes on the chart (${ev[0]} ${ev[1]}); click one to crop to it` }));
+      mine.episodes.slice(0, 60).forEach(([a, b]) => eps.append(mk('span', { className: 'chip ep', textContent: `${hms(a)}–${hms(b)} · ${Math.max(1, Math.round((b - a) / 60000))} min`, onclick: () => setCrop([a, b]) })));
+      if (mine.episodes.length > 60) eps.append(mk('span', { className: 'dim small', textContent: ` … and ${mine.episodes.length - 60} more` }));
+    }
+  } catch (e) { if (tok === regTok) { regLast = null; shadeRegime(); sum.className = 'small'; sum.textContent = ''; sum.append(mk('span', { className: 'err', style: 'padding:0', textContent: e.message })); } } finally { busy(-1); }
 }
 
 // ---------------------------------------------------------------------------------------------------------- shared controls
@@ -228,11 +317,13 @@ function changed(c) {
   save();
   if (c) { c.stale = true; clearTimeout(timers.get('c')); timers.set('c', setTimeout(() => draw(c), 450)); return; }
   S.cards.forEach((k) => { k.stale = true; }); clearTimeout(timers.get('c')); timers.set('c', setTimeout(() => draw(card()), 450));
+  clearTimeout(timers.get('r')); timers.set('r', setTimeout(refreshRegime, 350));
 }
-function body(c) {
+function common() {
   const ranges = {}; for (const r of S.ranges) if (r.expr) ranges[r.expr] = [r.lo, r.hi];
-  return { events: S.events.map(evName), session: S.session, step: S.step, lag: S.lag, until: S.useClock && CTX && CTX.clock != null ? CTX.clock : null, ranges, crop: S.crop, stop_at_crop: S.stopCrop, view: c.view, opts: c.opts };
+  return { events: S.events.map(evName), session: S.session, step: S.step, lag: S.lag, until: S.useClock && CTX && CTX.clock != null ? CTX.clock : null, ranges, crop: S.crop, stop_at_crop: S.stopCrop };
 }
+function body(c) { return { ...common(), regime: activeRegime(), view: c.view, opts: c.opts }; }
 const figLayout = (c, fig) => { const keep = ['matrix', 'forest', 'rolling'].includes(c.view); return { ...fig.layout, autosize: true, width: undefined, height: keep ? fig.layout.height : undefined }; };
 function showResp(c) {
   const host = $('#figHost'), rd = $('#reading');
@@ -258,7 +349,7 @@ async function draw(c) {
     const t = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
     if (!r.ok) throw new Error(t.detail ? `${t.error}: ${t.detail}` : t.error || `HTTP ${r.status}`);
     c.resp = t; c.stale = false;
-    status(`${S.events.length} event${S.events.length === 1 ? '' : 's'} · ${S.session} · ${S.step} s grid${S.crop ? ` · crop ${hms(S.crop[0])}–${hms(S.crop[1])}` : ''}${S.useClock ? ' · as of the replay clock' : ''}`);
+    status(`${S.events.length} event${S.events.length === 1 ? '' : 's'} · ${S.session} · ${S.step} s grid${S.crop ? ` · crop ${hms(S.crop[0])}–${hms(S.crop[1])}` : ''}${activeRegime() ? ' · regime' : ''}${S.useClock ? ' · as of the replay clock' : ''}`);
   } catch (e) { if (e.name === 'AbortError') { clearInterval(tick); busy(-1); return; } c.err = e.message; c.resp = null; }
   clearInterval(tick); if (c.busyEl && c.ctrl === ctrl) c.busyEl.textContent = ''; busy(-1);
   if (c.id === S.active) showResp(c);
@@ -286,16 +377,17 @@ async function start() {
   S.active = (S.cards.find((c) => c.id === S.active) || S.cards[0]).id;
   $('#session').value = S.session; $('#step').value = String(S.step); $('#lag').value = S.lag; $('#stopCrop').checked = !!S.stopCrop; $('#chartMode').value = S.mode;
   if (CTX && CTX.clock != null) { $('#clockRow').hidden = false; $('#useClock').checked = !!S.useClock; $('#clockTxt').textContent = CTX.clockText || ''; }
-  drawEvents(); drawRanges(); drawInds(); drawMine(); drawTabs(); drawOpts();
+  S.regime = { on: true, combine: 'all', confirm_s: 0, hold_s: 0, conds: [], ...(S.regime || {}) };
+  drawEvents(); drawRanges(); drawInds(); drawMine(); drawTabs(); drawOpts(); drawRegime();
   if (S.crop) { $('#cropFrom').value = hms(S.crop[0]); $('#cropTo').value = hms(S.crop[1]); }
-  await loadChart(); draw(card());
+  await loadChart(); draw(card()); refreshRegime();
 
   $('#evIn').onkeydown = (e) => { if (e.key === 'Enter' && addEvent(e.target.value)) { e.target.value = ''; drawEvents(); changed(); } };
   $('#evAll').onclick = async () => {
     const d = (S.events[0] || [])[1]; if (!d) { status('add one event first (its date is used)', true); return; }
     try { const r = await j(`/api/events?date=${d}&in_scope=1`); for (const ev of (r.events || []).slice(0, 40)) S.events.some((e) => e[0] === ev.ticker && e[1] === d) || S.events.push([ev.ticker, d]); S.events = S.events.slice(0, 40); drawEvents(); changed(); } catch (e) { status(e.message, true); }
   };
-  $('#chartEvent').onchange = (e) => { S.chartEvent = +e.target.value; loadChart(); save(); };
+  $('#chartEvent').onchange = (e) => { S.chartEvent = +e.target.value; loadChart(); save(); refreshRegime(); };
   $('#chartMode').onchange = (e) => { S.mode = e.target.value; engine.setConfig({ mode: S.mode === 'dots' ? 'dots' : 'candles', barSeconds: S.mode === 'dots' ? 60 : +S.mode }); save(); };
   $('#bLog').onclick = (e) => { const on = !engine.cfg.log; engine.setConfig({ log: on }); e.target.classList.toggle('on', on); };
   $('#bFit').onclick = () => engine.fitData(); $('#bSess').onclick = () => engine.fitSession();
@@ -303,6 +395,12 @@ async function start() {
   $('#bClear').onclick = () => setCrop(null);
   $('#cropFrom').onchange = $('#cropTo').onchange = cropFromInputs;
   document.querySelectorAll('[data-crop]').forEach((b) => { b.onclick = () => setCrop({ pre: [0, RTH0], rth: [RTH0, RTH1], post: [RTH1, DAY], first30: [RTH0, RTH0 + 0.5 * HOUR] }[b.dataset.crop]); });
+  $('#addCond').onclick = () => { S.regime.conds.push(newCond()); S.regime.on = true; drawRegime(); regimeChanged(); };
+  $('#clearCond').onclick = () => { S.regime.conds = []; drawRegime(); regimeChanged(); };
+  $('#regOn').onchange = (e) => { S.regime.on = e.target.checked; regimeChanged(); };
+  $('#regCombine').onchange = (e) => { S.regime.combine = e.target.value; regimeChanged(); };
+  $('#regConfirm').onchange = (e) => { S.regime.confirm_s = Math.max(0, +e.target.value || 0); regimeChanged(); };
+  $('#regHold').onchange = (e) => { S.regime.hold_s = Math.max(0, +e.target.value || 0); regimeChanged(); };
   $('#stopCrop').onchange = (e) => { S.stopCrop = e.target.checked; changed(); };
   $('#session').onchange = (e) => { S.session = e.target.value; changed(); };
   $('#step').onchange = (e) => { S.step = +e.target.value; changed(); };

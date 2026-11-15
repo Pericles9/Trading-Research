@@ -94,6 +94,35 @@ def test_the_time_crop_selects_rows_and_can_stop_the_read_at_its_end(store):
     _with_client(body)
 
 
+def test_a_regime_selects_rows_is_reported_as_episodes_and_is_validated(store):
+    async def body(cl):
+        base = dict(view="dist", opts={"x": "trades_per_min"}, session="all")
+        full = await (await cl.post("/api/plot", json=_req(**base))).json()
+        assert "regime" not in full["meta"]["caption"]
+        cut = full["meta"]["stats"].get("median") or 0
+        reg = {"conditions": [{"expr": "trades_per_min", "kind": "range", "bands": [[None, None]]}, {"expr": "trades_per_min", "kind": "pctile", "bands": [[None, 50]], "window_s": 600}], "combine": "all", "confirm_s": 0, "hold_s": 0}
+        r = await (await cl.post("/api/plot", json=_req(**base, regime=reg))).json()
+        assert 0 < r["meta"]["n"] < full["meta"]["n"] and "regime: all of" in r["meta"]["caption"] and r["meta"]["hash"] != full["meta"]["hash"]
+        e = await (await cl.post("/api/regime", json=_req(regime=reg))).json()
+        assert e["total"]["n_on"] == r["meta"]["n"] and e["total"]["episodes"] >= 1 and e["total"]["hindsight"] is False and "percentile" in e["total"]["text"]
+        ev = e["events"][f"{TK} {DATE}"]
+        assert ev["episodes"] and all(a < b for a, b in ev["episodes"]) and 0 < ev["coverage"] < 1 and ev["n_window"] > ev["n_on"]
+        crop = await (await cl.post("/api/regime", json=_req(regime=reg, crop=[6 * 3_600_000, 9 * 3_600_000]))).json()
+        assert crop["total"]["n_window"] < e["total"]["n_window"] and all(6 * 3_600_000 <= a and b <= 9 * 3_600_000 + 60_000 for a, b in crop["events"][f"{TK} {DATE}"]["episodes"])
+        for bad, text in [({"conditions": [{"expr": "trades_per_min", "kind": "states", "states": []}]}, "at least one state"), ({"conditions": [{"expr": "", "kind": "range", "bands": [[0, 1]]}]}, "needs an expression"),
+                          (None, "no regime")]:
+            r = await cl.post("/api/regime", json=_req(regime=bad))
+            assert r.status == 400 and text in (await r.json())["error"]
+        r = await cl.post("/api/plot", json=_req(**base, regime={"conditions": [{"expr": "trades_per_min", "kind": "range", "bands": [[5, 1]]}]}))
+        assert r.status == 400 and "min <= max" in (await r.json())["error"]
+        r = await cl.post("/api/plot", json=_req(**base, regime={"conditions": [{"expr": "nope_indicator", "kind": "range", "bands": [[0, 1]]}]}))
+        assert r.status == 422 and "nope_indicator" in (await r.json())["error"]
+        m = await (await cl.get("/api/plots/meta")).json()
+        assert m["states"]["hawkes_regime"]["state"]["values"] == [0, 1, 2, 3] and m["states"]["hawkes_regime"]["state"]["names"]["1"] == "Building" and m["states"]["intensity_regime"]["state"]["names"]["0"] == "Quiet"
+        assert {"rz", "rpct"} <= {f["name"] for f in m["functions"]}
+    _with_client(body)
+
+
 def test_bad_requests_get_a_status_and_a_message(store):
     async def body(cl):
         r = await cl.post("/api/plot", json=_req(opts={"x": "nope_nope", "y": "price"}))
