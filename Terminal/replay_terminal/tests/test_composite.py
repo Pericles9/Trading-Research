@@ -211,6 +211,9 @@ def test_composites_are_served_saved_checked_and_deleted_over_http(comp, store):
             lst = await (await cl.get("/api/composites")).json()
             assert [c["id"] for c in lst["composites"]] == ["half_touch"] and lst["composites"][0]["ok"] is True
             assert "ema" in lst["functions"] and "fwd" not in lst["functions"] and "price" in lst["builtins"]
+            dd = await (await cl.get("/api/composites/docs")).json()
+            assert {"guide", "functions", "builtins", "examples", "indicators"} <= set(dd) and "half_touch" in {i["id"] for i in dd["indicators"]}
+            assert (await cl.get("/static/app/compdocs.js")).status == 200
             ind = {i["id"]: i for i in (await (await cl.get("/api/indicators")).json())["indicators"]}
             assert ind["half_touch"]["category"] == "Composite" and ind["half_touch"]["composite"]["expr"] == "touch_share / 2"
             meta = await (await cl.get("/api/plots/meta")).json()
@@ -225,3 +228,154 @@ def test_composites_are_served_saved_checked_and_deleted_over_http(comp, store):
             assert (await cl.delete("/api/composites/half_touch")).status == 200
             assert (await cl.delete("/api/composites/half_touch")).status == 404
     asyncio.run(go())
+
+
+# ---------------------------------------------------------------------------------------------------------- windows in ticks
+def _tick_grid(seed=5, n=90):
+    rng = np.random.default_rng(seed)
+    slot = np.repeat([0.0, DAY_MS], n // 2)
+    inc = rng.choice([0, 0, 1, 3, 12], size=n)                          # prints per grid step: quiet, busy, bursts
+    c = np.concatenate([np.cumsum(inc[: n // 2]), np.cumsum(inc[n // 2:])]).astype(float)
+    a = rng.normal(size=n)
+    a[[11, 12, 50]] = np.nan
+    halt = np.zeros(n, bool)
+    halt[20:23] = True
+    g = X.Grid(5.0, slot, {"halt": halt}, c)
+    return g, a, c, slot, halt
+
+
+def _window(i, N, c, slot):
+    return [j for j in range(i + 1) if slot[j] == slot[i] and c[j] > c[i] - N]
+
+
+def _same(got, want, **kw):
+    return (math.isnan(got) and math.isnan(want)) or math.isclose(got, want, rel_tol=1e-9, abs_tol=1e-12, **kw)
+
+
+def test_windows_in_ticks_match_brute_force_for_every_function():
+    g, a, c, slot, halt = _tick_grid()
+    n, N = a.size, 6
+    two = np.full(n, float(N))
+    got_all = {fn: X.apply(fn, [a, two], g, ticks=True) for fn in ("roll", "rollstd", "rz", "rpct", "lag", "diff")}
+    for i in range(n):
+        w = [j for j in _window(i, N, c, slot) if np.isfinite(a[j])]
+        enough = c[i] >= N
+        m, s = (np.mean(a[w]), np.std(a[w])) if w else (np.nan, np.nan)
+        assert _same(got_all["roll"][i], m if (enough and len(w) >= 1) else np.nan), i
+        assert _same(got_all["rollstd"][i], s if (enough and len(w) >= 2) else np.nan), i
+        wz = (a[i] - m) / s if (enough and len(w) >= 2 and s > 1e-12 and np.isfinite(a[i])) else np.nan
+        assert _same(got_all["rz"][i], wz), i
+        if enough and len(w) >= 2 and np.isfinite(a[i]):
+            wp = (sum(a[j] < a[i] for j in w) + 0.5 * sum(a[j] == a[i] for j in w)) / len(w)
+            assert _same(got_all["rpct"][i], wp), i
+        else:
+            assert math.isnan(got_all["rpct"][i]), i
+        js = [j for j in range(i + 1) if slot[j] == slot[i] and c[j] <= c[i] - N]       # the state N prints ago
+        if enough and js:
+            assert _same(got_all["lag"][i], a[js[-1]]), i
+            assert _same(got_all["diff"][i], a[i] - a[js[-1]]), i
+        else:
+            assert math.isnan(got_all["lag"][i]), i
+    p = np.exp(np.random.default_rng(1).normal(size=n) * 0.01)
+    r = X.apply("ret", [p, two], g, ticks=True)
+    blanked = 0
+    for i in range(n):
+        js = [j for j in range(i + 1) if slot[j] == slot[i] and c[j] <= c[i] - N]
+        if c[i] >= N and js and not halt[js[-1]: i + 1].any():
+            assert math.isclose(r[i], math.log(p[i] / p[js[-1]]), rel_tol=1e-9, abs_tol=1e-15), i
+        else:
+            assert math.isnan(r[i]), i
+            blanked += bool(c[i] >= N and js and halt[js[-1]: i + 1].any())
+    assert blanked > 0                                                  # the halt really blanked some returns
+
+
+def test_ema_in_ticks_decays_by_prints_not_by_grid_points():
+    g, a, c, slot, _ = _tick_grid(seed=8)
+    got = X.apply("ema", [a, np.full(a.size, 4.0)], g, ticks=True)
+    state, last, want = {}, {}, np.full(a.size, np.nan)
+    for i in range(a.size):
+        if not math.isfinite(a[i]):
+            continue
+        sl = slot[i]
+        w = 2.0 ** (-(c[i] - last[sl]) / 4.0) if sl in last else 0.0
+        state[sl] = a[i] if sl not in last else state[sl] * w + a[i] * (1 - w)
+        last[sl], want[i] = c[i], state[sl]
+    np.testing.assert_allclose(got, want, rtol=1e-12, equal_nan=True)
+
+
+def test_the_t_suffix_parses_prints_and_is_refused_anywhere_but_a_window():
+    n = X.parse("roll(x, 500t) + rz(y, 2000t) / ema(z, 100t)")
+    assert X.canonical(n) == "(roll(x, 500t) + (rz(y, 2000t) / ema(z, 100t)))"
+    assert X.canonical(X.parse("roll(x, 500)")) == "roll(x, 500)"
+    assert X.canonical(X.parse("x * 2e3")) == "(x * 2000)"
+    assert X.parse(X.canonical(n)).args[0].args[1].ticks is True
+    assert not n.hindsight()
+    for bad, why in (("x + 5t", "second argument"), ("5t", "second argument"), ("fwd(x, 5t)", "second argument"), ("roll(5t, 10)", "second argument"), ("roll(x, 0t)", "at least 1")):
+        with pytest.raises(X.ExprError, match=why):
+            X.parse(bad)
+    assert [r.name for r in X.parse("roll(trades_per_min, 30t)").refs()] == ["trades_per_min"]
+
+
+def test_a_tick_window_needs_the_print_counts_and_says_so():
+    g = X.Grid(5.0, np.zeros(10))
+    with pytest.raises(X.ExprError, match="print counts"):
+        X.apply("roll", [np.arange(10.0), np.full(10, 3.0)], g, ticks=True)
+
+
+def test_a_tick_composite_runs_on_real_prints_and_matches_a_brute_force_lattice(comp, src):
+    c = _define(comp, "rz(trades_per_min, 150t) + ema(touch_share, 60t) / 100", id="tickmix", step_s=10)
+    assert c.windowed
+    assert X.canonical(c.node) == "(rz(trades_per_min, 150t) + (ema(touch_share, 60t) / 100))"
+    g = np.linspace(1.2 * H, 10.9 * H, 80)
+    v = _run("tickmix", src, g)["v"]
+    assert np.isfinite(v).sum() > 20
+    f = src.feed(None, 0.0)
+    lat = f.lattice(10_000.0, for_grid=g)
+    k = int(np.searchsorted(lat.u, g.max(), "right"))
+    lg = lat.grid[:k]
+    tt = np.asarray(f.trades.t)
+    grid = X.Grid(10.0, lat.slot[:k], {"halt": ~lat.active[:k]}, np.searchsorted(tt, lat.u[:k], "right") - np.searchsorted(tt, lat.slot[:k], "left"))
+    tpm = I.get("trades_per_min").evaluate(f, lg, I.get("trades_per_min").resolve({}))["value"]
+    ts = I.get("touch_share").evaluate(f, lg, I.get("touch_share").resolve({}))["value"]
+    want = X.apply("rz", [tpm, np.full(k, 150.0)], grid, ticks=True) + X.apply("ema", [ts, np.full(k, 60.0)], grid, ticks=True) / 100
+    lat.u, lat.slot = lat.u[:k], lat.slot[:k]
+    np.testing.assert_allclose(v, lat.at(want, g), rtol=1e-9, equal_nan=True)
+    # the same times on another grid, and a cut at a clock, give the same numbers (save() already ran the look-ahead, zoom, lag and halt self-tests)
+    np.testing.assert_allclose(_run("tickmix", src, g[::3])["v"], v[::3], rtol=1e-9, equal_nan=True)
+    assert _run("tickmix", src, g, clock=7 * H, verify=True)["peek_free"] is True
+
+
+# ---------------------------------------------------------------------------------------------------------- the documentation popup's content
+def test_every_documented_example_builds_against_the_shipped_indicators(comp):
+    d = comp.docs()
+    assert len(d["examples"]) >= 6
+    for ex in d["examples"]:
+        c = comp.build({"name": ex["title"], "expr": ex["expr"]})          # parses, resolves every id / output / parameter, refuses anything hindsight
+        assert c.deps or "price" in ex["expr"], ex
+    assert any("200t" in ex["expr"] for ex in d["examples"])               # ticks are shown, not only described
+    assert any(c.windowed for c in (comp.build({"name": e["title"], "expr": e["expr"]}) for e in d["examples"]))
+
+
+def test_the_documentation_covers_the_language_the_guide_and_every_indicator(comp):
+    d = comp.docs()
+    names = {f["name"] for f in d["functions"]}
+    assert {"ema", "min", "max", "gt", "lt", "rz", "rpct", "roll", "ret", "fwd"} <= names
+    fw = {f["name"]: f for f in d["functions"]}
+    assert fw["fwd"]["causal"] is False and fw["rz"]["causal"] is True and fw["rz"]["windowed"] is True and fw["gt"]["windowed"] is False
+    assert "ticks" in fw["rz"]["doc"] or "prints" in fw["rz"]["doc"]       # every windowed function says it can be in ticks
+    assert all(("prints" in f["doc"] or "Nt" in f["doc"]) for f in d["functions"] if f["windowed"])
+    assert {b["name"] for b in d["builtins"]} == set(X.BUILTINS) and all(b["doc"] for b in d["builtins"])
+    titles = [g["title"] for g in d["guide"]]
+    assert any("ticks" in t for t in titles) and any("causal" in t for t in titles) and any("refused" in t for t in titles)
+    assert all(g["paragraphs"] for g in d["guide"])
+    ids = {i["id"] for i in d["indicators"]}
+    assert {i.id for i in I.all_indicators()} == ids
+    ts = next(i for i in d["indicators"] if i["id"] == "touch_share")
+    assert ts["category"] == "Book" and ts["unit"] == "%" and "UNSIGNED" in ts["long"] and {p["key"] for p in ts["params"]} == {"half_life_s", "weight", "count"}
+    assert next(p for p in ts["params"] if p["key"] == "count")["options"][0][0] == "at"
+    # composites appear as building blocks with their expression
+    _define(comp, "touch_share / 2", id="half_doc")
+    h = next(i for i in comp.docs()["indicators"] if i["id"] == "half_doc")
+    assert h["composite"]["expr"] == "touch_share / 2" and h["composite"]["deps"] == ["touch_share"] and h["long"] == ""
+    # the guide is valid text for the popup: no empty paragraphs, backticks balanced (they become code spans)
+    assert all(p.strip() and p.count("`") % 2 == 0 for g in d["guide"] for p in g["paragraphs"])

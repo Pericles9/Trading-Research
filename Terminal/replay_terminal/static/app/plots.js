@@ -2,6 +2,7 @@
 // Row 1: the terminal's own chart engine with its indicators | the plot. Row 2: every option (data and crop, the plot's options, the reading of the plot).
 // The server (plotting/) computes with the same indicator engine as the chart and returns a Plotly figure with its caption and numbers; the page keeps its whole state in the URL.
 import { ChartEngine, DEFAULT_THEME } from '../engine/chart.js';
+import { openCompositeDocs } from './compdocs.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
@@ -104,7 +105,7 @@ function condIssue(c) {
 function activeRegime() {
   const R = S.regime; if (!R || !R.on) return null;
   const conds = R.conds.filter((c) => !condIssue(c)).map((c) => c.kind === 'states' ? { expr: c.expr.trim(), kind: 'states', states: c.states, invert: !!c.invert }
-    : { expr: c.expr.trim(), kind: c.kind, bands: parseBands(c.text).bands, ...(c.kind === 'range' ? {} : { window_s: Math.round((+c.window_min || 30) * 60) }), invert: !!c.invert });
+    : { expr: c.expr.trim(), kind: c.kind, bands: parseBands(c.text).bands, ...(c.kind === 'range' ? {} : c.unit === 'prints' ? { window_ticks: Math.max(2, Math.round(+c.window_n || 500)) } : { window_s: Math.round((+c.window_min || 30) * 60) }), invert: !!c.invert });
   return conds.length ? { conditions: conds, combine: R.combine, confirm_s: +R.confirm_s || 0, hold_s: +R.hold_s || 0 } : null;
 }
 function newCond() {
@@ -131,7 +132,14 @@ function drawRegime() {
     } else {
       const t = mk('input', { type: 'text', value: c.text || '', placeholder: c.kind === 'pctile' ? '>80   or   0..20; 90..' : '>1.5   or   -1..1; 2..', spellcheck: false, title: 'bands of the value that count as in: lo..hi (either end may be blank), >x, <x. Several, separated by ; = in any of them' });
       t.onchange = () => { c.text = t.value; upd(); }; row3.append(t);
-      if (c.kind !== 'range') { const w = mk('input', { type: 'number', value: c.window_min ?? 30, min: 1, step: 5, style: 'width:64px', title: 'trailing window' }); w.onchange = () => { c.window_min = Math.max(1, +w.value || 30); upd(); }; row3.append(mk('span', { className: 'dim small', textContent: 'window' }), w, mk('span', { className: 'dim small', textContent: 'min' })); }
+      if (c.kind !== 'range') {
+        const ticks = c.unit === 'prints';
+        const w = mk('input', { type: 'number', value: ticks ? (c.window_n ?? 500) : (c.window_min ?? 30), min: ticks ? 2 : 1, step: ticks ? 50 : 5, style: 'width:64px', title: ticks ? 'trailing window: the last N prints' : 'trailing window' });
+        w.onchange = () => { if (ticks) c.window_n = Math.max(2, Math.round(+w.value || 500)); else c.window_min = Math.max(1, +w.value || 30); upd(); };
+        const u = mk('select', { title: 'window in minutes, or in prints (ticks): the last N prints, whatever time they span' }); u.add(new Option('min', 'min', false, !ticks)); u.add(new Option('prints', 'prints', false, ticks));
+        u.onchange = () => { c.unit = u.value; upd(); };
+        row3.append(mk('span', { className: 'dim small', textContent: 'window' }), w, u);
+      }
     }
     box.append(mk('div', { className: 'cond' }, mk('div', { className: 'row' }, ex, mk('span', { className: 'x', textContent: '×', title: 'remove this condition', onclick: () => { R.conds.splice(i, 1); upd(); } })),
       mk('div', { className: 'row' }, kind, mk('label', { className: 'cb' }, inv, ' not')), row3, ...(issue ? [mk('div', { className: 'bad', textContent: issue + ' (not used until fixed)' })] : [])));
@@ -229,6 +237,7 @@ const insert = (text) => {
 };
 function drawHelp() {
   const h = $('#help'); h.textContent = '';
+  h.append(mk('button', { className: 'p', id: 'compDocs', textContent: 'Composite docs ?', title: 'documentation: the expression language, windows in seconds or ticks (500t), examples, every indicator', onclick: () => openCompositeDocs({ tab: 'functions' }) }));
   const bd = mk('div', {}, mk('div', { className: 'dim small', textContent: 'builtins' }));
   for (const b of META.builtins) bd.append(mk('span', { className: 'chip', textContent: b, title: { price: 'last print', mid: 'quote midpoint', spread_bps: 'quoted spread in bp of mid', tod: 'hours since 04:00' }[b] || '', onclick: () => insert(b) }));
   h.append(bd);

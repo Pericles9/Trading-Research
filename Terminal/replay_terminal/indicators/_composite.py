@@ -85,6 +85,8 @@ def _evaluate(comp: Composite, feed, grid: np.ndarray) -> np.ndarray:
             return np.full(grid.size, np.nan)
         g = lat.grid
         grd = X.Grid(float(comp.definition["step_s"]), lat.slot, {"halt": ~lat.active})
+        tt = np.asarray(feed.trades.t)                                                   # prints seen in the session as of each lattice point (for windows in ticks)
+        grd.prints = np.searchsorted(tt, lat.u, "right") - np.searchsorted(tt, lat.slot, "left")
     else:
         g = grid
         grd = X.Grid(1.0, slot_start(feed.u(grid)))
@@ -347,3 +349,83 @@ def load_all(known: dict) -> tuple[dict, dict]:
     for cid in pending:
         errors.setdefault(cid, "could not be built")
     return built, errors
+
+
+# ---------------------------------------------------------------------------------------------------------- documentation (the popup)
+GUIDE = [
+    ("What a composite is", [
+        "A composite is an indicator you define by writing an expression over other indicators, instead of writing a Python plug-in. It is saved, and from then on it is offered like any other indicator: in the chart's Indicators menu, on the Relate page, in regimes, and inside other composites.",
+        "Open Indicators ▾ → ＋ New composite…, give it a name, write the expression, press Check, then Save. Check runs the same load-time self-test every plug-in passes (look-ahead, zoom, lag, view, halts) without saving; Save does it again and stores the definition in `user/composites.json` (git-ignored).",
+    ]),
+    ("Writing an expression", [
+        "Name an indicator by its id: `touch_share`. If it has several outputs pick one with a dot: `kalman_intensity.ref`; without one you get its first output. Override parameters in braces: `trades_per_min{window_s=30}`, `rsi_bars{period=7}` (a number or a word; the Indicators tab lists the parameters and defaults).",
+        "Builtins `price` (last print), `mid` (quote midpoint), `spread_bps` and `tod` (hours since 04:00) can be used beside indicators. Numbers, `+ - * /`, brackets and the functions in the Functions tab complete the language. A blank (no value yet, a halt, a warming-up window) stays blank through every operation, and a division by zero is blank.",
+        "The same language is used for the axes on the Relate page, so an expression that works there works here, except for the functions that read the future (`fwd`, `z`, `rank`), which a composite refuses.",
+    ]),
+    ("Windows: seconds or ticks", [
+        "The functions with a window (`roll`, `rollstd`, `rz`, `rpct`, `ema`, `lag`, `diff`, `ret`) take it in seconds: `roll(x, 60)` is the mean over the last minute.",
+        "Put a `t` after the number and the window is counted in TICKS (prints) instead: `roll(x, 500t)` is the mean over the last 500 prints, `rz(x, 2000t)` the z-score among them, `ema(x, 100t)` an average whose half-life is 100 prints, `lag(x, 50t)` the value 50 prints ago.",
+        "A tick window is resolved on the composite's grid: it covers the grid points since the N-th last print, so on a busy tape it is short in time and on a quiet tape long. It is blank until the session has N prints, and (for the standard deviation, z-score and percentile) where the window holds fewer than two grid points; a shorter Step gives a finer tick window. Prints are counted up to each point minus the pipeline lag, per session, and the tape with halts removed, so it is as causal as the seconds form.",
+        "Ticks are only accepted as the window argument: `roll(x, 500t)` is fine, `x + 5t` and `fwd(x, 5t)` are refused. The Relate page's regimes have the same choice (the unit next to the window of a z-score or percentile condition).",
+    ]),
+    ("Gates and combinations", [
+        "`gt(a, b)` and `lt(a, b)` give 1 where the condition holds and 0 where it does not, so multiplying by one switches a value on and off: `gt(rz(kalman_intensity, 1800), 1.5) * touch_share` is the touch share, but only while the intensity is more than 1.5 standard deviations above its trailing 30-minute average (0 otherwise; blank while either side is blank). `min` and `max` cap a value: `min(hawkes_excitation, 10)`.",
+        "A composite may use another composite; a loop (A uses B uses A) is refused, as is a composite that uses itself. A composite cannot be deleted while another one uses it.",
+    ]),
+    ("How it stays causal", [
+        "Everything is computed from data stamped at least the pipeline lag before each time, the same as the components. The chart's Lag setting applies to the composite as a whole, so a component cannot be given its own lag (`{lag=…}` is refused).",
+        "An expression with no window function is evaluated point by point at the times the chart asks for: its value is exactly the arithmetic of its components' values. One with a window function is evaluated on a fixed grid every Step seconds (default 5, 1 to 60) from each session's 04:00, the window functions look back over those grid points, and the value at any time is that of the last grid point at or before it. So it never depends on the zoom, at the price of being up to one Step stale. Use a smaller Step for finer windows; a larger one is cheaper.",
+        "Components are blank inside trading halts, and a `ret` or `diff` whose window touches a halt is blank. Components that need earlier sessions (some use the prior day) make the composite read them too.",
+    ]),
+    ("What is refused, and why", [
+        "`fwd`, `z`, `rank` (they use data after the time they are stamped, or the whole day); a window in ticks anywhere but a window; `{lag=…}` on a component; an unknown indicator, output or parameter; a loop; an id that is a builtin, a function or an existing plug-in; an expression with no indicator or price in it; and anything the self-test catches (a value that changes when later data is removed, depends on the zoom, or on which earlier sessions are loaded). The message says which.",
+        "A composite has one output line, drawn in its own pane or over the price (the Pane setting), with optional reference Levels. It does not mark crossings on the price chart.",
+    ]),
+    ("Where the numbers go", [
+        "On the chart, a composite is added from the menu like any indicator (colour, lag and pane settings apply). On the Relate page it is an indicator id you can use on any axis, in a regression, or in a regime. The definitions live in `user/composites.json`; editing a definition (✎) replaces it under the same id, and anything already using that id picks up the new expression.",
+    ]),
+]
+
+BUILTIN_DOCS = {"price": "the last print's price", "mid": "the quote midpoint of the last valid quote", "spread_bps": "the quoted spread in basis points of the mid (last valid quote)",
+                "tod": "time of day in hours since 04:00 ET"}
+
+EXAMPLES = [
+    ("Touch share over the last 200 prints", "ema(touch_share, 200t)", "How often prints trade at the bid or ask, averaged over a fixed number of prints instead of a fixed time."),
+    ("Intensity z-score, 30 minutes", "rz(kalman_intensity, 1800)", "How unusual the current print intensity is against the last half hour of itself."),
+    ("Intensity z-score, last 2,000 prints", "rz(kalman_intensity, 2000t)", "The same, but over a fixed number of prints: the window shrinks in time when the tape is busy."),
+    ("Touch share during a burst", "gt(rz(kalman_intensity, 1800), 1.5) * touch_share", "The touch share while the intensity z-score is above 1.5, and 0 otherwise."),
+    ("Spread against its own 10-minute average", "effective_spread / roll(effective_spread, 600)", "Above 1 when trading is costlier than it has recently been."),
+    ("Return over the last 100 prints (bp)", "ret(price, 100t) * 1e4", "A burst-scale momentum measured in prints, blank across a halt."),
+    ("Where the intensity sits in the last hour", "rpct(kalman_intensity, 3600)", "0 to 1: its trailing percentile rank (a causal alternative to a whole-day rank)."),
+    ("Excitation, capped", "min(hawkes_excitation, 10)", "The Hawkes excitation with the spikes cut at 10, for a readable scale."),
+]
+
+
+def _long_doc(ind) -> str:
+    import sys
+    mod = sys.modules.get(f"{__package__}.{ind._file}") if ind._file and ind._file != "composites" else None
+    text = (mod.__doc__ or "").strip() if mod else ""
+    paras = [" ".join(p.split()) for p in re.split(r"\n\s*\n", text) if p.strip()]          # the source wraps lines; the popup wraps to its own width
+    return "\n\n".join(paras)[:1800]
+
+
+def docs() -> dict:
+    """Everything the documentation popup shows: the guide, the functions and builtins, runnable examples, and every indicator that can be a building block."""
+    X = _x()
+    from . import all_indicators
+    inds = []
+    for ind in all_indicators():
+        heat = ind.heatmap.key if ind.heatmap is not None else None
+        d = {"id": ind.id, "name": ind.name, "category": ind.category, "pane": ind.pane, "unit": ind.unit, "doc": ind.doc, "long": _long_doc(ind),
+             "outputs": [{"key": o.key, "label": o.label or ind.name} for o in ind.outputs if o.key != heat], "sessions_back": ind.sessions_back,
+             "params": [{"key": q.key, "label": q.label, "default": q.default, "kind": q.kind, "min": q.min, "max": q.max, "options": [list(o) for o in q.options], "doc": q.doc}
+                        for q in ind.params],
+             "composite": None}
+        if isinstance(ind, Composite):
+            d["composite"] = {"expr": ind.definition["expr"], "deps": list(ind.deps), "step_s": ind.definition["step_s"], "windowed": ind.windowed}
+        inds.append(d)
+    return {"guide": [{"title": t, "paragraphs": ps} for t, ps in GUIDE],
+            "functions": [{"name": k, "sig": v[0], "causal": v[1], "doc": v[2], "windowed": k in X.WINDOWED} for k, v in X.FUNC_DOCS.items()],
+            "builtins": [{"name": b, "doc": BUILTIN_DOCS.get(b, "")} for b in X.BUILTINS],
+            "examples": [{"title": t, "expr": e, "note": n} for t, e, n in EXAMPLES],
+            "indicators": inds}

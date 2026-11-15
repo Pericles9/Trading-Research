@@ -16,6 +16,11 @@
     z(x)  rank(x)                           standardised / percentile-ranked within each event over the whole sample   (HINDSIGHT normalisation)
     a + b   a - b   a * b   a / b   -a      arithmetic, with the usual precedence
 
+Windows are in seconds (`roll(x, 60)`), or in TICKS with a `t` after the number: `roll(x, 500t)` is the mean over the last 500 prints, `rz(x, 2000t)` the z-score among them,
+`ema(x, 100t)` an EMA with a half-life of 100 prints, `lag(x, 50t)` the value 50 prints ago. A tick window is resolved on the grid: it covers the grid points since the
+(N-th last) print, so a busy tape gives a short window in time and a quiet one a long one; it is blank until the session has N prints, and (for std / z / percentile) where the
+window holds fewer than two grid points. Prints are counted up to each point (minus the pipeline lag), per session, so it is as causal as the seconds form.
+
 Every node knows whether it uses information from after the time it is stamped; the flag travels up to the chart caption. Windows are in seconds on the active grid."""
 from __future__ import annotations
 
@@ -32,14 +37,14 @@ FUNC_DOCS = {                                  # name -> (signature, causal?, on
     "log": ("log(x)", True, "natural log (blank where x <= 0)"),
     "sqrt": ("sqrt(x)", True, "square root (blank where x < 0)"),
     "abs": ("abs(x)", True, "absolute value"),
-    "lag": ("lag(x, s)", True, "the value s seconds ago (never across sessions)"),
-    "diff": ("diff(x, s)", True, "x - lag(x, s)"),
-    "ret": ("ret(x, s)", True, "BACKWARD log return over s seconds (blank across a halt)"),
-    "roll": ("roll(x, s)", True, "trailing mean over s seconds"),
-    "rollstd": ("rollstd(x, s)", True, "trailing standard deviation over s seconds"),
-    "rz": ("rz(x, s)", True, "trailing z-score: (x - mean) / std over the last s seconds, this point included (blank until half the window is filled)"),
-    "rpct": ("rpct(x, s)", True, "trailing percentile rank, 0 to 1: where x sits among the last s seconds of itself, this point included (blank until half the window is filled)"),
-    "ema": ("ema(x, s)", True, "exponential moving average with a half-life of s seconds (a blank point holds the average; it decays across the gap)"),
+    "lag": ("lag(x, s)", True, "the value s seconds ago, or Nt prints ago (never across sessions)"),
+    "diff": ("diff(x, s)", True, "x - lag(x, s), s in seconds or Nt prints"),
+    "ret": ("ret(x, s)", True, "BACKWARD log return over s seconds, or over the last Nt prints (blank across a halt)"),
+    "roll": ("roll(x, s)", True, "trailing mean over s seconds, or over the last Nt prints"),
+    "rollstd": ("rollstd(x, s)", True, "trailing standard deviation over s seconds, or over the last Nt prints"),
+    "rz": ("rz(x, s)", True, "trailing z-score: (x - mean) / std over the last s seconds (or Nt prints), this point included (blank until half the window is filled)"),
+    "rpct": ("rpct(x, s)", True, "trailing percentile rank, 0 to 1: where x sits among the last s seconds (or Nt prints) of itself, this point included (blank until half the window is filled)"),
+    "ema": ("ema(x, s)", True, "exponential moving average with a half-life of s seconds, or of Nt prints (a blank point holds the average; it decays across the gap)"),
     "min": ("min(a, b)", True, "the smaller of a and b (blank if either is blank)"),
     "max": ("max(a, b)", True, "the larger of a and b (blank if either is blank)"),
     "gt": ("gt(a, b)", True, "1 where a > b, else 0 (blank if either is blank): a gate to multiply by"),
@@ -49,7 +54,7 @@ FUNC_DOCS = {                                  # name -> (signature, causal?, on
     "rank": ("rank(x)", False, "percentile rank over the whole day (hindsight normalisation)"),
 }
 BUILTINS = ("price", "mid", "spread_bps", "tod")
-_TOK = re.compile(r"\s*(?:(\d+\.?\d*(?:[eE][-+]?\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|(.))")
+_TOK = re.compile(r"\s*(?:(\d+\.?\d*(?:[eE][-+]?\d+)?)(t(?![A-Za-z0-9_]))?|([A-Za-z_][A-Za-z0-9_]*)|(.))")
 
 
 @dataclass(frozen=True)
@@ -60,6 +65,7 @@ class Node:
     params: tuple = ()                          # ref: ((key, value), ...)
     args: tuple = ()                            # call / bin / neg: child nodes
     value: float = 0.0
+    ticks: bool = False                         # num: written `500t`, a window counted in prints
 
     def refs(self):
         if self.kind == "ref":
@@ -85,11 +91,11 @@ def parse(text: str) -> Node:
             break
         pos = m.end()
         if m.group(1) is not None:
-            toks.append(("num", m.group(1)))
-        elif m.group(2) is not None:
-            toks.append(("id", m.group(2)))
-        elif m.group(3).strip():
-            toks.append(("op", m.group(3)))
+            toks.append(("tnum" if m.group(2) else "num", m.group(1)))
+        elif m.group(3) is not None:
+            toks.append(("id", m.group(3)))
+        elif m.group(4).strip():
+            toks.append(("op", m.group(4)))
     toks.append(("end", ""))
     p = [0]
 
@@ -115,9 +121,9 @@ def parse(text: str) -> Node:
 
     def atom():
         t = peek()
-        if t[0] == "num":
+        if t[0] in ("num", "tnum"):
             eat()
-            return Node("num", value=float(t[1]))
+            return Node("num", value=float(t[1]), ticks=t[0] == "tnum")
         if t[0] == "op" and t[1] == "(":
             eat()
             n = expr()
@@ -171,13 +177,25 @@ def parse(text: str) -> Node:
         return n
     n = expr()
     eat("end")
+    _check_ticks(n, text)
     return n
+
+
+def _check_ticks(node: Node, text: str) -> None:
+    """A number with a `t` (a window in prints) is only meaningful as the window argument of a windowed function."""
+    if node.kind == "num" and node.ticks:
+        raise ExprError(f"in '{text}': {node.value:g}t is a window in prints; use it as the second argument of {', '.join(sorted(WINDOWED))}")
+    for i, a in enumerate(node.args):
+        if not (node.kind == "call" and node.name in WINDOWED and i == 1 and a.kind == "num" and a.ticks):
+            _check_ticks(a, text)
+        elif a.value < 1:
+            raise ExprError(f"in '{text}': a window of {a.value:g}t must be at least 1 print")
 
 
 def canonical(node: Node) -> str:
     """Normalised text of an expression (used for labels, cache keys and the config hash)."""
     if node.kind == "num":
-        return f"{node.value:g}"
+        return f"{node.value:g}" + ("t" if node.ticks else "")
     if node.kind == "ref":
         s = node.name + (f".{node.output}" if node.output else "")
         return s + ("{" + ",".join(f"{k}={v:g}" if isinstance(v, float) else f"{k}={v}" for k, v in node.params) + "}" if node.params else "")
@@ -195,6 +213,7 @@ class Grid:
     step_s: float
     slot: np.ndarray
     cache: dict = field(default_factory=dict)
+    prints: np.ndarray | None = None            # prints seen in the session at or before each point (non-decreasing within a session), for windows in ticks
 
 
 def _shift(a: np.ndarray, k: int, slot: np.ndarray) -> np.ndarray:
@@ -290,8 +309,133 @@ def _ema(a: np.ndarray, hl: float, slot: np.ndarray) -> np.ndarray:
     return out
 
 
-def apply(fn: str, args: list, g: Grid) -> np.ndarray:
+def _tick_sessions(g: Grid, n_ticks: int):
+    """Per session: (positions m, first point of each point's window `lo` (local), enough: the session holds n_ticks prints by then). The window of point i is the
+    points j <= i whose print count exceeds count_i - n_ticks, i.e. everything since the n_ticks-th last print."""
+    if g.prints is None:
+        raise ExprError("a window in ticks needs the print counts of the grid, which are not available here")
+    c_all = np.asarray(g.prints, dtype=float)
+    for sl in np.unique(g.slot):
+        m = np.flatnonzero(g.slot == sl)
+        c = c_all[m]
+        yield m, np.searchsorted(c, c - n_ticks, "right"), c >= n_ticks
+
+
+def _sums(a: np.ndarray):
+    f = np.isfinite(a)
+    z = np.where(f, a, 0.0)
+    return np.concatenate([[0], np.cumsum(z)]), np.concatenate([[0], np.cumsum(z * z)]), np.concatenate([[0], np.cumsum(f.astype(float))])
+
+
+def _tick_moments(a: np.ndarray, g: Grid, n_ticks: int):
+    """(mean, std, count of finite points) over each point's tick window; blank (count 0) before the session holds n_ticks prints."""
+    mu, sd, cnt = np.full(a.size, np.nan), np.full(a.size, np.nan), np.zeros(a.size)
+    for m, lo, ok in _tick_sessions(g, n_ticks):
+        c1, c2, cn = _sums(a[m])
+        i = np.arange(m.size)
+        n = np.where(ok, cn[i + 1] - cn[lo], 0.0)
+        s1, s2 = c1[i + 1] - c1[lo], c2[i + 1] - c2[lo]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            mean = s1 / n
+            mu[m] = np.where(n >= 1, mean, np.nan)
+            sd[m] = np.where(n >= 2, np.sqrt(np.maximum(s2 / n - mean * mean, 0.0)), np.nan)
+        cnt[m] = n
+    return mu, sd, cnt
+
+
+def _tick_lag(a: np.ndarray, g: Grid, n_ticks: int, halt_check: bool = False) -> np.ndarray:
+    """The value at the last point whose print count is at most count - n_ticks: the state n_ticks prints ago. halt_check: blank where a halt lies between."""
+    out = np.full(a.size, np.nan)
+    h = g.cache.get("halt") if halt_check else None
+    for m, lo, ok in _tick_sessions(g, n_ticks):
+        j = lo - 1
+        good = ok & (j >= 0)
+        out[m[good]] = a[m][j[good]]
+        if h is not None and h.any():
+            cs = np.concatenate([[0], np.cumsum(np.asarray(h)[m])])
+            i = np.arange(m.size)
+            bad = good & ((cs[i + 1] - cs[np.maximum(j, 0)]) > 0)
+            out[m[bad]] = np.nan
+    return out
+
+
+def _tick_pct(a: np.ndarray, g: Grid, n_ticks: int) -> np.ndarray:
+    out = np.full(a.size, np.nan)
+    for m, lo, ok in _tick_sessions(g, n_ticks):
+        x = a[m]
+        i = np.arange(x.size)
+        width = i - lo + 1
+        less, eq, cnt = np.zeros(x.size), np.zeros(x.size), np.zeros(x.size)
+        idx = np.flatnonzero(width > 0)
+        k = 0
+        while idx.size:                                       # k points back, over the positions whose window reaches that far
+            idx = idx[width[idx] > k]
+            idx = idx[idx >= k]
+            if not idx.size:
+                break
+            b, xi = x[idx - k], x[idx]
+            f = np.isfinite(b) & np.isfinite(xi)
+            cnt[idx] += f
+            less[idx] += f & (b < xi)
+            eq[idx] += f & (b == xi)
+            k += 1
+        with np.errstate(invalid="ignore", divide="ignore"):
+            v = (less + 0.5 * eq) / cnt
+        v[(cnt < 2) | ~ok | ~np.isfinite(x)] = np.nan
+        out[m] = v
+    return out
+
+
+def _tick_ema(a: np.ndarray, g: Grid, n_ticks: int) -> np.ndarray:
+    """EMA with a half-life of n_ticks prints: between two finite points the average decays by 2^(-prints between / n_ticks)."""
+    out = np.full(a.size, np.nan)
+    c_all = np.asarray(g.prints, dtype=float) if g.prints is not None else None
+    if c_all is None:
+        raise ExprError("a window in ticks needs the print counts of the grid, which are not available here")
+    for sl in np.unique(g.slot):
+        m = np.flatnonzero(g.slot == sl)
+        state, last_c = np.nan, None
+        for i in m:
+            x = a[i]
+            if not np.isfinite(x):
+                continue
+            if last_c is None:
+                state = x
+            else:
+                w = 2.0 ** (-(c_all[i] - last_c) / n_ticks)
+                state = state * w + x * (1.0 - w)
+            last_c = c_all[i]
+            out[i] = state
+    return out
+
+
+def _apply_ticks(fn: str, a: np.ndarray, n_ticks: int, g: Grid) -> np.ndarray:
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if fn == "lag":
+            return _tick_lag(a, g, n_ticks)
+        if fn == "diff":
+            return a - _tick_lag(a, g, n_ticks)
+        if fn == "ret":
+            b = np.where(a > 0, a, np.nan)
+            return np.log(b / _tick_lag(b, g, n_ticks, halt_check=True))
+        if fn == "roll":
+            return _tick_moments(a, g, n_ticks)[0]
+        if fn == "rollstd":
+            return _tick_moments(a, g, n_ticks)[1]
+        if fn == "rz":
+            mu, sd, _ = _tick_moments(a, g, n_ticks)
+            return np.where(sd > 1e-12 * np.maximum(1.0, np.abs(mu)), (a - mu) / np.where(sd > 0, sd, 1.0), np.nan)
+        if fn == "rpct":
+            return _tick_pct(a, g, n_ticks)
+        if fn == "ema":
+            return _tick_ema(a, g, n_ticks)
+    raise ExprError(f"{fn}() cannot take a window in ticks")
+
+
+def apply(fn: str, args: list, g: Grid, ticks: bool = False) -> np.ndarray:
     a = args[0]
+    if ticks:
+        return _apply_ticks(fn, a, max(1, int(round(float(np.asarray(args[1]).ravel()[0])))), g)
     steps = lambda s: max(1, int(round(float(np.asarray(s).ravel()[0]) / g.step_s)))        # noqa: E731
     with np.errstate(invalid="ignore", divide="ignore"):
         if fn == "log":
@@ -355,4 +499,5 @@ def evaluate(node: Node, resolve, g: Grid) -> np.ndarray:
     args = []
     for i, c in enumerate(node.args):
         args.append(np.full(n, c.value) if (c.kind == "num" and i > 0) else evaluate(c, resolve, g))
-    return apply(node.name, args, g)
+    ticks = node.name in WINDOWED and len(node.args) > 1 and node.args[1].kind == "num" and node.args[1].ticks
+    return apply(node.name, args, g, ticks=ticks)

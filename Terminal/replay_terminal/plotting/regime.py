@@ -44,14 +44,14 @@ def between(expr: str, lo=None, hi=None, *bands, invert: bool = False) -> dict:
     return {"expr": expr, "kind": "range", "bands": [[lo, hi], *[list(b) for b in bands]], "invert": invert}
 
 
-def zscore(expr: str, lo=None, hi=None, *bands, window_s: float = 1800.0, invert: bool = False) -> dict:
-    """The expression's trailing z-score over `window_s` seconds is in [lo, hi] standard deviations."""
-    return {"expr": expr, "kind": "z", "bands": [[lo, hi], *[list(b) for b in bands]], "window_s": float(window_s), "invert": invert}
+def zscore(expr: str, lo=None, hi=None, *bands, window_s: float = 1800.0, window_ticks: int | None = None, invert: bool = False) -> dict:
+    """The expression's trailing z-score over `window_s` seconds (or the last `window_ticks` prints) is in [lo, hi] standard deviations."""
+    return {"expr": expr, "kind": "z", "bands": [[lo, hi], *[list(b) for b in bands]], "window_s": float(window_s), "window_ticks": window_ticks, "invert": invert}
 
 
-def percentile(expr: str, lo=None, hi=None, *bands, window_s: float = 1800.0, invert: bool = False) -> dict:
-    """The expression's trailing percentile rank (0-100) over `window_s` seconds is in [lo, hi]."""
-    return {"expr": expr, "kind": "pctile", "bands": [[lo, hi], *[list(b) for b in bands]], "window_s": float(window_s), "invert": invert}
+def percentile(expr: str, lo=None, hi=None, *bands, window_s: float = 1800.0, window_ticks: int | None = None, invert: bool = False) -> dict:
+    """The expression's trailing percentile rank (0-100) over `window_s` seconds (or the last `window_ticks` prints) is in [lo, hi]."""
+    return {"expr": expr, "kind": "pctile", "bands": [[lo, hi], *[list(b) for b in bands]], "window_s": float(window_s), "window_ticks": window_ticks, "invert": invert}
 
 
 def regime(*conditions, combine: str = "all", confirm_s: float = 0.0, hold_s: float = 0.0) -> dict:
@@ -109,10 +109,16 @@ def normalize(spec) -> dict | None:
                 raise ValueError(f"{who}: give at least one band of values")
             out["bands"] = bands
             if kind in ("z", "pctile"):
-                w = _num(c.get("window_s", 1800.0), who)
-                if w is None or w < 10:
-                    raise ValueError(f"{who}: the window must be at least 10 seconds")
-                out["window_s"] = w
+                if c.get("window_ticks") not in (None, "", 0):
+                    nt = _num(c.get("window_ticks"), who)
+                    if nt is None or nt < 2:
+                        raise ValueError(f"{who}: the window must be at least 2 prints")
+                    out["window_ticks"] = int(round(nt))
+                else:
+                    w = _num(c.get("window_s", 1800.0), who)
+                    if w is None or w < 10:
+                        raise ValueError(f"{who}: the window must be at least 10 seconds")
+                    out["window_s"] = w
         conds.append(out)
     confirm, hold = _num(spec.get("confirm_s") or 0.0, "confirm_s"), _num(spec.get("hold_s") or 0.0, "hold_s")
     if confirm < 0 or hold < 0:
@@ -129,7 +135,8 @@ def _expr_and_bands(c: dict):
         return c["expr"], c["bands"]
     fn = "rz" if k == "z" else "rpct"
     div = 1.0 if k == "z" else 100.0
-    return f"{fn}({c['expr']}, {c['window_s']:g})", [[None if lo is None else lo / div, None if hi is None else hi / div] for lo, hi in c["bands"]]
+    win = f"{c['window_ticks']}t" if c.get("window_ticks") else f"{c['window_s']:g}"
+    return f"{fn}({c['expr']}, {win})", [[None if lo is None else lo / div, None if hi is None else hi / div] for lo, hi in c["bands"]]
 
 
 def nodes(spec: dict) -> list:
@@ -150,7 +157,11 @@ def describe(spec: dict) -> str:
         if k == "states":
             body = f"{c['expr']} is " + ("not " if c["invert"] else "") + "one of " + ", ".join(f"{nm[int(v)]} ({v:g})" if v == int(v) and int(v) in nm else f"{v:g}" for v in c["states"])
         else:
-            what = c["expr"] if k == "range" else f"{'z-score' if k == 'z' else 'percentile'} of {c['expr']} over {c['window_s'] / 60:g} min"
+            if k == "range":
+                what = c["expr"]
+            else:
+                span = f"the last {c['window_ticks']} prints" if c.get("window_ticks") else f"{c['window_s'] / 60:g} min"
+                what = f"{'z-score' if k == 'z' else 'percentile'} of {c['expr']} over {span}"
             body = f"{what} " + ("outside " if c["invert"] else "in ") + " or ".join(f"[{_fmt(lo) or '-inf'}, {_fmt(hi) or '+inf'}]" for lo, hi in c["bands"])
         parts.append(body)
     s = f"{'all' if spec['combine'] == 'all' else 'any'} of: " + "; ".join(parts) if len(parts) > 1 else parts[0]

@@ -193,6 +193,11 @@ The interface is documented in `indicators/base.py` (declaring) and `indicators/
 (`gt` / `lt` give 0 / 1 gates: `gt(rz(kalman_intensity, 1800), 1.5) * touch_share`; `rz` / `rpct` are the rolling z-score / percentile). Pickers insert indicators, builtins and functions;
 **Check** validates and runs the load-time self-test (look-ahead, zoom, lag, view, halts) without saving; **Save** stores it in `user/composites.json` (git-ignored) and it is offered like any plug-in
 (chart menu, the Relate page, regimes, other composites; a loop is refused). `fwd`, `z`, `rank` (they read the future or the whole day) and `{lag=...}` on a component are refused, with the reason.
+**Windows are seconds or ticks:** `roll(x, 60)` is a minute, `roll(x, 500t)` the last 500 prints (also `rollstd rz rpct ema lag diff ret`; `ema(x, 100t)` has a half-life of 100 prints). A tick window is resolved on the grid
+(the grid points since the N-th last print, so short in time on a busy tape and long on a quiet one), blank until the session has N prints and, for std / z / percentile, where it holds fewer than two grid points;
+it works in the plot page's expressions and, as a unit next to the window, in regime z-score / percentile conditions. **Docs ?** (in the menu's composite section, the editor, and the Relate page's help)
+opens a popup with the guide, every function (causal / hindsight, seconds or ticks), runnable examples (Use-in-editor / Copy) and a searchable list of every indicator with its parameters and ranges; its content is
+served by `/api/composites/docs` from `indicators/_composite.py`, and a test builds each example.
 Without a window function the expression is evaluated point by point at the requested times; with one it runs on a fixed lattice every *Step* seconds (default 5) and a value is that of the last
 lattice point, so it never depends on the zoom (at the price of being up to a step stale). Components are blank inside halts. Code: `indicators/_composite.py`, `/api/composites`.
 

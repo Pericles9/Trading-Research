@@ -128,6 +128,16 @@ class Dataset:
             flag |= (g < e) & (g + self.step_s * 1000.0 > s)
         return flag
 
+    def _grid_for(self, name: str, g: np.ndarray) -> X.Grid:
+        """The grid a transform works on: step, session of each point, prints seen so far in the session (for windows in ticks; as of g minus the lag), halt flags."""
+        src = self._source(name, self._back)[0]
+        grid = X.Grid(self.step_s, slot_start(g))
+        tt, u = np.asarray(src.tr.t), g - self.lag_ms
+        grid.prints = np.searchsorted(tt, u, "right") - np.searchsorted(tt, slot_start(u), "left")
+        if self.skip_halt_windows:
+            grid.cache["halt"] = self._halt_flags(src, g)
+        return grid
+
     def _resolve(self, name: str, node: X.Node, g: np.ndarray):
         src, ctx = self._source(name, self._back)
         pd = dict(node.params)
@@ -195,9 +205,7 @@ class Dataset:
             g = self.grid(name)
             tod = g
             phase = np.where(tod < RTH_OPEN, "pre", np.where(tod < RTH_CLOSE, "rth", "post"))
-            grid = X.Grid(self.step_s, slot_start(g))
-            if self.skip_halt_windows:
-                grid.cache["halt"] = self._halt_flags(self._source(name, self._back)[0], g)
+            grid = self._grid_for(name, g)
             res = lambda node, _n=name, _g=g: self._resolve(_n, node, _g)          # noqa: E731
             vals = {k: X.evaluate(n, res, grid) for k, n in zip(keys, nodes)}
             ok = np.ones(g.size, bool)
@@ -264,9 +272,7 @@ class Dataset:
             self._back = self.sessions_back(gnodes)
             for name in names:
                 g = self.grid(name)
-                grid = X.Grid(self.step_s, slot_start(g))
-                if self.skip_halt_windows:
-                    grid.cache["halt"] = self._halt_flags(self._source(name, self._back)[0], g)
+                grid = self._grid_for(name, g)
                 res = lambda node, _n=name, _g=g: self._resolve(_n, node, _g)          # noqa: E731
                 rm, rblank = RG.evaluate(rg, res, grid)
                 lo, hi = PHASES[session]

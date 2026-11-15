@@ -42,6 +42,33 @@ OPEN_EDITOR = r"""
 })()
 """
 
+DOCS_STEP = r"""
+(async () => {
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const btn = (t, root = document) => [...root.querySelectorAll('button')].find(x => x.textContent.trim() === t);
+  btn('Docs ?').click(); await sleep(1200);
+  const box = document.querySelector('#cdocs'); if (!box) return { err: 'no popup' };
+  const tabs = [...box.querySelectorAll('nav button')].map(x => x.textContent);
+  btn('Functions & windows', box).click(); await sleep(200);
+  const txt = box.querySelector('main').textContent;
+  const out = { tabs, has_ticks: txt.includes('500t') && txt.includes('s or Nt'), causal_tags: box.querySelectorAll('.tag:not(.h):not(.t)').length, hindsight_tags: box.querySelectorAll('.tag.h').length };
+  // click the causal function 'ema(x, s)' to insert 'ema(' at the cursor of the (still open) editor
+  const ta = document.querySelector('textarea'); const before = ta.value;
+  [...box.querySelectorAll('td.k.fn')].find(x => x.textContent.startsWith('ema(x, s)')).click(); await sleep(150);
+  out.inserted = ta.value.slice(before.length);
+  btn('Indicators', box).click(); await sleep(200);
+  const q = box.querySelector('input.q'); q.value = 'touch'; q.dispatchEvent(new Event('input')); await sleep(200);
+  out.indicator_hits = box.querySelectorAll('details').length;
+  btn('Examples', box).click(); await sleep(200);
+  const ex = [...box.querySelectorAll('.ex')].find(x => x.textContent.includes('Touch share over the last 200 prints'));
+  btn('Use in the editor', ex).click(); await sleep(300);
+  out.used = document.querySelector('textarea') ? document.querySelector('textarea').value : null;
+  out.closed = !document.querySelector('#cdocs');
+  out.editor_alive = !!document.querySelector('textarea') && !!btn('Save');
+  return out;
+})()
+"""
+
 CLICK = r"""
 (async () => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -65,6 +92,17 @@ async def main(tk, date, out=None):
         r = await b.js(OPEN_EDITOR)
         print("editor:", r)
         assert r["has"] and "touch_share / 100" in r["expr"], r
+        # the documentation popup, opened from the editor: four tabs, the tick syntax, a function inserted, an example used, Esc closes it and the editor is still there
+        docs = await b.js(DOCS_STEP)
+        print("docs:", docs)
+        assert docs["tabs"] == ["Guide", "Functions & windows", "Examples", "Indicators"], docs
+        assert docs["has_ticks"] and docs["causal_tags"] > 8 and docs["hindsight_tags"] == 3, docs
+        assert docs["inserted"].endswith("ema(") and docs["indicator_hits"] >= 1, docs
+        assert docs["used"] == "ema(touch_share, 200t)" and docs["closed"] and docs["editor_alive"], docs
+        msg = await b.js(CLICK.replace("__TXT__", "Check").replace("__WAIT__", "20000"))
+        print("check (ticks):", msg)
+        assert msg.startswith("OK:") and "windowed" in msg, msg
+        await b.js("(() => { const ta = document.querySelector('textarea'); ta.value = 'touch_share / 100 + ema(trades_per_min, 120) / 1000'; return 1; })()")
         msg = await b.js(CLICK.replace("__TXT__", "Check").replace("__WAIT__", "20000"))
         print("check:", msg)
         assert msg.startswith("OK:") and "windowed" in msg, msg

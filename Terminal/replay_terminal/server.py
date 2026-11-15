@@ -491,6 +491,12 @@ def make_app() -> web.Application:
                     "functions": {k: {"sig": v[0], "causal": v[1], "doc": v[2]} for k, v in X.FUNC_DOCS.items() if v[1]}, "builtins": list(X.BUILTINS)}
         return _json(await run(work))
 
+    @routes.get("/api/composites/docs")
+    async def composites_docs(req):
+        """The documentation popup's content: the guide, functions, builtins, runnable examples, and every indicator that can be a building block."""
+        from .indicators import _composite as CP
+        return _json(await run(CP.docs))
+
     @routes.post("/api/composites")
     async def composites_save(req):
         """Body: a definition {name, expr, id?, pane?, unit?, color?, step_s?, levels?}. `check: true` validates and self-tests without saving. 422 + the reasons when it

@@ -85,6 +85,10 @@ async def main(tk, date, out=None):
             print("replay" if replay else "hindsight", {k: v for k, v in s.items() if k != "cap"})
             assert s["tabs"] >= 2 and not s["errs"] and s["plotted"] and s["chart"] and "hawkes_excitation" in s["chips"], s
             n_before = int(re.search(r"n = ([\d,]+) complete", s["cap"]).group(1).replace(",", ""))
+            await b.js("document.querySelector('#compDocs').click()")                        # the composite-indicator documentation popup opens from the page and closes on Esc
+            await b.wait_js("!!document.querySelector('#cdocs') && document.querySelectorAll('#cdocs main td.k').length > 10", 30)
+            await b.js("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))")
+            await b.wait_js("!document.querySelector('#cdocs')", 10)
             if replay:
                 assert s["clock"] and "replay clock" in s["cap"], s
                 continue
@@ -109,6 +113,9 @@ async def main(tk, date, out=None):
             n_reg = int(re.search(r"n = ([\d,]+) complete", s["cap"]).group(1).replace(",", ""))
             assert 0 < n_reg < n_before and not s["errs"], (n_reg, n_before, s["errs"])
             print("regime z: n", n_before, "->", n_reg, "|", summ[:150])
+            await b.js("(() => { const u = [...document.querySelectorAll('#regConds .cond select')].find(s => [...s.options].some(o => o.value === 'prints')); u.value = 'prints'; u.dispatchEvent(new Event('change')); })()")
+            await b.wait_js("document.querySelector('#reading .cap').textContent.includes('over the last 500 prints')", 90)         # the regime's window unit: prints (ticks)
+            print("regime z in ticks:", (await b.js("document.querySelector('#regSummary').textContent"))[:100])
             labs = await b.js(REGIME_STATES)
             assert any("Building (1)" in t for t in labs), labs
             await b.wait_js("document.querySelector('#reading .cap').textContent.includes('Building (1)')", 90)

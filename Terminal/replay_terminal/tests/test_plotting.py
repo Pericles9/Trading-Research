@@ -425,3 +425,24 @@ def test_a_user_defined_view_plugs_in():
         assert c.stats["n"] == c.n > 0
     finally:
         P.VIEWS.pop("count", None)
+
+
+def test_windows_in_ticks_in_the_dataset_and_in_a_regime():
+    R = P.regime
+    ds = _ds()
+    t = ds.table("trades_per_min", "roll(trades_per_min, 200t)", "rz(trades_per_min, 300t)")
+    assert len(t) > 100
+    assert np.isfinite(t["roll(trades_per_min, 200t)"]).all()
+    # a longer tick window is smoother: its variation across the day is smaller than the raw series'
+    assert np.std(t["roll(trades_per_min, 200t)"]) < np.std(t["trades_per_min"])
+    # the same rows through a regime with a window in ticks; the caption text and the canonical spec say ticks
+    spec = R.regime(R.zscore("trades_per_min", lo=0.0, window_ticks=300))
+    r = ds.table("trades_per_min", regime=spec)
+    assert 0 < len(r) < len(ds.table("trades_per_min"))
+    cond = R.normalize(spec)["conditions"][0]
+    assert "last 300 prints" in R.describe(R.normalize(spec))
+    assert cond["window_ticks"] == 300 and "window_s" not in cond
+    same = ds.table("trades_per_min", ranges={"rz(trades_per_min, 300t)": (0.0, None)})
+    assert np.array_equal(same.t_ms, r.t_ms)
+    with pytest.raises(ValueError, match="at least 2 prints"):
+        R.normalize(R.regime(R.zscore("trades_per_min", lo=0.0, window_ticks=1)))

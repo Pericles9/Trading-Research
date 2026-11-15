@@ -7,6 +7,7 @@ import { Panel, showPopover, closePopover } from './panel.js';
 import { App, bus, ctxOf, j, setCtx, noteStart, startFor } from './store.js';
 import { engineTheme } from './theme.js';
 import { addBookmarkHere } from './bookmarks.js';
+import { openCompositeDocs } from './compdocs.js';
 
 const DEFAULTS = {
   mode: 'dots', barSeconds: 60, yMode: 'price', log: false, quotes: true, volume: true, spread: false, qageLine: false, autoY: true,
@@ -140,7 +141,9 @@ export class ChartPanel extends Panel {
     const editor = (el) => {
       el.textContent = ''; el.style.minWidth = '420px'; el.style.maxWidth = '560px'; el.style.maxHeight = '80vh'; el.style.overflow = 'auto';
       const d = editing.def || {};
-      el.appendChild(mk('div', { className: 'pophead', textContent: d.id ? `Composite: ${d.name}` : 'New composite indicator' }));
+      const head = mk('div', { className: 'pophead', textContent: d.id ? `Composite: ${d.name}` : 'New composite indicator' });
+      const dbtn = mk('button', { className: 'pbtn', textContent: 'Docs ?', title: 'the documentation: functions, windows in seconds or ticks, examples, every indicator you can use' });
+      head.appendChild(dbtn); el.appendChild(head);
       const field = (label, node, title) => { const l = mk('label', { className: 'setrow', title: title || '' }); l.append(mk('span', { textContent: label })); l.appendChild(node); el.appendChild(l); return node; };
       const name = field('Name', mk('input', { type: 'text', value: d.name || '', style: 'width:260px' }));
       const expr = mk('textarea', { value: d.expr || '', rows: 4, spellcheck: false, placeholder: 'e.g.  gt(rz(kalman_intensity, 1800), 1.5) * touch_share', style: 'width:100%;box-sizing:border-box;font-family:monospace;font-size:12px;margin:2px 0' });
@@ -174,6 +177,7 @@ export class ChartPanel extends Panel {
       const lev = field('Levels', mk('input', { type: 'text', value: (d.levels || []).join(', '), placeholder: 'e.g. 0, 1.5', style: 'width:120px' }), 'faint reference lines');
       const col = field('Colour', mk('input', { type: 'color', value: d.color || '#e0a526' }));
       el.appendChild(msg);
+      dbtn.onclick = () => openCompositeDocs({ tab: 'functions', onInsert: (txt) => insert(txt), onUse: (e, title) => { expr.value = e; if (!name.value.trim()) name.value = title; msg.textContent = ''; expr.focus(); } });
       const body = () => ({ id: d.id || undefined, name: name.value, expr: expr.value, pane: pane.value, unit: unit.value, step_s: +step.value || 5, color: col.value, levels: lev.value.split(/[ ,;]+/).filter(Boolean).map(Number) });
       const go = async (check, btn) => {
         btn.disabled = true; msg.className = 'dim small'; msg.textContent = check ? 'checking (the look-ahead self-test runs)…' : 'saving…';
@@ -210,6 +214,8 @@ export class ChartPanel extends Panel {
       const cp = mk('div', { className: 'indcat' }); cp.appendChild(mk('span', { className: 'dim small', textContent: 'Composite indicators' }));
       const nb = mk('button', { className: 'addind', textContent: '＋ New composite…', title: 'build an indicator from other indicators: arithmetic, rolling z-score / percentile, EMA, gates' });
       nb.onclick = () => { editing = { def: null }; build(el); }; cp.appendChild(nb);
+      const dg = mk('button', { className: 'addind', textContent: 'Docs ?', title: 'documentation for composite indicators: the language, windows in seconds or ticks, examples, every indicator' });
+      dg.onclick = () => openCompositeDocs({ tab: 'guide' }); cp.appendChild(dg);
       for (const sx of sp.indicators.filter((x) => x.composite)) {
         const row = mk('div', { className: 'indrow' });
         const add = mk('button', { className: 'addind', textContent: `+ ${sx.name}`, title: `${sx.composite.expr}\n(${sx.composite.windowed ? `windowed, ${sx.composite.step_s} s grid` : 'point by point'})` });
