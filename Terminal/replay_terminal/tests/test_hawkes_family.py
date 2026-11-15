@@ -144,13 +144,28 @@ def test_the_pipeline_without_numba_gives_the_same_arrays():
     try:
         fast = hk.engine_stage(tk, tk, hk.fit_stage(tk, tk, [0.0, 5.76e7], fc), cfg)
         hk._K.clear()
-        hk._K.update({"engine": hk._engine_py, "rleft": hk._rleft_py, "regime": hk._regime_py, "dead": hk._dead_py})
+        hk._K.update({"engine": hk._engine_py, "rleft": hk._rleft_py, "regime": hk._regime_py, "dead": hk._dead_py, "fitslot": hk._build_fit(lambda f: f)})
         slow = hk.engine_stage(tk, tk, hk.fit_stage(tk, tk, [0.0, 5.76e7], fc), cfg)
     finally:
         hk._K.clear()
         hk._K.update(saved)
     for k in fast:
         assert np.allclose(fast[k], slow[k], rtol=1e-9, atol=1e-12, equal_nan=True), k
+
+
+def test_the_compiled_rolling_fit_equals_the_numpy_reference():
+    ta = _hawkes_sim(0.3, 0.5, size=3000)
+    ta = np.concatenate([ta, ta[-1] + 400.0 + np.sort(np.random.default_rng(6).uniform(0, 600, 400))])         # a clustered stretch, then a Poisson one
+    fc = dict(hk.config({"params": "fitted", "refit_n": 40}))
+    m = ta.size
+    ref = hk.fit_slot_numpy(ta, 0.3, fc)
+    mu_o, al_o, nf, mf = np.empty(m), np.empty(m), np.full(m, np.nan), np.full(m, np.nan)
+    lls = np.full((4, m), np.nan)
+    hk._kernels()["fitslot"](ta, 0.3, 0.3, fc["n0"] * hk.BETA, fc["win"], fc["min_n"], fc["refit_n"], hk.BETA, hk.RHO, np.array(hk.LL_WINDOWS, np.int64),
+                             np.empty(fc["win"] + 1), np.empty(fc["win"] + 1), mu_o, al_o, nf, mf, lls)
+    assert np.allclose(mu_o, ref[0], rtol=1e-8, atol=1e-10) and np.allclose(al_o, ref[1], atol=1e-9) and np.allclose(nf, ref[2], atol=1e-8, equal_nan=True)
+    for k, w in enumerate(hk.LL_WINDOWS):
+        assert np.allclose(lls[k], ref[4][w], atol=1e-8, equal_nan=True)
 
 
 def test_dead_time_merge_and_expansion():

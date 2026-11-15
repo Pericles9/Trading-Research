@@ -139,6 +139,166 @@ def _dead_py(t, dead, out):
             last = t[i]
 
 
+def _build_fit(jit):
+    """The whole rolling-fit loop of one session as one function, built with `jit` (numba's njit, or the identity for the plain-Python fallback). The helpers are
+    closed over so the compiled and the plain versions run the same source; the numpy `fit_window` is the reference for the arithmetic."""
+    @jit
+    def pieces(ta, lo, hi, beta, rho, rl, w):
+        # window ta[lo..hi]: R before each print (memory restarts at lo), weights rho^(n-1-i), and the compensator sums C0 (per unit mu) and C1 (per unit alpha)
+        n = hi - lo + 1
+        rl[0] = 0.0
+        w[n - 1] = 1.0
+        for i in range(1, n):
+            rl[i] = (rl[i - 1] + 1.0) * math.exp(-beta * (ta[lo + i] - ta[lo + i - 1]))
+        for i in range(n - 2, -1, -1):
+            w[i] = w[i + 1] * rho
+        c0 = 0.0
+        c1 = 0.0
+        for i in range(1, n):
+            dt = ta[lo + i] - ta[lo + i - 1]
+            bdt = beta * dt
+            f = dt - 0.5 * beta * dt * dt if bdt < 1e-8 else -math.expm1(-bdt) / beta
+            c0 += w[i] * dt
+            c1 += w[i] * (rl[i - 1] + 1.0) * f
+        return c0, c1
+
+    @jit
+    def pen(al, beta):
+        n = al / beta
+        pv = 0.0
+        d1 = 0.0
+        d2 = 0.0
+        if n > 0.85:
+            pv += 5000.0 * (n - 0.85) ** 2
+            d1 += 10000.0 * (n - 0.85)
+            d2 += 10000.0
+        if n > 0.90:
+            pv += 50000.0 * (n - 0.90) ** 2
+            d1 += 100000.0 * (n - 0.90)
+            d2 += 100000.0
+        return pv, d1 / beta, d2 / (beta * beta)
+
+    @jit
+    def val(mu, al, rl, w, n, c0, c1, beta):
+        tot = 0.0
+        for i in range(n):
+            sv = mu + al * rl[i]
+            if sv < 1e-300:
+                sv = 1e-300
+            tot += w[i] * math.log(sv)
+        return tot - mu * c0 - al * c1 - pen(al, beta)[0]
+
+    @jit
+    def fit_slot(tas, lr, mu_fix, al_fix, win, min_n, refit_n, beta, rho, wins, rl, w, mu_o, al_o, n_fit, mu_fit, lls):
+        # at every refit_n-th print from the min_n-th: maximise the forgetting-weighted likelihood of (mu, alpha) on the last `win` prints by projected Newton, hold the
+        # result, and the log-likelihood of the last wins[k] prints under it, until the next refit
+        m = tas.shape[0]
+        for i in range(m):
+            mu_o[i] = mu_fix
+            al_o[i] = al_fix
+        lo_mu = max(0.05 * lr, 1e-6)
+        hi_mu = 1000.0
+        lo_al = 1e-8
+        hi_al = 0.9 * beta
+        mu = lr
+        al = 0.1 * beta
+        j = min_n - 1
+        while j < m:
+            lo = max(0, j - win + 1)
+            n = j - lo + 1
+            c0, c1 = pieces(tas, lo, j, beta, rho, rl, w)
+            mu = min(max(mu, lo_mu), hi_mu)
+            al = min(max(al, lo_al), hi_al)
+            f = val(mu, al, rl, w, n, c0, c1, beta)
+            for _ in range(60):
+                g0 = -c0
+                g1 = -c1
+                h00 = 0.0
+                h01 = 0.0
+                h11 = 0.0
+                for i in range(n):
+                    sv = mu + al * rl[i]
+                    if sv < 1e-300:
+                        sv = 1e-300
+                    ws = w[i] / sv
+                    g0 += ws
+                    g1 += ws * rl[i]
+                    ws2 = ws / sv
+                    h00 += ws2
+                    h01 += ws2 * rl[i]
+                    h11 += ws2 * rl[i] * rl[i]
+                pv, dp1, dp2 = pen(al, beta)
+                g1 -= dp1
+                h11 += dp2
+                e0 = 1e-9 * (1.0 + mu)
+                e1 = 1e-6 * hi_al
+                free0 = not ((mu <= lo_mu + e0 and g0 <= 0.0) or (mu >= hi_mu - e0 and g0 >= 0.0))
+                free1 = not ((al <= lo_al + e1 and g1 <= 0.0) or (al >= hi_al - e1 and g1 >= 0.0))
+                if not free0 and not free1:
+                    break
+                d0 = 0.0
+                d1 = 0.0
+                if free0 and free1:
+                    a00 = h00 + 1e-12
+                    a11 = h11 + 1e-12
+                    det = a00 * a11 - h01 * h01
+                    if det > 0.0:
+                        d0 = (a11 * g0 - h01 * g1) / det
+                        d1 = (a00 * g1 - h01 * g0) / det
+                    else:
+                        d0 = g0 / a00
+                        d1 = g1 / a11
+                elif free0:
+                    d0 = g0 / (h00 + 1e-12)
+                else:
+                    d1 = g1 / (h11 + 1e-12)
+                t = 1.0
+                moved = False
+                for _ in range(40):
+                    mun = min(max(mu + t * d0, lo_mu), hi_mu)
+                    aln = min(max(al + t * d1, lo_al), hi_al)
+                    fn = val(mun, aln, rl, w, n, c0, c1, beta)
+                    if fn >= f - 1e-12:
+                        moved = max(abs(mun - mu) / (abs(mu) + 1e-9), abs(aln - al) / (abs(al) + 1e-9)) > 1e-10
+                        mu = mun
+                        al = aln
+                        f = fn
+                        break
+                    t *= 0.5
+                if not moved:
+                    break
+            nxt = min(j + refit_n, m)
+            for i in range(j, nxt):
+                mu_o[i] = mu
+                al_o[i] = al
+                n_fit[i] = al / beta
+                mu_fit[i] = mu
+            for k in range(wins.shape[0]):
+                a = max(0, j - wins[k] + 1)
+                nn = j - a + 1
+                v = np.nan
+                if nn >= 2:
+                    q0, q1 = pieces(tas, a, j, beta, rho, rl, w)
+                    tot = 0.0
+                    for i in range(nn):
+                        sv = mu + al * rl[i]
+                        if sv < 1e-300:
+                            sv = 1e-300
+                        tot += w[i] * math.log(sv)
+                    v = (tot - mu * q0 - al * q1) / nn
+                for i in range(j, nxt):
+                    lls[k, i] = v
+            j = nxt
+    return fit_slot
+
+
+def _probe_fit(fn):
+    """Run a fit kernel once on a tiny session so that a compile failure surfaces in _kernels(), not in a request."""
+    n = 12
+    z = [np.zeros(n) for _ in range(4)]
+    fn(np.arange(n, dtype=np.float64), 1.0, 1.0, 0.015, 8, 4, 4, 0.1, 0.99, np.array([4, 8], np.int64), np.zeros(8), np.zeros(8), *z, np.zeros((2, n)))
+
+
 _K = {}
 
 
@@ -147,18 +307,22 @@ def _kernels():
     if _K:
         return _K
     fns = {"engine": _engine_py, "rleft": _rleft_py, "regime": _regime_py, "dead": _dead_py}
+    fit_py = _build_fit(lambda f: f)
     try:                                                       # noqa: SIM105
         import numba as nb
         jit = {k: nb.njit(cache=True)(f) for k, f in fns.items()}
+        jit["fitslot"] = _build_fit(nb.njit(cache=True))
         z = np.zeros(3)
         jit["rleft"](np.array([0.0, 1.0, 2.0]), 0.1, z)       # compile now: a failure here falls back, never at a request
         o = [np.zeros(3) for _ in range(5)]
         jit["engine"](np.array([0.0, 1.0, 2.0]), 1.0, 0.01, 0.1, False, False, 0.1, 0.99, np.ones(3), np.ones(3) * 0.01, *o)
         jit["regime"](np.ones(3), np.zeros(3), np.zeros(3), 1.5, 0.9, 1.2, 5.0, np.zeros(3, np.int64))
         jit["dead"](np.array([0.0, 1.0, 2.0]), 1.5, np.zeros(3, np.bool_))
+        _probe_fit(jit["fitslot"])
         _K.update(jit)
     except Exception:                                          # noqa: BLE001  (no numba, or one that does not match this numpy)
         _K.update(fns)
+        _K["fitslot"] = fit_py
     return _K
 
 
@@ -246,7 +410,8 @@ def fit_window(ta, lam_ref, x0=None, beta=BETA, rho=RHO):
         g = np.array([ws.sum() - c0, (ws * rl).sum() - c1 - d1])
         ws2 = ws / s
         h = -np.array([[ws2.sum(), (ws2 * rl).sum()], [(ws2 * rl).sum(), (ws2 * rl * rl).sum() + d2]])
-        free = ~(((x <= lo * (1 + 1e-9)) & (g <= 0)) | ((x >= hi * (1 - 1e-9)) & (g >= 0)))
+        eps = np.array([1e-9 * (1.0 + x[0]), 1e-6 * hi[1]])            # a variable this close to a bound that the gradient pushes outward is ON the bound
+        free = ~(((x <= lo + eps) & (g <= 0)) | ((x >= hi - eps) & (g >= 0)))
         if not free.any():
             break
         d = np.zeros(2)
@@ -331,24 +496,40 @@ def fit_stage(t, ta, slots, fc):
         tas = np.ascontiguousarray((ta[a:b] - sl[a]) / 1000.0)
         m = b - a
         mu_o, al_o = np.full(m, fc["mu0"] if fc["mu0"] > 0 else lr), np.full(m, fc["n0"] * fc["beta"])
-        lls = {w: np.full(m, np.nan) for w in LL_WINDOWS}
+        al_fix = fc["n0"] * fc["beta"]
+        mu_o, al_o = np.empty(m), np.empty(m)
         n_fit, mu_fit = np.full(m, np.nan), np.full(m, np.nan)
+        lls = np.full((len(LL_WINDOWS), m), np.nan)
         if fc["fitted"] and m >= fc["min_n"]:
-            j, x0 = fc["min_n"] - 1, None
-            while j < m:
-                mu_f, al_f, _ = fit_window(tas[max(0, j - fc["win"] + 1):j + 1], lr, x0, fc["beta"], RHO)
-                x0 = (mu_f, al_f)
-                nxt = j + int(fc["refit_n"])
-                mu_o[j:nxt], al_o[j:nxt] = mu_f, al_f
-                n_fit[j:nxt], mu_fit[j:nxt] = al_f / fc["beta"], mu_f
-                for w in LL_WINDOWS:
-                    lls[w][j:nxt] = window_ll(tas[max(0, j - w + 1):j + 1], mu_f, al_f, fc["beta"], RHO)
-                j = nxt
+            nb = max(int(fc["win"]), max(LL_WINDOWS)) + 1
+            _kernels()["fitslot"](tas, float(lr), float(fc["mu0"] if fc["mu0"] > 0 else lr), float(al_fix), int(fc["win"]), int(fc["min_n"]), int(fc["refit_n"]),
+                                  float(fc["beta"]), RHO, np.array(LL_WINDOWS, np.int64), np.empty(nb), np.empty(nb), mu_o, al_o, n_fit, mu_fit, lls)
+        else:
+            mu_o[:], al_o[:] = (fc["mu0"] if fc["mu0"] > 0 else lr), al_fix
         sel = slice(a, b)
         out["lam_ref"][sel], out["mu"][sel], out["alpha"][sel], out["n_fit"][sel], out["mu_fit"][sel] = lr, mu_o, al_o, n_fit, mu_fit
-        for w in LL_WINDOWS:
-            out[f"ll{w}"][sel] = lls[w]
+        for k, w in enumerate(LL_WINDOWS):
+            out[f"ll{w}"][sel] = lls[k]
     return out
+
+
+def fit_slot_numpy(tas, lr, fc):
+    """The rolling fit of one session with the numpy `fit_window` (slow; the reference the compiled kernel is tested against). Returns mu, alpha, n_fit, mu_fit, lls."""
+    m = tas.size
+    mu_o, al_o = np.full(m, fc["mu0"] if fc["mu0"] > 0 else lr), np.full(m, fc["n0"] * fc["beta"])
+    lls = {w: np.full(m, np.nan) for w in LL_WINDOWS}
+    n_fit, mu_fit = np.full(m, np.nan), np.full(m, np.nan)
+    j, x0 = fc["min_n"] - 1, None
+    while j < m:
+        mu_f, al_f, _ = fit_window(tas[max(0, j - fc["win"] + 1):j + 1], lr, x0, fc["beta"], RHO)
+        x0 = (mu_f, al_f)
+        nxt = j + int(fc["refit_n"])
+        mu_o[j:nxt], al_o[j:nxt] = mu_f, al_f
+        n_fit[j:nxt], mu_fit[j:nxt] = al_f / fc["beta"], mu_f
+        for w in LL_WINDOWS:
+            lls[w][j:nxt] = window_ll(tas[max(0, j - w + 1):j + 1], mu_f, al_f, fc["beta"], RHO)
+        j = nxt
+    return mu_o, al_o, n_fit, mu_fit, lls
 
 
 def engine_stage(t, ta, F, cfg):

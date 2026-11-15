@@ -72,6 +72,7 @@ class App:
         self._halts: OrderedDict = OrderedDict()                # (ticker, date) -> (source Day, [Halt]); see halts_for
         self.multi.filtered = self.fday
         threading.Thread(target=self.minute_bars.warm, daemon=True).start()      # first DuckDB query costs ~30 s; pay it off the request path
+        threading.Thread(target=lambda: __import__("Terminal.replay_terminal.indicators._hawkes", fromlist=["_kernels"])._kernels(), daemon=True).start()   # compile the Hawkes kernels now, not in the first request
 
     def fday(self, tk: str, date: str, cx=()):
         """The day with every print carrying one of the condition codes `cx` hidden (the plain day when cx is empty)."""

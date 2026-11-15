@@ -30,6 +30,8 @@ export class Extras {
     this.tool = null;                 // null | 'note' | 'hline' | 'vline' | 'erase'
     this.onTool = null;               // ({tool, t_ms, price, hit}) => void
     this._last = 0; this._timer = null; this._seq = new Map(); this._ctrl = new Map();
+    this.busy = new Map();            // indicator key -> when its (latest) request started: the loading bar and the legends say it is computing
+    this._anim = null;
   }
 
   // ------------------------------------------------------------------ indicators
@@ -71,6 +73,8 @@ export class Extras {
     const seq = (this._seq.get(a.key) || 0) + 1; this._seq.set(a.key, seq);
     if (this._ctrl.has(a.key)) this._ctrl.get(a.key).abort();
     const ctrl = new AbortController(); this._ctrl.set(a.key, ctrl);
+    if (!this.busy.has(a.key)) this.busy.set(a.key, NOW());
+    if (!this._anim) this._anim = setInterval(() => { if (!this.busy.size) { clearInterval(this._anim); this._anim = null; } e.invalidate(); }, 60);
     try {
       const r = await fetch(`/api/indicator?${q}`, { signal: ctrl.signal });
       const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (this._seq.get(a.key) !== seq) return;
@@ -88,6 +92,25 @@ export class Extras {
       this.data.set(a.key, { t: Float64Array.from(j.t), v: first, lines, heat, px: j.px ? conv(j.px) : null, profile: j.profile || null, clock: j.clock_ms, lag: j.lag_ms, ms: j.compute_ms });
       e.invalidate();
     } catch (err) { if (err.name !== 'AbortError') { this.errors.set(a.key, err.message); console.error(err); } }
+    finally { if (this._seq.get(a.key) === seq) { this.busy.delete(a.key); e.invalidate(); } }
+  }
+
+  /** How long this indicator's current request has been running (ms), or 0 when it is not computing or has only just started (under 300 ms: no flicker). */
+  _busyMs(a) { const t0 = this.busy.get(a.key); const d = t0 == null ? 0 : NOW() - t0; return d > 300 ? d : 0; }
+  _busyTag(a) { const d = this._busyMs(a); return d ? `computing ${(d / 1000).toFixed(1)} s` : ''; }
+
+  /** An indeterminate bar along the top of the price pane while any indicator is computing, with what it is waiting for. The server computes in one go and does not
+   *  report progress, so the bar shows that work is under way and how long it has been, not how much is left. */
+  drawBusy(ctx) {
+    const e = this.e, { L } = e, names = this.active.filter((a) => this._busyMs(a) > 0); if (!names.length) return;
+    const t = NOW(), w = Math.max(60, L.pw * 0.18), x = ((t / 900) % 1) * (L.pw + w) - w;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.pw, L.ph); ctx.clip();
+    ctx.fillStyle = 'rgba(240,160,60,0.18)'; ctx.fillRect(0, 0, L.pw, 3);
+    ctx.fillStyle = 'rgba(240,160,60,0.95)'; ctx.fillRect(x, 0, w, 3);
+    const el = Math.max(...names.map((a) => this._busyMs(a))), txt = `computing ${names.length > 1 ? names.length + ' indicators' : names[0].name}  ${(el / 1000).toFixed(1)} s`;
+    ctx.font = e.theme.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const tw = ctx.measureText(txt).width, cx = L.pw / 2;
+    ctx.fillStyle = 'rgba(20,22,28,0.85)'; ctx.fillRect(cx - tw / 2 - 6, 5, tw + 12, 16); ctx.fillStyle = 'rgba(240,160,60,1)'; ctx.fillText(txt, cx, 8);
+    ctx.restore();
   }
 
   /** Last finite value of one output at or before `ms` (never after the Replay clock). `out` defaults to the first output. */
@@ -272,6 +295,7 @@ export class Extras {
       ctx.fillStyle = a.outs[0].color; ctx.fillRect(6, ly + 3, 10, 3);
       const err = this.errors.get(a.key);
       let x = 22; ctx.fillStyle = e.theme.textStrong; ctx.fillText(this._label(a), x, ly); x += ctx.measureText(this._label(a)).width + 8;
+      const bt = this._busyTag(a); if (bt) { ctx.fillStyle = 'rgba(240,160,60,1)'; ctx.fillText(bt, x, ly); x += ctx.measureText(bt).width + 10; }
       if (err) { ctx.fillStyle = '#ef5b57'; ctx.fillText(`error: ${err}`, x, ly); }
       else for (const o of a.outs) {
         const v = this.valueAt(a, ref, o.key), txt = `${a.outs.length > 1 ? o.label + ' ' : ''}${v == null ? '–' : e._priceLabel(v)}`;
@@ -363,6 +387,7 @@ export class Extras {
       const ref = this._refMs(), err = this.errors.get(a.key);
       ctx.font = T.font; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = a.outs[0].color;
       let x = 6; ctx.fillText(this._label(a), x, s.y + 2); x += ctx.measureText(this._label(a)).width + 10;
+      const bt = this._busyTag(a); if (bt) { ctx.fillStyle = 'rgba(240,160,60,1)'; ctx.fillText(bt, x, s.y + 2); x += ctx.measureText(bt).width + 10; }
       if (err) { ctx.fillStyle = '#ef5b57'; ctx.fillText(`error: ${err}`, x, s.y + 2); }
       else for (const o of a.outs) {
         if (hm && o.key === hm.key) continue;

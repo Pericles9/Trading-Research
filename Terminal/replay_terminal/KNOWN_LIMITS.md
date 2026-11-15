@@ -193,7 +193,7 @@ Anything not listed here either works or has not been built yet.
   itself to its clamp (5e8 per second) and stay there; the line is drawn no higher than the fastest rate a merged tape can show unless 'Draw the filter's overshoot' is on, but T_event
   and everything else still use the unclipped filter, so a spurious T_event is possible (the research's filter has the same property).
 - **Fixed-parameter E(t) is a shape, not a measurement.** With mu = lambda_ref and n = 0.154 it reads how clustered the prints are over the baseline. Fitted parameters are closer to the
-  research's but are refit every 50 prints on the last 500 (not on its 10,000-event buffer), and the first request for a day costs one to two seconds (then it is cached).
+  research's but are refit every 50 prints on the last 500 (not on its 10,000-event buffer), and a fit costs well under a second a day (compiled with numba when it is installed, about twenty times slower in plain Python); a bar over the chart says while it computes.
 - **The regime machine without a position is nearly absorbing.** BASELINE becomes BUILDING on E and its slope, BUILDING leaves only for SUPERCRITICAL (n >= 0.9, seldom reached by a fit
   capped at 0.9) because the research's other exits need an open position; so the line mostly steps up once and stays.
 - **Between prints the value is hypothetical** (the research evaluated only at prints, just before each); dE/dt is held at the last print's. **Edge of the 'after' window:** the inflection
