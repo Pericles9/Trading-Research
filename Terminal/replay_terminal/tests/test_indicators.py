@@ -100,7 +100,7 @@ def test_no_look_ahead(day, ind_id, clock_h, lag_s):
     ctx = {"prior_close": float(day.trades.cols["price"][0]) * 0.95, "tau_ms": 2 * 3600e3, "shares_outstanding": 2.0e7}      # what the server supplies for an event
     r = I.run(ind, day, np.linspace(0, clock, 120), raw, clock_ms=clock, lag_ms=lag_s * 1000.0, verify=True, context=ctx)
     assert r["peek_free"], (ind_id, clock_h, lag_s)
-    if clock_h >= 9 and ind_id not in ("relative_volume", "participation_block"):      # these two read EARLIER sessions, which a single Day does not have
+    if clock_h >= 9 and not ind.sessions_back:      # the ones with sessions_back read EARLIER sessions (a baseline), which a single Day does not have; the multi-session self-test covers them
         assert any(np.isfinite(v).any() for v in r["lines"].values()) or any(np.isfinite(h["z"]).any() for h in r["heat"].values())
 
 

@@ -17,17 +17,26 @@ from .base import S, Choice, Int, Number, Output, indicator, Overlay
                    Choice("anchor", "Anchor", "tau", [("tau", "first +30% crossing"), ("first", "first print of the day")])))
 def compute(feed, grid, p):
     """lambda_V / its running peak since the anchor, and the PASS (1) / FAIL (0) state after the warm-up."""
-    nan = np.full(len(grid), np.nan)
-    if 0.0 not in set(feed.sessions.tolist()):
+    g = gate_lattice(feed, p)
+    if g is None:
+        nan = np.full(len(grid), np.nan)
         return {"ratio": nan, "gate": nan}
+    lat, ratio, gate = g
+    return {"ratio": lat.at(ratio, grid), "gate": lat.at(gate, grid)}
+
+
+def gate_lattice(feed, p):
+    """(lattice, ratio, gate) of the EPG gate on a 5 s lattice of the event day, or None when it has no anchor (the body of the `epg_gate` indicator)."""
+    if 0.0 not in set(feed.sessions.tolist()):
+        return None
     tau = feed.context.get("tau_ms") if p["anchor"] == "tau" else None
     if p["anchor"] == "tau" and tau is None:
-        return {"ratio": nan, "gate": nan}
+        return None
     T = np.asarray(feed.trades.times())
     if p["anchor"] != "tau":
         ev = T[T >= 0.0]
         if not ev.size:
-            return {"ratio": nan, "gate": nan}
+            return None
         tau = float(ev[0])
     lat = feed.lattice(5 * S, slots=[0.0])
     hl = p["hl_s"] * S
@@ -50,4 +59,29 @@ def compute(feed, grid, p):
         elif state == 1 and r < p["p_close"]:
             state = 0
         gate[i] = state
-    return {"ratio": lat.at(ratio, grid), "gate": lat.at(gate, grid)}
+    return lat, ratio, gate
+
+
+@indicator(id="epg_flips", selftest="light", name="EPG gate: flips and share of time open", pane="sub", unit="count / share", color="#2f9e6a", category="Participation",
+           outputs=(Output("flips", "PASS / FAIL flips so far", style="step"), Output("share", "share of readings in PASS", dash=True)), zero_based=True,
+           params=(Number("hl_s", "Half-life tau (seconds)", 300.0, min=10, max=3600, step=10), Number("p_open", "Open at ratio", 0.65, min=0.1, max=1.0, step=0.05),
+                   Number("p_close", "Close below ratio", 0.30, min=0.0, max=0.95, step=0.05), Int("warmup_s", "Warm-up (seconds)", 300, min=0, max=1800),
+                   Choice("anchor", "Anchor", "tau", [("tau", "first +30% crossing"), ("first", "first print of the day")])))
+def compute_flips(feed, grid, p):
+    """How often the EPG participation gate has flipped between PASS and FAIL since it began speaking, and the share of its readings that were PASS.
+
+    The research's epg_flip_count and epg_pass_fraction (Phase M burst features; the flip count correlated with burst outcome at +0.22). Counted on the 5 s lattice of
+    the gate; the readings start after its warm-up."""
+    g = gate_lattice(feed, p)
+    nan = np.full(len(grid), np.nan)
+    if g is None:
+        return {"flips": nan, "share": nan}
+    lat, _, gate = g
+    ok = np.isfinite(gate)
+    flips, share = np.full(len(lat), np.nan), np.full(len(lat), np.nan)
+    if ok.any():
+        v = gate[ok]
+        f = np.concatenate(([0.0], np.cumsum(np.abs(np.diff(v)))))
+        sh = np.cumsum(v) / np.arange(1, v.size + 1)
+        flips[ok], share[ok] = f, sh
+    return {"flips": lat.at(flips, grid), "share": lat.at(share, grid)}

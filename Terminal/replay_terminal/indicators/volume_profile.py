@@ -134,3 +134,14 @@ def compute_clear(feed, grid, p):
     spr = feed.quotes.last("spread", grid, where="valid")
     with np.errstate(invalid="ignore", divide="ignore"):
         return np.where(spr > 0, gap / spr, np.nan)
+
+
+@indicator(id="poc_distance", selftest="light", name="Distance from the POC (%)", pane="sub", unit="%", color="#a0c0ff", category="Price path",
+           outputs=(Output("value", "(last - POC) / last"),), levels=(0.0,), params=(_BIN, _TOP))
+def compute_poc_dist(feed, grid, p):
+    """How far the last print is from the price of the most volume so far, in percent of the print (positive: above it).
+
+    The research's poc_distance_pct (Phase M burst feature). The POC is the volume profile's most-traded bin of the session so far, recomputed each minute."""
+    lat, poc, _, last = _profile(feed, grid, p)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return {"value": lat.at((last - poc) / last * 100.0, grid)}

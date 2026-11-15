@@ -975,6 +975,19 @@ class Stream:
         measuring durations between rows and times."""
         return _ro(self._valid_times(where, active))
 
+    def scan(self, key, fn):
+        """A FORWARD-ONLY recursion over the rows, built once for the whole loaded day and read at the rows up to the cut. `fn(t, ta, price, size, slots, sub)` gets
+        every loaded row (trades only) and returns {name: array with one entry per row}; entry i may depend on rows 0..i and on EARLIER sessions only, never on
+        later rows, so the prefix equals what the cut rows alone would give (the self-test checks this like any other look-ahead). `sub(key, thunk)` memoises a
+        shared first stage the same way. `key` (hashable) must
+        name everything fn depends on. Use it for per-print filters and state machines (a Kalman rate, a Hawkes intensity) that are too slow to rerun per request."""
+        b = self._b
+
+        def sub(k, thunk):                                          # a second memoised build inside fn (a shared first stage), full length
+            return b.memo(("scan", k), lambda: {n: _ro(np.asarray(v)) for n, v in thunk().items()})
+        full = b.memo(("scan", key), lambda: {k: _ro(np.asarray(v)) for k, v in fn(b.t, b.ta, _f64(b.column("price")), _f64(b.column("size")), self._slots, sub).items()})
+        return {k: v[: self.n] for k, v in full.items()}
+
     # ---------------------------------------------------------------- time-weighted mean of a step function
     def _tw(self, values):
         def build(full):

@@ -36,6 +36,12 @@ def pct_for(prior_close, ref, tier, tod, post_a18):
            params=(Choice("tier", "Tier", "2", [("2", "Tier 2 (most small caps)"), ("1", "Tier 1")]),))
 def compute(feed, grid, p):
     """Reference price and its upper / lower band at each time of the regular session."""
+    return bands_at(feed, grid, p["tier"])
+
+
+def bands_at(feed, grid, tier):
+    """{upper, ref, lower} at each grid time (the body of the `luld_bands` indicator, for others that read the bands)."""
+    p = {"tier": tier}
     nan = np.full(len(grid), np.nan)
     pc = feed.prior_close
     if not pc or 0.0 not in set(feed.sessions.tolist()):

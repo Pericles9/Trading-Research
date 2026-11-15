@@ -89,16 +89,18 @@ stamped at least that long before its time, per the standing lag rule) and a col
 pane under the chart (the panes share at most 60% of the height, so the price pane keeps 40% however many are on: each pane shrinks, then to a 16 px legend strip, and any that still do not fit are left out, the last one saying how many). An indicator can draw several lines (line, step,
 histogram or dots, dashed or not), shade a band between two of them, and fix its pane's scale and reference levels. Indicators cover **every session on the chart's
 axis**: yesterday's after-hours from 16:00 with the start setting, all sessions in *All days*. A plug-in that raises shows its error in its legend; the chart keeps
-working. The choice is saved with the layout. Fifty-nine ship (Indicators ▾ lists them by category):
+working. The choice is saved with the layout. Seventy-five ship (Indicators ▾ lists them by category):
 
 | Category | Indicators |
 |---|---|
 | Price | **Session VWAP**, **EMA of prints (time)**, **Price bands (mean ± k·sd)** |
 | Price path | **Running high and stop line**, **Drawdown**, **Minutes since the high**, **Price change over W**, **Prior close, +30%, Rule 201 line**, **Move from the prior close**, **Retracement (H − p)/(H − prior close)**, **Leg giveback**, **Leg size**, **Path efficiency (er, er/er0)**, **Path noise**, **Jump share**, **Volume profile (POC, next HVN above)**, **Room to the next HVN** |
 | Activity | **Trades per minute** (raw or collapsed), **$ volume per minute**, **Flow z-score**, **Volume acceleration V''**, **Acceleration ladder**, **Excitation ratio (fast/slow)**, **Burstiness (CV of gaps)**, **Intensity regime (Quiet/Normal/High)** |
-| Participation | **Relative volume vs same clock, 3 sessions**, **Participation: $ volume vs average RTH block**, **EPG participation gate** |
+| Participation | **Relative volume vs same clock, 3 sessions**, **Participation: $ volume vs average RTH block**, **EPG participation gate**, **EPG gate: flips and share of time open**, **Tradeable-setup filter Q** |
 | Book | **Rolling spread**, **Time-weighted spread**, **Book imbalance**, **Persistent quote imbalance**, **Microprice minus mid**, **Quote age (price unchanged)**, **Depth at the touch ($)**, **Burst magnitude (change in mid over spread)**, **Spread widening**, **Effective spread (unsigned)**, **Cost / noise** |
-| Halts | **LULD bands (reconstructed)**, **Time since the last print (halts taken out)** |
+| Halts | **LULD bands (reconstructed)**, **LULD proximity (% to the bands)**, **Time since the last print (halts taken out)** |
+| Hawkes | **Print intensity (Kalman filter)**, **T_event: rate against k x baseline**, **Burst age**, **Hawkes E(t)**, **Hawkes dE/dt**, **Hawkes E margin and E / E-peak**, **Hawkes branching ratio n (fitted)**, **Hawkes baseline mu (fitted)**, **Hawkes windowed log-likelihood**, **Hawkes regime** |
+| Inflection | **Arrival-rate change**, **Realised-variance ratio** |
 | Oscillators | **RSI (bars)**, **ATR (bars, Wilder)**, **Amihud illiquidity (bars)** |
 | Filters | **Kalman level / drift / innovation**, **CUSUM of bar returns**, **Fractional difference z-score** |
 | Context | **Turnover (% of shares outstanding)** |
@@ -110,6 +112,23 @@ signed effective spread) was left out; the unsigned stand-ins are quote-based (i
 and say so:** the excitation ratio is not the fitted Hawkes intensity, the EPG gate anchors on the stored +30% crossing rather than a Hawkes crossing, the LULD bands are reconstructed from the
 Plan's published rules (not the SIP's own), the Kalman / CUSUM / fractional-difference filters run on bar closes with noise tied to the bars' own variance, and cost/noise uses 10 s bar variance.
 Fundamentals appear only as turnover (SEC share count as of before t0; never the vendor float, D27); the Fundamentals panel carries the rest. Nothing here is tested against an outcome.
+
+**The hawkes-ofi-impact indicators (Hawkes, setup filter, LULD proximity, inflection, EPG flips, distance from the POC).** Everything in that repository that is a series and does not
+need trade signing is here; the numerics are in `indicators/_hawkes.py`, ported line for line and checked against the research functions (the Kalman and Snyder filters, the Hawkes replay, the
+weighted log-likelihood and the regime machine agree to rounding; `tests/test_hawkes_family.py`). *Print intensity* is the research's log-state Kalman (or Snyder) filter on the gaps
+between prints, against a baseline lambda_ref = prints per second over the 16 h day averaged over up to three **earlier sessions on the chart** (blank without one; type a rate to
+override). *T_event* is the first print at which the rate reaches k times the baseline (k = 5, the EPG anchor); *burst age* counts from it. *Hawkes E(t)* is the Hawkes intensity over its
+baseline (beta fixed at 0.1 per second, a 7 s half-life), *dE/dt* its slope, *E margin* and *E / E-peak* the two gate features of the research's Phase L3 stack. The parameters are
+either **fixed** (mu = lambda_ref, branching ratio n = 0.154, the research's median) or **fitted** on the last 500 prints every 30 s (exponential-forgetting maximum likelihood, the
+research's penalty and bounds); the fitted ones feed *branching ratio*, *baseline mu*, the *windowed log-likelihood* (25 / 50 / 100 / 200 prints) and the *regime* machine. **Differences from
+the research, all deliberate:** the model is the TOTAL print stream (the research split buy / sell by Lee-Ready, which this terminal does not use); the fit runs on a clock, not every 50
+events on a 10,000-event buffer; and prints closer than **10 ms are merged by default** (the research fed every print, and here half the gaps are under 1 ms, which makes a rate estimator
+read millions per second; 'no merging' restores the research's input). Between prints the value shown is what the research code would compute if the next print arrived then.
+*Setup filter Q* is the research's four-score tradeable-setup test on one-minute bars; *LULD proximity* reads this terminal's band reconstruction; *arrival-rate change* and *realised-variance ratio*
+are Phase K2's inflection metrics with the 'after' window ending at the time shown (the order-flow one needs signing and is not built). **Not brought in:** trade OFI, sell ratio, CVD and
+every other signed feature; the buy / sell Hawkes split; EXIT_D (it is a signed intensity share); the position sizer, the exits and the backtests (they are decisions, not series); the
+price-impact bridge's calibration (its gate and spread test are already *Burst magnitude* and *Spread widening*); and the Phase N burst labeller, which its own repository flags as
+hindsight and not approved. Nothing here is tested against an outcome.
 
 **Scale-space indicators (display only).** They read the print rate and inter-print gaps through a one-sided half-Gaussian kernel of a chosen width, so each value uses
 only prints before it: *log-rate* (ln prints/s at three widths), *n_eff* (how many prints the kernel really holds; the faint line is 8, the floor below which a reading
@@ -156,7 +175,8 @@ writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be 
   `tau_ms` the +30% crossing, `shares_outstanding`), and derived columns `px_med3` (median of the last three prints), `hi_raw` / `hi_m3` and their `_t` times (running session
   high), `microprice`, `micro_tilt_bps`, `chg_t` (when the touch last moved), `imb_run` / `imb_p2..10` (imbalance counted once it persists), `gap_s*`, and on trades
   `mid_at` / `eff_spread_bps` (the prevailing quote's mid, and 2|p - mid|/mid). A heat-map plug-in returns a 2-D array under an output named in `heatmap=HeatMap(...)`;
-  `selftest="light"` (with optional `selftest_params`) tests a costly plug-in on its defaults only.
+  `selftest="light"` (with optional `selftest_params`) tests a costly plug-in on its defaults only. `feed.trades.scan(key, fn)` builds a forward-only per-print recursion (a filter, a
+  state machine) once for the whole loaded day and hands each cut feed its own prefix; the self-test checks it like any look-ahead (see `_hawkes.py`).
   Scale-space helpers (trades or quotes; session-local; rows with `where=`): `kernel_rate`, `kernel_concentration`, `kernel_neff`, `kernel_mean(values=...)`,
   `kernel_rate_quantile` (a causal half-Gaussian of width `scale_ms`, exactly causal at bin edges) and `adaptive_rate(k)`. Trade columns `distinct` / `log_gap`
   (first print of each run of identical stamps; log10 seconds since the previous one) and the same with a 1 / 10 / 100 ms dead-time collapse (`distinct_10ms`, `log_gap_10ms`).

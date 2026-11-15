@@ -1,6 +1,6 @@
 # Known limits (plain words)
 
-Updated 2026-11-08, after Stage 5 (indicators, print filter, annotations, bookmarks, theme, layout PNG), on top of Stage 4 (cross-market grid, overlay, leaderboard, activity strip) and Stage 3 (timeline, event
+Updated 2026-11-14, after the hawkes-ofi-impact indicators, and before that after Stage 5 (indicators, print filter, annotations, bookmarks, theme, layout PNG), on top of Stage 4 (cross-market grid, overlay, leaderboard, activity strip) and Stage 3 (timeline, event
 list, fundamentals card, dockable layouts, link groups), the scanner, terminal-wide Replay and the multi-day chart.
 Anything not listed here either works or has not been built yet.
 
@@ -182,6 +182,25 @@ Anything not listed here either works or has not been built yet.
 - **Stored per-install:** the setting lives in `user/settings.json`, not in layouts. (An earlier version had a "minutes before the close" box; it is gone, the start is exactly the close.)
 - Checked in headless Chrome on 2022-12-30 (a name with yesterday's session, a name without, Replay, Hindsight, the scanner layout, switching off and on) and the early-close day 2023-07-05
   from the calendar; `scripts/start_all_check.py` runs every built-in layout (Single event, Scanner replay, Cross-market, Market day) and checks the cross-market numbers at 18:00 yesterday against the ticks (leaderboard price and volume since 16:00 for 3 names, activity prints per minute for 32 minutes, 0 mismatches).
+
+## The hawkes-ofi-impact indicators
+- **Total prints, not buy and sell.** The research's Hawkes model was bivariate by side (Lee-Ready); this terminal does not use trade signing, so every Hawkes number here is the research's
+  `symmetric` univariate case on all prints. Its absolute values (E, n, the log-likelihood) are therefore not the research's, only the same construction.
+- **The baseline needs an earlier session on the chart.** lambda_ref is the average rate of up to three earlier loaded sessions (the research's definition), so a chart whose event day has no
+  earlier session shows these blank unless a baseline is typed in. The number changes with how many earlier sessions are loaded (Single event: as many as exist up to three).
+- **Prints closer than 10 ms are merged by default.** On this tape half the gaps are under 1 ms (order fragments), and the research's filter read 1/gap as an observation: fed raw it
+  reaches millions of prints per second. The merge also applies to the baseline. 'No merging' gives the research's input and its instability. Even merged, the log-state EKF can throw
+  itself to its clamp (5e8 per second) and stay there; the line is drawn no higher than the fastest rate a merged tape can show unless 'Draw the filter's overshoot' is on, but T_event
+  and everything else still use the unclipped filter, so a spurious T_event is possible (the research's filter has the same property).
+- **Fixed-parameter E(t) is a shape, not a measurement.** With mu = lambda_ref and n = 0.154 it reads how clustered the prints are over the baseline. Fitted parameters are closer to the
+  research's but are refit every 30 s on the last 500 prints (not on its 10,000-event buffer), and the first request for a day costs one to two seconds (then it is cached).
+- **The regime machine without a position is nearly absorbing.** BASELINE becomes BUILDING on E and its slope, BUILDING leaves only for SUPERCRITICAL (n >= 0.9, seldom reached by a fit
+  capped at 0.9) because the research's other exits need an open position; so the line mostly steps up once and stays.
+- **Between prints the value is hypothetical** (the research evaluated only at prints, just before each); dE/dt is held at the last print's. **Edge of the 'after' window:** the inflection
+  metrics end at the time shown, where the research's started at its entry.
+- **LULD proximity uses this terminal's band reconstruction**, not the research's per-tick five-minute mean, so it differs from the research's proximity by the difference between the references.
+- **Setup filter:** the four scores are exactly the research's, on one-minute bars of each session; 'qualified' is the causal reading of its retrospective test (the last 15 bars all above
+  the threshold of their time).
 
 ## Scanner replay
 - **The alert time is the stored crossing (tau), not a re-run of the live scanner.** It is the tick-derived detection time the
