@@ -168,11 +168,12 @@ class Dataset:
         return back
 
     # ------------------------------------------------------------------ the table
-    def table(self, *exprs: str, session: str = "all", ranges: dict | None = None, events=None, labels: dict | None = None, dropna: bool = True) -> Table:
+    def table(self, *exprs: str, session: str = "all", ranges: dict | None = None, events=None, labels: dict | None = None, dropna: bool = True, crop: tuple | None = None) -> Table:
         """Evaluate `exprs` (strings, see expr.py) on every event's grid and pool the complete rows.
         session: 'all' | 'pre' | 'rth' | 'post' (rows outside it are dropped AFTER evaluation, so a window near a boundary still sees across it).
         ranges: {expression: (lo, hi)} keeps rows with lo <= value <= hi (None = open end); these expressions are evaluated too but not returned.
-        events: names to use (default: all). dropna=False keeps rows where an expression is blank (NaN) so the grid stays regular, for lead / lag."""
+        crop: (from_ms, to_ms) on the axis (0 = 04:00): only rows stamped inside it are kept. The indicators and transforms are still evaluated on the whole day first, so a value at the
+        start of the crop already carries what came before it (they are causal); `fwd()` may read past the crop's end unless the Dataset was built with until_ms. events: names to use (default: all). dropna=False keeps rows where an expression is blank (NaN) so the grid stays regular, for lead / lag."""
         if session not in PHASES:
             raise ValueError(f"session must be one of {list(PHASES)}")
         nodes = [X.parse(e) for e in exprs]
@@ -182,7 +183,8 @@ class Dataset:
         self._back = self.sessions_back(nodes + list(rnodes.values()))
         cols = {k: [] for k in keys}
         ev, tt, ph = [], [], []
-        dropped = {"not finite": 0, "outside session": 0, "outside range": 0}
+        dropped = {"not finite": 0, "outside session": 0, "outside range": 0, "outside crop": 0}
+        c0, c1 = (None, None) if not crop else (None if crop[0] is None else float(crop[0]), None if crop[1] is None else float(crop[1]))
         n_grid = 0
         for ei, name in enumerate(names):
             g = self.grid(name)
@@ -204,6 +206,14 @@ class Dataset:
             dropped["not finite"] += int((~ok).sum())
             ok &= inside
             dropped["outside session"] += int((ok_all & ~inside).sum())
+            if c0 is not None or c1 is not None:
+                inc = np.ones(g.size, bool)
+                if c0 is not None:
+                    inc &= g >= c0
+                if c1 is not None:
+                    inc &= g <= c1
+                dropped["outside crop"] += int((ok & ~inc).sum())
+                ok &= inc
             for rk, (rlo, rhi) in (ranges or {}).items():
                 rv = X.evaluate(rnodes[rk], res, grid)
                 keep = np.isfinite(rv) & ((rv >= rlo) if rlo is not None else True) & ((rv <= rhi) if rhi is not None else True)
@@ -215,5 +225,7 @@ class Dataset:
             tt.append(g[ok])
             ph.append(phase[ok])
         cat = lambda L, dt=float: np.concatenate(L) if L else np.zeros(0, dt)         # noqa: E731
-        return Table({k: cat(v) for k, v in cols.items()}, cat(ev, int), names, cat(tt), cat(ph, "U4"), n_grid, dropped, [k for k, n in zip(keys, nodes) if n.hindsight()],
-                     self.step_s, dict(labels or {}), session, self.lag_ms)
+        t = Table({k: cat(v) for k, v in cols.items()}, cat(ev, int), names, cat(tt), cat(ph, "U4"), n_grid, dropped, [k for k, n in zip(keys, nodes) if n.hindsight()],
+                  self.step_s, dict(labels or {}), session, self.lag_ms)
+        t.meta["crop"] = None if (c0 is None and c1 is None) else [c0, c1]
+        return t

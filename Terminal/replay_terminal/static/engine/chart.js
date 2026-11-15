@@ -412,7 +412,7 @@ export class ChartEngine {
     else { const r = this._drawBars(ctx); drawn = r.n; mode = r.mode; }
     if (this.cfg.spread) this._drawSpread(ctx);
     if (this.cfg.qageLine) this._drawQuoteAgePane(ctx);
-    this.x.drawProfiles(ctx); this.x.drawOverlays(ctx); this.x.drawPrice(ctx); this.x.drawSubs(ctx); this.x.drawBusy(ctx);
+    this.x.drawProfiles(ctx); this.x.drawOverlays(ctx); this.x.drawPrice(ctx); this.x.drawSubs(ctx); this.x.drawBand(ctx); this.x.drawBusy(ctx);
     this._drawMarkers(ctx);
     this.x.drawAnnotations(ctx);
     this._drawPrior(ctx);
@@ -871,9 +871,10 @@ export class ChartEngine {
       }
       this.invalidate();
     }, { passive: false });
-    ov.addEventListener('pointerdown', (e) => { ov.setPointerCapture(e.pointerId); drag = { moved: false, x: e.clientX, y: e.clientY, x0: this.view.x0, y0: this.view.y0, y1: this.view.y1 }; ov.style.cursor = 'grabbing'; });
+    ov.addEventListener('pointerdown', (e) => { if (this.x.bandDown(e)) return; ov.setPointerCapture(e.pointerId); drag = { moved: false, x: e.clientX, y: e.clientY, x0: this.view.x0, y0: this.view.y0, y1: this.view.y1 }; ov.style.cursor = 'grabbing'; });
     ov.addEventListener('pointermove', (e) => {
       const r = ov.getBoundingClientRect(); this.mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+      if (this.x.bandMove(e)) { this.invalidate(); return; }
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y, v = this.view, span = v.x1 - v.x0;
         if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
@@ -885,6 +886,7 @@ export class ChartEngine {
       this.invalidate();
     });
     ov.addEventListener('pointerup', (e) => {
+      if (this.x.bandUp(e)) return;
       const was = drag; drag = null; ov.style.cursor = this.x.tool ? 'cell' : 'crosshair';
       if (was && !was.moved && this.x.tool) { const r = ov.getBoundingClientRect(); this.x.click({ x: e.clientX - r.left, y: e.clientY - r.top }); }
     });

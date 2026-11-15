@@ -93,18 +93,11 @@ export class ChartPanel extends Panel {
     if (window.__engine === this.engine) window.__engine = null;
   }
 
-  /** The chart's context for the relationship-plots page (opened in a new tab): its event, its indicators written as plot expressions, and the Replay clock. */
+  /** The chart's context for the relationship-plots page (opened in a new tab): its event, its indicators exactly as they are set, how it draws, and the Replay clock. */
   async openPlots() {
     const e = this.engine, m = e && e.meta; if (!m) return;
-    const sp = await indicatorSpecs(), byId = new Map(sp.indicators.map((i) => [i.id, i])), inds = [];
-    for (const a of this.state.indicators || []) {
-      const s = byId.get(a.id); if (!s) continue;
-      const pr = (s.params || []).filter((p) => a.params && a.params[p.key] !== undefined && String(a.params[p.key]) !== String(p.default) && /^[A-Za-z0-9_.\-]+$/.test(String(a.params[p.key]))).map((p) => `${p.key}=${a.params[p.key]}`);
-      if (a.lagMs) pr.push(`lag=${a.lagMs}`);
-      const suf = pr.length ? `{${pr.join(',')}}` : '', outs = (s.outputs || []).map((o) => o.key);
-      if (outs.length <= 1) inds.push({ expr: `${s.id}${suf}`, label: s.name }); else for (const o of outs) inds.push({ expr: `${s.id}.${o}${suf}`, label: `${s.name}: ${o}` });
-    }
-    const replay = !!(e.replay && e.clockMs != null), ctx = { events: [[m.ticker, m.date]], inds, clock: replay ? e.clockMs : null, replay };
+    const st = this.state, replay = !!(e.replay && e.clockMs != null);
+    const ctx = { events: [[m.ticker, m.date]], ind_state: (st.indicators || []).map((a) => ({ key: a.key, id: a.id, params: a.params, lagMs: a.lagMs || 0, color: a.color })), mode: st.mode === 'dots' ? 'dots' : String(st.barSeconds || 60), clock: replay ? e.clockMs : null, replay };
     if (replay) { const s = Math.floor(e.clockMs / 1000) + 4 * 3600; ctx.clockText = `(${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')} ET)`; }
     window.open(`/plots?ctx=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(ctx)))))}`, '_blank');
   }

@@ -69,9 +69,9 @@ def _resolve_opts(view: str, opts: dict) -> dict:
     return o
 
 
-def config_hash(view: str, opts: dict, events, step_s, session, lag_ms, ranges, until_ms=None) -> str:
+def config_hash(view: str, opts: dict, events, step_s, session, lag_ms, ranges, until_ms=None, crop=None) -> str:
     blob = json.dumps(_clean({"view": view, "opts": opts, "events": [list(e) if not isinstance(e, str) else e for e in events], "step": step_s, "session": session, "lag": lag_ms,
-                              "ranges": ranges, "until": until_ms}), sort_keys=True, default=str)
+                              "ranges": ranges, "until": until_ms, "crop": crop}), sort_keys=True, default=str)
     return hashlib.sha1(blob.encode()).hexdigest()[:10]
 
 
@@ -80,7 +80,8 @@ def _caption(tbl: Table, view: str, h: str, res, opts: dict, ranges, spec, until
     ev = ", ".join(evs[:6]) + (f" and {len(evs) - 6} more" if len(evs) > 6 else "")
     d = tbl.dropped
     parts = [
-        f"<b>Sample:</b> {len(evs)} event{'s' if len(evs) != 1 else ''} ({html.escape(ev)}); {tbl.n_grid:,} grid points at {tbl.step_s:g} s; session = {tbl.session}; pipeline lag = {tbl.lag_ms:g} ms; "
+        f"<b>Sample:</b> {len(evs)} event{'s' if len(evs) != 1 else ''} ({html.escape(ev)}); {tbl.n_grid:,} grid points at {tbl.step_s:g} s; session = {tbl.session}; "
+        + (f"time crop {_hm(tbl.meta['crop'][0])} to {_hm(tbl.meta['crop'][1])} ET ({d.get('outside crop', 0):,} rows outside it); " if tbl.meta.get("crop") else "") + f"pipeline lag = {tbl.lag_ms:g} ms; "
         f"<b>n = {res.n:,}</b> complete rows (dropped: {d.get('not finite', 0):,} with a blank value, {d.get('outside session', 0):,} outside the session"
         + (f", {d.get('outside range', 0):,} outside the range filter" if ranges else "") + ").",
         f"<b>Filters:</b> halts blanked in the indicators (as on the chart); " + (f"as of the replay clock ({until_ms / 3.6e6 + 4:.2f} h since midnight ET): nothing after it is read; " if until_ms is not None else "") + (f"ranges {html.escape(json.dumps(ranges))}; " if ranges else "no range filters; ") + "points are grid samples, so neighbouring rows are serially dependent (n_eff, where shown, adjusts for it).",
@@ -96,6 +97,14 @@ def _caption(tbl: Table, view: str, h: str, res, opts: dict, ranges, spec, until
     return "<br>".join(parts)
 
 
+def _hm(ms) -> str:
+    """HH:MM:SS ET of an axis time (0 = 04:00), or 'open' for no bound."""
+    if ms is None:
+        return "open"
+    s = int(round(ms / 1000.0)) + 4 * 3600
+    return f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
+
+
 _PAGE_STYLE = ("<style>body{background:#0f1115;color:#d0d4dc;font-family:system-ui,Segoe UI,sans-serif;margin:0;padding:0 16px}"
                ".cap{max-width:1500px;margin:6px auto 30px;font-size:12px;line-height:1.55;color:#aab1bd;border-top:1px solid #333;padding-top:10px}a{color:#7ab8ff}</style>")
 
@@ -107,17 +116,17 @@ def _write(fig, path: Path, caption: str):
     path.write_text(s, encoding="utf-8")
 
 
-def build(view: str, dataset: Dataset, *, session: str = "all", ranges: dict | None = None, labels: dict | None = None, **opts):
+def build(view: str, dataset: Dataset, *, session: str = "all", ranges: dict | None = None, labels: dict | None = None, crop: tuple | None = None, **opts):
     """Everything about one chart except writing it: (resolved options, view spec, Table, Result, config hash, caption html). The terminal's /api/plot and plot() both call this."""
     o = _resolve_opts(view, opts)
     spec = VIEWS[view]
     exprs = list(dict.fromkeys(wanted(view, o)))
     with dataset.lock:
-        tbl = dataset.table(*exprs, session=session, ranges=ranges, labels=labels, dropna=not spec["grid"])
+        tbl = dataset.table(*exprs, session=session, ranges=ranges, labels=labels, dropna=not spec["grid"], crop=crop)
     if not len(tbl):
         raise ValueError("no complete rows for this request (the indicators are blank at every grid point of this session; try session='all', check earlier sessions are on the chart, or a different expression)")
     res = spec["fn"](tbl, **o)
-    h = config_hash(view, o, dataset.names, dataset.step_s, session, dataset.lag_ms, ranges, dataset.until_ms)
+    h = config_hash(view, o, dataset.names, dataset.step_s, session, dataset.lag_ms, ranges, dataset.until_ms, crop)
     return o, spec, tbl, res, h, _caption(tbl, view, h, res, o, ranges, spec, dataset.until_ms)
 
 

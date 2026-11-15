@@ -75,6 +75,25 @@ def test_the_replay_clock_cuts_what_is_read(store):
     _with_client(body)
 
 
+def test_the_time_crop_selects_rows_and_can_stop_the_read_at_its_end(store):
+    async def body(cl):
+        H = 3_600_000.0
+        base = dict(view="dist", opts={"x": "trades_per_min"}, session="all")
+        full = await (await cl.post("/api/plot", json=_req(**base))).json()
+        crop = await (await cl.post("/api/plot", json=_req(**base, crop=[6 * H, 9 * H]))).json()
+        assert 0 < crop["meta"]["n"] < full["meta"]["n"] and "time crop 10:00:00 to 13:00:00 ET" in crop["meta"]["caption"] and crop["meta"]["hash"] != full["meta"]["hash"]
+        open_end = await (await cl.post("/api/plot", json=_req(**base, crop=[6 * H, None]))).json()
+        assert open_end["meta"]["n"] >= crop["meta"]["n"] and "to open ET" in open_end["meta"]["caption"]
+        # a forward return near the crop's end: reading past it (default) keeps more rows than stopping at it
+        fw = dict(opts={"x": "trades_per_min", "y": "fwd(price, 1800)"}, crop=[6 * H, 9 * H])
+        past = await (await cl.post("/api/plot", json=_req(**fw))).json()
+        stop = await (await cl.post("/api/plot", json=_req(**fw, stop_at_crop=True))).json()
+        assert 0 < stop["meta"]["n"] < past["meta"]["n"] and "as of the replay clock" in stop["meta"]["caption"]
+        r = await cl.post("/api/plot", json=_req(**base, crop=[9 * H, 6 * H]))
+        assert r.status == 400 and "end after" in (await r.json())["error"]
+    _with_client(body)
+
+
 def test_bad_requests_get_a_status_and_a_message(store):
     async def body(cl):
         r = await cl.post("/api/plot", json=_req(opts={"x": "nope_nope", "y": "price"}))

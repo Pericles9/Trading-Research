@@ -31,6 +31,7 @@ export class Extras {
     this.onTool = null;               // ({tool, t_ms, price, hit}) => void
     this._last = 0; this._timer = null; this._seq = new Map(); this._ctrl = new Map();
     this.busy = new Map();            // indicator key -> when its (latest) request started: the loading bar and the legends say it is computing
+    this.band = null; this.bandOn = false; this.onBand = null; this._bd = null;      // a time crop {t0, t1} (ms on the axis) drawn over every pane; see bandDown
     this._anim = null;
   }
 
@@ -98,6 +99,55 @@ export class Extras {
   /** How long this indicator's current request has been running (ms), or 0 when it is not computing or has only just started (under 300 ms: no flicker). */
   _busyMs(a) { const t0 = this.busy.get(a.key); const d = t0 == null ? 0 : NOW() - t0; return d > 300 ? d : 0; }
   _busyTag(a) { const d = this._busyMs(a); return d ? `computing ${(d / 1000).toFixed(1)} s` : ''; }
+
+  // ------------------------------------------------------------------ a time crop (the relationship-plots page uses it to say which stretch of the day to read)
+  /** Set (or clear, with null) the crop {t0, t1}. */
+  setBand(b) { this.band = b && b.t1 > b.t0 ? { t0: b.t0, t1: b.t1 } : null; this.e.invalidate(); }
+  _bandEdge(px) { const e = this.e, b = this.band; if (!b) return null; const a = e._X(b.t0), c = e._X(b.t1); if (Math.abs(px - a) <= 6) return 't0'; if (Math.abs(px - c) <= 6) return 't1'; return null; }
+  /** Pointer down: Shift+drag draws a new crop, dragging an edge moves it, Alt+drag inside moves the whole crop. Returns true when it took the gesture. */
+  bandDown(ev) {
+    if (!this.bandOn) return false;
+    const e = this.e, r = e.ov.getBoundingClientRect(), px = ev.clientX - r.left, ms = e._msAt(px), edge = this._bandEdge(px), b = this.band;
+    const inside = b && px > e._X(b.t0) && px < e._X(b.t1);
+    let mode = null;
+    if (edge) mode = edge; else if (ev.shiftKey) mode = 'new'; else if (inside && ev.altKey) mode = 'move';
+    if (!mode) return false;
+    this._bd = { mode, ms, orig: b ? { ...b } : null };
+    if (mode === 'new') this.band = { t0: ms, t1: ms };
+    e.ov.setPointerCapture(ev.pointerId); ev.preventDefault();
+    return true;
+  }
+  bandMove(ev) {
+    if (!this.bandOn) return false;
+    const e = this.e, r = e.ov.getBoundingClientRect(), px = ev.clientX - r.left;
+    if (!this._bd) { e.ov.style.cursor = this._bandEdge(px) ? 'ew-resize' : (this.band && ev.altKey ? 'move' : (ev.shiftKey ? 'col-resize' : '')); return false; }
+    const d = this._bd, lo = 0, hi = e.dayMs, ms = Math.min(hi, Math.max(lo, e._msAt(px)));
+    if (d.mode === 'new') this.band = { t0: Math.min(d.ms, ms), t1: Math.max(d.ms, ms) };
+    else if (d.mode === 'move') { const w = d.orig.t1 - d.orig.t0; let t0 = d.orig.t0 + (ms - d.ms); t0 = Math.min(hi - w, Math.max(lo, t0)); this.band = { t0, t1: t0 + w }; }
+    else { const o = d.orig, t0 = d.mode === 't0' ? ms : o.t0, t1 = d.mode === 't1' ? ms : o.t1; this.band = { t0: Math.min(t0, t1), t1: Math.max(t0, t1) }; }
+    if (this.onBand) this.onBand(this.band, false);
+    return true;
+  }
+  bandUp(ev) {
+    if (!this._bd) return false;
+    this._bd = null; try { this.e.ov.releasePointerCapture(ev.pointerId); } catch { /* already released */ }
+    if (this.band && this.band.t1 - this.band.t0 < 1000) this.band = null;          // a click, not a selection
+    if (this.onBand) this.onBand(this.band, true);
+    this.e.invalidate(); return true;
+  }
+  /** Everything outside the crop is dimmed in every pane; the two edges are drawn with handles and the times at the top. */
+  drawBand(ctx) {
+    const e = this.e, { L } = e, b = this.band; if (!this.bandOn || !b) return;
+    const x0 = Math.max(0, Math.min(L.pw, e._X(b.t0))), x1 = Math.max(0, Math.min(L.pw, e._X(b.t1))), H = L.bottom || L.ph;
+    ctx.save();
+    ctx.fillStyle = 'rgba(8,10,16,0.58)'; ctx.fillRect(0, 0, x0, H); ctx.fillRect(x1, 0, L.pw - x1, H);
+    ctx.strokeStyle = 'rgba(240,160,60,0.95)'; ctx.lineWidth = 1.5;
+    for (const x of [e._X(b.t0), e._X(b.t1)]) { if (x < -2 || x > L.pw + 2) continue; ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, H); ctx.stroke(); ctx.fillStyle = 'rgba(240,160,60,0.95)'; ctx.fillRect(x - 3, 0, 6, 18); }
+    const txt = `crop ${e._stamp(b.t0, 0)} → ${e._stamp(b.t1, 0)} ET  (${Math.round((b.t1 - b.t0) / 60000)} min)`;
+    ctx.font = e.theme.font; ctx.textBaseline = 'top'; ctx.textAlign = 'center'; const tw = ctx.measureText(txt).width, cx = Math.min(L.pw - tw / 2 - 8, Math.max(tw / 2 + 8, (x0 + x1) / 2));
+    ctx.fillStyle = 'rgba(20,22,28,0.85)'; ctx.fillRect(cx - tw / 2 - 5, 22, tw + 10, 16); ctx.fillStyle = 'rgba(240,160,60,1)'; ctx.fillText(txt, cx, 25);
+    ctx.restore();
+  }
 
   /** An indeterminate bar along the top of the price pane while any indicator is computing, with what it is waiting for. The server computes in one go and does not
    *  report progress, so the bar shows that work is under way and how long it has been, not how much is left. */

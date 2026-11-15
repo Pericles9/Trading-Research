@@ -188,11 +188,15 @@ writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be 
 The interface is documented in `indicators/base.py` (declaring) and `indicators/_feed.py` (the Feed and its helpers); the examples are the eight files next to them.
 
 ### Relationship plots (regressions, distributions, lead / lag: off the price chart)
-**Press "Relate ↗" on a chart** (toolbar, after Annotate): a new browser tab opens at `/plots` with this chart's event, its indicators (as chips you click into any field) and, if the chart is in
-Replay, "as of the replay clock" ticked, so nothing after the clock is read (a forward return is blank where its window would pass it). The page holds the controls and keeps its whole state in the URL
-(**Copy link** gives exactly this page back): events (add more by `TICKER:DATE`, or every event of a date), session, grid step, pipeline lag, range filters, and any number of plot cards. Each card is a view
-(below) with its own options; **it redraws as you change anything** (an orange bar and "computing 0.8 s" while the server works; changing a view or a fit does not recompute the indicators), PNG per card, duplicate,
-remove. The server (`/api/plot`, `plotting/`) runs the SAME indicator engine as the chart (causal, halts blanked, the pipeline lag applied), so a value here is the value on the chart; Plotly.js is served from the
+**Press "Relate ↗" on a chart** (toolbar, after Annotate): a new browser tab opens at `/plots`, laid out in two rows. **Row 1:** the terminal's own chart with this chart's indicators (left) and the plot
+(right; plots are tabs, `+ plot` adds one). **Row 2:** every option, in three panels: the data (events, the time crop, session, grid step, lag, range filters, and the chart's indicators with all their
+parameters and a lag, add / remove), the active plot's options (all of them, nothing hidden), and the reading of the plot (its caption, the numbers behind it, and expression chips: the chart's indicator
+outputs, builtins, transforms, every indicator). **The time crop** says which part of the day the plots read: Shift+drag on the chart, drag an edge, Alt+drag to move it, "Crop to view", the pre / regular /
+after-hours / first-30-minutes buttons, or typed `HH:MM:SS` Eastern; everything outside it is dimmed on the chart and the caption states it. Indicators are computed on the whole day first (they only look
+back), so a value at the crop's start already carries what came before; a forward return may read a little past the crop's end unless "read nothing after the crop's end" is ticked (the replay-clock rule).
+If the chart was in Replay, "as of the replay clock" starts ticked, so nothing after the clock is read (a forward return is blank where its window would pass it). The page keeps its whole state in the URL
+(**Copy link** gives exactly this page back). **It redraws as you change anything** (an orange bar and "computing 0.8 s" while the server works; changing a view or a fit does not recompute the indicators), PNG,
+duplicate, remove. The server (`/api/plot`, `plotting/`) runs the SAME indicator engine as the chart (causal, halts blanked, the pipeline lag applied), so a value here is the value on the chart; Plotly.js is served from the
 installed plotly package (offline). The sealed-2025 rule applies. `scripts/plots_check.py` drives the whole flow in headless Chrome.
 
 The same engine can be used from code (files in `user/charts/`, git-ignored):

@@ -1,30 +1,92 @@
-// The relationship-plots page (opened from a chart's "Relate" button, in its own browser tab). The server (plotting/) computes everything with the same indicator engine the chart
-// uses and returns a Plotly figure plus its caption and statistics; this page holds the controls, redraws on every change and keeps its whole state in the URL.
+// The relationship-plots page (opened from a chart's "Relate" button, in its own browser tab).
+// Row 1: the terminal's own chart engine with its indicators | the plot. Row 2: every option (data and crop, the plot's options, the reading of the plot).
+// The server (plotting/) computes with the same indicator engine as the chart and returns a Plotly figure with its caption and numbers; the page keeps its whole state in the URL.
+import { ChartEngine, DEFAULT_THEME } from '../engine/chart.js';
+
 const $ = (s, el = document) => el.querySelector(s);
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
-const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (!r.ok) throw new Error(t.error || `HTTP ${r.status}`); return t; };
+const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (!r.ok) throw Object.assign(new Error(t.detail ? `${t.error}: ${t.detail}` : t.error || `HTTP ${r.status}`), { status: r.status }); return t; };
 const b64 = { enc: (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))), dec: (s) => JSON.parse(decodeURIComponent(escape(atob(s)))) };
+const P2 = (n) => String(n).padStart(2, '0');
+const hms = (ms) => { if (ms == null) return ''; const s = Math.round(ms / 1000) + 4 * 3600; return `${P2(Math.floor(s / 3600))}:${P2(Math.floor(s % 3600 / 60))}:${P2(s % 60)}`; };
+const parseHMS = (t) => { t = (t || '').trim(); if (!t) return null; const m = t.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/); if (!m) return NaN; return ((+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0)) - 4 * 3600) * 1000; };
+const HOUR = 3600000, RTH0 = 5.5 * HOUR, RTH1 = 12 * HOUR, DAY = 16 * HOUR;
 
-let META = null, lastInput = null;
-const S = { events: [], session: 'all', step: 10, lag: 0, useClock: false, ranges: [], cards: [] };     // the whole page state (also in the URL)
+let META = null, SPECS = new Map(), lastInput = null, engine = null, chartTok = 0, nextId = 1;
+const S = { events: [], chartEvent: 0, session: 'all', step: 10, lag: 0, useClock: false, stopCrop: false, crop: null, ranges: [], inds: [], cards: [], active: null, mode: 'dots' };
 const CTX = (() => { try { const p = new URLSearchParams(location.search).get('ctx'); return p ? b64.dec(p) : null; } catch { return null; } })();
 let pending = 0;
 const busy = (d) => { pending = Math.max(0, pending + d); $('#bar').classList.toggle('on', pending > 0); };
+const status = (t, bad = false) => { const s = $('#status'); s.textContent = t; s.style.color = bad ? '#ef5b57' : ''; };
 
 // ---------------------------------------------------------------------------------------------------------- state <-> URL
-const save = () => { const o = { ...S, cards: S.cards.map((c) => ({ id: c.id, view: c.view, opts: c.opts })) }; try { history.replaceState(null, '', `${location.pathname}?s=${encodeURIComponent(b64.enc(o))}${CTX ? `&ctx=${encodeURIComponent(new URLSearchParams(location.search).get('ctx'))}` : ''}`); } catch { /* a very long state: skip */ } };
-const loadState = () => {
-  const p = new URLSearchParams(location.search).get('s');
-  if (p) { try { Object.assign(S, b64.dec(p)); S.cards.forEach((c) => { c.el = null; }); return true; } catch { /* fall through to the context */ } }
-  return false;
+const save = () => {
+  const o = { ...S, cards: S.cards.map((c) => ({ id: c.id, view: c.view, opts: c.opts })) };
+  try { history.replaceState(null, '', `${location.pathname}?s=${encodeURIComponent(b64.enc(o))}${CTX ? `&ctx=${encodeURIComponent(new URLSearchParams(location.search).get('ctx'))}` : ''}`); } catch { /* a very long state: skip */ }
 };
+const loadState = () => { const p = new URLSearchParams(location.search).get('s'); if (!p) return false; try { Object.assign(S, b64.dec(p)); return true; } catch { return false; } };
+
+// ---------------------------------------------------------------------------------------------------------- the chart (the terminal's engine) and its indicators
+const spec = (id) => SPECS.get(id);
+const exprOf = (a, out) => {
+  const s = spec(a.id); if (!s) return null;
+  const pr = (s.params || []).filter((p) => a.params && a.params[p.key] !== undefined && String(a.params[p.key]) !== String(p.default) && /^[A-Za-z0-9_.\-]+$/.test(String(a.params[p.key]))).map((p) => `${p.key}=${a.params[p.key]}`);
+  if (a.lagMs) pr.push(`lag=${a.lagMs}`);
+  return `${s.id}${out ? `.${out}` : ''}${pr.length ? `{${pr.join(',')}}` : ''}`;
+};
+const chartExprs = () => S.inds.flatMap((a) => { const s = spec(a.id); if (!s) return []; const outs = (s.outputs || []).map((o) => o.key); return outs.length <= 1 ? [{ expr: exprOf(a), label: s.name }] : outs.map((o) => ({ expr: exprOf(a, o), label: `${s.name}: ${o}` })); });
+
+function applyInds() { if (engine) engine.x.setIndicators(S.inds, SPECS); drawInds(); drawMine(); }
+
+async function loadChart() {
+  const ev = S.events[S.chartEvent]; if (!ev || !engine) return;
+  const tok = ++chartTok;
+  let meta;
+  try { meta = await j(`/api/day?ticker=${ev[0]}&date=${ev[1]}`); } catch (e) { $('#chartStatus').textContent = `could not open ${ev[0]} ${ev[1]}: ${e.message}`; return; }
+  if (tok !== chartTok) return;
+  engine.clockMs = null; engine.startMs = null;
+  await engine.setDay(meta);
+  applyReplay(); engine.x.setIndicators(S.inds, SPECS); syncBand();
+}
+function applyReplay() {
+  if (!engine) return;
+  if (CTX && CTX.clock != null && S.useClock) { engine.setReplay(true); engine.setClock(CTX.clock, { jump: true }); } else engine.setReplay(false);
+}
+const syncBand = () => { if (!engine) return; const c = S.crop; engine.x.setBand(c ? { t0: c[0] ?? 0, t1: c[1] ?? DAY } : null); };
+
+function initChart() {
+  engine = new ChartEngine($('#chartHost'), {
+    condName: () => '',
+    onStatus: (s) => { $('#chartStatus').textContent = `${S.events[S.chartEvent] ? S.events[S.chartEvent].join(' ') : ''} | ${s.replay ? 'REPLAY' : 'hindsight'} | ${s.mode} ${Math.round(s.drawn)} marks`; },
+  });
+  engine.theme = { ...DEFAULT_THEME, buy: '#2fbf8f', sell: '#ef5b57', up: '#2fbf8f', down: '#ef5b57', bid: '#2fbf8f', ask: '#ef5b57', dotSize: 2, quoteWidth: 1 };
+  engine.setConfig({ mode: S.mode === 'dots' ? 'dots' : 'candles', barSeconds: S.mode === 'dots' ? 60 : +S.mode, quotes: true, volume: true, autoY: true });
+  engine.x.bandOn = true;
+  engine.x.onBand = (b, final) => setCrop(b ? [b.t0, b.t1] : null, { final, fromChart: true });
+  window.__engine = engine;
+}
+
+// ---------------------------------------------------------------------------------------------------------- the crop
+function setCrop(c, { final = true, fromChart = false } = {}) {
+  S.crop = c && (c[0] != null || c[1] != null) ? [c[0], c[1]] : null;
+  $('#cropFrom').value = S.crop ? hms(S.crop[0]) : ''; $('#cropTo').value = S.crop ? hms(S.crop[1]) : '';
+  if (!fromChart) syncBand();
+  if (final) { save(); changed(); }
+}
+function cropFromInputs() {
+  const a = parseHMS($('#cropFrom').value), b = parseHMS($('#cropTo').value);
+  if (Number.isNaN(a) || Number.isNaN(b)) { status('times are written HH:MM:SS (Eastern)', true); return; }
+  if (a != null && b != null && b <= a) { status('the crop must end after it starts', true); return; }
+  setCrop(a == null && b == null ? null : [a, b]);
+}
 
 // ---------------------------------------------------------------------------------------------------------- shared controls
 const evName = (e) => `${e[0]}:${e[1]}`;
 function drawEvents() {
   const box = $('#events'); box.textContent = '';
-  S.events.forEach((e, i) => box.append(mk('span', { className: 'chip ev' }, evName(e), mk('b', { textContent: '×', title: 'remove', onclick: () => { S.events.splice(i, 1); drawEvents(); changed(); } }))));
+  S.events.forEach((e, i) => box.append(mk('span', { className: 'chip ev' }, evName(e), mk('b', { textContent: '×', title: 'remove', onclick: () => { S.events.splice(i, 1); S.chartEvent = Math.min(S.chartEvent, Math.max(0, S.events.length - 1)); drawEvents(); loadChart(); changed(); } }))));
   if (!S.events.length) box.append(mk('span', { className: 'dim small', textContent: 'no events yet' }));
+  const sel = $('#chartEvent'); sel.textContent = ''; S.events.forEach((e, i) => sel.add(new Option(evName(e), String(i), false, i === S.chartEvent)));
 }
 function addEvent(text) {
   const m = text.trim().toUpperCase().match(/^([A-Z.\-]+)[\s:]+(\d{4}-\d{2}-\d{2})$/);
@@ -36,13 +98,39 @@ function drawRanges() {
   const box = $('#ranges'); box.textContent = '';
   S.ranges.forEach((r, i) => {
     const ex = mk('input', { type: 'text', value: r.expr || '', placeholder: 'expression', size: 10 }); ex.setAttribute('list', 'exprs'); ex.onfocus = () => { lastInput = ex; };
-    const lo = mk('input', { type: 'number', value: r.lo ?? '', placeholder: 'min', step: 'any', style: 'width:60px' }), hi = mk('input', { type: 'number', value: r.hi ?? '', placeholder: 'max', step: 'any', style: 'width:60px' });
+    const lo = mk('input', { type: 'number', value: r.lo ?? '', placeholder: 'min', step: 'any', style: 'width:64px' }), hi = mk('input', { type: 'number', value: r.hi ?? '', placeholder: 'max', step: 'any', style: 'width:64px' });
     const upd = () => { r.expr = ex.value; r.lo = lo.value === '' ? null : +lo.value; r.hi = hi.value === '' ? null : +hi.value; changed(); };
     ex.onchange = lo.onchange = hi.onchange = upd;
     box.append(mk('div', { className: 'row' }, ex, lo, hi, mk('button', { className: 'p', textContent: '×', onclick: () => { S.ranges.splice(i, 1); drawRanges(); changed(); } })));
   });
 }
-function status(t, bad = false) { const s = $('#status'); s.textContent = t; s.style.color = bad ? '#ef5b57' : ''; }
+
+// ---------------------------------------------------------------------------------------------------------- chart indicators (add, remove, every parameter, lag)
+function paramField(a, p) {
+  const set = (v) => { a.params[p.key] = v; applyInds(); save(); };
+  const cur = a.params[p.key] ?? p.default;
+  if (p.kind === 'select') { const s = mk('select'); for (const [v, t] of p.options) s.add(new Option(t, v, false, String(v) === String(cur))); s.onchange = () => set(s.value); return s; }
+  if (p.kind === 'bool') { const c = mk('input', { type: 'checkbox', checked: !!cur }); c.onchange = () => set(c.checked); return c; }
+  const n = mk('input', { type: 'number', value: cur, step: p.step || 'any', style: 'width:84px' }); if (p.min != null) n.min = p.min; if (p.max != null) n.max = p.max; n.onchange = () => set(p.kind === 'int' ? Math.round(+n.value) : +n.value); return n;
+}
+function drawInds() {
+  const box = $('#inds'); box.textContent = '';
+  if (!S.inds.length) box.append(mk('div', { className: 'dim small', textContent: 'none yet' }));
+  S.inds.forEach((a, i) => {
+    const s = spec(a.id); if (!s) return;
+    const sum = mk('summary', {}, mk('span', { className: 'sw', style: `background:${a.color || s.color}` }), mk('span', { textContent: s.name }), mk('span', { className: 'rm', textContent: '×', title: 'remove from the chart', onclick: (e) => { e.preventDefault(); S.inds.splice(i, 1); applyInds(); save(); } }));
+    const body = mk('div', { className: 'ip' });
+    for (const p of s.params || []) body.append(mk('div', { className: 'row' }, mk('label', { textContent: p.label || p.key, title: p.doc || '', style: 'min-width:120px' }), paramField(a, p)));
+    const lag = mk('input', { type: 'number', value: a.lagMs || 0, min: 0, step: 100, style: 'width:84px' }); lag.onchange = () => { a.lagMs = Math.max(0, +lag.value || 0); applyInds(); save(); };
+    body.append(mk('div', { className: 'row' }, mk('label', { textContent: 'lag (ms)', style: 'min-width:120px', title: 'pipeline latency applied to this indicator' }), lag));
+    box.append(mk('details', { className: 'indrow' }, sum, body));
+  });
+}
+function drawIndAdd() {
+  const sel = $('#indAdd'); sel.textContent = ''; const cats = {};
+  for (const s of SPECS.values()) (cats[s.category || 'other'] ||= []).push(s);
+  for (const [c, arr] of Object.entries(cats).sort()) { const g = mk('optgroup', { label: c }); for (const s of arr) g.append(new Option(s.name, s.id)); sel.append(g); }
+}
 
 // ---------------------------------------------------------------------------------------------------------- expression help and chips
 const insert = (text) => {
@@ -52,8 +140,9 @@ const insert = (text) => {
 };
 function drawHelp() {
   const h = $('#help'); h.textContent = '';
-  const mkChips = (title, arr, cls = '') => { const d = mk('div', {}, mk('div', { className: 'dim small', textContent: title })); for (const x of arr) d.append(mk('span', { className: `chip ${cls}`, textContent: x.t, title: x.title || '', onclick: () => insert(x.t) })); return d; };
-  h.append(mkChips('builtins', META.builtins.map((b) => ({ t: b, title: { price: 'last print', mid: 'quote midpoint', spread_bps: 'quoted spread in bp of mid', tod: 'hours since 04:00' }[b] }))));
+  const bd = mk('div', {}, mk('div', { className: 'dim small', textContent: 'builtins' }));
+  for (const b of META.builtins) bd.append(mk('span', { className: 'chip', textContent: b, title: { price: 'last print', mid: 'quote midpoint', spread_bps: 'quoted spread in bp of mid', tod: 'hours since 04:00' }[b] || '', onclick: () => insert(b) }));
+  h.append(bd);
   const fd = mk('div', {}, mk('div', { className: 'dim small', textContent: 'transforms (orange = uses data from after its own time: hindsight)' }));
   for (const f of META.functions) fd.append(mk('span', { className: `chip ${f.causal ? '' : 'h'}`, textContent: f.sig, title: f.doc, onclick: () => insert(f.sig) }));
   h.append(fd);
@@ -70,42 +159,47 @@ function drawHelp() {
   for (const k of ['color', 'facet']) { const d = $(`#suggest-${k}`); d.textContent = ''; for (const t of META.choices[k].suggest) d.append(new Option(t)); }
 }
 function drawMine() {
-  const box = $('#mine'); if (!CTX || !(CTX.inds || []).length) return; box.textContent = ''; box.classList.remove('dim');
-  for (const i of CTX.inds) box.append(mk('span', { className: 'chip', textContent: i.expr, title: i.label || '', onclick: () => insert(i.expr) }));
+  const box = $('#mine'); box.textContent = ''; const ce = chartExprs();
+  if (!ce.length) { box.className = 'small dim'; box.textContent = '(add indicators to the chart; their outputs appear here as expressions)'; return; }
+  box.className = 'small';
+  for (const i of ce) box.append(mk('span', { className: 'chip', textContent: i.expr, title: i.label || '', onclick: () => insert(i.expr) }));
 }
 
-// ---------------------------------------------------------------------------------------------------------- one plot card
-let nextId = 1;
+// ---------------------------------------------------------------------------------------------------------- plot cards: tabs on the right of row 1, options in row 2
 const EXPR_LIST = new Set(['vars', 'xs', 'ys']);
-const ADVANCED = new Set(['max_points', 'seed', 'boot', 'marginals', 'logx', 'logy', 'bins', 'min_n', 'step_s', 'standardise']);
-function defaultOpts(view) { const v = META.views.find((x) => x.name === view); const o = {}; for (const [k, d] of Object.entries(v.defaults)) o[k] = d; return o; }
-
-function drawCard(c) {
-  const v = META.views.find((x) => x.name === c.view);
-  if (!c.el) {
-    c.el = mk('div', { className: 'card' });
-    $('#cards').append(c.el);
-  }
-  c.el.textContent = '';
-  const sel = mk('select'); for (const x of META.views) sel.add(new Option(x.name, x.name, false, x.name === c.view));
-  sel.onchange = () => { c.view = sel.value; c.opts = { ...defaultOpts(c.view), ...carry(c.opts, c.view) }; drawCard(c); changed(c); };
-  c.busyEl = mk('span', { className: 'busy' });
-  const head = mk('div', { className: 'ch' }, sel, mk('span', { className: 'q', textContent: v.question }), c.busyEl,
-    mk('button', { className: 'p', textContent: '⟳', title: 'redraw', onclick: () => draw(c) }),
-    mk('button', { className: 'p', textContent: 'PNG', title: 'save this plot as PNG', onclick: () => c.figEl && Plotly.downloadImage(c.figEl, { format: 'png', scale: 2, filename: `${c.view}_${c.hash || ''}` }) }),
-    mk('button', { className: 'p', textContent: '⧉', title: 'duplicate this plot', onclick: () => { const d = newCard(c.view, JSON.parse(JSON.stringify(c.opts))); drawCard(d); draw(d); } }),
-    mk('button', { className: 'p', textContent: '×', title: 'remove', onclick: () => { c.el.remove(); S.cards = S.cards.filter((x) => x !== c); save(); } }));
-  const opts = mk('div', { className: 'opts' }), adv = mk('div', { className: 'opts adv' });
-  for (const [k, d] of Object.entries(v.defaults)) (ADVANCED.has(k) ? adv : opts).append(optionField(c, v, k, d));
-  const more = mk('details', { className: 'more' }, mk('summary', { className: 'dim small', textContent: 'more options' }), adv);
-  c.figEl = mk('div', { className: 'fig' }); c.capEl = mk('div', { className: 'cap', hidden: true }); c.statEl = mk('details', { className: 'stats', hidden: true });
-  c.el.append(head, opts, ...(adv.children.length ? [more] : []), c.figEl, c.capEl, c.statEl);
-}
+const defaultOpts = (view) => { const v = META.views.find((x) => x.name === view); const o = {}; for (const [k, d] of Object.entries(v.defaults)) o[k] = d; return o; };
 const carry = (old, view) => { const v = META.views.find((x) => x.name === view); const o = {}; for (const k of Object.keys(v.defaults)) if (old[k] !== undefined && old[k] !== null && ['x', 'y', 'color', 'facet', 'fits', 'vars', 'xs', 'ys'].includes(k)) o[k] = old[k]; return o; };
+const newCard = (view, opts) => { const c = { id: nextId++, view, opts: opts || defaultOpts(view) }; S.cards.push(c); return c; };
+const card = () => S.cards.find((c) => c.id === S.active) || S.cards[0];
 
+function drawTabs() {
+  const box = $('#tabs'); box.textContent = '';
+  S.cards.forEach((c, i) => {
+    box.append(mk('div', { className: `tab ${c.id === S.active ? 'on' : ''}`, onclick: () => activate(c.id) }, mk('span', { textContent: `${i + 1} · ${c.view}` }), (c.busyEl = mk('span', { className: 'busy' })),
+      mk('span', { className: 'x', textContent: '×', title: 'remove this plot', onclick: (e) => { e.stopPropagation(); removeCard(c); } })));
+  });
+  box.append(mk('button', { className: 'p', textContent: '+ plot', style: 'margin: 0 0 3px 6px', onclick: () => { const ce = chartExprs(); const c = newCard('regplot', { ...defaultOpts('regplot'), x: (ce[0] && ce[0].expr) || 'spread_bps', y: 'fwd(price, 60)' }); activate(c.id); } }));
+}
+function removeCard(c) { if (S.cards.length <= 1) { status('keep at least one plot', true); return; } S.cards = S.cards.filter((x) => x !== c); if (S.active === c.id) S.active = S.cards[0].id; drawTabs(); drawOpts(); showResp(card()); save(); }
+function activate(id) { S.active = id; drawTabs(); drawOpts(); const c = card(); if (c.resp && !c.stale) showResp(c); else draw(c); save(); }
+
+function drawOpts() {
+  const c = card(), v = META.views.find((x) => x.name === c.view), box = $('#opts'); box.textContent = '';
+  const sel = mk('select'); for (const x of META.views) sel.add(new Option(x.name, x.name, false, x.name === c.view));
+  sel.onchange = () => { c.view = sel.value; c.opts = { ...defaultOpts(c.view), ...carry(c.opts, c.view) }; drawTabs(); drawOpts(); changed(c); };
+  box.append(mk('h4', { textContent: 'Plot options' }), mk('div', { className: 'row' }, sel,
+    mk('button', { className: 'p', textContent: '⟳ redraw', onclick: () => draw(c) }),
+    mk('button', { className: 'p', textContent: 'PNG', title: 'save this plot as PNG', onclick: () => window.Plotly && c.resp && Plotly.downloadImage($('#figHost'), { format: 'png', scale: 2, filename: `${c.view}_${(c.resp && c.resp.meta.hash) || ''}` }) }),
+    mk('button', { className: 'p', textContent: '⧉ duplicate', onclick: () => { const d = newCard(c.view, JSON.parse(JSON.stringify(c.opts))); activate(d.id); } })));
+  box.append(mk('div', { className: 'qline dim', textContent: v.question }), mk('div', { className: 'qline small dim', textContent: `If wrong, it looks like: ${v.failure}` }));
+  const grid = mk('div', { className: 'opts' });
+  for (const [k, d] of Object.entries(v.defaults)) grid.append(optionField(c, v, k, d));
+  box.append(grid);
+  if (v.doc) box.append(mk('div', { className: 'dim small', style: 'margin-top:10px', textContent: v.doc }));
+}
 function optionField(c, v, k, d) {
   const cur = c.opts[k] ?? d, ch = META.choices[k], isExpr = v.keys.includes(k) && k !== 'color' && k !== 'facet';
-  const wrap = mk('div', { className: typeof d === 'boolean' ? 'o bool' : 'o' }, mk('span', { textContent: k + (isExpr && d === null ? ' *' : '') }));
+  const wrap = mk('div', { className: `o ${typeof d === 'boolean' ? 'bool' : ''} ${EXPR_LIST.has(k) || (ch && ch.multi) ? 'wide' : ''}` }, mk('span', { textContent: k + (isExpr && d === null ? ' *' : '') }));
   const set = (val) => { c.opts[k] = val; changed(c); };
   if (ch && ch.multi) {
     const box = mk('div', { className: 'multi' }); const on = new Set(Array.isArray(cur) ? cur : [cur]);
@@ -119,7 +213,7 @@ function optionField(c, v, k, d) {
   } else if (typeof d === 'boolean') {
     const cb = mk('input', { type: 'checkbox', checked: !!cur }); cb.onchange = () => set(cb.checked); wrap.append(cb);
   } else if (typeof d === 'number') {
-    const n = mk('input', { type: 'number', value: cur, step: 'any', style: 'width:100px' }); n.onchange = () => set(+n.value); wrap.append(n);
+    const n = mk('input', { type: 'number', value: cur, step: 'any' }); n.onchange = () => set(+n.value); wrap.append(n);
   } else {
     const t = mk('input', { type: 'text', value: cur ?? '', spellcheck: false, placeholder: isExpr ? 'expression' : '' });
     if (isExpr) t.setAttribute('list', 'exprs'); else if (ch && ch.suggest) t.setAttribute('list', `suggest-${k}`);
@@ -128,69 +222,95 @@ function optionField(c, v, k, d) {
   return wrap;
 }
 
-function newCard(view, opts) { const c = { id: nextId++, view, opts: opts || defaultOpts(view), el: null }; S.cards.push(c); return c; }
-
 // ---------------------------------------------------------------------------------------------------------- drawing
 const timers = new Map();
 function changed(c) {
   save();
-  if (c) { clearTimeout(timers.get(c.id)); timers.set(c.id, setTimeout(() => draw(c), 450)); }
-  else for (const k of S.cards) { clearTimeout(timers.get(k.id)); timers.set(k.id, setTimeout(() => draw(k), 450)); }
+  if (c) { c.stale = true; clearTimeout(timers.get('c')); timers.set('c', setTimeout(() => draw(c), 450)); return; }
+  S.cards.forEach((k) => { k.stale = true; }); clearTimeout(timers.get('c')); timers.set('c', setTimeout(() => draw(card()), 450));
 }
 function body(c) {
   const ranges = {}; for (const r of S.ranges) if (r.expr) ranges[r.expr] = [r.lo, r.hi];
-  return { events: S.events.map(evName), session: S.session, step: S.step, lag: S.lag, until: S.useClock && CTX && CTX.clock != null ? CTX.clock : null, ranges, view: c.view, opts: c.opts };
+  return { events: S.events.map(evName), session: S.session, step: S.step, lag: S.lag, until: S.useClock && CTX && CTX.clock != null ? CTX.clock : null, ranges, crop: S.crop, stop_at_crop: S.stopCrop, view: c.view, opts: c.opts };
+}
+const figLayout = (c, fig) => { const keep = ['matrix', 'forest', 'rolling'].includes(c.view); return { ...fig.layout, autosize: true, width: undefined, height: keep ? fig.layout.height : undefined }; };
+function showResp(c) {
+  const host = $('#figHost'), rd = $('#reading');
+  if (!c || !c.resp) {
+    try { Plotly.purge(host); } catch { /* nothing drawn yet */ }
+    host.textContent = ''; host.append(mk('div', { className: c && c.err ? 'err' : 'ph', textContent: c && c.err ? c.err : 'drawing…' }));
+    rd.className = 'dim small'; rd.textContent = c && c.err ? c.err : 'draw a plot to see its caption and numbers here'; return;
+  }
+  const { figure: fig, meta: m } = c.resp;
+  if (!host._fullLayout) host.textContent = '';                       // a placeholder or error is in there: clear it. A live plot is updated in place (clearing its nodes would leave Plotly updating nothing)
+  Plotly.react(host, fig.data, figLayout(c, fig), { responsive: true, displaylogo: false });
+  rd.className = ''; rd.textContent = '';
+  rd.append(mk('div', { className: 'cap', innerHTML: m.caption }));
+  rd.append(mk('details', { className: 'stats' }, mk('summary', { className: 'dim small', textContent: `numbers behind this plot (n = ${m.n.toLocaleString()}, ${m.compute_ms} ms)` }), mk('pre', { textContent: JSON.stringify(m.stats, null, 1) })));
 }
 async function draw(c) {
-  if (!c.el) return;
-  if (c.ctrl) c.ctrl.abort(); const ctrl = (c.ctrl = new AbortController()); const t0 = performance.now(); busy(1);
-  const tick = setInterval(() => { c.busyEl.textContent = `computing ${((performance.now() - t0) / 1000).toFixed(1)} s`; }, 100);
+  if (!c) return;
+  if (c.ctrl) c.ctrl.abort(); const ctrl = (c.ctrl = new AbortController()); const t0 = performance.now(); busy(1); c.err = null;
+  if (c.id === S.active && !c.resp) showResp(c);
+  const tick = setInterval(() => { if (c.busyEl) c.busyEl.textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s`; }, 100);
   try {
     const r = await fetch('/api/plot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body(c)), signal: ctrl.signal });
     const t = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
     if (!r.ok) throw new Error(t.detail ? `${t.error}: ${t.detail}` : t.error || `HTTP ${r.status}`);
-    const fig = t.figure, m = t.meta; c.hash = m.hash;
-    c.figEl.textContent = ''; c.figEl.classList.remove('err');
-    const layout = { ...fig.layout, autosize: true, width: undefined };
-    await Plotly.react(c.figEl, fig.data, layout, { responsive: true, displaylogo: false });
-    c.capEl.hidden = false; c.capEl.innerHTML = m.caption;
-    c.statEl.hidden = false; c.statEl.textContent = ''; c.statEl.append(mk('summary', { className: 'dim small', textContent: `numbers behind this plot (n = ${m.n.toLocaleString()}, ${m.compute_ms} ms)` }), mk('pre', { textContent: JSON.stringify(m.stats, null, 1) }));
-    status(`${S.events.length} event${S.events.length === 1 ? '' : 's'} · ${S.session} · ${S.step} s grid${S.useClock ? ' · as of the replay clock' : ''}`);
-  } catch (e) {
-    if (e.name === 'AbortError') return;
-    c.figEl.textContent = ''; c.figEl.append(mk('div', { className: 'err', textContent: e.message })); c.capEl.hidden = true; c.statEl.hidden = true;
-  } finally { clearInterval(tick); if (c.ctrl === ctrl) c.busyEl.textContent = ''; busy(-1); }
+    c.resp = t; c.stale = false;
+    status(`${S.events.length} event${S.events.length === 1 ? '' : 's'} · ${S.session} · ${S.step} s grid${S.crop ? ` · crop ${hms(S.crop[0])}–${hms(S.crop[1])}` : ''}${S.useClock ? ' · as of the replay clock' : ''}`);
+  } catch (e) { if (e.name === 'AbortError') { clearInterval(tick); busy(-1); return; } c.err = e.message; c.resp = null; }
+  clearInterval(tick); if (c.busyEl && c.ctrl === ctrl) c.busyEl.textContent = ''; busy(-1);
+  if (c.id === S.active) showResp(c);
 }
 
 // ---------------------------------------------------------------------------------------------------------- start
 async function start() {
   META = await j('/api/plots/meta');
-  drawHelp(); drawMine();
+  const sp = await j('/api/indicators'); SPECS = new Map(sp.indicators.map((s) => [s.id, s]));
+  drawHelp(); drawIndAdd(); initChart();
   if (!loadState()) {
     if (CTX && CTX.events) S.events = CTX.events.map((e) => [e[0], e[1]]);
-    if (CTX && CTX.clock != null && CTX.replay) { S.useClock = true; }
-    const first = (CTX && CTX.inds && CTX.inds[0] && CTX.inds[0].expr) || 'spread_bps';
-    const second = (CTX && CTX.inds && CTX.inds[1] && CTX.inds[1].expr) || null;
-    const a = newCard('regplot', { ...defaultOpts('regplot'), x: first, y: 'fwd(price, 60)', fits: ['ols'], color: 'time' });
-    const b = newCard('binned', { ...defaultOpts('binned'), x: first, y: 'fwd(price, 60)' });
-    if (second) newCard('leadlag', { ...defaultOpts('leadlag'), x: first, y: second });
-    S.session = 'rth'; void a; void b;
+    if (CTX && CTX.ind_state) S.inds = CTX.ind_state.map((a) => ({ ...a }));
+    if (CTX && CTX.mode) S.mode = CTX.mode;
+    if (CTX && CTX.clock != null && CTX.replay) S.useClock = true;
+    S.session = 'rth';
   }
-  S.cards.forEach((c, i) => { c.id = nextId++; if (!c.opts) c.opts = defaultOpts(c.view); c.opts = { ...defaultOpts(c.view), ...c.opts }; });
-  $('#session').value = S.session; $('#step').value = String(S.step); $('#lag').value = S.lag;
-  if (CTX && CTX.clock != null) { $('#clockRow').hidden = false; $('#clockNote').hidden = false; $('#useClock').checked = !!S.useClock; $('#clockTxt').textContent = CTX.clockText || ''; }
-  drawEvents(); drawRanges(); S.cards.forEach(drawCard); S.cards.forEach(draw);
-  $('#evIn').onkeydown = (e) => { if (e.key === 'Enter') { if (addEvent(e.target.value)) { e.target.value = ''; drawEvents(); changed(); } } };
+  const ce = chartExprs(), first = (ce[0] && ce[0].expr) || 'spread_bps', second = (ce[1] && ce[1].expr) || null;
+  if (!S.cards.length) {
+    newCard('regplot', { ...defaultOpts('regplot'), x: first, y: 'fwd(price, 60)', fits: ['ols'], color: 'time' });
+    newCard('binned', { ...defaultOpts('binned'), x: first, y: 'fwd(price, 60)' });
+    if (second) newCard('leadlag', { ...defaultOpts('leadlag'), x: first, y: second });
+  }
+  S.cards.forEach((c) => { c.id = nextId++; c.opts = { ...defaultOpts(c.view), ...(c.opts || {}) }; });
+  S.active = (S.cards.find((c) => c.id === S.active) || S.cards[0]).id;
+  $('#session').value = S.session; $('#step').value = String(S.step); $('#lag').value = S.lag; $('#stopCrop').checked = !!S.stopCrop; $('#chartMode').value = S.mode;
+  if (CTX && CTX.clock != null) { $('#clockRow').hidden = false; $('#useClock').checked = !!S.useClock; $('#clockTxt').textContent = CTX.clockText || ''; }
+  drawEvents(); drawRanges(); drawInds(); drawMine(); drawTabs(); drawOpts();
+  if (S.crop) { $('#cropFrom').value = hms(S.crop[0]); $('#cropTo').value = hms(S.crop[1]); }
+  await loadChart(); draw(card());
+
+  $('#evIn').onkeydown = (e) => { if (e.key === 'Enter' && addEvent(e.target.value)) { e.target.value = ''; drawEvents(); changed(); } };
   $('#evAll').onclick = async () => {
     const d = (S.events[0] || [])[1]; if (!d) { status('add one event first (its date is used)', true); return; }
     try { const r = await j(`/api/events?date=${d}&in_scope=1`); for (const ev of (r.events || []).slice(0, 40)) S.events.some((e) => e[0] === ev.ticker && e[1] === d) || S.events.push([ev.ticker, d]); S.events = S.events.slice(0, 40); drawEvents(); changed(); } catch (e) { status(e.message, true); }
   };
+  $('#chartEvent').onchange = (e) => { S.chartEvent = +e.target.value; loadChart(); save(); };
+  $('#chartMode').onchange = (e) => { S.mode = e.target.value; engine.setConfig({ mode: S.mode === 'dots' ? 'dots' : 'candles', barSeconds: S.mode === 'dots' ? 60 : +S.mode }); save(); };
+  $('#bLog').onclick = (e) => { const on = !engine.cfg.log; engine.setConfig({ log: on }); e.target.classList.toggle('on', on); };
+  $('#bFit').onclick = () => engine.fitData(); $('#bSess').onclick = () => engine.fitSession();
+  $('#bView').onclick = () => setCrop([Math.max(0, Math.round(engine.view.x0)), Math.min(DAY, Math.round(engine.view.x1))]);
+  $('#bClear').onclick = () => setCrop(null);
+  $('#cropFrom').onchange = $('#cropTo').onchange = cropFromInputs;
+  document.querySelectorAll('[data-crop]').forEach((b) => { b.onclick = () => setCrop({ pre: [0, RTH0], rth: [RTH0, RTH1], post: [RTH1, DAY], first30: [RTH0, RTH0 + 0.5 * HOUR] }[b.dataset.crop]); });
+  $('#stopCrop').onchange = (e) => { S.stopCrop = e.target.checked; changed(); };
   $('#session').onchange = (e) => { S.session = e.target.value; changed(); };
   $('#step').onchange = (e) => { S.step = +e.target.value; changed(); };
   $('#lag').onchange = (e) => { S.lag = Math.max(0, +e.target.value || 0); changed(); };
-  $('#useClock').onchange = (e) => { S.useClock = e.target.checked; changed(); };
+  $('#useClock').onchange = (e) => { S.useClock = e.target.checked; applyReplay(); changed(); };
   $('#addRange').onclick = () => { S.ranges.push({ expr: '', lo: null, hi: null }); drawRanges(); };
-  $('#addCard').onclick = () => { const c = newCard('regplot', { ...defaultOpts('regplot'), x: (CTX && CTX.inds && CTX.inds[0] && CTX.inds[0].expr) || 'spread_bps', y: 'fwd(price, 60)' }); drawCard(c); save(); draw(c); };
+  $('#indAddBtn').onclick = () => { const s = SPECS.get($('#indAdd').value); if (!s) return; S.inds.push({ key: `${s.id}-${Date.now()}`, id: s.id, params: Object.fromEntries((s.params || []).map((p) => [p.key, p.default])), lagMs: 0, color: s.color }); applyInds(); save(); };
   $('#copyUrl').onclick = () => { save(); navigator.clipboard?.writeText(location.href); status('link copied'); };
+  window.addEventListener('resize', () => { try { Plotly.Plots.resize($('#figHost')); } catch { /* not drawn yet */ } });
 }
 start().catch((e) => { document.body.prepend(mk('div', { className: 'err', textContent: `could not start: ${e.message}` })); });

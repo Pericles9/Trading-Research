@@ -179,6 +179,25 @@ def test_dataset_table_is_complete_pooled_and_reports_what_it_dropped():
     assert np.isnan(gapped["fwd(price, 300)"]).any() and len(gapped) > len(ds.table("fwd(price, 300)"))
 
 
+def test_a_time_crop_keeps_only_rows_inside_it_and_indicators_still_see_what_came_before():
+    ds = _ds()
+    full = ds.table("trades_per_min", "price")
+    H = 3_600_000.0
+    lo, hi = 6.0 * H, 9.0 * H
+    c = ds.table("trades_per_min", "price", crop=(lo, hi))
+    assert 0 < len(c) < len(full) and c.t_ms.min() >= lo and c.t_ms.max() <= hi and c.dropped["outside crop"] > 0 and c.meta["crop"] == [lo, hi]
+    # the same grid points carry the same values: the crop selects rows, it does not recompute from the crop's start
+    ref = dict(zip(full.event * 1e12 + full.t_ms, full["trades_per_min"]))
+    assert all(ref[k] == v for k, v in zip(c.event * 1e12 + c.t_ms, c["trades_per_min"]))
+    only_lo = ds.table("price", crop=(lo, None))
+    assert only_lo.t_ms.min() >= lo and only_lo.meta["crop"] == [lo, None]
+    assert len(ds.table("price", crop=None)) == len(ds.table("price"))
+    # a forward return near the end of the crop may read past it; with the dataset cut at the crop's end it cannot
+    cut = P.Dataset({"syn A": (SRC, CTX)}, step_s=60.0, until_ms=hi)
+    f = cut.table("fwd(price, 3600)", crop=(lo, hi))
+    assert len(f) < len(ds.table("fwd(price, 3600)", crop=(lo, hi), events=["syn A"]))
+
+
 def test_an_indicator_in_the_dataset_equals_the_indicator_engine():
     from Terminal.replay_terminal import indicators as I
     ds = P.Dataset({"syn": (SRC, CTX)}, step_s=120.0)

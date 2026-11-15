@@ -600,6 +600,12 @@ def make_app() -> web.Application:
             if len(evs) * (57_600.0 / step) > 800_000:
                 raise ValueError("too many grid points (events x day / step): raise the step or use fewer events")
             ranges = {k: tuple(None if x in (None, "") else float(x) for x in v) for k, v in (b.get("ranges") or {}).items()}
+            crop = b.get("crop")
+            crop = None if not crop else tuple(None if x in (None, "") else float(x) for x in crop)
+            if crop and crop[0] is not None and crop[1] is not None and crop[1] <= crop[0]:
+                raise ValueError("the crop must end after it starts")
+            if b.get("stop_at_crop") and crop and crop[1] is not None:
+                until = crop[1] if until is None else min(until, crop[1])             # nothing after the end of the crop is read (the replay-clock rule)
             view, opts, session = str(b.get("view")), dict(b.get("opts") or {}), str(b.get("session") or "all")
             opts = {k: v for k, v in opts.items() if v not in (None, "", [])}
             key = (tuple(evs), step, lag, until, bool(A.settings.get("exclude_halts")))
@@ -618,7 +624,7 @@ def make_app() -> web.Application:
                         plot_sets.popitem(last=False)
                 else:
                     plot_sets.move_to_end(key)
-            o, spec, tbl, res, h, cap = PL.build(view, ds, session=session, ranges=ranges or None, **opts)
+            o, spec, tbl, res, h, cap = PL.build(view, ds, session=session, ranges=ranges or None, crop=crop, **opts)
             meta = {"caption": cap, "stats": PL.render._clean(res.stats), "n": res.n, "hash": h, "question": spec["question"], "failure": spec["failure"], "notes": res.notes,
                     "hindsight": tbl.hindsight, "compute_ms": round((_t.perf_counter() - t0) * 1000, 1), "opts": PL.render._clean(o)}
             return b'{"figure":' + res.fig.to_json().encode() + b',"meta":' + orjson.dumps(meta) + b"}"
