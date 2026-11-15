@@ -188,6 +188,13 @@ writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be 
   `tests/test_indicators.py` repeats the no-look-ahead check on a real day for every plug-in in the folder.
 The interface is documented in `indicators/base.py` (declaring) and `indicators/_feed.py` (the Feed and its helpers); the examples are the eight files next to them.
 
+**Regimes on the chart:** the **Regimes ▾** button (next to Indicators) shades the stretches of the day where conditions on indicators hold: **＋ New regime**, pick an indicator or an expression (`rz(kalman_intensity, 1800)`,
+a composite, any id from the Indicators list), and say when it counts as in: *is one of these states* (Hawkes regime: Baseline / Building / Supercritical / Collapse; intensity regime; gates), *value is in these bands*
+(`>1.5`, `-1..1`, `0..20; 90..`), or a *rolling z-score / percentile* of it over minutes or prints. Add more conditions and combine them (all / any), with the causal *confirm* (in only after it has held N s) and *hold*
+(stay in N s after it last held) rules, a *lag* and a *step* (1 to 60 s, the grid it is evaluated on). Each regime has a colour: a strip along the top of the chart (one row per regime) and a light fill behind every pane,
+with a legend (share of the day, episode count). It uses the chart's own indicator engine (`indicators/_chart_regime.py`, `POST /api/regime_chart`), so in Replay it sees only data up to the clock minus the lag and nothing is
+shaded past the clock; it is refused (with the reason) if it uses `fwd`, `z` or `rank`. The conditions form is the Relate page's (`static/app/regimeui.js` is shared), and a regime is saved with the chart's layout.
+
 **Composite indicators (no code):** **Indicators ▾ → ＋ New composite…** writes a new indicator as an expression over other indicators, in the plot page's language (`plotting/expr.py`):
 `id`, `id.output`, `id{param=value}`, `price` / `mid` / `spread_bps` / `tod`, `+ - * /`, and the causal functions `log sqrt abs lag diff ret roll rollstd rz rpct ema min max gt lt`
 (`gt` / `lt` give 0 / 1 gates: `gt(rz(kalman_intensity, 1800), 1.5) * touch_share`; `rz` / `rpct` are the rolling z-score / percentile). Pickers insert indicators, builtins and functions;

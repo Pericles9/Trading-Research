@@ -3,6 +3,7 @@
 // The server (plotting/) computes with the same indicator engine as the chart and returns a Plotly figure with its caption and numbers; the page keeps its whole state in the URL.
 import { ChartEngine, DEFAULT_THEME } from '../engine/chart.js';
 import { openCompositeDocs } from './compdocs.js';
+import { specFromForm, newCond as newCondShared, renderConditions } from './regimeui.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
@@ -82,68 +83,12 @@ function cropFromInputs() {
 }
 
 // ---------------------------------------------------------------------------------------------------------- the regime (when the plots read, from an indicator)
-const KIND_LABEL = { states: 'is one of these states', range: 'value is in these bands', z: 'rolling z-score is in these bands', pctile: 'rolling percentile (0-100) is in these bands' };
-const indOf = (expr) => { const m = (expr || '').trim().match(/^([A-Za-z_][A-Za-z0-9_]*)(?:\.([A-Za-z_][A-Za-z0-9_]*))?/); if (!m) return null; const i = META.indicators.find((x) => x.id === m[1]); return i ? { ind: i, out: m[2] || i.outputs[0] } : null; };
-const stateInfo = (expr) => { const o = indOf(expr); if (!o || (expr.trim().match(/^[^{]*[+\-*/(]/))) return null; const si = META.states && META.states[o.ind.id]; return si && si[o.out] ? { ...si[o.out], id: o.ind.id } : null; };
-function parseBands(text) {
-  const out = [], num = /^[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?$/;
-  for (const raw of String(text || '').split(/[;,]/).map((t) => t.trim()).filter(Boolean)) {
-    let m;
-    if ((m = raw.match(/^>=?\s*(\S+)$/)) && num.test(m[1])) out.push([+m[1], null]);
-    else if ((m = raw.match(/^<=?\s*(\S+)$/)) && num.test(m[1])) out.push([null, +m[1]]);
-    else if (raw.includes('..')) { const [a, b] = raw.split('..').map((t) => t.trim()); if ((a && !num.test(a)) || (b && !num.test(b))) return { err: `'${raw}' is not lo..hi` }; out.push([a ? +a : null, b ? +b : null]); }
-    else return { err: `'${raw}': write a band as lo..hi, >x or <x` };
-  }
-  return { bands: out };
-}
-function condIssue(c) {
-  if (!(c.expr || '').trim()) return 'needs an expression';
-  if (c.kind === 'states') return (c.states || []).length ? null : 'tick at least one state';
-  const p = parseBands(c.text); if (p.err) return p.err; if (!p.bands.length) return 'give at least one band, e.g. >1.5  or  -1..1';
-  return null;
-}
-function activeRegime() {
-  const R = S.regime; if (!R || !R.on) return null;
-  const conds = R.conds.filter((c) => !condIssue(c)).map((c) => c.kind === 'states' ? { expr: c.expr.trim(), kind: 'states', states: c.states, invert: !!c.invert }
-    : { expr: c.expr.trim(), kind: c.kind, bands: parseBands(c.text).bands, ...(c.kind === 'range' ? {} : c.unit === 'prints' ? { window_ticks: Math.max(2, Math.round(+c.window_n || 500)) } : { window_s: Math.round((+c.window_min || 30) * 60) }), invert: !!c.invert });
-  return conds.length ? { conditions: conds, combine: R.combine, confirm_s: +R.confirm_s || 0, hold_s: +R.hold_s || 0 } : null;
-}
-function newCond() {
-  const ce = chartExprs()[0], expr = (ce && ce.expr) || '', si = stateInfo(expr);
-  return si ? { expr, kind: 'states', states: [], text: '', window_min: 30, invert: false } : { expr, kind: 'z', states: [], text: '>1', window_min: 30, invert: false };
-}
+const LK = () => ({ indicators: META.indicators, states: META.states });                 // what the shared form needs to name state indicators (static/app/regimeui.js)
+function activeRegime() { const R = S.regime; return R && R.on ? specFromForm(R) : null; }
+function newCond() { const ce = chartExprs()[0]; return newCondShared((ce && ce.expr) || '', LK()); }
 function drawRegime() {
-  const R = S.regime, box = $('#regConds'); box.textContent = '';
-  R.conds.forEach((c, i) => {
-    const issue = condIssue(c), upd = () => { drawRegime(); regimeChanged(); };
-    const ex = mk('input', { type: 'text', value: c.expr || '', placeholder: 'indicator or expression', spellcheck: false }); ex.setAttribute('list', 'exprs'); ex.onfocus = () => { lastInput = ex; };
-    ex.onchange = () => { c.expr = ex.value.trim(); if (c.kind === 'states' && !stateInfo(c.expr)) { /* free-form state numbers still work */ } upd(); };
-    const kind = mk('select'); for (const k of Object.keys(KIND_LABEL)) kind.add(new Option(KIND_LABEL[k], k, false, k === c.kind));
-    kind.onchange = () => { c.kind = kind.value; if (c.kind !== 'states' && !c.text) c.text = c.kind === 'pctile' ? '>80' : '>1'; upd(); };
-    const inv = mk('input', { type: 'checkbox', checked: !!c.invert }); inv.onchange = () => { c.invert = inv.checked; upd(); };
-    const row3 = mk('div', { className: 'row' });
-    if (c.kind === 'states') {
-      const si = stateInfo(c.expr), vals = si ? si.values : [0, 1, 2, 3];
-      if (!si) row3.append(mk('span', { className: 'dim small', textContent: 'state values:' }));
-      for (const v of vals) {
-        const cb = mk('input', { type: 'checkbox', checked: (c.states || []).includes(v) }); cb.onchange = () => { const on = new Set(c.states || []); cb.checked ? on.add(v) : on.delete(v); c.states = [...on].sort((a, b) => a - b); upd(); };
-        row3.append(mk('label', { className: 'cb' }, cb, ` ${si && si.names && si.names[String(v)] ? `${si.names[String(v)]} (${v})` : v}`));
-      }
-    } else {
-      const t = mk('input', { type: 'text', value: c.text || '', placeholder: c.kind === 'pctile' ? '>80   or   0..20; 90..' : '>1.5   or   -1..1; 2..', spellcheck: false, title: 'bands of the value that count as in: lo..hi (either end may be blank), >x, <x. Several, separated by ; = in any of them' });
-      t.onchange = () => { c.text = t.value; upd(); }; row3.append(t);
-      if (c.kind !== 'range') {
-        const ticks = c.unit === 'prints';
-        const w = mk('input', { type: 'number', value: ticks ? (c.window_n ?? 500) : (c.window_min ?? 30), min: ticks ? 2 : 1, step: ticks ? 50 : 5, style: 'width:64px', title: ticks ? 'trailing window: the last N prints' : 'trailing window' });
-        w.onchange = () => { if (ticks) c.window_n = Math.max(2, Math.round(+w.value || 500)); else c.window_min = Math.max(1, +w.value || 30); upd(); };
-        const u = mk('select', { title: 'window in minutes, or in prints (ticks): the last N prints, whatever time they span' }); u.add(new Option('min', 'min', false, !ticks)); u.add(new Option('prints', 'prints', false, ticks));
-        u.onchange = () => { c.unit = u.value; upd(); };
-        row3.append(mk('span', { className: 'dim small', textContent: 'window' }), w, u);
-      }
-    }
-    box.append(mk('div', { className: 'cond' }, mk('div', { className: 'row' }, ex, mk('span', { className: 'x', textContent: '×', title: 'remove this condition', onclick: () => { R.conds.splice(i, 1); upd(); } })),
-      mk('div', { className: 'row' }, kind, mk('label', { className: 'cb' }, inv, ' not')), row3, ...(issue ? [mk('div', { className: 'bad', textContent: issue + ' (not used until fixed)' })] : [])));
-  });
+  const R = S.regime;
+  renderConditions($('#regConds'), R, { lookup: LK(), listId: 'exprs', onFocusInput: (i) => { lastInput = i; }, onChange: () => { drawRegime(); regimeChanged(); } });
   $('#regOn').checked = !!R.on; $('#regCombine').value = R.combine; $('#regConfirm').value = R.confirm_s; $('#regHold').value = R.hold_s;
 }
 let regTok = 0, regLast = null;

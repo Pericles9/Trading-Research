@@ -491,6 +491,44 @@ def make_app() -> web.Application:
                     "functions": {k: {"sig": v[0], "causal": v[1], "doc": v[2]} for k, v in X.FUNC_DOCS.items() if v[1]}, "builtins": list(X.BUILTINS)}
         return _json(await run(work))
 
+    # ---- regimes on the chart: conditions on indicators -> the episodes to shade (indicators/_chart_regime.py); same feed, clock and lag as the chart's indicators
+    @routes.post("/api/regime_chart")
+    async def regime_chart(req):
+        """Body: {ticker, date, spec (plotting/regime.py), t0, t1 (the axis, ms), clock?, lag?, step_s?, cx?}. Returns {episodes: [[from_ms, to_ms], ...], coverage, n_on, n_window, n_blank,
+        text, step_s, compute_ms}. In Replay (`clock`) the feed is cut at clock - lag and no episode extends past the clock. 422 + the reason for a regime that cannot run."""
+        from .indicators import _chart_regime as CR, _composite as CP
+        from .plotting import expr as PXE, regime as RG
+        b = await req.json()
+        tk, date = str(b.get("ticker") or "").upper(), str(b.get("date") or "")
+        if not tk or not date:
+            return _json({"error": "ticker and date required"}, 400)
+        if A.sealed_blocked(date):
+            return _json({"error": "sealed", "detail": "2025 is sealed (D40); enable show_sealed_2025"}, 403)
+        raw_cx = b.get("cx") or []
+        try:
+            cx = tuple(sorted({int(x) for x in (raw_cx.split(",") if isinstance(raw_cx, str) else raw_cx) if str(x).strip() != ""}))[:64]
+        except (TypeError, ValueError):
+            return _json({"error": "cx must be a list of integers"}, 400)
+
+        def work():
+            spec = RG.normalize(b.get("spec"))
+            if spec is None:
+                raise ValueError("the regime has no conditions")
+            lay = A.multi.layout(tk, date)
+            t0, t1 = max(float(b.get("t0", lay.lo)), lay.lo), min(float(b.get("t1", lay.hi)), lay.hi)
+            clock = None if b.get("clock") is None else float(b["clock"])
+            lag = max(float(b.get("lag") or 0.0), 0.0)
+            hi = t1 if clock is None else min(t1, clock)
+            if hi <= t0:
+                return {"episodes": [], "coverage": 0.0, "n_on": 0, "n_window": 0, "n_blank": 0, "text": RG.describe(spec), "step_s": float(b.get("step_s") or 5.0), "hi_ms": hi, "compute_ms": 0.0}
+            src = A.indicator_source(lay, t0 - lag, hi, CR.sessions_back(spec), cx)
+            feed = IND.Feed(src, None if clock is None else clock - lag, lag, None, A.event_context(tk, date))
+            return CR.run(feed, spec, float(b.get("step_s") or 5.0), t0, hi)
+        try:
+            return _json(await run(work))
+        except (ValueError, CP.CompositeError, PXE.ExprError) as e:
+            return _json({"error": str(e)}, 422)
+
     @routes.get("/api/composites/docs")
     async def composites_docs(req):
         """The documentation popup's content: the guide, functions, builtins, runnable examples, and every indicator that can be a building block."""

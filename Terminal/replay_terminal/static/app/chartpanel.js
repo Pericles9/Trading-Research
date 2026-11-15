@@ -8,17 +8,22 @@ import { App, bus, ctxOf, j, setCtx, noteStart, startFor } from './store.js';
 import { engineTheme } from './theme.js';
 import { addBookmarkHere } from './bookmarks.js';
 import { openCompositeDocs } from './compdocs.js';
+import { newForm, renderConditions, specFromForm, formText, ensureRegimeStyle } from './regimeui.js';
 
 const DEFAULTS = {
   mode: 'dots', barSeconds: 60, yMode: 'price', log: false, quotes: true, volume: true, spread: false, qageLine: false, autoY: true,
   dotSize: 2, quoteWidth: 1, rawPerPx: 50, spreadUnit: 'bps',
   indicators: [],              // [{key, id, params, lagMs, color}] plug-ins from indicators/ (server computes them from data up to the clock)
   hideCodes: [],               // print filter: condition codes whose prints are hidden
+  regimes: [],                 // [{key, name, color, on, lagMs, step_s, form}] stretches of the day where conditions on indicators hold, shaded on the chart (see regimeui.js)
 };
 // Colours are NOT in the saved state until the user picks one in the gear menu; until then the theme (theme.js) decides.
 const COLOR_DEFAULTS = { buyColor: '#2fbf8f', sellColor: '#ef5b57', upColor: '#2fbf8f', downColor: '#ef5b57', bidColor: '#2fbf8f', askColor: '#ef5b57' };
 
 let specsP = null;                                        // /api/indicators, fetched once per page load (reload the page after adding a plug-in file... or use the menu's refresh)
+let plotsMetaP = null;                                    // /api/plots/meta: which indicator outputs are discrete states (and their names), for the regime editor
+const plotsMeta = () => { if (!plotsMetaP) plotsMetaP = j('/api/plots/meta').catch(() => ({ states: {}, functions: [], builtins: [] })); return plotsMetaP; };
+const REGIME_COLORS = ['#40c4aa', '#e0a526', '#c97ab0', '#5cc0ff', '#9ad04a', '#f07a5c'];
 export const indicatorSpecs = (force = false) => { if (!specsP || force) specsP = j('/api/indicators').catch(() => ({ indicators: [], errors: {} })); return specsP; };
 
 export class ChartPanel extends Panel {
@@ -54,7 +59,8 @@ export class ChartPanel extends Panel {
     this.filtBtn = mk('Filter ▾', 'hide prints by condition code', () => this.filterMenu(this.filtBtn)); this.filtBtn.setAttribute('data-keep-popover', '');
     this.annBtn = mk('Annotate ▾', 'draw notes and lines on the chart', () => this.annotateMenu(this.annBtn)); this.annBtn.setAttribute('data-keep-popover', '');
     this.relBtn = mk('Relate ↗', 'open relationship plots for this chart in a new tab: regressions, binned distributions, lead / lag, matrices; it uses this chart\'s indicators and, in Replay, only data up to the clock', () => this.openPlots());
-    tools.append(this.indBtn, this.filtBtn, this.annBtn, this.relBtn, mk('★', 'bookmark this place at the clock (B)', () => addBookmarkHere()));
+    this.regBtn = mk('Regimes ▾', 'regimes: pick an indicator, set a range (or states, or a rolling z-score / percentile) and shade where it holds on the chart; in Replay only what is known at the clock', () => this.regimeMenu(this.regBtn)); this.regBtn.setAttribute('data-keep-popover', '');
+    tools.append(this.indBtn, this.regBtn, this.filtBtn, this.annBtn, this.relBtn, mk('★', 'bookmark this place at the clock (B)', () => addBookmarkHere()));
     tools.appendChild(mk('Fit', 'fit the data', () => this.engine.fitData())); tools.appendChild(mk('Session', 'whole 04:00-20:00 session', () => this.engine.fitSession()));
     this.allBtn = mk('All days', 'show every session we have for this name (up to T-3 .. T+3; nights and weekends are skipped)', () => this.engine.fitAll()); tools.appendChild(this.allBtn);
     tools.appendChild(mk('PNG', 'save the chart as PNG', () => { const a = document.createElement('a'); a.href = this.engine.toPNG(); a.download = `${this.cur?.ticker || 'chart'}_${this.cur?.date || ''}.png`; a.click(); }));
@@ -114,6 +120,7 @@ export class ChartPanel extends Panel {
     this.filtBtn.textContent = (s.hideCodes || []).length ? `Filter (${s.hideCodes.length}) ▾` : 'Filter ▾';
     this.filtBtn.classList.toggle('on', (s.hideCodes || []).length > 0);
     this._applyIndicators();
+    this._applyRegimes();
     this.modeSel.value = s.mode === 'dots' ? 'dots' : String(s.barSeconds);
     for (const k of Object.keys(this.toggles)) this.toggles[k].classList.toggle('on', k === 'yMode' ? s.yMode === 'pct' : !!s[k]);
     e.invalidate();
@@ -295,6 +302,85 @@ export class ChartPanel extends Panel {
       }
       el.appendChild(mk('div', { className: 'dim small', style: 'padding:4px 8px 8px', textContent: 'New indicator: python -m Terminal.replay_terminal.indicators new my_id (a ready file in Terminal/replay_terminal/indicators/), edit it, reopen this menu. Each file is self-tested for look-ahead when it loads. Indicators cover every session on the chart.' }));
     };
+    showPopover(anchor, build);
+  }
+
+  // ------------------------------------------------------------------ regimes
+  _regimeDefs() { return (this.state.regimes || []).map((r) => ({ key: r.key, name: r.name, color: r.color, on: r.on !== false, lagMs: r.lagMs || 0, step_s: r.step_s || 5, spec: specFromForm(r.form) })); }
+  _applyRegimes() {
+    const e = this.engine; if (!e) return;
+    e.x.onRegime = () => { if (this._rgHook) this._rgHook(); };
+    e.x.setRegimes(this._regimeDefs());
+    const n = (this.state.regimes || []).filter((r) => r.on !== false).length;
+    this.regBtn.textContent = n ? `Regimes (${n}) ▾` : 'Regimes ▾'; this.regBtn.classList.toggle('on', n > 0);
+  }
+  _setRegs(list) { this.setSetting('regimes', list); }
+
+  /** The regimes menu: each regime is conditions on indicators (states, value bands, rolling z-score / percentile in minutes or prints, all / any, confirm / hold), shaded on the chart where it holds. */
+  async regimeMenu(anchor) {
+    const [sp, meta] = await Promise.all([indicatorSpecs(true), plotsMeta()]);
+    const lookup = { indicators: sp.indicators, states: meta.states || {} };
+    ensureRegimeStyle();
+    if (!document.getElementById('rg-exprs')) document.body.append(Object.assign(document.createElement('datalist'), { id: 'rg-exprs' }));
+    const dl = document.getElementById('rg-exprs'); dl.textContent = '';
+    for (const t of [...(meta.builtins || ['price', 'mid', 'spread_bps', 'tod']), ...sp.indicators.flatMap((i) => [i.id, ...((i.outputs || []).length > 1 ? i.outputs.map((o) => `${i.id}.${o.key}`) : [])]),
+      ...(meta.functions || []).filter((f) => f.causal).map((f) => f.sig)]) dl.append(new Option(t));
+    const mk = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); for (const k of kids) e.append(k); return e; };
+    const regs = () => this.state.regimes || [];
+    const open = (this._rgOpen = this._rgOpen || new Set());
+    const sums = new Map();
+    const sumText = (r) => {
+      const st = this.engine.x.regimeState(r.key), d = st.data;
+      if (r.on === false) return { t: 'off', err: false };
+      if (!specFromForm(r.form)) return { t: 'add a valid condition', err: false };
+      if (d && d.error) return { t: d.error, err: true };
+      if (!d) return { t: st.busy ? 'working out when it holds…' : 'waiting for the chart', err: false };
+      const rp = this.engine.replay && this.engine.clockMs != null;
+      return { t: `${(100 * d.coverage).toFixed(1)}% of ${d.n_window.toLocaleString()} points · ${d.episodes.length} episode${d.episodes.length === 1 ? '' : 's'}${d.n_blank ? ` · ${d.n_blank.toLocaleString()} could not be judged (warming up, or a halt)` : ''}${rp ? ' · up to the clock' : ''}${st.busy ? ' · updating…' : ''}  (${d.compute_ms} ms)`, err: false };
+    };
+    const paintSums = () => { for (const [k, [el, r]] of sums) { if (!el.isConnected) continue; const s = sumText(regs().find((x) => x.key === k) || r); el.textContent = s.t; el.className = s.err ? 'warnbox' : 'dim small'; } };
+    const build = (el) => {
+      el.textContent = ''; el.classList.add('rgui'); el.style.minWidth = '440px'; el.style.maxWidth = '560px'; el.style.maxHeight = '80vh'; el.style.overflow = 'auto'; sums.clear();
+      const head = mk('div', { className: 'pophead', textContent: 'Regimes: shade where indicator conditions hold' });
+      const dbtn = mk('button', { className: 'pbtn', textContent: 'Docs ?', title: 'the expression language the conditions use: functions, windows in seconds or ticks, indicators' }); dbtn.onclick = () => openCompositeDocs({ tab: 'functions' });
+      head.appendChild(dbtn); el.appendChild(head);
+      const nb = mk('button', { className: 'addind', textContent: '＋ New regime', title: 'pick an indicator and set a range for it' });
+      nb.onclick = () => {
+        const first = (this.state.indicators || [])[0], n = regs().length, key = `rg-${Date.now().toString(36)}`;
+        const expr = first ? first.id : 'trades_per_min';
+        open.add(key);
+        this._setRegs([...regs(), { key, name: `Regime ${n + 1}`, color: REGIME_COLORS[n % REGIME_COLORS.length], on: true, lagMs: 0, step_s: 5, form: newForm(expr, lookup) }]); build(el);
+      };
+      el.appendChild(mk('div', { className: 'indcat' }, nb));
+      if (!regs().length) el.appendChild(mk('div', { className: 'dim small', style: 'padding:4px 8px 8px', textContent: 'A regime is "this indicator is in this range": pick an indicator (or an expression such as rz(kalman_intensity, 1800)), set the range, and the stretches of the day where it holds are shaded here. In Replay it only knows what the clock has reached.' }));
+      for (const r of regs()) {
+        const upd = () => { this._setRegs([...regs()]); build(el); };
+        const det = mk('details', { open: open.has(r.key), className: 'indrow' });
+        det.ontoggle = () => { if (det.open) open.add(r.key); else open.delete(r.key); };
+        const sw = mk('span', { textContent: '■ ', style: `color:${r.color}` });
+        const on = mk('input', { type: 'checkbox', checked: r.on !== false, title: 'show this regime' }); on.onchange = () => { r.on = on.checked; upd(); };
+        const rm = mk('button', { className: 'pbtn', textContent: '✕', title: 'remove this regime' }); rm.onclick = (ev) => { ev.preventDefault(); this._setRegs(regs().filter((x) => x.key !== r.key)); build(el); };
+        det.appendChild(mk('summary', { style: 'cursor:pointer' }, sw, mk('b', { textContent: r.name }), mk('span', { className: 'dim small', textContent: `  ${formText(r.form)}`.slice(0, 70) }), on, rm));
+        const field = (label, node, title) => { const l = mk('label', { className: 'setrow', title: title || '' }); l.append(mk('span', { textContent: label })); l.appendChild(node); det.appendChild(l); return node; };
+        const nm = field('Name', mk('input', { type: 'text', value: r.name, style: 'width:200px' })); nm.onchange = () => { r.name = nm.value.trim() || r.name; upd(); };
+        const cl = field('Colour', mk('input', { type: 'color', value: r.color })); cl.onchange = () => { r.color = cl.value; upd(); };
+        const box = mk('div'); det.appendChild(box);
+        const redraw = () => renderConditions(box, r.form, { lookup, listId: 'rg-exprs', onChange: () => { this._setRegs([...regs()]); redraw(); paintSums(); } });
+        redraw();
+        const add = mk('button', { className: 'pbtn', textContent: '＋ condition', title: 'another indicator or expression to combine' });
+        add.onclick = () => { r.form.conds.push({ expr: '', kind: 'range', states: [], text: '', window_min: 30, invert: false }); upd(); };
+        const comb = mk('select', { title: 'all conditions must hold, or any one' }); comb.add(new Option('all must hold', 'all', false, r.form.combine !== 'any')); comb.add(new Option('any one holds', 'any', false, r.form.combine === 'any')); comb.onchange = () => { r.form.combine = comb.value; upd(); };
+        det.appendChild(mk('div', { className: 'row' }, add, comb));
+        const num = (label, key, title, store, w = 64) => { const i = mk('input', { type: 'number', value: store[key] || 0, min: 0, step: 'any', style: `width:${w}px`, title }); i.onchange = () => { store[key] = Math.max(0, +i.value || 0); upd(); }; return mk('label', { className: 'dim small', title }, `${label} `, i); };
+        det.appendChild(mk('div', { className: 'row' }, num('confirm (s)', 'confirm_s', 'in only after the conditions have held this many seconds', r.form), num('hold (s)', 'hold_s', 'stay in for this long after they last held', r.form),
+          num('lag (ms)', 'lagMs', 'pipeline latency: every value is as of this long before its time', r, 70), num('step (s)', 'step_s', 'the regime is evaluated on a fixed grid of this many seconds (1 to 60): an episode starts on a step', r)));
+        const s = mk('div', { className: 'dim small', style: 'padding:2px 0' }); det.appendChild(s); sums.set(r.key, [s, r]);
+        el.appendChild(det);
+      }
+      el.appendChild(mk('div', { className: 'dim small', style: 'padding:4px 8px 8px', textContent: 'Everything is causal: a moment is in or out from data up to it (minus the lag). The shading is a strip along the top of the chart (one row per regime) and a light fill behind every pane; the legend gives the share of the day and the episode count.' }));
+      paintSums();
+    };
+    this._rgHook = () => paintSums();
     showPopover(anchor, build);
   }
 

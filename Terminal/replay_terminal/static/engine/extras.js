@@ -33,6 +33,10 @@ export class Extras {
     this.busy = new Map();            // indicator key -> when its (latest) request started: the loading bar and the legends say it is computing
     this.band = null; this.bandOn = false; this.onBand = null; this._bd = null;      // a time crop {t0, t1} (ms on the axis) drawn over every pane; see bandDown
     this.regions = null;              // regime episodes [[t0, t1], ...] (ms on the axis) shaded behind every pane; see setRegions
+    this.regimes = [];                // the chart's own regimes: [{key, name, color, spec, lagMs, step_s, sig}] (conditions on indicators, evaluated by /api/regime_chart); see setRegimes
+    this.regimeData = new Map();      // key -> {episodes, coverage, n_on, n_window, n_blank, text, error?, sig, day, mode, axis, cx, clock}
+    this.onRegime = null;             // () => void, called whenever a regime's answer (or error) arrives
+    this._rseq = new Map(); this._rctrl = new Map(); this._rbusy = new Map();
     this._anim = null;
   }
 
@@ -53,9 +57,10 @@ export class Extras {
   }
   subs() { return this.active.filter((a) => a.pane === 'sub'); }
   /** Drop every value (the mode, the print filter or the day changed) and ask again. */
-  reset() { this.data.clear(); this.errors.clear(); for (const c of this._ctrl.values()) c.abort(); this._ctrl.clear(); this.refetch(true); }
+  reset() { this.data.clear(); this.errors.clear(); for (const c of this._ctrl.values()) c.abort(); this._ctrl.clear(); this.regimeData.clear(); for (const c of this._rctrl.values()) c.abort(); this._rctrl.clear(); this.refetch(true); }
 
   refetch(force = false) {
+    this.refetchRegimes(force);
     const e = this.e; if (!e.meta || !this.active.length) return;
     const now = NOW();
     if (!force && now - this._last < 250) { if (!this._timer) this._timer = setTimeout(() => { this._timer = null; this.refetch(true); }, 250 - (now - this._last)); return; }
@@ -76,7 +81,7 @@ export class Extras {
     if (this._ctrl.has(a.key)) this._ctrl.get(a.key).abort();
     const ctrl = new AbortController(); this._ctrl.set(a.key, ctrl);
     if (!this.busy.has(a.key)) this.busy.set(a.key, NOW());
-    if (!this._anim) this._anim = setInterval(() => { if (!this.busy.size) { clearInterval(this._anim); this._anim = null; } e.invalidate(); }, 60);
+    if (!this._anim) this._anim = setInterval(() => { if (!this.busy.size && !this._rbusy.size) { clearInterval(this._anim); this._anim = null; } e.invalidate(); }, 60);
     try {
       const r = await fetch(`/api/indicator?${q}`, { signal: ctrl.signal });
       const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (this._seq.get(a.key) !== seq) return;
@@ -101,10 +106,91 @@ export class Extras {
   _busyMs(a) { const t0 = this.busy.get(a.key); const d = t0 == null ? 0 : NOW() - t0; return d > 300 ? d : 0; }
   _busyTag(a) { const d = this._busyMs(a); return d ? `computing ${(d / 1000).toFixed(1)} s` : ''; }
 
+  // ------------------------------------------------------------------ the chart's own regimes: conditions on indicators, the stretches where they hold shaded on the chart
+  /** `list`: [{key, name, color, on, spec (the server's regime spec), lagMs, step_s}]. A regime whose definition changed loses its answer and is asked for again. */
+  setRegimes(list) {
+    const old = new Map(this.regimes.map((r) => [r.key, r.sig]));
+    this.regimes = (list || []).filter((r) => r.on !== false && r.spec).map((r) => ({ ...r, sig: JSON.stringify([r.spec, r.lagMs || 0, r.step_s || 5]) }));
+    const now = new Map(this.regimes.map((r) => [r.key, r.sig]));
+    let changed = false;
+    for (const k of [...this.regimeData.keys(), ...this._rbusy.keys()]) if (now.get(k) !== old.get(k) || !now.has(k)) { changed = true; this.regimeData.delete(k); if (this._rctrl.has(k)) this._rctrl.get(k).abort(); this._rbusy.delete(k); }
+    for (const k of now.keys()) if (!old.has(k)) changed = true;
+    this.e.invalidate();
+    if (changed) this.refetchRegimes(true);
+    if (this.onRegime) this.onRegime();
+  }
+  regimeState(key) { return { data: this.regimeData.get(key) || null, busy: this._rbusy.has(key) }; }
+
+  /** Ask for every regime whose answer is missing or stale: another definition, day, print filter or mode, or (in Replay) a clock that has moved on by a step or a second. */
+  refetchRegimes(force = false) {
+    const e = this.e; if (!e.meta || !this.regimes.length) return;
+    const rp = e.replay && e.clockMs != null;
+    for (const r of this.regimes) {
+      const d = this.regimeData.get(r.key), step = Math.max(1000, (r.step_s || 5) * 1000);
+      const fresh = d && d.sig === r.sig && d.cx === (e.cfg.cx || '') && d.day === `${e.meta.ticker} ${e.meta.date}` && d.mode === (rp ? 'replay' : 'hindsight') && d.axis === `${e.axisLo}|${e.axisHi}`
+        && (!rp || Math.abs(e.clockMs - d.clock) < step);
+      if (fresh && !force) continue;
+      if (this._rbusy.has(r.key) && !force && rp) continue;                  // Replay: one request at a time; the next tick asks again
+      if (rp && e.clockMs <= e.axisLo) continue;
+      this._regime(r, rp);
+    }
+  }
+
+  async _regime(r, rp) {
+    const e = this.e, key = r.key, clock = rp ? e.clockMs : null;
+    const body = { ticker: e.meta.ticker, date: e.meta.date, spec: r.spec, t0: e.axisLo, t1: e.axisHi, lag: r.lagMs || 0, step_s: r.step_s || 5, cx: e.cfg.cx || '' };
+    if (rp) body.clock = clock;
+    const seq = (this._rseq.get(key) || 0) + 1; this._rseq.set(key, seq);
+    if (this._rctrl.has(key)) this._rctrl.get(key).abort();
+    const ctrl = new AbortController(); this._rctrl.set(key, ctrl);
+    if (!this._rbusy.has(key)) this._rbusy.set(key, NOW());
+    if (!this._anim) this._anim = setInterval(() => { if (!this.busy.size && !this._rbusy.size) { clearInterval(this._anim); this._anim = null; } e.invalidate(); }, 60);
+    const stamp = { sig: r.sig, day: `${e.meta.ticker} ${e.meta.date}`, mode: rp ? 'replay' : 'hindsight', axis: `${e.axisLo}|${e.axisHi}`, cx: e.cfg.cx || '', clock };
+    try {
+      const res = await fetch('/api/regime_chart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
+      const j = await res.json().catch(() => ({ error: `HTTP ${res.status}` })); if (this._rseq.get(key) !== seq) return;
+      this.regimeData.set(key, res.ok ? { ...j, ...stamp } : { error: j.error || `HTTP ${res.status}`, episodes: [], ...stamp });
+      e.invalidate();
+    } catch (err) { if (err.name !== 'AbortError') { this.regimeData.set(key, { error: err.message, episodes: [], ...stamp }); console.error(err); } }
+    finally {
+      if (this._rseq.get(key) === seq) {
+        this._rbusy.delete(key); e.invalidate(); if (this.onRegime) this.onRegime();
+        if (rp) setTimeout(() => this.refetchRegimes(false), 300);         // the clock may have moved while this was running (a jump, or playback): ask again if the answer is now stale
+      }
+    }
+  }
+
+  /** The chart's regimes behind every pane: a light fill over each episode, a coloured strip along the top (one row per regime), and a legend at the top right. In Replay nothing is drawn past the clock. */
+  _drawRegimeLayers(ctx) {
+    const e = this.e, { L } = e; if (!this.regimes.length) return;
+    const H = L.bottom || L.ph, lim = e.replay && e.clockMs != null ? e.clockMs : Infinity;
+    ctx.save();
+    this.regimes.forEach((rg, idx) => {
+      const d = this.regimeData.get(rg.key), col = rg.color || '#40c4aa';
+      for (const [a, b0] of (d && d.episodes) || []) {
+        const b = Math.min(b0, lim), x0 = Math.max(0, e._X(a)), x1 = Math.min(L.pw, e._X(b)); if (x1 < 0 || x0 > L.pw || x1 <= x0) continue;
+        const w = Math.max(1, x1 - x0);
+        ctx.fillStyle = rgba(col, 0.10); ctx.fillRect(x0, 0, w, H);
+        ctx.fillStyle = rgba(col, 0.9); ctx.fillRect(x0, idx * 4, w, 3);
+      }
+    });
+    ctx.font = e.theme.font; ctx.textBaseline = 'top'; ctx.textAlign = 'right';
+    this.regimes.forEach((rg, idx) => {
+      const d = this.regimeData.get(rg.key), busy = this._rbusy.has(rg.key), col = rg.color || '#40c4aa';
+      const note = d && d.error ? `${rg.name}: ${d.error}` : `${rg.name}${d && d.n_window ? `  ${(100 * d.coverage).toFixed(0)}% · ${d.episodes.length}` : ''}${busy ? '  computing…' : ''}`;
+      const t = note.length > 80 ? `${note.slice(0, 79)}…` : note, tw = ctx.measureText(t).width + 14, x1 = L.pw - 8, y = 28 + idx * 16;                       // below the quote readout at the top right
+      ctx.fillStyle = 'rgba(20,22,28,0.8)'; ctx.fillRect(x1 - tw, y - 1, tw + 4, 15);
+      ctx.fillStyle = d && d.error ? '#ef5b57' : col; ctx.fillRect(x1 - tw + 3, y + 3, 6, 6);
+      ctx.fillStyle = d && d.error ? '#ef5b57' : col; ctx.fillText(t, x1, y + 1);
+    });
+    ctx.restore();
+  }
+
   // ------------------------------------------------------------------ regime episodes (the relationship-plots page shades when the regime classifier says "in")
   /** `list`: [[from_ms, to_ms], ...] or null; `label`: what the regime is (shown in the strip). */
   setRegions(list, label = '') { this.regions = list && list.length ? { list, label } : null; this.e.invalidate(); }
   drawRegions(ctx) {
+    this._drawRegimeLayers(ctx);
     const e = this.e, { L } = e, r = this.regions; if (!r) return;
     const H = L.bottom || L.ph; ctx.save();
     for (const [a, b] of r.list) {

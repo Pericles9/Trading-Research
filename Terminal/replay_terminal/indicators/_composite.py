@@ -72,24 +72,24 @@ def _blank(ind, out: dict, feed, g: np.ndarray) -> dict:
     return _blank_halts(ind, out, feed, g)
 
 
-def _evaluate(comp: Composite, feed, grid: np.ndarray) -> np.ndarray:
+def _lattice(feed, step_s: float, times: np.ndarray):
+    """(lattice, Grid) for expressions with windows: every `step_s` seconds from the 04:00 of each session the `times` fall in, up to the cut and no further than the last of
+    `times` (causal: nothing past it is needed), with each point's session, halt flag and prints seen so far (for windows in ticks). None when there is no point."""
     X = _x()
-    if grid.size == 0:
-        return np.zeros(0)
-    lat = None
-    if comp.windowed:
-        lat = feed.lattice(comp.definition["step_s"] * 1000.0, for_grid=grid)
-        k = int(np.searchsorted(lat.u, float(np.max(feed.u(grid))), "right"))          # causal: nothing past the last requested time is needed
-        lat.u, lat.grid, lat.slot, lat.active = lat.u[:k], lat.grid[:k], lat.slot[:k], lat.active[:k]
-        if not lat.u.size:
-            return np.full(grid.size, np.nan)
-        g = lat.grid
-        grd = X.Grid(float(comp.definition["step_s"]), lat.slot, {"halt": ~lat.active})
-        tt = np.asarray(feed.trades.t)                                                   # prints seen in the session as of each lattice point (for windows in ticks)
-        grd.prints = np.searchsorted(tt, lat.u, "right") - np.searchsorted(tt, lat.slot, "left")
-    else:
-        g = grid
-        grd = X.Grid(1.0, slot_start(feed.u(grid)))
+    lat = feed.lattice(step_s * 1000.0, for_grid=times)
+    k = int(np.searchsorted(lat.u, float(np.max(feed.u(times))), "right"))
+    lat.u, lat.grid, lat.slot, lat.active = lat.u[:k], lat.grid[:k], lat.slot[:k], lat.active[:k]
+    if not lat.u.size:
+        return None
+    grd = X.Grid(float(step_s), lat.slot, {"halt": ~lat.active})
+    tt = np.asarray(feed.trades.t)
+    grd.prints = np.searchsorted(tt, lat.u, "right") - np.searchsorted(tt, lat.slot, "left")
+    return lat, grd
+
+
+def _resolver(feed, g: np.ndarray, who: str):
+    """resolve(ref) for plotting.expr.evaluate: builtins from the feed, indicators run on the same feed at the times `g` (blank inside halts), each once per (id, parameters)."""
+    X = _x()
     memo: dict = {}
 
     def resolve(ref):
@@ -104,16 +104,33 @@ def _evaluate(comp: Composite, feed, grid: np.ndarray) -> np.ndarray:
             return feed.time_of_day(g) / H
         ind = _lookup(n)
         if ind is None:
-            raise X.ExprError(f"{comp.id}: '{n}' is not an indicator that is loaded now")
+            raise X.ExprError(f"{who}: '{n}' is not an indicator that is loaded now")
         key = (n, tuple(sorted(ref.params)))
         if key not in memo:
             memo[key] = _blank(ind, ind.evaluate(feed, g, ind.resolve(dict(ref.params))), feed, g)
         out = memo[key]
         k = ref.output or ind.outputs[0].key
         if k not in out or np.ndim(out[k]) != 1:
-            raise X.ExprError(f"{comp.id}: {n} has no line output '{k}'")
+            raise X.ExprError(f"{who}: {n} has no line output '{k}'")
         return out[k]
-    v = np.asarray(X.evaluate(comp.node, resolve, grd), dtype=np.float64)
+    return resolve
+
+
+def _evaluate(comp: Composite, feed, grid: np.ndarray) -> np.ndarray:
+    X = _x()
+    if grid.size == 0:
+        return np.zeros(0)
+    lat = None
+    if comp.windowed:
+        lg = _lattice(feed, comp.definition["step_s"], grid)
+        if lg is None:
+            return np.full(grid.size, np.nan)
+        lat, grd = lg
+        g = lat.grid
+    else:
+        g = grid
+        grd = X.Grid(1.0, slot_start(feed.u(grid)))
+    v = np.asarray(X.evaluate(comp.node, _resolver(feed, g, comp.id), grd), dtype=np.float64)
     return lat.at(v, grid) if lat is not None else v
 
 
