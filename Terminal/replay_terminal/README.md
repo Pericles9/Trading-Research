@@ -187,6 +187,49 @@ writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be 
   `tests/test_indicators.py` repeats the no-look-ahead check on a real day for every plug-in in the folder.
 The interface is documented in `indicators/base.py` (declaring) and `indicators/_feed.py` (the Feed and its helpers); the examples are the eight files next to them.
 
+### Relationship plots (regressions, distributions, lead / lag: off the price chart)
+`Terminal/replay_terminal/plotting/` draws how series relate to each other and to what price did next, as standalone offline Plotly files (one chart per file, `plotly.min.js` beside them,
+no CDN) in `user/charts/` (git-ignored). It runs the SAME indicator engine as the terminal (causal, halts blanked, the pipeline lag applied), so a value here is the value on the chart.
+
+    from Terminal.replay_terminal.plotting import plot, plot_many, Dataset
+    plot("regplot", events=[("MLGO", "2024-02-08")], x="hawkes_excitation", y="fwd(price, 60)", session="rth", fits=("ols", "theilsen"), fan=True, color="time")
+    ds = Dataset.from_events([("MLGO", "2024-02-08"), ("HKIT", "2024-02-08")], step_s=10)          # load once, draw many
+    plot_many([dict(view="binned", x="kalman_intensity", y="ret(price, 30)", bins=8), dict(view="matrix", vars=["rsi_bars", "hawkes_excitation", "spread_bps"])], dataset=ds)
+    python -m Terminal.replay_terminal.plotting MLGO:2024-02-08 regplot x=hawkes_excitation "y=fwd(price,60)" session=rth fits=ols,theilsen      # and: ... plotting views
+
+**What you plot is an expression:** an indicator output (`hawkes_excitation`, `kalman_intensity.ref`, `rsi_bars{period=7}`; `{lag=500}` sets the pipeline latency), a builtin (`price`, `mid`,
+`spread_bps`, `tod`), transforms (`log sqrt abs`, `lag diff ret roll rollstd` with windows in seconds, all causal) and arithmetic. **`fwd(price, 60)` (the return over the next 60 s) and
+`z()` / `rank()` use data from after the time they are stamped; every chart that has one says so in its caption**: it describes the day, it is not a signal. A forward or backward return whose
+window touches a known halt is blank. Anything can be a colour or a facet (`color="time"`, `facet="phase"`, `facet="terc:spread_bps"`).
+
+| View | Question | What is drawn |
+|---|---|---|
+| `regplot` | How does y move with x, and how tight? | density + raw points (tails always kept), OLS / Theil-Sen / Huber / polynomial lines, HAC 95% band, conditional-quantile fan, marginals, facets, stats box |
+| `binned` | What does y look like in each slice of x? | equal-count bins of x, a violin + box + strip of y per bin, n per bin, OLS evaluated at each bin's median x |
+| `resid`, `qq`, `acf` | Is a line the right shape; are the tails normal; how correlated are the residuals in time? | residual vs fitted with slice medians; normal Q-Q; residual autocorrelation with the iid and n_eff bands |
+| `leadlag` | Does x move before y, by how long? | Spearman / Pearson at lags -max..+max seconds, band for serial dependence, n per lag |
+| `matrix` | Which of these move together? | lower: scatter + OLS; upper: Spearman rho and n; diagonal: histograms |
+| `rolling` | Is the relationship stable through the day? | slope with band, rho, n per window: three panels sharing the time axis |
+| `forest` | Of many candidates, which relate to the target? | standardised slopes with HAC and bootstrap intervals, n per row |
+| `dist` | What does this series look like by session phase? | histogram and ECDF per pre / regular / after-hours |
+
+**Uncertainty is not the textbook kind.** Points on a 10 s grid are serially dependent, so a plain OLS standard error is far too small. Slopes carry Newey-West (HAC) errors, every chart
+shows `n` next to the autocorrelation-adjusted `n_eff`, and a block bootstrap (moving blocks inside an event; whole events when there are five or more, as the ticker-clustered rule asks) gives a
+second interval. Theil-Sen, Huber and quantile fits are there because this universe has heavy tails; when OLS and Theil-Sen disagree, that is the picture. **Every chart** carries the Evidence-Standard
+caption (sample, rows dropped and why, filters, config hash, its question, what it would look like if the hypothesis were wrong), n per bucket, a distribution under every aggregate, no dual y axes
+(two scales on one time axis are stacked panels), no smoothing, outliers kept (axes open on the 0.5-99.5% window and the caption counts what is outside it), and an Okabe-Ito palette. The same request
+gives the same file name and the same numbers (seeded). `png=True` also writes a PNG (kaleido; checked).
+
+**Adding a view** is one decorated function, `fn(table, **options) -> Result(fig, stats, n, notes, encoding, n_shown)`:
+
+    from Terminal.replay_terminal.plotting import view, Result
+    @view("mine", question="...", failure="what it looks like if wrong", defaults=dict(x=None), keys=("x",))
+    def mine(tbl, **o): ...
+
+Layers, each usable alone: `expr.py` (the language) -> `data.py` (`Dataset` -> `Table` on a common grid) -> `fits.py` (estimators) -> `views.py` (the registry) -> `render.py` (`plot`, `plot_many`).
+`tests/test_plotting.py` checks the estimators against known answers (HAC vs iid, n_eff vs the AR(1) formula, robust fits against leverage outliers, quantile fits, bootstrap coverage, a known lead),
+the transforms against brute force, and every view end to end on the synthetic tape.
+
 ### Print filter (condition codes)
 **Filter ▾** hides prints carrying any ticked condition code (names from `docs/massive_trade_conditions.json`, partial; type other codes by number). It applies to
 that chart's prints, candles and indicators, with no change to the side colouring of the prints that remain. The Tape, quote and cross-market panels still count
