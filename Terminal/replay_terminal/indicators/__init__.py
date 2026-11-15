@@ -7,6 +7,9 @@ that pass are offered; the others are listed by `status()` / `errors()` (the cha
 A file that fails to IMPORT keeps serving its last version that loaded, with the error shown, so a typo mid-edit does not blank a chart.
 Two indicators may not share an id (the second one found, in file-name order, is rejected).
 
+Composite indicators (user/composites.json, see _composite.py) are expressions over other indicators; they are built after the plug-ins, rebuilt when the
+file or any plug-in changes, self-tested like a plug-in, and listed in `status()` / `errors()` under the file name "composites".
+
 See base.py for the interface and README.md ("Adding an indicator").
 """
 from __future__ import annotations
@@ -29,6 +32,8 @@ SKIP = {"__init__", "__main__", "base"}
 _lock = threading.RLock()
 _files: dict[str, dict] = {}          # file stem -> {"sig", "ids", "import_error", "rejected": {id: message}, "ms"}
 _registry: dict[str, Indicator] = {}
+_comp: dict = {"sig": "unset", "ids": [], "errors": {}, "stamp": 0}      # composites: file signature, ids registered, {id: message} for the rest, plug-in reload stamp
+_stamp = [0]                                                           # bumped whenever a plug-in file is (re)loaded, so composites are rebuilt against it
 SELFTEST = os.environ.get("RT_INDICATOR_SELFTEST", "1") != "0"
 
 
@@ -81,6 +86,7 @@ def _load(f: Path, sig) -> None:
         _registry[ind.id] = ind
         st["ids"].append(ind.id)
     st["ms"] = (time.perf_counter() - t0) * 1000.0
+    _stamp[0] += 1
 
 
 def refresh() -> None:
@@ -101,6 +107,59 @@ def refresh() -> None:
                 if _registry.get(i) is not None and _registry[i]._file == name:
                     del _registry[i]
             del _files[name]
+            _stamp[0] += 1
+        _refresh_composites()
+
+
+def _refresh_composites() -> None:
+    """(Re)build the saved composites when their file changed or a plug-in was reloaded: drop the old ones, build the definitions against the
+    plug-ins, self-test each, register the ones that pass. The rest are reported with the reason in errors()."""
+    from . import _composite as CP, _selftest
+    sig = (CP.signature(), str(CP.PATH))
+    if _comp["sig"] == sig and _comp["stamp"] == _stamp[0]:
+        return
+    _comp["sig"], _comp["stamp"] = sig, _stamp[0]
+    for i in _comp["ids"]:
+        if isinstance(_registry.get(i), CP.Composite):
+            del _registry[i]
+    _comp["ids"], _comp["errors"] = [], {}
+    known = {k: v for k, v in _registry.items() if not isinstance(v, CP.Composite)}
+    built, errs = CP.load_all(known)
+    for cid, ind in built.items():                       # only now are the ones that built registered: a composite may use another, so all join `known` first
+        if cid in known:
+            errs[cid] = f"DUPLICATE ID: '{cid}' is already a plug-in ({known[cid]._file}.py); give the composite another id."
+            continue
+        _registry[cid] = ind
+    for cid, ind in built.items():
+        if cid in errs:
+            continue
+        fails = ind.problems() if not SELFTEST else _selftest.check(ind)[0]
+        if fails:
+            errs[cid] = "\n".join(fails)
+            del _registry[cid]
+        else:
+            _comp["ids"].append(cid)
+    _comp["errors"] = errs
+
+
+def adopt_composite(c) -> None:
+    """Offer a composite that has just been saved (checked and stored by _composite.save) without rebuilding the others."""
+    from . import _composite as CP
+    with _lock:
+        _registry[c.id] = c
+        if c.id not in _comp["ids"]:
+            _comp["ids"].append(c.id)
+        _comp["errors"].pop(c.id, None)
+        _comp["sig"] = (CP.signature(), str(CP.PATH))
+
+
+def forget_composite(cid: str) -> None:
+    from . import _composite as CP
+    with _lock:
+        _registry.pop(cid, None)
+        _comp["ids"] = [i for i in _comp["ids"] if i != cid]
+        _comp["errors"].pop(cid, None)
+        _comp["sig"] = (CP.signature(), str(CP.PATH))
 
 
 def all_indicators() -> list[Indicator]:
@@ -127,6 +186,8 @@ def status() -> list[dict]:
                             "message": f"failed to import (still serving the last version that loaded: {kept})\n{st['import_error']}"})
             out += [{"file": name, "id": i, "ok": True, "message": ""} for i in st["ids"]]
             out += [{"file": name, "id": i, "ok": False, "message": m} for i, m in st["rejected"].items()]
+        out += [{"file": "composites", "id": i, "ok": True, "message": ""} for i in _comp["ids"]]
+        out += [{"file": "composites", "id": i, "ok": False, "message": m} for i, m in _comp["errors"].items()]
     return out
 
 

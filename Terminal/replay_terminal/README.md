@@ -188,6 +188,14 @@ writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be 
   `tests/test_indicators.py` repeats the no-look-ahead check on a real day for every plug-in in the folder.
 The interface is documented in `indicators/base.py` (declaring) and `indicators/_feed.py` (the Feed and its helpers); the examples are the eight files next to them.
 
+**Composite indicators (no code):** **Indicators ▾ → ＋ New composite…** writes a new indicator as an expression over other indicators, in the plot page's language (`plotting/expr.py`):
+`id`, `id.output`, `id{param=value}`, `price` / `mid` / `spread_bps` / `tod`, `+ - * /`, and the causal functions `log sqrt abs lag diff ret roll rollstd rz rpct ema min max gt lt`
+(`gt` / `lt` give 0 / 1 gates: `gt(rz(kalman_intensity, 1800), 1.5) * touch_share`; `rz` / `rpct` are the rolling z-score / percentile). Pickers insert indicators, builtins and functions;
+**Check** validates and runs the load-time self-test (look-ahead, zoom, lag, view, halts) without saving; **Save** stores it in `user/composites.json` (git-ignored) and it is offered like any plug-in
+(chart menu, the Relate page, regimes, other composites; a loop is refused). `fwd`, `z`, `rank` (they read the future or the whole day) and `{lag=...}` on a component are refused, with the reason.
+Without a window function the expression is evaluated point by point at the requested times; with one it runs on a fixed lattice every *Step* seconds (default 5) and a value is that of the last
+lattice point, so it never depends on the zoom (at the price of being up to a step stale). Components are blank inside halts. Code: `indicators/_composite.py`, `/api/composites`.
+
 ### Relationship plots (regressions, distributions, lead / lag: off the price chart)
 **Press "Relate ↗" on a chart** (toolbar, after Annotate): a new browser tab opens at `/plots`, laid out in two rows. **Row 1:** the terminal's own chart with this chart's indicators (left) and the plot
 (right; plots are tabs, `+ plot` adds one). **Row 2:** every option, in three panels: the data (events, the time crop, session, grid step, lag, range filters, and the chart's indicators with all their

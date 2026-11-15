@@ -130,9 +130,69 @@ export class ChartPanel extends Panel {
   _setInds(list) { this.setSetting('indicators', list); }
   async indicatorMenu(anchor) {
     let sp = await indicatorSpecs(true), byId = new Map(sp.indicators.map((i) => [i.id, i]));
+    let fnDocs = {}; try { fnDocs = (await j('/api/composites')).functions || {}; } catch (e) { /* the editor then offers no function list */ }
     this._applyIndicators();                                      // a plug-in file that changed since the chart fetched its values is re-fetched
     const mk = (tag, props) => Object.assign(document.createElement(tag), props || {});
+    let editing = null;                                           // a composite being written: {def} (null = the menu itself)
+    const refresh = async (el) => { sp = await indicatorSpecs(true); byId = new Map(sp.indicators.map((i) => [i.id, i])); this._applyIndicators(); build(el); };
+    const api = async (method, url, body) => { const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); let b = {}; try { b = await r.json(); } catch (e) { /* no body */ } return { ok: r.ok, status: r.status, body: b }; };
+    // the composite editor: an expression over other indicators (same language as the plot page); Check validates and self-tests it without saving
+    const editor = (el) => {
+      el.textContent = ''; el.style.minWidth = '420px'; el.style.maxWidth = '560px'; el.style.maxHeight = '80vh'; el.style.overflow = 'auto';
+      const d = editing.def || {};
+      el.appendChild(mk('div', { className: 'pophead', textContent: d.id ? `Composite: ${d.name}` : 'New composite indicator' }));
+      const field = (label, node, title) => { const l = mk('label', { className: 'setrow', title: title || '' }); l.append(mk('span', { textContent: label })); l.appendChild(node); el.appendChild(l); return node; };
+      const name = field('Name', mk('input', { type: 'text', value: d.name || '', style: 'width:260px' }));
+      const expr = mk('textarea', { value: d.expr || '', rows: 4, spellcheck: false, placeholder: 'e.g.  gt(rz(kalman_intensity, 1800), 1.5) * touch_share', style: 'width:100%;box-sizing:border-box;font-family:monospace;font-size:12px;margin:2px 0' });
+      el.appendChild(mk('div', { className: 'dim small', style: 'padding:2px 8px', textContent: 'Expression over indicators (id, id.output, id{param=value}), price, mid, spread_bps, tod, + - * /, and the functions below. It only ever sees data up to the clock.' }));
+      const box = mk('div', { style: 'padding:0 8px' }); box.appendChild(expr); el.appendChild(box);
+      const msg = mk('div', { className: 'dim small', style: 'padding:4px 8px;white-space:pre-wrap' });
+      const insert = (txt) => { const a = expr.selectionStart ?? expr.value.length, b = expr.selectionEnd ?? a; expr.setRangeText(txt, a, b, 'end'); expr.focus(); msg.textContent = ''; };
+      const pick = (label, opts, title) => {
+        const sel = mk('select', { title }); sel.add(new Option(label, ''));
+        for (const [grp, items] of opts) { const og = mk('optgroup', { label: grp }); for (const [v, t] of items) og.appendChild(new Option(t, v)); sel.appendChild(og); }
+        sel.onchange = () => { if (sel.value) insert(sel.value); sel.value = ''; };
+        return sel;
+      };
+      const byCat = new Map();
+      for (const sx of sp.indicators) {
+        if (editing.def && sx.id === editing.def.id) continue;
+        const cat = sx.category || 'Other';
+        if (!byCat.has(cat)) byCat.set(cat, []);
+        const outs = sx.outputs || [];
+        if (outs.length <= 1) byCat.get(cat).push([sx.id, sx.name]);
+        else for (const o of outs) byCat.get(cat).push([`${sx.id}.${o.key}`, `${sx.name} · ${o.key}`]);
+      }
+      const tools = mk('div', { className: 'setrow' });
+      tools.appendChild(pick('+ indicator ▾', [...byCat.entries()], 'insert an indicator at the cursor'));
+      tools.appendChild(pick('+ builtin ▾', [['Builtins', [['price', 'price (last print)'], ['mid', 'mid (quote midpoint)'], ['spread_bps', 'spread_bps'], ['tod', 'tod (hours since 04:00)']]]], 'insert a builtin'));
+      tools.appendChild(pick('+ function ▾', [['Functions (causal)', Object.entries(fnDocs).map(([k, v]) => [`${k}(`, `${v.sig} - ${v.doc}`.slice(0, 90)])]], 'insert a function'));
+      el.appendChild(tools);
+      const pane = field('Pane', mk('select'), 'over the price (price units) or in its own pane'); pane.add(new Option('own pane', 'sub')); pane.add(new Option('over the price', 'price')); pane.value = d.pane || 'sub';
+      const unit = field('Unit', mk('input', { type: 'text', value: d.unit || '', style: 'width:80px' }), 'shown next to the value');
+      const step = field('Step (s)', mk('input', { type: 'number', value: d.step_s ?? 5, min: 1, max: 60, step: 1, style: 'width:80px' }), 'only for expressions with a window (roll, rz, ema, lag...): they run on a fixed grid of this many seconds, and a value can be up to this stale');
+      const lev = field('Levels', mk('input', { type: 'text', value: (d.levels || []).join(', '), placeholder: 'e.g. 0, 1.5', style: 'width:120px' }), 'faint reference lines');
+      const col = field('Colour', mk('input', { type: 'color', value: d.color || '#e0a526' }));
+      el.appendChild(msg);
+      const body = () => ({ id: d.id || undefined, name: name.value, expr: expr.value, pane: pane.value, unit: unit.value, step_s: +step.value || 5, color: col.value, levels: lev.value.split(/[ ,;]+/).filter(Boolean).map(Number) });
+      const go = async (check, btn) => {
+        btn.disabled = true; msg.className = 'dim small'; msg.textContent = check ? 'checking (the look-ahead self-test runs)…' : 'saving…';
+        const r = await api('POST', '/api/composites', { ...body(), check });
+        btn.disabled = false;
+        if (!r.ok) { msg.className = 'warnbox'; msg.textContent = r.body.error || `error ${r.status}`; return false; }
+        msg.className = 'dim small';
+        msg.textContent = `${check ? 'OK' : 'Saved'}: ${r.body.windowed ? `windowed, runs on a ${r.body.definition.step_s} s grid` : 'point by point'}; uses ${r.body.deps.join(', ') || 'price only'}${r.body.sessions_back ? `; reads ${r.body.sessions_back} earlier session(s)` : ''}`;
+        return true;
+      };
+      const bar = mk('div', { className: 'setrow' });
+      const chk = mk('button', { className: 'pbtn', textContent: 'Check' }), sv = mk('button', { className: 'addind', textContent: 'Save' }), cx = mk('button', { className: 'pbtn', textContent: 'Cancel' });
+      chk.onclick = () => go(true, chk);
+      sv.onclick = async () => { if (await go(false, sv)) { editing = null; await refresh(el); } };
+      cx.onclick = () => { editing = null; build(el); };
+      bar.append(chk, sv, cx); el.appendChild(bar);
+    };
     const build = (el) => {
+      if (editing) return editor(el);
       el.textContent = ''; el.style.minWidth = '360px'; el.style.maxWidth = '520px'; el.style.maxHeight = '75vh'; el.style.overflow = 'auto';
       const h = mk('div', { className: 'pophead', textContent: 'Indicators (they only see data up to the clock)' });
       const rl = mk('button', { className: 'pbtn', textContent: '↻', title: 'reload the plug-in folder (files are also re-read whenever this menu opens)' });
@@ -146,8 +206,28 @@ export class ChartPanel extends Panel {
         l.appendChild(cb); lay.appendChild(l);
       }
       el.appendChild(lay);
+      // composite indicators: expressions over other indicators (indicators/_composite.py); the add button, edit and delete live here
+      const cp = mk('div', { className: 'indcat' }); cp.appendChild(mk('span', { className: 'dim small', textContent: 'Composite indicators' }));
+      const nb = mk('button', { className: 'addind', textContent: '＋ New composite…', title: 'build an indicator from other indicators: arithmetic, rolling z-score / percentile, EMA, gates' });
+      nb.onclick = () => { editing = { def: null }; build(el); }; cp.appendChild(nb);
+      for (const sx of sp.indicators.filter((x) => x.composite)) {
+        const row = mk('div', { className: 'indrow' });
+        const add = mk('button', { className: 'addind', textContent: `+ ${sx.name}`, title: `${sx.composite.expr}\n(${sx.composite.windowed ? `windowed, ${sx.composite.step_s} s grid` : 'point by point'})` });
+        add.onclick = () => { this._setInds([...(this.state.indicators || []), { key: `${sx.id}-${Date.now().toString(36)}`, id: sx.id, params: {}, lagMs: 0, color: sx.color }]); build(el); };
+        const ed = mk('button', { className: 'pbtn', textContent: '✎', title: 'edit the expression' });
+        ed.onclick = () => { editing = { def: { id: sx.id, name: sx.name, expr: sx.composite.expr, pane: sx.pane, unit: sx.unit, step_s: sx.composite.step_s, color: sx.color, levels: sx.levels } }; build(el); };
+        const rm = mk('button', { className: 'pbtn', textContent: '✕', title: 'delete this composite (refused while another composite uses it)' });
+        rm.onclick = async () => {
+          if (!confirm(`Delete the composite "${sx.name}"?`)) return;
+          const r = await api('DELETE', `/api/composites/${sx.id}`);
+          if (!r.ok) { alert(r.body.error || `error ${r.status}`); return; }
+          this._setInds((this.state.indicators || []).filter((x) => x.id !== sx.id)); await refresh(el);
+        };
+        row.append(add, ed, rm); cp.appendChild(row);
+      }
+      el.appendChild(cp);
       // add buttons, grouped by category
-      const cats = new Map(); for (const sx of sp.indicators) { const c = sx.category || 'Other'; if (!cats.has(c)) cats.set(c, []); cats.get(c).push(sx); }
+      const cats = new Map(); for (const sx of sp.indicators) { if (sx.composite) continue; const c = sx.category || 'Other'; if (!cats.has(c)) cats.set(c, []); cats.get(c).push(sx); }
       for (const [c, list] of cats) {
         const add = mk('div', { className: 'indcat' }); add.appendChild(mk('span', { className: 'dim small', textContent: c }));
         for (const sx of list) {
@@ -205,7 +285,7 @@ export class ChartPanel extends Panel {
       const errs = Object.entries(sp.errors || {});
       if (errs.length) {
         el.appendChild(mk('div', { className: 'pophead', textContent: `Not offered (${errs.length})` }));
-        for (const [k, msg] of errs) { const d = mk('div', { className: 'warnbox' }); d.textContent = `indicators/${k.split(':')[0]}.py${k.includes(':') ? ` · ${k.split(':')[1]}` : ''}\n${msg.split('\n').slice(0, 8).join('\n')}`; el.appendChild(d); }
+        for (const [k, msg] of errs) { const d = mk('div', { className: 'warnbox' }); d.textContent = `${k.startsWith('composites:') ? `composite · ${k.split(':')[1]}` : `indicators/${k.split(':')[0]}.py${k.includes(':') ? ` · ${k.split(':')[1]}` : ''}`}\n${msg.split('\n').slice(0, 8).join('\n')}`; el.appendChild(d); }
       }
       el.appendChild(mk('div', { className: 'dim small', style: 'padding:4px 8px 8px', textContent: 'New indicator: python -m Terminal.replay_terminal.indicators new my_id (a ready file in Terminal/replay_terminal/indicators/), edit it, reopen this menu. Each file is self-tested for look-ahead when it loads. Indicators cover every session on the chart.' }));
     };

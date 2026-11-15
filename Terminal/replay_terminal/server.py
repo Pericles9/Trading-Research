@@ -478,6 +478,54 @@ def make_app() -> web.Application:
             at = f" (at {mine[-1].filename.replace(chr(92), '/').split('/')[-1]}:{mine[-1].lineno})" if mine else ""
             return _json({"error": f"{type(e).__name__}: {e}{at}"}, 422)
 
+    # ---- composite indicators (user/composites.json): an expression over other indicators, offered like any plug-in (indicators/_composite.py)
+    @routes.get("/api/composites")
+    async def composites_list(req):
+        from .indicators import _composite as CP
+        from .plotting import expr as X
+
+        def work():
+            IND.refresh()
+            errs = {r["id"]: r["message"] for r in IND.status() if r["file"] == "composites" and not r["ok"]}
+            return {"composites": [{"id": k, "definition": v, "ok": k not in errs, "message": errs.get(k, "")} for k, v in CP.read().items()],
+                    "functions": {k: {"sig": v[0], "causal": v[1], "doc": v[2]} for k, v in X.FUNC_DOCS.items() if v[1]}, "builtins": list(X.BUILTINS)}
+        return _json(await run(work))
+
+    @routes.post("/api/composites")
+    async def composites_save(req):
+        """Body: a definition {name, expr, id?, pane?, unit?, color?, step_s?, levels?}. `check: true` validates and self-tests without saving. 422 + the reasons when it
+        cannot be offered (unknown indicator, a hindsight function, a look-ahead found by the self-test, ...)."""
+        from .indicators import _composite as CP
+        body = await req.json()
+        only_check = bool(body.pop("check", False)) if isinstance(body, dict) else False
+
+        def work():
+            if only_check:
+                c, fails = CP.check(body)
+                if c is None:
+                    raise CP.CompositeError("\n".join(fails))
+            else:
+                c = CP.save(body)
+            IND.refresh()
+            return {"saved": not only_check, "id": c.id, "definition": c.definition, "windowed": c.windowed, "deps": list(c.deps), "sessions_back": c.sessions_back}
+        try:
+            return _json(await run(work))
+        except CP.CompositeError as e:
+            return _json({"error": str(e)}, 422)
+
+    @routes.delete("/api/composites/{id}")
+    async def composites_delete(req):
+        from .indicators import _composite as CP
+
+        def work():
+            ok = CP.delete(req.match_info["id"])
+            IND.refresh()
+            return ok
+        try:
+            return _json({"ok": True}) if await run(work) else _json({"error": "not found"}, 404)
+        except CP.CompositeError as e:
+            return _json({"error": str(e)}, 409)
+
     # ---- annotations and bookmarks (user/annotations.json, user/bookmarks.json)
     def _ann_args(req):
         tk, date = q(req, "ticker"), q(req, "date")

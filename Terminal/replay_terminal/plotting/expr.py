@@ -9,6 +9,9 @@
     lag(x, 30)   diff(x, 30)                the value 30 s ago; x - lag(x, 30)       (causal)
     roll(x, 60)  rollstd(x, 60)             trailing mean / std over 60 s            (causal)
     rz(x, 1800)  rpct(x, 1800)              trailing z-score / percentile (0-1) of x among the last 1800 s, itself included   (causal)
+    ema(x, 30)                              exponential moving average of x with a 30 s half-life                     (causal)
+    min(a, b)  max(a, b)                    the smaller / larger of two values (blank if either is blank)
+    gt(a, b)  lt(a, b)                      1 where a > b / a < b, else 0 (blank if either is blank): gates, e.g. gt(rz(x, 1800), 1.5) * y
     fwd(price, 60)                          FORWARD log return over 60 s             (HINDSIGHT: an outcome, not a feature)
     z(x)  rank(x)                           standardised / percentile-ranked within each event over the whole sample   (HINDSIGHT normalisation)
     a + b   a - b   a * b   a / b   -a      arithmetic, with the usual precedence
@@ -21,8 +24,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-FUNCS = {"log": 1, "sqrt": 1, "abs": 1, "lag": 2, "diff": 2, "ret": 2, "fwd": 2, "roll": 2, "rollstd": 2, "rz": 2, "rpct": 2, "z": 1, "rank": 1}
+FUNCS = {"log": 1, "sqrt": 1, "abs": 1, "lag": 2, "diff": 2, "ret": 2, "fwd": 2, "roll": 2, "rollstd": 2, "rz": 2, "rpct": 2, "ema": 2,
+         "min": 2, "max": 2, "gt": 2, "lt": 2, "z": 1, "rank": 1}
 HINDSIGHT = {"fwd", "z", "rank"}
+WINDOWED = {"lag", "diff", "ret", "roll", "rollstd", "rz", "rpct", "ema"}      # need a regular grid of points to look back over (a composite indicator runs them on a fixed lattice)
 FUNC_DOCS = {                                  # name -> (signature, causal?, one line): what the terminal's plot page shows as help
     "log": ("log(x)", True, "natural log (blank where x <= 0)"),
     "sqrt": ("sqrt(x)", True, "square root (blank where x < 0)"),
@@ -34,6 +39,11 @@ FUNC_DOCS = {                                  # name -> (signature, causal?, on
     "rollstd": ("rollstd(x, s)", True, "trailing standard deviation over s seconds"),
     "rz": ("rz(x, s)", True, "trailing z-score: (x - mean) / std over the last s seconds, this point included (blank until half the window is filled)"),
     "rpct": ("rpct(x, s)", True, "trailing percentile rank, 0 to 1: where x sits among the last s seconds of itself, this point included (blank until half the window is filled)"),
+    "ema": ("ema(x, s)", True, "exponential moving average with a half-life of s seconds (a blank point holds the average; it decays across the gap)"),
+    "min": ("min(a, b)", True, "the smaller of a and b (blank if either is blank)"),
+    "max": ("max(a, b)", True, "the larger of a and b (blank if either is blank)"),
+    "gt": ("gt(a, b)", True, "1 where a > b, else 0 (blank if either is blank): a gate to multiply by"),
+    "lt": ("lt(a, b)", True, "1 where a < b, else 0 (blank if either is blank)"),
     "fwd": ("fwd(x, s)", False, "FORWARD log return over the next s seconds: an outcome (hindsight); blank across a halt"),
     "z": ("z(x)", False, "standardised over the whole day (hindsight normalisation)"),
     "rank": ("rank(x)", False, "percentile rank over the whole day (hindsight normalisation)"),
@@ -259,6 +269,27 @@ def _roll_pct(a: np.ndarray, w: int, slot: np.ndarray) -> np.ndarray:
     return out
 
 
+def _ema(a: np.ndarray, hl: float, slot: np.ndarray) -> np.ndarray:
+    """Time-decayed average on the grid, half-life `hl` points, per session. Blank where a is blank; a blank stretch leaves the average to decay
+    (weight 2^(-k/hl) after k points), so a value after a long gap barely remembers what came before it."""
+    out = np.full(a.size, np.nan)
+    for s in np.unique(slot):
+        m = np.flatnonzero(slot == s)
+        state, last = np.nan, -1
+        for j, i in enumerate(m):
+            x = a[i]
+            if not np.isfinite(x):
+                continue
+            if last < 0 or not np.isfinite(state):
+                state = x
+            else:
+                w = 2.0 ** (-(j - last) / hl)
+                state = state * w + x * (1.0 - w)
+            last = j
+            out[i] = state
+    return out
+
+
 def apply(fn: str, args: list, g: Grid) -> np.ndarray:
     a = args[0]
     steps = lambda s: max(1, int(round(float(np.asarray(s).ravel()[0]) / g.step_s)))        # noqa: E731
@@ -287,6 +318,15 @@ def apply(fn: str, args: list, g: Grid) -> np.ndarray:
             return np.where(sd > 1e-12 * np.maximum(1.0, np.abs(mu)), (a - mu) / np.where(sd > 0, sd, 1.0), np.nan)
         if fn == "rpct":
             return _roll_pct(a, steps(args[1]), g.slot)
+        if fn == "ema":
+            return _ema(a, max(float(np.asarray(args[1]).ravel()[0]) / g.step_s, 1e-9), g.slot)
+        if fn == "min":
+            return np.minimum(a, args[1])
+        if fn == "max":
+            return np.maximum(a, args[1])
+        if fn in ("gt", "lt"):
+            b = args[1]
+            return np.where(np.isfinite(a) & np.isfinite(b), ((a > b) if fn == "gt" else (a < b)).astype(float), np.nan)
         if fn in ("z", "rank"):
             out = np.full(a.size, np.nan)
             from .fits import rank as _rank
