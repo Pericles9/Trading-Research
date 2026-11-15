@@ -44,6 +44,8 @@ function rich(text) {
   return f;
 }
 
+export async function loadDocs() { return load(); }
+
 async function load() {
   if (DOC) return DOC;
   const r = await fetch('/api/composites/docs');
@@ -139,7 +141,7 @@ function indicators(d, opts) {
       }
     }
   };
-  q.oninput = draw; draw();
+  q.value = opts.search || ''; q.oninput = draw; draw();
   f.append(q, list);
   return f;
 }

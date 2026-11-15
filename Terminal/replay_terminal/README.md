@@ -84,7 +84,12 @@ Which names: **Alerts so far** (every event whose crossing the clock has reached
 Chart toolbar: **Indicators ▾ · Filter ▾ · Annotate ▾ · ★**. Top bar: **Theme ▾**, **Layout PNG**. Panels ▾ has **Bookmarks**.
 
 ### Indicators (plug-ins that cannot see past the clock)
-Pick them in **Indicators ▾** on a chart (grouped by category): each has its own settings, a **Lag (ms)** (pipeline latency: every value is computed only from data
+Pick them in **Indicators ▾** on a chart. The menu is a set of dropdowns under a pinned **search box** (it has the focus when the menu opens): *On the chart* (each indicator
+collapses to a line; open it for its settings), *Chart layers*, *Composite indicators* (new / edit / delete), then one dropdown per category with a count; which are open is remembered
+(*expand all / collapse all*), and a **?** on a row opens the documentation at that indicator. Search: every word must match, best matches first (a name or id word start beats a
+substring, then the category, parameter and output names, the description, the long documentation); abbreviations work (`hwk exc` finds `hawkes_excitation`), the underscore does not
+matter, `"exact phrase"`, `-word` leaves matches out, and `cat:book`, `id:`, `unit:bp`, `pane:price`, `is:composite` filter; ↑↓ choose, Enter adds the chosen indicator (the query stays, so several
+can be added), Esc clears. The search is `static/app/indsearch.js` (pure functions, tested through node). Each indicator has its own settings, a **Lag (ms)** (pipeline latency: every value is computed only from data
 stamped at least that long before its time, per the standing lag rule) and a colour. A *price* indicator is drawn over the price pane; a *sub* indicator gets its own
 pane under the chart (the panes share at most 60% of the height, so the price pane keeps 40% however many are on: each pane shrinks, then to a 16 px legend strip, and any that still do not fit are left out, the last one saying how many). An indicator can draw several lines (line, step,
 histogram or dots, dashed or not), shade a band between two of them, and fix its pane's scale and reference levels. Indicators cover **every session on the chart's

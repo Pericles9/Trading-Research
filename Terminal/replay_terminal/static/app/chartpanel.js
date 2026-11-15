@@ -7,7 +7,8 @@ import { Panel, showPopover, closePopover } from './panel.js';
 import { App, bus, ctxOf, j, setCtx, noteStart, startFor } from './store.js';
 import { engineTheme } from './theme.js';
 import { addBookmarkHere } from './bookmarks.js';
-import { openCompositeDocs } from './compdocs.js';
+import { openCompositeDocs, loadDocs } from './compdocs.js';
+import { parseQuery, rank, ranges } from './indsearch.js';
 import { newForm, renderConditions, specFromForm, formText, ensureRegimeStyle } from './regimeui.js';
 
 const DEFAULTS = {
@@ -140,8 +141,8 @@ export class ChartPanel extends Panel {
     let sp = await indicatorSpecs(true), byId = new Map(sp.indicators.map((i) => [i.id, i]));
     let fnDocs = {}; try { fnDocs = (await j('/api/composites')).functions || {}; } catch (e) { /* the editor then offers no function list */ }
     this._applyIndicators();                                      // a plug-in file that changed since the chart fetched its values is re-fetched
-    const mk = (tag, props) => Object.assign(document.createElement(tag), props || {});
-    let editing = null;                                           // a composite being written: {def} (null = the menu itself)
+    const mk = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); for (const k of kids) e.append(k); return e; };
+    let editing = null;                                         // a composite being written: {def} (null = the menu itself)
     const refresh = async (el) => { sp = await indicatorSpecs(true); byId = new Map(sp.indicators.map((i) => [i.id, i])); this._applyIndicators(); build(el); };
     const api = async (method, url, body) => { const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); let b = {}; try { b = await r.json(); } catch (e) { /* no body */ } return { ok: r.ok, status: r.status, body: b }; };
     // the composite editor: an expression over other indicators (same language as the plot page); Check validates and self-tests it without saving
@@ -202,107 +203,187 @@ export class ChartPanel extends Panel {
       cx.onclick = () => { editing = null; build(el); };
       bar.append(chk, sv, cx); el.appendChild(bar);
     };
-    const build = (el) => {
-      if (editing) return editor(el);
-      el.textContent = ''; el.style.minWidth = '360px'; el.style.maxWidth = '520px'; el.style.maxHeight = '75vh'; el.style.overflow = 'auto';
-      const h = mk('div', { className: 'pophead', textContent: 'Indicators (they only see data up to the clock)' });
-      const rl = mk('button', { className: 'pbtn', textContent: '↻', title: 'reload the plug-in folder (files are also re-read whenever this menu opens)' });
-      rl.onclick = async () => { sp = await indicatorSpecs(true); byId = new Map(sp.indicators.map((i) => [i.id, i])); this._applyIndicators(); build(el); };
-      h.appendChild(rl); el.appendChild(h);
+    // ---- the menu: a pinned search box over collapsible groups (on the chart, chart layers, composites, then one group per category)
+    let q = '', sel = 0, bodyEl = null, metaEl = null, menuEl = null, items = [];
+    const openSet = (this._indOpen = this._indOpen || (() => { try { return new Set(JSON.parse(localStorage.getItem('rt.indmenu.open') || '["sec:active"]')); } catch (e) { return new Set(['sec:active']); } })());
+    const saveOpen = () => { try { localStorage.setItem('rt.indmenu.open', JSON.stringify([...openSet])); } catch (e) { /* private window: the state just is not remembered */ } };
+    const rowsOpen = (this._indRows = this._indRows || new Set());                           // active-indicator rows that are expanded
+    let longById = new Map();
+    loadDocs().then((d) => { longById = new Map(d.indicators.map((i) => [i.id, i.long || ''])); if (q && bodyEl && bodyEl.isConnected) renderBody(); }).catch(() => { /* the search then uses names and short descriptions only */ });
+    const frag = (text, query) => {                                                           // text with the searched words marked
+      const f = document.createDocumentFragment(); let at = 0;
+      for (const [a, b] of ranges(text, query)) { if (a > at) f.append(text.slice(at, a)); f.append(mk('mark', { textContent: text.slice(a, b) })); at = b; }
+      if (at < text.length) f.append(text.slice(at));
+      return f;
+    };
+    const addInd = (sx) => {
+      const params = {}; for (const p of sx.params || []) params[p.key] = p.default;
+      this._setInds([...(this.state.indicators || []), { key: `${sx.id}-${Date.now().toString(36)}`, id: sx.id, params, lagMs: 0, color: sx.color }]);
+      const top = menuEl ? menuEl.scrollTop : 0; renderBody(); if (menuEl) menuEl.scrollTop = top;
+    };
+    const group = (key, title, count, forceOpen) => {                                         // one dropdown; its open state is remembered unless a search forces it open
+      const d = mk('details', { className: 'catbox' });
+      d.open = forceOpen != null ? forceOpen : openSet.has(key);
+      d.append(mk('summary', {}, mk('span', { className: 'ttl', textContent: title }), mk('span', { className: 'n', textContent: count })));
+      d.ontoggle = () => { if (forceOpen == null) { if (d.open) openSet.add(key); else openSet.delete(key); saveOpen(); } };
+      return d;
+    };
+    const itemRow = (sx, terms, i0) => {
+      const n = (this.state.indicators || []).filter((a) => a.id === sx.id).length, row = mk('div', { className: 'indit', title: `${sx.doc || ''}\n(${sx.composite ? 'composite' : `${sx.file}.py`} · ${sx.pane === 'price' ? 'over the price' : 'own pane'})` });
+      const nm = mk('span', { className: 'nm' }); nm.append(frag(sx.name, q));
+      const id = mk('span', { className: 'id' }); id.append(frag(sx.id, q));
+      row.append(mk('span', { className: 'plus', textContent: '+' }), nm, id);
+      if (sx.unit) row.append(mk('span', { className: 'tag', textContent: sx.unit }));
+      if (sx.pane === 'price') row.append(mk('span', { className: 'tag', textContent: 'on price', title: 'drawn over the price chart' }));
+      if (n) row.append(mk('span', { className: 'tag on', textContent: `on chart${n > 1 ? ` ×${n}` : ''}` }));
+      const info = mk('button', { className: 'pbtn q', textContent: '?', title: 'what it computes: parameters, ranges, documentation' });
+      info.onclick = (ev) => { ev.stopPropagation(); openCompositeDocs({ tab: 'indicators', search: sx.id }); };
+      row.append(info);
+      row.onclick = () => addInd(sx);
+      if (i0 != null) { items.push(row); row.dataset.i = String(i0); }
+      return row;
+    };
+    const activeRow = (a) => {
+      const sx = byId.get(a.id), det = mk('details', { className: 'indrow act' }), err = this.engine && this.engine.x.errors.get(a.key);
+      det.open = rowsOpen.has(a.key); det.ontoggle = () => { if (det.open) rowsOpen.add(a.key); else rowsOpen.delete(a.key); };
+      const nm = mk('b', { textContent: sx ? sx.name : `${a.id} (not available)` }); nm.style.color = a.color || (sx && sx.color) || '';
+      const rm = mk('button', { className: 'pbtn', textContent: '✕', title: 'remove from the chart' });
+      rm.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); this._setInds(this.state.indicators.filter((x) => x.key !== a.key)); renderBody(); };
+      det.append(mk('summary', {}, nm, mk('span', { className: 'dim small', textContent: a.lagMs ? `  lag ${a.lagMs} ms` : '' }), ...(err ? [mk('span', { className: 'bad', textContent: ' ⚠', title: err })] : []), rm));
+      if (err) det.append(mk('div', { className: 'warnbox', textContent: err }));
+      if (!sx) { const why = Object.entries(sp.errors || {}).find(([k]) => k.endsWith(':' + a.id)); det.append(mk('div', { className: 'dim small', textContent: why ? 'not offered: it fails its self-test (below)' : 'no plug-in with this id is loaded' })); }
+      const upd = (patch) => this._setInds(this.state.indicators.map((x) => (x.key === a.key ? { ...x, ...patch, params: { ...x.params, ...(patch.params || {}) } } : x)));
+      if (sx && (sx.overlays || []).length) {                      // what it marks on the price chart (see indicators/base.py Overlay)
+        const oc = mk('label', { className: 'setrow', title: 'draw this indicator\'s marks on the price chart: shaded stretches and crossing triangles' });
+        oc.append(mk('span', { textContent: 'Mark on chart' }));
+        const ob = mk('input', { type: 'checkbox', checked: a.overlay !== false }); ob.onchange = () => upd({ overlay: ob.checked }); oc.appendChild(ob); det.append(oc);
+        sx.overlays.forEach((ov, oi) => {
+          const l = mk('label', { className: 'setrow', title: `${ov.op === 'above' ? 'shades while above' : ov.op === 'below' ? 'shades while below' : ov.op === 'up' ? 'marks each upward crossing of' : 'marks each downward crossing of'} this level (a display threshold)` });
+          l.append(mk('span', { textContent: `  ${ov.label || ov.output} at` }));
+          const cur = a.ovl && a.ovl[oi] != null ? a.ovl[oi] : ov.level;
+          const li2 = mk('input', { type: 'number', value: cur, step: 'any', style: 'width:80px' });
+          li2.onchange = () => { const v = +li2.value; if (!Number.isFinite(v)) { li2.value = ov.level; return; } const fresh = this.state.indicators.find((x) => x.key === a.key) || a; upd({ ovl: { ...(fresh.ovl || {}), [oi]: v } }); };
+          l.appendChild(li2); det.append(l);
+        });
+      }
+      if (sx) {
+        for (const p of sx.params) {
+          const l = mk('label', { className: 'setrow', title: p.doc || '' }); l.append(mk('span', { textContent: p.label }));
+          const cur = a.params[p.key] ?? p.default;
+          let inp;
+          if (p.kind === 'select') { inp = mk('select'); for (const [v, tx] of p.options) inp.add(new Option(tx, v)); inp.value = String(cur); inp.onchange = () => upd({ params: { [p.key]: inp.value } }); }
+          else if (p.kind === 'bool') { inp = mk('input', { type: 'checkbox', checked: !!cur }); inp.onchange = () => upd({ params: { [p.key]: inp.checked } }); }
+          else {
+            inp = mk('input', { type: 'number', value: cur, min: p.min ?? '', max: p.max ?? '', step: p.kind === 'int' ? 1 : (p.step ?? 'any'), style: 'width:80px' });
+            inp.onchange = () => { let v = +inp.value; if (!Number.isFinite(v)) v = p.default; if (p.min != null) v = Math.max(p.min, v); if (p.max != null) v = Math.min(p.max, v); if (p.kind === 'int') v = Math.round(v); inp.value = v; upd({ params: { [p.key]: v } }); };
+          }
+          l.appendChild(inp); det.append(l);
+        }
+        const lg = mk('label', { className: 'setrow', title: 'pipeline latency: every value is computed from data stamped at least this long before its time' });
+        lg.append(mk('span', { textContent: 'Lag (ms)' }));
+        const li = mk('input', { type: 'number', value: a.lagMs || 0, min: 0, max: 600000, step: 50, style: 'width:80px' }); li.onchange = () => upd({ lagMs: Math.max(0, +li.value || 0) });
+        lg.appendChild(li); det.append(lg);
+        const cl = mk('label', { className: 'setrow' }); cl.append(mk('span', { textContent: 'Colour' }));
+        const ci = mk('input', { type: 'color', value: a.color || sx.color }); ci.oninput = () => upd({ color: ci.value }); cl.appendChild(ci); det.append(cl);
+      }
+      return det;
+    };
+    const renderBody = () => {
+      if (!bodyEl) return;
+      const terms = parseQuery(q), searching = terms.length > 0, ranked = rank(sp.indicators, q, longById), shown = new Map(ranked.map((r) => [r.sx.id, r]));
+      bodyEl.textContent = ''; items = [];
+      const acts = this.state.indicators || [], nErr = Object.keys(sp.errors || {}).length;
+      // on the chart
+      const ga = group('sec:active', 'On the chart', String(acts.length), null);
+      if (!acts.length) ga.append(mk('div', { className: 'dim small', style: 'padding:2px 10px 6px', textContent: 'Nothing yet: search below, or open a group and click an indicator.' }));
+      for (const a of acts) ga.append(activeRow(a));
+      bodyEl.append(ga);
       // the chart's own layers (they were toolbar buttons): same settings, so saved layouts keep working
-      const lay = mk('div', { className: 'indcat' }); lay.appendChild(mk('span', { className: 'dim small', textContent: 'Chart layers' }));
+      const gl = group('sec:layers', 'Chart layers', 'bid/ask · volume · spread · quote age', null);
       for (const [key, txt, title] of [['quotes', 'Bid/ask', 'bid and ask lines'], ['volume', 'Vol', 'volume pane'], ['spread', 'Spread', 'spread pane'], ['qageLine', 'Q age', 'quote age line (log scale)']]) {
         const l = mk('label', { className: 'setrow', title }); l.append(mk('span', { textContent: txt }));
         const cb = mk('input', { type: 'checkbox', checked: !!this.state[key] }); cb.onchange = () => this.setSetting(key, cb.checked);
-        l.appendChild(cb); lay.appendChild(l);
+        l.appendChild(cb); gl.append(l);
       }
-      el.appendChild(lay);
-      // composite indicators: expressions over other indicators (indicators/_composite.py); the add button, edit and delete live here
-      const cp = mk('div', { className: 'indcat' }); cp.appendChild(mk('span', { className: 'dim small', textContent: 'Composite indicators' }));
+      if (!searching) bodyEl.append(gl);                                                    // the layers are not searchable: out of the way while searching
+      // composite indicators: expressions over other indicators (indicators/_composite.py); the new / edit / delete controls live here
+      const comps = sp.indicators.filter((x) => x.composite), cshown = comps.filter((x) => shown.has(x.id));
+      const gc = group('sec:comp', 'Composite indicators', searching ? `${cshown.length} of ${comps.length}` : String(comps.length), searching ? cshown.length > 0 : null);
+      const bar = mk('div', { className: 'indcat' });
       const nb = mk('button', { className: 'addind', textContent: '＋ New composite…', title: 'build an indicator from other indicators: arithmetic, rolling z-score / percentile, EMA, gates' });
-      nb.onclick = () => { editing = { def: null }; build(el); }; cp.appendChild(nb);
+      nb.onclick = () => { editing = { def: null }; build(el0); };
       const dg = mk('button', { className: 'addind', textContent: 'Docs ?', title: 'documentation for composite indicators: the language, windows in seconds or ticks, examples, every indicator' });
-      dg.onclick = () => openCompositeDocs({ tab: 'guide' }); cp.appendChild(dg);
-      for (const sx of sp.indicators.filter((x) => x.composite)) {
-        const row = mk('div', { className: 'indrow' });
-        const add = mk('button', { className: 'addind', textContent: `+ ${sx.name}`, title: `${sx.composite.expr}\n(${sx.composite.windowed ? `windowed, ${sx.composite.step_s} s grid` : 'point by point'})` });
-        add.onclick = () => { this._setInds([...(this.state.indicators || []), { key: `${sx.id}-${Date.now().toString(36)}`, id: sx.id, params: {}, lagMs: 0, color: sx.color }]); build(el); };
+      dg.onclick = () => openCompositeDocs({ tab: 'guide' });
+      bar.append(nb, dg); gc.append(bar);
+      for (const sx of (searching ? cshown.sort((a, b) => shown.get(b.id).score - shown.get(a.id).score) : comps)) {
+        const row = mk('div', { className: 'indcrow' });
+        row.append(itemRow(sx, terms, searching || gc.open ? items.length : null));
         const ed = mk('button', { className: 'pbtn', textContent: '✎', title: 'edit the expression' });
-        ed.onclick = () => { editing = { def: { id: sx.id, name: sx.name, expr: sx.composite.expr, pane: sx.pane, unit: sx.unit, step_s: sx.composite.step_s, color: sx.color, levels: sx.levels } }; build(el); };
+        ed.onclick = () => { editing = { def: { id: sx.id, name: sx.name, expr: sx.composite.expr, pane: sx.pane, unit: sx.unit, step_s: sx.composite.step_s, color: sx.color, levels: sx.levels } }; build(el0); };
         const rm = mk('button', { className: 'pbtn', textContent: '✕', title: 'delete this composite (refused while another composite uses it)' });
         rm.onclick = async () => {
           if (!confirm(`Delete the composite "${sx.name}"?`)) return;
           const r = await api('DELETE', `/api/composites/${sx.id}`);
           if (!r.ok) { alert(r.body.error || `error ${r.status}`); return; }
-          this._setInds((this.state.indicators || []).filter((x) => x.id !== sx.id)); await refresh(el);
+          this._setInds((this.state.indicators || []).filter((x) => x.id !== sx.id)); await refresh(el0);
         };
-        row.append(add, ed, rm); cp.appendChild(row);
+        row.append(ed, rm); gc.append(row);
       }
-      el.appendChild(cp);
-      // add buttons, grouped by category
-      const cats = new Map(); for (const sx of sp.indicators) { if (sx.composite) continue; const c = sx.category || 'Other'; if (!cats.has(c)) cats.set(c, []); cats.get(c).push(sx); }
-      for (const [c, list] of cats) {
-        const add = mk('div', { className: 'indcat' }); add.appendChild(mk('span', { className: 'dim small', textContent: c }));
-        for (const sx of list) {
-          const b = mk('button', { className: 'addind', textContent: `+ ${sx.name}`, title: `${sx.doc || ''}\n(${sx.file}.py · ${sx.pane === 'price' ? 'over the price' : 'own pane'})` });
-          b.onclick = () => { const p = {}; for (const q of sx.params) p[q.key] = q.default; this._setInds([...(this.state.indicators || []), { key: `${sx.id}-${Date.now().toString(36)}`, id: sx.id, params: p, lagMs: 0, color: sx.color }]); build(el); };
-          add.appendChild(b);
-        }
-        el.appendChild(add);
+      if (!searching || cshown.length) bodyEl.append(gc);                                    // while searching, only when a composite matches
+      // one dropdown per category (best matches first while searching)
+      const cats = new Map();
+      for (const sx of sp.indicators) { if (sx.composite) continue; if (searching && !shown.has(sx.id)) continue; const c = sx.category || 'Other'; if (!cats.has(c)) cats.set(c, []); cats.get(c).push(sx); }
+      const total = new Map(); for (const sx of sp.indicators) if (!sx.composite) total.set(sx.category || 'Other', (total.get(sx.category || 'Other') || 0) + 1);
+      let order = [...cats.keys()];
+      if (searching) order.sort((a, b) => Math.max(...cats.get(b).map((x) => shown.get(x.id).score)) - Math.max(...cats.get(a).map((x) => shown.get(x.id).score)));
+      for (const c of order) {
+        const list = searching ? cats.get(c).sort((a, b) => shown.get(b.id).score - shown.get(a.id).score) : cats.get(c);
+        const gcat = group(`cat:${c}`, c, searching ? `${list.length} of ${total.get(c)}` : String(total.get(c)), searching ? true : null);
+        for (const sx of list) gcat.append(itemRow(sx, terms, searching || gcat.open ? items.length : null));
+        bodyEl.append(gcat);
       }
-      // the chart's indicators
-      for (const a of this.state.indicators || []) {
-        const sx = byId.get(a.id), row = mk('div', { className: 'indrow' });
-        row.appendChild(mk('b', { textContent: sx ? sx.name : `${a.id} (not available)` })).style.color = a.color || (sx && sx.color) || '';
-        const rm = mk('button', { className: 'pbtn', textContent: '✕', title: 'remove' }); rm.onclick = () => { this._setInds(this.state.indicators.filter((x) => x.key !== a.key)); build(el); }; row.appendChild(rm);
-        const err = this.engine && this.engine.x.errors.get(a.key);
-        if (err) row.appendChild(mk('div', { className: 'warnbox', textContent: err }));
-        if (!sx) { const why = Object.entries(sp.errors || {}).find(([k]) => k.endsWith(':' + a.id)); row.appendChild(mk('div', { className: 'dim small', textContent: why ? 'not offered: it fails its self-test (below)' : 'no plug-in with this id is loaded' })); }
-        const upd = (patch) => this._setInds(this.state.indicators.map((x) => (x.key === a.key ? { ...x, ...patch, params: { ...x.params, ...(patch.params || {}) } } : x)));
-        if (sx && (sx.overlays || []).length) {                      // what it marks on the price chart (see indicators/base.py Overlay)
-          const oc = mk('label', { className: 'setrow', title: 'draw this indicator\'s marks on the price chart: shaded stretches and crossing triangles' });
-          oc.append(mk('span', { textContent: 'Mark on chart' }));
-          const ob = mk('input', { type: 'checkbox', checked: a.overlay !== false }); ob.onchange = () => upd({ overlay: ob.checked }); oc.appendChild(ob); row.appendChild(oc);
-          sx.overlays.forEach((ov, oi) => {
-            const l = mk('label', { className: 'setrow', title: `${ov.op === 'above' ? 'shades while above' : ov.op === 'below' ? 'shades while below' : ov.op === 'up' ? 'marks each upward crossing of' : 'marks each downward crossing of'} this level (a display threshold)` });
-            l.append(mk('span', { textContent: `  ${ov.label || ov.output} at` }));
-            const cur = a.ovl && a.ovl[oi] != null ? a.ovl[oi] : ov.level;
-            const li2 = mk('input', { type: 'number', value: cur, step: 'any', style: 'width:80px' });
-            li2.onchange = () => { const v = +li2.value; if (!Number.isFinite(v)) { li2.value = ov.level; return; } const fresh = this.state.indicators.find((x) => x.key === a.key) || a; upd({ ovl: { ...(fresh.ovl || {}), [oi]: v } }); };
-            l.appendChild(li2); row.appendChild(l);
-          });
-        }
-        if (sx) {
-          for (const q of sx.params) {
-            const l = mk('label', { className: 'setrow', title: q.doc || '' }); l.append(mk('span', { textContent: q.label }));
-            const cur = a.params[q.key] ?? q.default;
-            let inp;
-            if (q.kind === 'select') { inp = mk('select'); for (const [v, tx] of q.options) inp.add(new Option(tx, v)); inp.value = String(cur); inp.onchange = () => upd({ params: { [q.key]: inp.value } }); }
-            else if (q.kind === 'bool') { inp = mk('input', { type: 'checkbox', checked: !!cur }); inp.onchange = () => upd({ params: { [q.key]: inp.checked } }); }
-            else {
-              inp = mk('input', { type: 'number', value: cur, min: q.min ?? '', max: q.max ?? '', step: q.kind === 'int' ? 1 : (q.step ?? 'any'), style: 'width:80px' });
-              inp.onchange = () => { let v = +inp.value; if (!Number.isFinite(v)) v = q.default; if (q.min != null) v = Math.max(q.min, v); if (q.max != null) v = Math.min(q.max, v); if (q.kind === 'int') v = Math.round(v); inp.value = v; upd({ params: { [q.key]: v } }); };
-            }
-            l.appendChild(inp); row.appendChild(l);
-          }
-          const lg = mk('label', { className: 'setrow', title: 'pipeline latency: every value is computed from data stamped at least this long before its time' });
-          lg.append(mk('span', { textContent: 'Lag (ms)' }));
-          const li = mk('input', { type: 'number', value: a.lagMs || 0, min: 0, max: 600000, step: 50, style: 'width:80px' }); li.onchange = () => upd({ lagMs: Math.max(0, +li.value || 0) });
-          lg.appendChild(li); row.appendChild(lg);
-          const cl = mk('label', { className: 'setrow' }); cl.append(mk('span', { textContent: 'Colour' }));
-          const ci = mk('input', { type: 'color', value: a.color || sx.color }); ci.oninput = () => upd({ color: ci.value }); cl.appendChild(ci); row.appendChild(cl);
-        }
-        el.appendChild(row);
+      if (searching) {
+        const n = ranked.length;
+        metaEl.textContent = n ? `${n} of ${sp.indicators.length} match${sel >= 0 && items.length ? '  ·  ↑↓ choose, Enter adds, Esc clears' : ''}` : '';
+        if (!n) bodyEl.append(mk('div', { className: 'dim small', style: 'padding:8px 10px', textContent: `Nothing matches "${q}". Try fewer words, part of a name, or a category (cat:book). Every word has to match.` }));
+        sel = Math.min(Math.max(sel, 0), Math.max(items.length - 1, 0)); items.forEach((r, i) => r.classList.toggle('sel', i === sel));
+      } else {
+        metaEl.textContent = '';
+        const ex = mk('span', { className: 'lnk', textContent: 'expand all', onclick: () => { for (const c of total.keys()) openSet.add(`cat:${c}`); saveOpen(); renderBody(); } });
+        const co = mk('span', { className: 'lnk', textContent: 'collapse all', onclick: () => { for (const k of [...openSet]) if (k.startsWith('cat:')) openSet.delete(k); saveOpen(); renderBody(); } });
+        metaEl.append(`${sp.indicators.length} indicators in ${total.size} groups  ·  `, ex, ' · ', co);
       }
       // plug-ins that are not offered, with the reason (import failure or a failed self-test)
-      const errs = Object.entries(sp.errors || {});
-      if (errs.length) {
-        el.appendChild(mk('div', { className: 'pophead', textContent: `Not offered (${errs.length})` }));
-        for (const [k, msg] of errs) { const d = mk('div', { className: 'warnbox' }); d.textContent = `${k.startsWith('composites:') ? `composite · ${k.split(':')[1]}` : `indicators/${k.split(':')[0]}.py${k.includes(':') ? ` · ${k.split(':')[1]}` : ''}`}\n${msg.split('\n').slice(0, 8).join('\n')}`; el.appendChild(d); }
+      if (nErr) {
+        const ge = group('sec:errors', 'Not offered', String(nErr), null);
+        for (const [k, msg] of Object.entries(sp.errors || {})) { const d = mk('div', { className: 'warnbox' }); d.textContent = `${k.startsWith('composites:') ? `composite · ${k.split(':')[1]}` : `indicators/${k.split(':')[0]}.py${k.includes(':') ? ` · ${k.split(':')[1]}` : ''}`}\n${msg.split('\n').slice(0, 8).join('\n')}`; ge.append(d); }
+        bodyEl.append(ge);
       }
-      el.appendChild(mk('div', { className: 'dim small', style: 'padding:4px 8px 8px', textContent: 'New indicator: python -m Terminal.replay_terminal.indicators new my_id (a ready file in Terminal/replay_terminal/indicators/), edit it, reopen this menu. Each file is self-tested for look-ahead when it loads. Indicators cover every session on the chart.' }));
+      bodyEl.append(mk('div', { className: 'dim small', style: 'padding:4px 8px 8px', textContent: 'New indicator: python -m Terminal.replay_terminal.indicators new my_id (a ready file in Terminal/replay_terminal/indicators/), edit it, reopen this menu. Each file is self-tested for look-ahead when it loads. Indicators cover every session on the chart.' }));
     };
-    showPopover(anchor, build);
+    let el0 = null;
+    const build = (el) => {
+      if (editing) return editor(el);
+      el0 = menuEl = el;
+      el.textContent = ''; el.classList.add('indmenu'); el.style.minWidth = '440px'; el.style.maxWidth = '600px'; el.style.maxHeight = '78vh'; el.style.overflow = 'auto';
+      const head = mk('div', { className: 'indhead' });
+      const top = mk('div', { className: 'pophead', style: 'padding:0 0 4px', textContent: 'Indicators (they only see data up to the clock)' });
+      const rl = mk('button', { className: 'pbtn', textContent: '↻', title: 'reload the plug-in folder (files are also re-read whenever this menu opens)' });
+      rl.onclick = async () => { await refresh(el); };
+      top.appendChild(rl);
+      const box = mk('input', { type: 'search', className: 'indsearch', value: q, spellcheck: false, placeholder: `Search ${sp.indicators.length} indicators: name, id, category, what it does…`, title: 'every word must match; "exact phrase"; -word leaves matches out; cat:book, id:, unit:, pane:price, is:composite' });
+      metaEl = mk('div', { className: 'indmeta dim small' });
+      head.append(top, box, metaEl); bodyEl = mk('div'); el.append(head, bodyEl);
+      box.oninput = () => { q = box.value; sel = 0; renderBody(); };
+      box.onkeydown = (ev) => {
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { if (!items.length) return; ev.preventDefault(); sel = (sel + (ev.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach((r, i) => r.classList.toggle('sel', i === sel)); items[sel].scrollIntoView({ block: 'nearest' }); }
+        else if (ev.key === 'Enter') { if (q.trim() && items[sel]) { ev.preventDefault(); items[sel].click(); } }
+        else if (ev.key === 'Escape') { ev.preventDefault(); if (q) { q = ''; box.value = ''; sel = 0; renderBody(); } else closePopover(); }
+      };
+      renderBody();
+    };
+    const pop = showPopover(anchor, build);
+    const sb = pop && pop.querySelector('.indsearch'); if (sb) sb.focus();
   }
 
   // ------------------------------------------------------------------ regimes

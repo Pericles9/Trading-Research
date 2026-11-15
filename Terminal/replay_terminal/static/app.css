@@ -103,3 +103,23 @@ header#top .leadin input[type=number] { width:48px; background:var(--bg,#0b0e14)
 .bmlist { overflow:auto; flex:1; min-height:0; } .bmrow { display:flex; gap:10px; align-items:center; padding:5px 10px; border-bottom:1px solid var(--line); cursor:pointer; }
 .bmrow:hover { background:#161c29; } .bmlabel { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); }
 .toast { position:fixed; right:16px; bottom:16px; z-index:100; background:#1a2132; border:1px solid var(--accent); color:var(--text); padding:8px 12px; border-radius:6px; box-shadow:0 4px 14px #0009; }
+
+/* chart Indicators menu: pinned search, collapsible groups */
+.indmenu { padding: 0 0 4px; }
+.indhead { position: sticky; top: 0; z-index: 3; background: #141a26; padding: 6px 8px 4px; border-bottom: 1px solid var(--line); }
+.indsearch { width: 100%; box-sizing: border-box; padding: 6px 9px; background: #0e121a; color: var(--text); border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+.indsearch:focus { outline: none; border-color: var(--accent); }
+.indmeta { padding: 3px 2px 0; min-height: 15px; } .indmeta .lnk { color: var(--accent); cursor: pointer; } .indmeta .lnk:hover { text-decoration: underline; }
+.catbox { border-bottom: 1px solid var(--line); }
+.catbox > summary { cursor: pointer; padding: 5px 8px; display: flex; gap: 8px; align-items: center; list-style: none; user-select: none; }
+.catbox > summary::-webkit-details-marker { display: none; }
+.catbox > summary::before { content: '▸'; color: var(--dim); width: 10px; } .catbox[open] > summary::before { content: '▾'; }
+.catbox > summary:hover { background: #1a2030; } .catbox > summary .ttl { font-weight: 600; } .catbox > summary .n { margin-left: auto; color: var(--dim); font-size: 11px; }
+.indit { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 22px; cursor: pointer; } .indit:hover, .indit.sel { background: #1e2535; } .indit.sel { box-shadow: inset 2px 0 0 var(--accent); }
+.indit .plus { color: var(--accent); width: 10px; } .indit .nm { flex: 0 1 auto; } .indit .id { color: var(--dim); font: 11px Consolas, monospace; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.indit .tag { font: 10px Consolas, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 0 6px; color: var(--dim); white-space: nowrap; } .indit .tag.on { border-color: #2a6a5a; color: #2fbf8f; }
+.indit .q { opacity: .55; padding: 0 6px; } .indit:hover .q { opacity: 1; }
+.indit mark, .indmenu mark { background: #4c8dff44; color: inherit; border-radius: 2px; }
+.indcrow { display: flex; align-items: center; } .indcrow .indit { flex: 1; }
+.indrow.act { border-top: 1px solid var(--line); padding: 2px 8px 4px 22px; } .indrow.act > summary { cursor: pointer; padding: 3px 0; list-style: none; display: flex; align-items: center; gap: 4px; } .indrow.act > summary::-webkit-details-marker { display: none; }
+.indrow.act > summary::before { content: '▸'; color: var(--dim); width: 12px; margin-left: -14px; } .indrow.act[open] > summary::before { content: '▾'; } .indrow.act > summary .pbtn { margin-left: auto; float: none; } .indrow.act .bad { color: #ef5b57; }

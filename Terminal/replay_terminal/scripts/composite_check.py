@@ -116,7 +116,7 @@ async def main(tk, date, out=None):
         await asyncio.sleep(1.5)
         # the menu is back with the new entry; add it to the chart
         added = await b.js(r"""(async () => { const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-          const add = [...document.querySelectorAll('button.addind')].find(x => x.textContent.includes('Check mix')); if (!add) return false;
+          const add = [...document.querySelectorAll('.indcrow .indit')].find(x => x.textContent.includes('Check mix')); if (!add) return false;
           add.click(); await sleep(6000); return true; })()""")
         assert added, "the saved composite is not in the menu"
         st = json.loads(await b.js("JSON.stringify({errs: [...window.__app.panelsOfType('chart')[0].engine.x.errors.entries()], inds: window.__app.panelsOfType('chart')[0].state.indicators.map(i => i.id)})"))
@@ -130,7 +130,7 @@ async def main(tk, date, out=None):
             await b.screenshot(out)
         gone = await b.js(r"""(async () => { const sleep = (ms) => new Promise(r => setTimeout(r, ms));
           const ch = window.__app.panelsOfType('chart')[0]; await ch.indicatorMenu(ch.indBtn); await sleep(800);
-          const btn = [...document.querySelectorAll('.indrow')].find(r => r.textContent.includes('Check mix') && r.querySelector('button[title^="delete"]'));
+          const btn = [...document.querySelectorAll('.indcrow')].find(r => r.textContent.includes('Check mix') && r.querySelector('button[title^="delete"]'));
           if (!btn) return 'no row'; btn.querySelector('button[title^="delete"]').click(); await sleep(2500);
           return (await (await fetch('/api/composites')).json()).composites.length; })()""")
         print("after delete:", gone)
