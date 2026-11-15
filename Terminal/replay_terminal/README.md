@@ -119,7 +119,7 @@ weighted log-likelihood and the regime machine agree to rounding; `tests/test_ha
 between prints, against a baseline lambda_ref = prints per second over the 16 h day averaged over up to three **earlier sessions on the chart** (blank without one; type a rate to
 override). *T_event* is the first print at which the rate reaches k times the baseline (k = 5, the EPG anchor); *burst age* counts from it. *Hawkes E(t)* is the Hawkes intensity over its
 baseline (beta fixed at 0.1 per second, a 7 s half-life), *dE/dt* its slope, *E margin* and *E / E-peak* the two gate features of the research's Phase L3 stack. The parameters are
-either **fixed** (mu = lambda_ref, branching ratio n = 0.154, the research's median) or **fitted** on the last 500 prints every 30 s (exponential-forgetting maximum likelihood, the
+either **fixed** (mu = lambda_ref, branching ratio n = 0.154, the research's median) or **fitted** on the last 500 prints, refit every 50 prints (settable) (exponential-forgetting maximum likelihood, the
 research's penalty and bounds); the fitted ones feed *branching ratio*, *baseline mu*, the *windowed log-likelihood* (25 / 50 / 100 / 200 prints) and the *regime* machine. **Differences from
 the research, all deliberate:** the model is the TOTAL print stream (the research split buy / sell by Lee-Ready, which this terminal does not use); the fit runs on a clock, not every 50
 events on a 10,000-event buffer; and prints closer than **10 ms are merged by default** (the research fed every print, and here half the gaps are under 1 ms, which makes a rate estimator

@@ -17,7 +17,7 @@ PARAMS = Choice("params", "Parameters", "fixed", [("fixed", "fixed: mu = lambda_
                 doc="Fitted: maximum likelihood with exponential forgetting (weights 0.99 per print) on the last prints, refit as often as 'Refit every' says.")
 N0 = Number("n0", "Branching ratio n (fixed, and before the first fit)", 0.154, min=0.0, max=0.9, step=0.01)
 WIN = Int("win", "Fit on the last (prints)", 500, min=50, max=3000)
-REFIT = Number("refit_s", "Refit every (seconds)", 30.0, min=5.0, max=600.0, step=5.0)
+REFIT = Int("refit_n", "Refit every (prints)", 50, min=5, max=2000, doc="Counted in prints that survive the merge. The research refit every 50.")
 FIT_P = (PARAMS, N0, WIN, REFIT)
 ENGINE_P = (DEAD, MEMORY, FILTER, Q_SCALE, C_R, LAM_REF) + FIT_P
 

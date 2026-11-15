@@ -7,7 +7,7 @@ Ported from the hawkes-ofi-impact repository (read-only there): core/hawkes/ekf.
 What differs from the research code, and why (every one of these is also in the indicators' tooltips):
   * ONE stream, not buy and sell. The research split prints by side (Lee-Ready); this terminal never builds on trade signing, so the model is the research's
     own `symmetric` univariate case on the total print stream: lambda(t) = mu + alpha * sum_j exp(-beta (t - t_j)), n = alpha / beta.
-  * Parameters are refit on a clock (every `refit_s` seconds of the active clock, on the last `win` prints, weights rho^age), not every 50 events on a
+  * Parameters are refit every `refit_n` prints (the research: 50) on the last `win` prints (weights rho^age), not on a
     10,000-event buffer after a 1,000-event cold start from earlier days. Before the first fit the parameters are the fixed ones (mu = lambda_ref, n = n0).
   * mu's floor is 5% of lambda_ref (the research also floored it at 0.1 per second, which is bigger than the whole baseline of a thin name).
   * lambda_ref is the research's own definition (prints per second over the 16 h day, averaged over up to three EARLIER loaded sessions) unless set by hand.
@@ -291,7 +291,7 @@ def _slots_of(t):
     return sl, list(zip(np.concatenate(([0], cut)), np.concatenate((cut, [t.size]))))
 
 
-FIT_KEYS = ("lam_ref", "n0", "mu0", "win", "min_n", "refit_s", "beta", "fitted", "dead_ms")
+FIT_KEYS = ("lam_ref", "n0", "mu0", "win", "min_n", "refit_n", "beta", "fitted", "dead_ms")
 
 
 def keep_mask(t, dead_ms):
@@ -315,7 +315,7 @@ def expand(d, keep, tak):
 
 
 def fit_stage(t, ta, slots, fc):
-    """The baseline and the rolling fit, per print, over every loaded session. fc: lam_ref (0 = auto), n0, mu0 (0 = lambda_ref), win, min_n, refit_s, beta, fitted.
+    """The baseline and the rolling fit, per print, over every loaded session. fc: lam_ref (0 = auto), n0, mu0 (0 = lambda_ref), win, min_n, refit_n, beta, fitted.
     Returns, per print: lam_ref; mu, alpha (in force AFTER the print: the fixed ones until the first fit); n_fit, mu_fit (NaN until the first fit); ll25..ll200 (held from
     the last refit)."""
     n = t.size
@@ -338,7 +338,7 @@ def fit_stage(t, ta, slots, fc):
             while j < m:
                 mu_f, al_f, _ = fit_window(tas[max(0, j - fc["win"] + 1):j + 1], lr, x0, fc["beta"], RHO)
                 x0 = (mu_f, al_f)
-                nxt = max(int(np.searchsorted(tas, tas[j] + fc["refit_s"], "left")), j + 1)
+                nxt = j + int(fc["refit_n"])
                 mu_o[j:nxt], al_o[j:nxt] = mu_f, al_f
                 n_fit[j:nxt], mu_fit[j:nxt] = al_f / fc["beta"], mu_f
                 for w in LL_WINDOWS:
@@ -383,7 +383,7 @@ def engine_stage(t, ta, F, cfg):
 
 
 DEFAULTS = dict(dead_ms=10.0, snyder=False, adaptive=False, fitted=True, beta=BETA, rho_e=0.99, q_scale=0.01, c_r=0.1, lam_ref=0.0, n0=0.154, mu0=0.0, win=500, min_n=100,
-                refit_s=30.0, e_min=1.5, n_thresh=0.9, e_collapse=1.2, theta_slope=5.0)
+                refit_n=50, e_min=1.5, n_thresh=0.9, e_collapse=1.2, theta_slope=5.0)
 
 
 def config(p) -> tuple:

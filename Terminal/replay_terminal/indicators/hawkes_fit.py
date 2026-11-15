@@ -6,7 +6,7 @@ the result in four ways, each an indicator here:
   baseline mu                             the background rate the fit settled on, against the earlier sessions' lambda_ref
   windowed log-likelihood                 how well the last N prints (25 / 50 / 100 / 200) fit the current parameters, per print (its hawkes_ll_* features)
   regime                                  Baseline / Building / Supercritical / Collapse from E, its slope and n
-Here the model is the TOTAL print stream (no buy / sell split), the fit runs every `Refit every` seconds on the last `Fit on` prints, and mu is floored at 5% of lambda_ref.
+Here the model is the TOTAL print stream (no buy / sell split), the fit runs every `Refit every` prints on the last `Fit on` prints, and mu is floored at 5% of lambda_ref.
 Details and the other departures from the research code are in indicators/_hawkes.py. These are descriptions of the print stream, not signals."""
 import numpy as np
 
@@ -28,7 +28,7 @@ def compute_n(feed, grid, p):
     """The fitted branching ratio: the share of prints the fit attributes to earlier prints rather than to the background (0 = none, 0.9 = the fit's cap).
 
     The research's n_base (its median over events was 0.154; it penalised anything above 0.85). Blank until the first fit has 100 prints to work with, then refit every
-    30 s on the last 500."""
+    50 prints on the last 500."""
     S = _fitted(feed, p)
     return {"n": hk.at(feed, grid, S, "n_fit")[0]}
 
