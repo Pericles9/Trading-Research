@@ -174,7 +174,8 @@ writes `indicators/my_id.py`, a working plug-in to edit. A whole plug-in can be 
   on `lat.grid`, run any loop over it, read it back with `lat.at(series, grid)`; the value never depends on the grid or the zoom), `feed.context` (per-event facts: `prior_close`,
   `tau_ms` the +30% crossing, `shares_outstanding`), and derived columns `px_med3` (median of the last three prints), `hi_raw` / `hi_m3` and their `_t` times (running session
   high), `microprice`, `micro_tilt_bps`, `chg_t` (when the touch last moved), `imb_run` / `imb_p2..10` (imbalance counted once it persists), `gap_s*`, and on trades
-  `mid_at` / `eff_spread_bps` (the prevailing quote's mid, and 2|p - mid|/mid). A heat-map plug-in returns a 2-D array under an output named in `heatmap=HeatMap(...)`;
+  `mid_at` / `eff_spread_bps` (the prevailing quote's mid, and 2|p - mid|/mid), `bid_at` / `ask_at` (the prevailing valid quote's best bid / ask), `at_touch` / `at_or_through` (1 when the print is at
+  the bid or ask, within $0.00001 / also when it is outside them, 0 otherwise, NaN with no prevailing quote; unsigned, bid and ask are not told apart; the `touch_share` plug-in is their EMA). A heat-map plug-in returns a 2-D array under an output named in `heatmap=HeatMap(...)`;
   `selftest="light"` (with optional `selftest_params`) tests a costly plug-in on its defaults only. `feed.trades.scan(key, fn)` builds a forward-only per-print recursion (a filter, a
   state machine) once for the whole loaded day and hands each cut feed its own prefix; the self-test checks it like any look-ahead (see `_hawkes.py`).
   Scale-space helpers (trades or quotes; session-local; rows with `where=`): `kernel_rate`, `kernel_concentration`, `kernel_neff`, `kernel_mean(values=...)`,

@@ -30,6 +30,7 @@ import numpy as np
 S, MIN, H = 1_000.0, 60_000.0, 3_600_000.0
 DAY_MS = 57_600_000.0                       # one session slot: 04:00-20:00
 RTH_OPEN, RTH_CLOSE = 5.5 * H, 12.0 * H     # 09:30 and 16:00, session-relative (ms after 04:00)
+TOUCH_TOL = 1e-5                            # $: a print is "at" the bid or ask when within this of it (half the finest tick, $0.0001)
 MIN_HALF_LIFE_MS = 100.0
 _LN2 = math.log(2.0)
 _CHUNK = 500.0                              # e-folding times per EMA chunk: exp(500) ~ 1e217 stays far from overflow
@@ -1247,8 +1248,34 @@ class Source:
         def eff_spread_bps(b):
             with np.errstate(invalid="ignore", divide="ignore"):
                 return 2.0 * np.abs(_f64(b.column("price")) - b.column("mid_at")) / b.column("mid_at") * 1e4
-        self.tr.derive.update({"mid_at": mid_at, "eff_spread_bps": eff_spread_bps})
-        self.tr.names = self.tr.names + ("mid_at", "eff_spread_bps")
+        def quote_side_at(side):
+            def f(b):
+                """The best bid (or ask) of the valid quote prevailing at each print (same rule as mid_at): causal."""
+                mid, px = _f64(qb.column("mid")), _f64(qb.column(side))
+                ok = np.flatnonzero(np.isfinite(mid))
+                out = np.full(b.t.size, np.nan)
+                if ok.size and b.t.size:
+                    j = np.searchsorted(qb.t[ok], b.t, "right") - 1
+                    good = (j >= 0) & (qb.t[ok][np.maximum(j, 0)] >= slot_start(b.t))
+                    out[good] = px[ok][j[good]]
+                return out
+            return f
+
+        def touch_flag(through):
+            def f(b):
+                """1.0 when the print is AT the prevailing best bid or best ask (within TOUCH_TOL), else 0.0; NaN without a prevailing valid quote.
+                through=True: also 1.0 when it is outside the touch (at or below the bid, at or above the ask). UNSIGNED: bid and ask are not told apart."""
+                p, bd, ak = _f64(b.column("price")), b.column("bid_at"), b.column("ask_at")
+                with np.errstate(invalid="ignore"):
+                    if through:
+                        hit = (p <= bd + TOUCH_TOL) | (p >= ak - TOUCH_TOL)
+                    else:
+                        hit = (np.abs(p - bd) <= TOUCH_TOL) | (np.abs(p - ak) <= TOUCH_TOL)
+                return np.where(np.isfinite(bd) & np.isfinite(ak), hit.astype(np.float64), np.nan)
+            return f
+        self.tr.derive.update({"mid_at": mid_at, "eff_spread_bps": eff_spread_bps, "bid_at": quote_side_at("bid"), "ask_at": quote_side_at("ask"),
+                               "at_touch": touch_flag(False), "at_or_through": touch_flag(True)})
+        self.tr.names = self.tr.names + ("mid_at", "eff_spread_bps", "bid_at", "ask_at", "at_touch", "at_or_through")
 
     @classmethod
     def from_days(cls, parts, dates=(), halts=None):

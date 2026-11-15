@@ -8,7 +8,7 @@ import pytest
 
 from Terminal.replay_terminal import indicators as I
 from Terminal.replay_terminal.indicators import _selftest as ST
-from Terminal.replay_terminal.indicators._feed import DAY_MS, H, MIN, RTH_CLOSE, RTH_OPEN, S, slot_start
+from Terminal.replay_terminal.indicators._feed import DAY_MS, H, MIN, RTH_CLOSE, RTH_OPEN, S, Source, slot_start
 from Terminal.replay_terminal.indicators.base import HeatMap, Indicator, IndicatorError, Int, Number, Output
 
 CTX = dict(ST.CONTEXT)
@@ -265,6 +265,37 @@ def test_book_plugins_follow_their_definitions(src):
     pers = _run("qi_persistent", src, g, {"n": "3", "half_life_s": 10})["v"]
     np.testing.assert_allclose(pers, q.ema("imb_p3", g, 10 * S), rtol=1e-12)
     assert abs(np.nanmax(np.abs(pers))) <= 1.0
+
+
+def test_touch_share_counts_prints_at_the_prevailing_bid_or_ask(src):
+    # hand-built tape: quote 10.00 x 10.02 from t=1000, re-quoted 10.01 x 10.03 at t=5000
+    tt = np.array([500.0, 1500, 2000, 2500, 3000, 3500, 4000, 5500, 6000, 6500])
+    pp = np.array([10.00, 10.00, 10.02, 10.01, 9.99, 10.03, 10.0049, 10.03, 10.01, 10.02])
+    sz = np.array([100, 100, 300, 100, 100, 100, 100, 200, 100, 100])
+    #                  no quote  at   at   in  thru(low) thru(hi) in   at   at   in
+    want_at = [np.nan, 1, 1, 0, 0, 0, 0, 1, 1, 0]
+    want_thr = [np.nan, 1, 1, 0, 1, 1, 0, 1, 1, 0]
+    qd = {"t": np.array([1000.0, 5000.0]), "bid": np.array([10.00, 10.01]), "ask": np.array([10.02, 10.03]),
+          "bsz": np.array([5, 5], np.int64), "asz": np.array([5, 5], np.int64)}
+    s2 = Source({"t": tt, "price": pp, "size": sz}, qd, [0.0])
+    f = s2.feed(None, 0.0)
+    np.testing.assert_array_equal(f.trades.col("at_touch"), want_at)
+    np.testing.assert_array_equal(f.trades.col("at_or_through"), want_thr)
+    # the quote that prevails is the one in force at the print, never a later one (t=5500 sees 10.01 x 10.03; t=4000 still sees 10.00 x 10.02)
+    np.testing.assert_array_equal(f.trades.col("bid_at"), [np.nan] + [10.00] * 6 + [10.01] * 3)
+    g = np.array([1600.0, 2200.0, 3700.0, 6700.0])
+    for count, want in (("at", want_at), ("or_through", want_thr)):
+        for w in ("print", "size"):
+            hl = 2000.0
+            got = _run("touch_share", s2, g, {"half_life_s": hl / S, "weight": w, "count": count})["v"]
+            for gi, v in zip(g, got):
+                m = (tt <= gi) & np.isfinite(want)
+                k = 2.0 ** (-(gi - tt[m]) / hl) * (sz[m] if w == "size" else 1.0)
+                assert math.isclose(v, 100.0 * (k * np.asarray(want, float)[m]).sum() / k.sum(), rel_tol=1e-9), (count, w, gi, v)
+    # the fixture day: a share is a share
+    g2 = np.linspace(1 * H, 11 * H, 40)
+    got = _run("touch_share", src, g2, {})["v"]
+    assert np.nanmin(got) >= 0.0 and np.nanmax(got) <= 100.0
 
 
 def test_path_plugins_use_the_equal_volume_path(src):
