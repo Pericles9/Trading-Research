@@ -86,6 +86,8 @@ export class ChartPanel extends Panel {
     this.offHalts = bus.on('halts-setting', () => this.engine.x.reset());                      // the halt setting changes every indicator's values
     this.poller = new StatePoller(() => (this.cur && App.clock.t != null ? { ticker: this.cur.ticker, date: this.cur.date, clock: App.clock.t, n: 1 } : null),
       (st) => { this.engine.clockQuote = st.quote; this.engine.invalidate(); });
+    this.offBt = bus.on('bt-trades', (p) => { this._bt = p; this._applyBt(); });                       // backtest trades from the Backtest panel
+    this.offBtFocus = bus.on('bt-focus', (p) => this._btFocus(p));
     this.offClock = App.clock.on((kind, c, extra) => {
       if (kind === 'tick' || kind === 'set') { this.engine.setClock(c.t, { jump: kind === 'set' && extra.jump }); this.poller.poke(kind === 'set'); }
     });
@@ -96,6 +98,7 @@ export class ChartPanel extends Panel {
   }
 
   onDispose() {
+    this.offBt && this.offBt(); this.offBtFocus && this.offBtFocus();
     this.offClock && this.offClock(); this.offMode && this.offMode(); this.offFollow && this.offFollow(); this.offTheme && this.offTheme(); this.offStart && this.offStart(); this.offHalts && this.offHalts();
     this.engine && this.engine.destroy();
     if (window.__engine === this.engine) window.__engine = null;
@@ -108,6 +111,18 @@ export class ChartPanel extends Panel {
     const ctx = { events: [[m.ticker, m.date]], ind_state: (st.indicators || []).map((a) => ({ key: a.key, id: a.id, params: a.params, lagMs: a.lagMs || 0, color: a.color })), mode: st.mode === 'dots' ? 'dots' : String(st.barSeconds || 60), clock: replay ? e.clockMs : null, replay };
     if (replay) { const s = Math.floor(e.clockMs / 1000) + 4 * 3600; ctx.clockText = `(${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')} ET)`; }
     window.open(`/plots?ctx=${encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(ctx)))))}`, '_blank');
+  }
+
+  /** Backtest trades are drawn only on the event they were run on. */
+  _applyBt() {
+    const p = this._bt, ok = p && this.cur && p.ticker === this.cur.ticker && p.date === this.cur.date;
+    if (this.engine) this.engine.x.setTrades(ok ? p.trades : [], ok ? p.label : '');
+  }
+  _btFocus(p) {
+    const e = this.engine, ok = e && this.cur && p && p.ticker === this.cur.ticker && p.date === this.cur.date;
+    if (!ok) return;
+    e.x.focusTrade(p.i);
+    if (p.t_ms != null) { const v = e.view, span = v.x1 - v.x0; if (p.t_ms < v.x0 + span * 0.05 || p.t_ms > v.x1 - span * 0.05) e.setView(p.t_ms - span * 0.4, p.t_ms + span * 0.6); }
   }
 
   /** Push every saved setting into the engine and the toolbar. */
@@ -545,6 +560,7 @@ export class ChartPanel extends Panel {
     this.engine.startMs = startFor(date);                                  // 'start at end of yesterday': set before the day so the axis and default view begin there
     await this.engine.setDay(meta);
     if (tok !== this._tok) return;
+    this._applyBt();
     this._loadAnns();
     const d = meta.data_ms || [0, meta.day_ms];
     App.setClockRange(d, true, date);

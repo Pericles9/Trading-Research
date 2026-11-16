@@ -11,6 +11,7 @@ import { LeaderboardPanel } from './leaderboardpanel.js';
 import { ActivityPanel } from './activitypanel.js';
 import { Fundamentals, QuoteBox, Tape } from './infopanels.js';
 import { BookmarksPanel, addBookmarkHere } from './bookmarks.js';
+import { BacktestPanel } from './backtestpanel.js';
 import { applyTheme, themeEditor } from './theme.js';
 import { downloadLayoutPNG } from './snapshot.js';
 import { DayBar, stepTarget } from './daybar.js';
@@ -18,7 +19,7 @@ import { BUILTINS, PANEL_LABELS, apply, applyBuiltin, capture, nextId, server } 
 import { App, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
 
 const $ = (s) => document.querySelector(s);
-const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals, bookmarks: BookmarksPanel };
+const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals, bookmarks: BookmarksPanel, backtest: BacktestPanel };
 const dv = window['dockview-core'];
 let api = null, layoutName = null;
 
@@ -171,7 +172,7 @@ async function boot() {
     createComponent: (options) => new TYPES[options.name](),
   });
   window.__dock = api; window.__clock = App.clock;
-  window.__app = { App, capture: (n) => capture(api, n), apply: (d) => apply(api, d), applyBuiltin: (n) => applyBuiltin(api, n), setCtx, eventsFor, panelsOfType };
+  window.__app = { App, addPanel, capture: (n) => capture(api, n), apply: (d) => apply(api, d), applyBuiltin: (n) => applyBuiltin(api, n), setCtx, eventsFor, panelsOfType };
   App.groups.A = await initialContext();
   $('#layoutsBtn').onclick = (e) => layoutMenu(e.currentTarget);
   $('#panelsBtn').onclick = (e) => panelsMenu(e.currentTarget);

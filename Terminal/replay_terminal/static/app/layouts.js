@@ -3,7 +3,7 @@
 // export/import are plain JSON files. Two built-in starting layouts are built in code.
 import { App, bus, j } from './store.js';
 
-export const PANEL_LABELS = { chart: 'Chart', transport: 'Clock', events: 'Events', scanner: 'Scanner', grid: 'Grid', overlay: 'Overlay', leaderboard: 'Leaderboard', activity: 'Activity', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals', bookmarks: 'Bookmarks' };
+export const PANEL_LABELS = { chart: 'Chart', transport: 'Clock', events: 'Events', scanner: 'Scanner', grid: 'Grid', overlay: 'Overlay', leaderboard: 'Leaderboard', activity: 'Activity', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals', bookmarks: 'Bookmarks', backtest: 'Backtest' };
 let seq = 0;
 export const nextId = (type) => `${type}-${Date.now().toString(36)}${(seq++).toString(36)}`;
 
@@ -16,6 +16,13 @@ export const BUILTINS = {
     const tape = api.addPanel({ id: nextId('tape'), component: 'tape', title: 'Tape', params: { link: 'A' }, position: { referencePanel: quote, direction: 'below' } });
     api.addPanel({ id: nextId('fundamentals'), component: 'fundamentals', title: 'Fundamentals', params: { link: 'A' }, position: { referencePanel: tape, direction: 'within' } });
     quote.api.setActive && tape.api.setActive();
+  },
+  'Backtest': (api) => {                                     // the event list, the chart with the trades on it, and a roomy Backtest panel; Replay follows the clock
+    const chart = api.addPanel({ id: nextId('chart'), component: 'chart', title: 'Chart', params: { link: 'A' } });
+    api.addPanel({ id: nextId('events'), component: 'events', title: 'Events', params: { link: 'A' }, position: { referencePanel: chart, direction: 'left' }, initialWidth: 300 });
+    const bt = api.addPanel({ id: nextId('backtest'), component: 'backtest', title: 'Backtest', params: { link: 'A' }, position: { referencePanel: chart, direction: 'right' }, initialWidth: 540 });
+    const clock = api.addPanel({ id: nextId('transport'), component: 'transport', title: 'Clock', params: { link: 'A' }, position: { referencePanel: chart, direction: 'below' }, initialHeight: 190 });
+    for (const [p, size] of [[bt, { width: 540 }], [clock, { height: 190 }]]) { try { p.api.setSize(size); } catch (e) { /* sizes are a nicety */ } }
   },
   'Scanner replay': (api) => {
     App.replay = true;                                       // a scanner replay starts in Replay mode, before any panel reads the mode

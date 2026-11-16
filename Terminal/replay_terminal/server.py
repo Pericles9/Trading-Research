@@ -491,6 +491,10 @@ def make_app() -> web.Application:
                     "functions": {k: {"sig": v[0], "causal": v[1], "doc": v[2]} for k, v in X.FUNC_DOCS.items() if v[1]}, "builtins": list(X.BUILTINS)}
         return _json(await run(work))
 
+    # ---- backtests: strategies (strategies/*.py) played against an event's quotes and prints (backtest/)
+    from .backtest.routes import add_routes as _bt_routes
+    _bt_routes(routes, A, run, _json)
+
     # ---- regimes on the chart: conditions on indicators -> the episodes to shade (indicators/_chart_regime.py); same feed, clock and lag as the chart's indicators
     @routes.post("/api/regime_chart")
     async def regime_chart(req):

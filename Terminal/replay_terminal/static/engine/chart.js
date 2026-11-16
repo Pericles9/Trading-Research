@@ -414,6 +414,7 @@ export class ChartEngine {
     if (this.cfg.qageLine) this._drawQuoteAgePane(ctx);
     this.x.drawRegions(ctx); this.x.drawProfiles(ctx); this.x.drawOverlays(ctx); this.x.drawPrice(ctx); this.x.drawSubs(ctx); this.x.drawBand(ctx); this.x.drawBusy(ctx);
     this._drawMarkers(ctx);
+    this.x.drawTrades(ctx);
     this.x.drawAnnotations(ctx);
     this._drawPrior(ctx);
     this._drawAxes(ctx);

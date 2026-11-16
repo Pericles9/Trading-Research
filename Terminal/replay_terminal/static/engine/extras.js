@@ -33,6 +33,7 @@ export class Extras {
     this.busy = new Map();            // indicator key -> when its (latest) request started: the loading bar and the legends say it is computing
     this.band = null; this.bandOn = false; this.onBand = null; this._bd = null;      // a time crop {t0, t1} (ms on the axis) drawn over every pane; see bandDown
     this.regions = null;              // regime episodes [[t0, t1], ...] (ms on the axis) shaded behind every pane; see setRegions
+    this.trades = []; this.tradesLabel = ''; this.tradeFocus = null; this._tmarks = []; this._tbands = [];      // backtest trades (see setTrades)
     this.regimes = [];                // the chart's own regimes: [{key, name, color, spec, lagMs, step_s, sig}] (conditions on indicators, evaluated by /api/regime_chart); see setRegimes
     this.regimeData = new Map();      // key -> {episodes, coverage, n_on, n_window, n_blank, text, error?, sig, day, mode, axis, cx, clock}
     this.onRegime = null;             // () => void, called whenever a regime's answer (or error) arrives
@@ -556,6 +557,61 @@ export class Extras {
     }
   }
 
+  // ------------------------------------------------------------------ backtest trades (the Backtest panel hands them over; the chart only draws them)
+  /** `list`: the trades of /api/backtest/event ({i, entry_t, entry_px, exit_t, exit_px, mark_px, status, exit_reason, hold_s, net_bp, gross_bp, net_stack_bp, net_cents, pnl_usd, shares, mfe_bp, mae_bp...}); `label`: one line saying what it is. */
+  setTrades(list, label = '') { this.trades = list || []; this.tradesLabel = label; this.tradeFocus = null; this.e.invalidate(); }
+  focusTrade(i) { this.tradeFocus = i == null ? null : i; this.e.invalidate(); }
+  /** Where a trade stands: closed (its exit, unless Replay's clock has not reached it) or open (marked at the clock). Nothing is ever drawn past the Replay clock. */
+  _tradeEnd(tr) {
+    const e = this.e, rp = e.replay && e.clockMs != null;
+    if (tr.exit_t != null && (!rp || tr.exit_t <= e.clockMs)) return { t: tr.exit_t, px: tr.exit_px, open: false };
+    return { t: rp ? Math.min(e.clockMs, tr.exit_t ?? e.clockMs) : (tr.exit_t ?? tr.entry_t), px: tr.mark_px ?? tr.exit_px ?? tr.entry_px, open: true };
+  }
+  _tradeText(tr, end) {
+    const e = this.e, f = (v, d = 1) => (v == null ? '' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}`), usd = (v) => `${v >= 0 ? '+' : '-'}$${Math.abs(v).toFixed(2)}`;
+    const bp = end.open ? (end.px / tr.entry_px - 1) * 1e4 : tr.net_bp;
+    return `TRADE ${tr.i}  ${end.open ? 'OPEN (marked at the bid)' : `closed: ${tr.exit_reason}`}\nbought ${e._stamp(tr.entry_t, 3)} ET  ${e._priceLabel(tr.entry_px)} (ask)  ×${tr.shares}\n${end.open ? 'marked' : 'sold  '} ${e._stamp(end.t, 3)} ET  ${e._priceLabel(end.px)}${end.open ? '' : ' (bid)'}\nnet ${f(bp)} bp${end.open ? '' : `  (${f(tr.net_cents)} ¢)  gross ${f(tr.gross_bp)} bp  stack of record ${f(tr.net_stack_bp)} bp`}\nheld ${((end.t - tr.entry_t) / 1000).toFixed(1)} s${end.open ? '' : `   P&L ${usd(tr.pnl_usd)}`}   MFE ${f(tr.mfe_bp, 0)} / MAE ${f(tr.mae_bp, 0)} bp${tr.spans_halt ? '\nspans a trading halt' : ''}`;
+  }
+  drawTrades(ctx) {
+    const e = this.e, { L } = e, rp = e.replay && e.clockMs != null;
+    this._tmarks = []; this._tbands = [];
+    if (!this.trades.length) return;
+    ctx.save(); ctx.lineWidth = 1.5;
+    const seen = [];
+    for (const tr of this.trades) {
+      if (rp && tr.entry_t > e.clockMs) continue;
+      const end = this._tradeEnd(tr), x0 = e._X(tr.entry_t), x1 = e._X(end.t);
+      if (x1 < -12 || x0 > L.pw + 12) continue;
+      const pnl = end.px / tr.entry_px - 1, col = end.open ? '#e0a526' : pnl > 0 ? '#2fbf8f' : '#ef5b57', foc = this.tradeFocus === tr.i;
+      const bx0 = Math.max(0, x0), bx1 = Math.min(L.pw, Math.max(x1, x0 + 2));
+      ctx.fillStyle = rgba(col, foc ? 0.2 : 0.085); ctx.fillRect(bx0, 0, Math.max(1, bx1 - bx0), L.ph);
+      this._tbands.push({ x0: bx0, x1: bx1, tr, end });
+      const ye = e._Y(tr.entry_px), yx = e._Y(end.px);
+      ctx.strokeStyle = col; ctx.setLineDash(end.open ? [4, 3] : []); ctx.lineWidth = foc ? 2.5 : 1.5;
+      ctx.beginPath(); ctx.moveTo(x0, ye); ctx.lineTo(x1, yx); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 1;
+      if (x0 >= -6 && x0 <= L.pw + 6) { ctx.fillStyle = '#5cc0ff'; ctx.beginPath(); ctx.moveTo(x0, ye - 9); ctx.lineTo(x0 - 6, ye + 2); ctx.lineTo(x0 + 6, ye + 2); ctx.closePath(); ctx.fill(); ctx.stroke(); this._tmarks.push({ x: x0, y: ye - 3, tr, end }); }
+      if (x1 >= -6 && x1 <= L.pw + 6) {
+        ctx.beginPath(); ctx.moveTo(x1, yx + 9); ctx.lineTo(x1 - 6, yx - 2); ctx.lineTo(x1 + 6, yx - 2); ctx.closePath();
+        if (end.open) { ctx.strokeStyle = col; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); ctx.stroke(); }
+        this._tmarks.push({ x: x1, y: yx + 3, tr, end });
+      }
+      seen.push(tr);
+    }
+    if (this.tradesLabel) {
+      ctx.font = e.theme.font; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      const t = `backtest: ${this.tradesLabel}${rp ? '  (up to the clock)' : ''}  ·  ${seen.length} trade${seen.length === 1 ? '' : 's'} shown`, w = ctx.measureText(t).width + 10;
+      ctx.fillStyle = 'rgba(20,22,28,0.82)'; ctx.fillRect(6, L.ph - 22, w, 16); ctx.fillStyle = '#5cc0ff'; ctx.fillText(t, 11, L.ph - 10);
+    }
+    ctx.restore();
+  }
+  /** Tooltip of the trade mark (or holding band) under the pointer, or null. */
+  tradeHover(m) {
+    for (const k of this._tmarks || []) if (Math.hypot(k.x - m.x, k.y - m.y) < 10) return this._tradeText(k.tr, k.end);
+    if (m.y <= this.e.L.ph) for (const b of this._tbands || []) if (m.x >= b.x0 && m.x <= b.x1) return this._tradeText(b.tr, b.end);
+    return null;
+  }
+
   // ------------------------------------------------------------------ annotations
   setAnnotations(list) { this.anns = list || []; this.e.invalidate(); }
   _visible(a) { const e = this.e; return !(e.replay && e.clockMs != null && a.t_ms > e.clockMs); }
@@ -601,7 +657,7 @@ export class Extras {
     return best;
   }
   hover(m) {
-    const a = this.hit(m.x, m.y); if (!a) return this.overlayHover(m);
+    const a = this.hit(m.x, m.y); if (!a) return this.tradeHover(m) || this.overlayHover(m);
     return `${a.kind === 'note' ? 'note' : a.kind === 'hline' ? 'price line' : 'time line'}${a.text ? ': ' + a.text : ''}\n${this.e._stamp(a.t_ms, 3)} ET${a.price != null ? '   ' + this.e._priceLabel(a.price) : ''}`;
   }
   /** A click (not a drag) while a tool is chosen. In Replay nothing can be placed right of the clock. */

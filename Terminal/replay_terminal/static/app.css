@@ -123,3 +123,15 @@ header#top .leadin input[type=number] { width:48px; background:var(--bg,#0b0e14)
 .indcrow { display: flex; align-items: center; } .indcrow .indit { flex: 1; }
 .indrow.act { border-top: 1px solid var(--line); padding: 2px 8px 4px 22px; } .indrow.act > summary { cursor: pointer; padding: 3px 0; list-style: none; display: flex; align-items: center; gap: 4px; } .indrow.act > summary::-webkit-details-marker { display: none; }
 .indrow.act > summary::before { content: '▸'; color: var(--dim); width: 12px; margin-left: -14px; } .indrow.act[open] > summary::before { content: '▾'; } .indrow.act > summary .pbtn { margin-left: auto; float: none; } .indrow.act .bad { color: #ef5b57; }
+
+/* Backtest panel */
+.btp { padding: 6px 10px 10px; overflow: auto; }
+.btrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 2px 0 6px; } .btrow select { max-width: 260px; }
+.btbanner { background: #161b27; border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; color: var(--dim); font-size: 11px; margin-bottom: 6px; }
+.btform .btdet { border-top: 1px solid var(--line); padding: 3px 0; } .btform .btdet > summary { cursor: pointer; padding: 3px 0; color: var(--text); }
+.btform .setrow { padding: 2px 0; }
+.btsum { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; padding: 8px 0 4px; }
+.btsum .kv { display: flex; flex-direction: column; } .btsum .k { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; } .btsum .v { font: 13px Consolas, monospace; }
+.bttwrap { max-height: 46vh; overflow: auto; margin-top: 6px; border-top: 1px solid var(--line); }
+.bttable { border-collapse: collapse; width: 100%; font: 11.5px Consolas, monospace; } .bttable th { position: sticky; top: 0; background: var(--panel); color: var(--dim); text-align: right; padding: 3px 6px; font-weight: 500; }
+.bttable td { text-align: right; padding: 2px 6px; white-space: nowrap; } .bttable td:nth-child(6) { text-align: left; } .bttable tr { cursor: pointer; } .bttable tr:hover td { background: #1a2030; } .bttable tr.sel td { background: #1e2a44; } .bttable tr.open td { color: #e0a526; }

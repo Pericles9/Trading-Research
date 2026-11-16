@@ -136,8 +136,9 @@ class Plan:
 class Strategy:
     """A registered strategy. `signals(ctx, p) -> Plan`; `params` are Number / Int / Choice / Toggle like an indicator's."""
 
-    def __init__(self, id, name, signals=None, params=(), doc="", category="", anchors=(), settings=None):
+    def __init__(self, id, name, signals=None, params=(), doc="", category="", anchors=(), settings=None, sessions_back=1):
         self.id, self.name, self.params, self.doc, self.category = id, name, tuple(params), doc, category
+        self.sessions_back = int(sessions_back)       # earlier sessions to load for indicators that read across sessions (baselines): 0..3
         self.anchors = tuple(anchors)                 # D5: any session / day anchor a strategy uses is named here, so the report says so
         self.settings = dict(settings or {})          # engine setting overrides this strategy wants by default (step_s, session...)
         self._fn = signals
@@ -172,11 +173,13 @@ class Strategy:
             out += q.problems() if isinstance(q, Param) else [f"params must be Param objects (got {type(q).__name__})"]
         if self._fn is None:
             out.append("no signals function")
+        if not 0 <= self.sessions_back <= 3:
+            out.append("sessions_back must be 0..3")
         return out
 
     def spec(self) -> dict:
         return {"id": self.id, "name": self.name, "doc": self.doc, "category": self.category, "file": self._file, "version": self.version, "sha": self.source_sha,
-                "anchors": list(self.anchors), "settings": self.settings, "params": [q.spec() for q in self.params]}
+                "anchors": list(self.anchors), "settings": self.settings, "sessions_back": self.sessions_back, "params": [q.spec() for q in self.params]}
 
 
 def strategy(**kw):
