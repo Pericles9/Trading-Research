@@ -24,7 +24,7 @@ function drawList() {
     const d = mk('div', { className: `run${CUR && CUR.run.config.run_hash === r.hash ? ' on' : ''}` });
     d.append(mk('div', { className: 't' }, mk('b', { textContent: r.strategy_name || r.strategy }), mk('span', { className: `badge ${r.tier}`, textContent: r.tier })));
     d.append(mk('div', { className: 'small', textContent: `${r.n_events} events · ${r.n} trades · ` }, mk('span', { className: cl(r.mean_net_bp), textContent: `mean ${sg(r.mean_net_bp)} bp` })));
-    d.append(mk('div', { className: 'h', textContent: `${r.hash} · cfg ${r.config_hash}${r.label ? ` · ${r.label}` : ''}${r.control ? ' · control' : ''}${r.sweep ? ` · sweep ${r.sweep.key}=${r.sweep.value}` : ''}` }));
+    d.append(mk('div', { className: 'h', textContent: `${r.hash} · cfg ${r.config_hash}${r.label ? ` · ${r.label}` : ''}${r.control ? ' · control' : ''}${r.sweep ? ` · sweep ${r.sweep.key}=${r.sweep.value}` : ''}${r.grid ? ` · grid ${r.grid.coords.join('/')}` : ''}` }));
     d.append(mk('div', { className: 'h', textContent: r.created ? new Date(r.created * 1000).toLocaleString() : '' }));
     d.onclick = () => { location.hash = r.hash; };
     box.append(d);
@@ -33,6 +33,48 @@ function drawList() {
 
 const kv = (k, v, c, s) => mk('div', { className: 'kv' }, mk('span', { className: 'k', textContent: k }), mk('span', { className: `v ${c || ''}`, textContent: v }), mk('span', { className: 's', textContent: s || '' }));
 const ci = (c) => (c ? `95% CI [${sg(c.lo)}, ${sg(c.hi)}] · ${c.n_clusters} tickers, ${c.reps} resamples` : 'no interval (one ticker)');
+
+const WIDE = ['equity', 'concentration', 'years', 'sweep', 'grid', 'neighbours', 'mc_fan', 'wf_folds', 'wf_null'];
+function renderCard(container, cd) {
+  const card = mk('section', { className: `card${WIDE.includes(cd.id) ? ' wide' : ''}` });
+  card.append(mk('h3', { textContent: cd.title }), mk('div', { className: 'q', textContent: `Question: ${cd.question}` }));
+  const fig = mk('div'); card.append(fig);
+  card.append(mk('div', { className: 'fail', textContent: `Looks like this if the hypothesis is wrong: ${cd.failure}` }));
+  if (cd.notes.length) card.append(mk('ul', {}, ...cd.notes.map((n) => mk('li', { textContent: n }))));
+  card.append(mk('div', { className: 'cap', innerHTML: cd.caption }));
+  container.append(card);
+  Plotly.newPlot(fig, cd.figure.data, cd.figure.layout, { responsive: true, displaylogo: false });
+}
+
+/** A titled control panel that fetches cards from `url(values)` and draws them below it. fields: [{k, label, type, value, options?, title?}]. */
+function toolSection(title, blurb, fields, url, btnText) {
+  const sec = mk('div', { className: 'tool' }), out = mk('div', { className: 'cardsgrid' }), vals = {};
+  sec.append(mk('h3', { className: 'sec', textContent: title }), mk('div', { className: 'dim small', style: 'margin:0 0 6px;max-width:110ch', textContent: blurb }));
+  const row = mk('div', { className: 'toolrow' });
+  for (const f of fields) {
+    vals[f.k] = f.value;
+    const i = f.options ? mk('select') : mk('input', { type: f.type || 'number', value: f.value, style: 'width:84px', step: 'any' });
+    if (f.options) { for (const o of f.options) i.add(new Option(o, o)); i.value = f.value; }
+    i.onchange = () => { vals[f.k] = i.value; };
+    row.append(mk('label', { className: 'dim small', title: f.title || '' }, `${f.label} `, i));
+  }
+  const btn = mk('button', { className: 'p', textContent: btnText });
+  const msg = mk('span', { className: 'dim small' });
+  btn.onclick = async () => {
+    btn.disabled = true; msg.textContent = 'computing…'; out.textContent = '';
+    try {
+      const d = await j(url(vals));
+      msg.textContent = `${d.cards.length} figures`;
+      if (d.walkforward) msg.textContent += ` · ${d.walkforward.n_folds_used} of ${d.walkforward.folds.length} folds used`;
+      for (const cd of d.cards) renderCard(out, cd);
+      if (!d.cards.length) out.append(mk('div', { className: 'err', textContent: 'nothing to draw' }));
+    } catch (e) { msg.textContent = ''; out.append(mk('div', { className: 'err', textContent: e.message })); }
+    btn.disabled = false;
+  };
+  row.append(btn, msg);
+  sec.append(row, out);
+  return sec;
+}
 
 async function openRun(hash) {
   const main = $('#main'); main.textContent = '';
@@ -61,9 +103,14 @@ async function openRun(hash) {
     kv('P&L', usd(s.total_pnl_usd), cl(s.total_pnl_usd), `profit factor ${pf && pf.value != null ? pf.value.toFixed(2) : '–'} (n ${pf ? pf.n : 0})`), kv('max drawdown', usd(s.max_drawdown_usd), cl(s.max_drawdown_usd), 'trade-sequence, fixed size'),
     kv('flags', `${hs || 0} span a halt`, '', `${xs || 0} cross a session boundary (A12: report with and without)`));
   main.append(t);
-  const cards = mk('div', { id: 'cards' });
+  const gridBox = mk('div'), cards = mk('div', { id: 'cards' });
+  if (c.grid) main.append(gridBox);
   if (c.sweep) main.append(mk('div', { className: 'note', textContent: `This run is one point of a sweep of ${c.sweep.key} over ${c.sweep.values.join(', ')} (this one: ${c.sweep.value}). The sweep card shows every saved point; none is chosen.` }));
   main.append(cards);
+  main.append(toolSection('Robustness: Monte Carlo and leave-out', 'Resamples this run\'s closed trades (ticker-cluster and iid bootstrap, shuffled order, random skipped trades, random extra slippage) for the final P&L, the maximum drawdown and the mean, and shows who carries the result (drop the best events, tickers or trades; leave one ticker out). Fixed-size independent bets: no capital model.',
+    [{ k: 'reps', label: 'replicates', value: 1000 }, { k: 'seed', label: 'seed', value: 0 }, { k: 'skip', label: 'skipped share', value: 0.2, title: 'share of trades that never fill, in the skip resampling' },
+     { k: 'slip', label: 'extra slippage bp', value: 10, title: 'mean of the exponential extra cost per trade, bp of notional' }, { k: 'limit', label: 'drawdown limit $', value: '', title: 'empty = 10x the median position notional' }],
+    (v) => `/api/backtest/runs/${hash}/robustness?${new URLSearchParams(Object.entries(v).filter(([, x]) => x !== '' && x != null))}`, 'Compute'));
   main.append(mk('h3', { className: 'sec', textContent: 'Events' }), eventsTable(run));
   main.append(mk('h3', { className: 'sec', id: 'tradesHead', textContent: 'Trades' }), mk('div', { id: 'trades' }));
   status(`run ${hash}: ${s.n_closed} closed trades · drawing figures…`);
@@ -71,17 +118,21 @@ async function openRun(hash) {
   try {
     const f = await j(`/api/backtest/runs/${hash}/figures`);
     if (!CUR || CUR.run.config.run_hash !== hash) return;
-    if (c.sweep) { try { const sw = await j(`/api/backtest/sweeps/${c.sweep.id}`); f.cards.unshift({ ...sw.card, wide: true, notes: [...sw.card.notes, sw.pending.length ? `${sw.pending.length} more runs of this sweep are still running: reload to include them.` : `${sw.n_saved} of ${sw.values.length} runs saved.`] }); } catch (e) { /* the sweep card is optional */ } }
-    for (const cd of f.cards) {
-      const card = mk('section', { className: `card${['equity', 'concentration', 'years', 'sweep'].includes(cd.id) ? ' wide' : ''}` });
-      card.append(mk('h3', { textContent: cd.title }), mk('div', { className: 'q', textContent: `Question: ${cd.question}` }));
-      const fig = mk('div'); card.append(fig);
-      card.append(mk('div', { className: 'fail', textContent: `Looks like this if the hypothesis is wrong: ${cd.failure}` }));
-      if (cd.notes.length) card.append(mk('ul', {}, ...cd.notes.map((n) => mk('li', { textContent: n }))));
-      card.append(mk('div', { className: 'cap', innerHTML: cd.caption }));
-      cards.append(card);
-      Plotly.newPlot(fig, cd.figure.data, cd.figure.layout, { responsive: true, displaylogo: false });
+    if (c.grid) {
+      try {
+        const g = await j(`/api/backtest/grids/${c.grid.id}`);
+        gridBox.append(mk('div', { className: 'note', textContent: `This run is one cell of a grid of ${c.grid.axes.map((a) => a.key).join(' x ')} (this cell: ${c.grid.coords.join(' / ')}). ${g.n_saved} of ${g.n_cells} cells are saved${g.pending.length ? `; ${g.pending.length} still running: reload to include them` : ''}. Every cell is drawn and none is chosen.` }));
+        const gc = mk('div', { className: 'cardsgrid' }); gridBox.append(gc);
+        for (const cd of g.cards) renderCard(gc, cd);
+        gridBox.append(toolSection('Walk-forward over the grid', 'In each fold the cell with the best criterion on the train window is chosen and scored on the test window after it, using the saved cells (no re-run). Ticker-blocked (CLAUDE.md): a test event whose ticker also appears in the train window is dropped and counted. Compared with a random choice of cell per fold and with every fixed cell over the same test events. A sensitivity on the events kept: nothing is re-selected from data that was not kept.',
+          [{ k: 'train_months', label: 'train months', value: 24 }, { k: 'test_months', label: 'test months', value: 12 }, { k: 'step_months', label: 'step months', value: 12 }, { k: 'mode', label: 'train window', value: 'anchored', options: ['anchored', 'rolling'] },
+           { k: 'criterion', label: 'choose by', value: 'mean_net_bp', options: ['mean_net_bp', 'median_net_bp', 'total_pnl_usd', 't_stat'] }, { k: 'min_trades', label: 'min train trades', value: 20, title: 'a cell needs this many closed trades in the train window to be eligible' },
+           { k: 'reps', label: 'null draws', value: 1000 }, { k: 'seed', label: 'seed', value: 0 }],
+          (v) => `/api/backtest/grids/${c.grid.id}/walkforward?${new URLSearchParams(v)}`, 'Run walk-forward'));
+      } catch (e) { gridBox.append(mk('div', { className: 'err', textContent: `grid: ${e.message}` })); }
     }
+    if (c.sweep) { try { const sw = await j(`/api/backtest/sweeps/${c.sweep.id}`); f.cards.unshift({ ...sw.card, wide: true, notes: [...sw.card.notes, sw.pending.length ? `${sw.pending.length} more runs of this sweep are still running: reload to include them.` : `${sw.n_saved} of ${sw.values.length} runs saved.`] }); } catch (e) { /* the sweep card is optional */ } }
+    for (const cd of f.cards) renderCard(cards, cd);
     status(`run ${hash}: ${s.n_closed} closed trades · ${f.cards.length} figures`);
   } catch (e) { cards.append(mk('div', { className: 'err', textContent: `figures: ${e.message}` })); status(''); }
 }

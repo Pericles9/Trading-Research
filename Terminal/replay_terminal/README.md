@@ -384,6 +384,10 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
   cost-multiple sensitivity; P&L concentration), the events and the trades. Each card states its question, what a failing hypothesis looks like, n per bucket, and a caption with the run and config hash. Outliers are never clipped.
 - **Controls and sensitivities.** *Random-entry control* (a batch option): the same exits and costs, the same number of entries per event, entry times drawn at random, pooled into one mean per replicate and drawn against the strategy's mean.
   It is the negative control only. *Sweeps*: one run per value of one parameter or setting (order latency, signal lag, the strategy's own parameters); every point is drawn, none is chosen (sensitivity, not re-selection).
+- **Robustness tools** (results page, per run or per grid): *Monte Carlo* resamples a run's trades (ticker-cluster and iid bootstrap, shuffled order, random skipped trades, random extra slippage) into distributions of the final P&L,
+  the maximum drawdown and the mean, with an equity fan; *leave-out* drops the best events, tickers or trades and leaves one ticker out at a time. *Parameter grids* (Backtest panel: two axes of strategy parameters and / or engine settings,
+  up to 64 cells, each its own saved run on the same events) are drawn as a heatmap with n per cell and a cell-against-neighbours check (plateau or spike). *Walk-forward* runs on a grid's saved cells with no re-run: the cell with the best train
+  criterion is chosen in each fold and scored on the test window after it, **ticker-blocked** (a test event whose ticker is in the train window is dropped and counted), against a random choice of cell and every fixed cell.
 - **Causality is tested, not assumed.** On load, each strategy is run on a synthetic tape cut at several clocks and on the full tape (two lags, with and without halts) and must give the same closed trades; a look-ahead anywhere makes it
   not offered. Strategies that fail are listed with the reason in the panel and in `python -m Terminal.replay_terminal.backtest list`.
 - **From a terminal:** `python -m Terminal.replay_terminal.backtest new ID` (a starting point), `check [ID]`, `run ID TICKER DATE [--clock HH:MM:SS --set key=value ...]`.
@@ -418,5 +422,6 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
     python -m pytest Terminal/replay_terminal/tests -q -k backtest                       # engine vs an independent step-by-step reference, replay equivalence, metrics, batch jobs, controls and sweeps, figures, docs
     python -m Terminal.replay_terminal.backtest check                                    # the strategy self-test, verbosely
     python -m Terminal.replay_terminal.scripts.backtest_check MLGO 2024-02-08            # Backtest panel: run, trades listed and drawn, hover card, focus, Replay follow (server must be running)
+    python -m Terminal.replay_terminal.scripts.backtest_robust_check [dev] [png-prefix]  # a grid from the panel, then Monte Carlo, leave-out and walk-forward on the results page (dev: a 3x3 grid on the dev sample)
     python -m Terminal.replay_terminal.scripts.backtest_batch_check [dev|list] [png-prefix|-] [control reps]   # batch from the panel, progress, the results page and every card
     python -m Terminal.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist

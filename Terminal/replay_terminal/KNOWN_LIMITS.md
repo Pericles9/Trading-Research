@@ -260,3 +260,9 @@ Anything not listed here either works or has not been built yet.
 - **`first-seen` ticker** means the ticker's first in-scope event in the whole catalog (computed from the catalog, so it does not depend on what else was selected); it is a repeat-ticker check, not a claim about what any trader had seen.
 - **Measured** (this machine, 12 logical cores, 4 workers): the 50-event dev sample v3 with the intensity-burst example and 30 random-entry replicates, 1,753 trades on 44 trading events, **22 s** end to end (the target was 2 min); two events (MLGO,
   ABOS) 6 s. Worker memory was not measured on the busiest days (AMC 2021-06-02, 3.6M prints): use fewer workers (the panel's 'Worker processes') if a run reports a dead worker.
+- **Robustness tools are post-processing on saved runs, with limits.** Monte Carlo treats the trades as fixed-size independent bets (no capital model); its IID bootstrap and the fan understate uncertainty when trades on one name are alike (the ticker-cluster
+  bootstrap is the honest one); a bootstrap centres on the sample's own mean, so it measures sampling luck, not whether an edge exists. A grid is capped at 2 axes, 8 values per axis, 64 cells (each cell is a full run: about 20 s on the dev sample), and
+  its cells are all looked at, so the best one is optimistic. Walk-forward uses only the saved cells: its choice set is the grid, its folds are by calendar month over the event set's dates, and on the 50-event dev sample (about 10 events a year, each a
+  different ticker) folds hold a handful of events and few trades: the intervals are wide and the random-choice comparison is one comparison on a few folds. Ticker blocking drops test events (it never drops train events); the number dropped is shown per fold.
+  A full-tier grid needs a finished dev run of EVERY cell, so in practice a grid is run on the dev sample first.
+

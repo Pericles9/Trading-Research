@@ -59,6 +59,18 @@ GUIDE = [
         "The rule that decides what is allowed: a SENSITIVITY (how much would the answer move if this input were wrong?) needs only what was kept; a COUNTERFACTUAL re-selection (which trades would a different rule have chosen?) needs "
         "what was not, so it is not offered. A backtest here does not reopen D24 / D25.",
     ]),
+    ("Robustness tools: Monte Carlo, leave-out, grids, walk-forward", [
+        "MONTE CARLO (any saved run, results page): the run's closed trades are resampled five ways: an IID bootstrap; a TICKER-CLUSTER bootstrap (whole tickers drawn with replacement, D38: the honest one); a shuffle of the actual order "
+        "(same final P&L, another path: the drawdown order luck alone can produce); random skipped trades (fills that never happen); random extra slippage (an exponential cost per trade). Each gives a distribution of the final P&L, the maximum "
+        "drawdown and the mean net bp, drawn against the actual run, plus an equity fan. Equity is fixed-size independent bets with no capital model, so the 'limit' is a dollar drawdown you name (default 10x the median position).",
+        "LEAVE-OUT: the result after dropping the best 1 to 10 events or tickers, the best 1 to 10% of trades, and with each ticker left out in turn. A mean that does not survive losing one name is that name's.",
+        "PARAMETER GRIDS: choose two things to vary (strategy parameters and / or engine settings: latency, lag, fills, session) and up to 8 values each; every combination runs on the same events as its own saved run (at most 64). The grid card is a "
+        "heatmap of mean net bp with n in every cell; the neighbour card plots each cell against the mean of its neighbours (a real effect varies smoothly; a spike is suspect). All cells are drawn; none is chosen, and the best of N cells overstates.",
+        "WALK-FORWARD (on a grid's saved cells, no re-run): in each fold the cell with the best criterion (mean net bp by default) on the train window is chosen and scored on the test window after it (anchored or rolling train). Choosing a cell is "
+        "SELECTION, so splits are in time and TICKER-BLOCKED: a test event whose ticker is in the train window is dropped and counted. The result is set against a random choice of cell in every fold (the selection null), against every fixed cell over "
+        "the same test events, and in-sample against out-of-sample for each fold. A grid on the 50-event dev sample gives few and small folds: the intervals say how few.",
+        "All of these are sensitivities on the events kept: they re-run or re-weight what was kept and never ask what a different selection rule would have chosen.",
+    ]),
     ("Known limits", [
         "No depth, queue or partial fills; a fill is at the touch at the order's arrival. Latency is a parameter, not a model of the network. The decision grid has a one-second floor (stops and targets are still per quote). "
         "No shorting, no portfolio or capital model (a fixed size per trade; the equity curve is a sequence of independent bets). Strategies see only what the indicators expose: the vendor float and the spine's price and "

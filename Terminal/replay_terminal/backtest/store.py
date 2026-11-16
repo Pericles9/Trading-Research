@@ -112,7 +112,7 @@ def listing() -> list[dict]:
         nb = (sm.get("net_bp") or {})
         out.append({"hash": p.name, "config_hash": cfg.get("config_hash"), "strategy": cfg.get("strategy"), "strategy_name": cfg.get("strategy_name"), "tier": cfg.get("tier"),
                     "events_desc": cfg.get("events_desc"), "n_events": cfg.get("n_events"), "created": cfg.get("created"), "elapsed_s": cfg.get("elapsed_s"),
-                    "n": sm.get("n", 0), "mean_net_bp": nb.get("mean"), "total_pnl_usd": sm.get("total_pnl_usd"), "params": cfg.get("params"), "label": cfg.get("label"), "control": bool(cfg.get("control")), "sweep": cfg.get("sweep")})
+                    "n": sm.get("n", 0), "mean_net_bp": nb.get("mean"), "total_pnl_usd": sm.get("total_pnl_usd"), "params": cfg.get("params"), "label": cfg.get("label"), "control": bool(cfg.get("control")), "sweep": cfg.get("sweep"), "grid": cfg.get("grid")})
     out.sort(key=lambda r: r.get("created") or 0, reverse=True)
     return out
 

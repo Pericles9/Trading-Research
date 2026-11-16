@@ -160,9 +160,10 @@ export class BacktestPanel extends Panel {
     this.frozenRow.append(mk('span', { textContent: 'Config is frozen' }), fz);
     d.append(this.frozenRow);
     this.batchBtn = mk('button', { className: 'addind', textContent: '▶ Run batch', onclick: () => this.startBatch() });
+    this.gridBtn = mk('button', { className: 'addind', textContent: '▶ Run grid', title: 'every combination of the two axes above, everything else equal', onclick: () => this.startGrid() });
     this.sweepBtn = mk('button', { className: 'addind', textContent: '▶ Run sweep', title: 'one run per value above, everything else equal', onclick: () => this.startSweep() });
     this.cancelBtn = mk('button', { className: 'addind', textContent: 'Cancel', hidden: true, onclick: () => this.cancelBatch() });
-    d.append(mk('div', { className: 'btrow' }, this.batchBtn, this.sweepBtn, this.cancelBtn, mk('a', { href: '/backtest', target: '_blank', textContent: 'Results page ↗', className: 'small' })));
+    d.append(mk('div', { className: 'btrow' }, this.batchBtn, this.sweepBtn, this.gridBtn, this.cancelBtn, mk('a', { href: '/backtest', target: '_blank', textContent: 'Results page ↗', className: 'small' })));
     this.jobBox = mk('div', { className: 'small btjob' }); d.append(this.jobBox);
     d.open = !!b.open; d.ontoggle = () => { b.open = d.open; this.saveState(); };
     this.checkSet();
@@ -210,6 +211,14 @@ export class BacktestPanel extends Panel {
     vals.onchange = () => { b.sweep.values = vals.value; this.saveState(); };
     row('Sweep', sel, 'one saved run per value, every other parameter and setting equal; the results page draws every point and chooses none');
     d.append(mk('label', { className: 'setrow', title: 'two to twelve values, comma separated' }, mk('span', { textContent: 'values' }), vals));
+    b.sweep2 = b.sweep2 || { var: '', values: '' };
+    const sel2 = mk('select', { style: 'max-width:230px' }); sel2.add(new Option('(no second axis)', ''));
+    for (const [v, t] of vars) sel2.add(new Option(t, v));
+    sel2.value = vars.some(([v]) => v === b.sweep2.var) ? b.sweep2.var : '';
+    const vals2 = mk('input', { type: 'text', value: b.sweep2.values || '', placeholder: 'e.g. 0.5, 1, 1.5, 2', style: 'width:100%;box-sizing:border-box' });
+    sel2.onchange = () => { b.sweep2.var = sel2.value; this.saveState(); }; vals2.onchange = () => { b.sweep2.values = vals2.value; this.saveState(); };
+    row('Grid: 2nd axis', sel2, 'with both axes set, Run grid runs every combination (up to 64 cells, 2 to 8 values per axis) on the same events; the results page draws the heatmap, the neighbourhood check and a walk-forward');
+    d.append(mk('label', { className: 'setrow', title: 'two to eight values, comma separated' }, mk('span', { textContent: 'values' }), vals2));
   }
   async startSweep() {
     const s = this.spec(), b = this.state.batch;
@@ -230,6 +239,28 @@ export class BacktestPanel extends Panel {
       this.pollSweep(j.jobs.map((x) => x.id), j.jobs[0].run_hash, j.key);
     } catch (e) { this.batchBtn.disabled = this.sweepBtn.disabled = false; this.jobBox.append(mk('div', { className: 'warnbox', textContent: String(e.message || e) })); }
   }
+  axisOf(sw) {
+    const [kind, key] = (sw.var || '').split(':');
+    if (!key) return null;
+    const raw = (sw.values || '').split(/[\s,;]+/).filter(Boolean), values = raw.map((x) => (['fill_model', 'session'].includes(key) ? x : Number(x)));
+    return values.some((v) => typeof v === 'number' && !Number.isFinite(v)) ? 'bad' : { kind, key, values };
+  }
+  async startGrid() {
+    const s = this.spec(), b = this.state.batch;
+    if (!s) return;
+    const a1 = this.axisOf(b.sweep), a2 = this.axisOf(b.sweep2), warn = (t) => { this.jobBox.textContent = ''; this.jobBox.append(mk('div', { className: 'warnbox', textContent: t })); };
+    if (!a1 || !a2) return warn('a grid needs both axes: choose what to vary on each and give its values');
+    if (a1 === 'bad' || a2 === 'bad') return warn('the grid values must be numbers (or fill-model / session names)');
+    this.jobBox.textContent = ''; this.batchBtn.disabled = this.sweepBtn.disabled = this.gridBtn.disabled = true;
+    const body = { strategy: s.id, params: this.state.params[s.id] || {}, settings: this.state.settings, events: this.batchSpec(), workers: b.workers === '' ? null : +b.workers, label: b.label || '', ack_frozen: !!b.frozen, axes: [a1, a2] };
+    try {
+      const r = await fetch('/api/backtest/grids', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json();
+      this.batchBtn.disabled = this.sweepBtn.disabled = this.gridBtn.disabled = false;
+      if (!r.ok) return warn(j.detail || j.error);
+      this.pollSweep(j.jobs.map((x) => x.id), j.jobs[0].run_hash, `${a1.key} x ${a2.key} (${j.cells} cells)`);
+    } catch (e) { this.batchBtn.disabled = this.sweepBtn.disabled = this.gridBtn.disabled = false; warn(String(e.message || e)); }
+  }
   async pollSweep(ids, firstHash, key) {
     clearTimeout(this._poll); this._poll = null;
     let js;
@@ -239,9 +270,9 @@ export class BacktestPanel extends Panel {
     this.cancelBtn.hidden = true;
     const jb = this.jobBox; jb.textContent = '';
     jb.append(mk('div', { className: `btprog ${live ? '' : 'done'}` }, mk('i', { style: `width:${100 * (done.length + (cur && cur.n_total ? cur.n_done / cur.n_total : 0)) / ids.length}%` })));
-    jb.append(mk('div', { className: 'dim', textContent: `sweep of ${key}: ${done.length} of ${ids.length} runs finished${cur ? ` · now ${cur.n_done} of ${cur.n_total} events` : ''}${done.some((x) => x.status !== 'done') ? ' · some runs did not finish' : ''}` }));
-    this.batchBtn.disabled = this.sweepBtn.disabled = live;
-    if (!live) jb.append(mk('div', {}, mk('a', { href: `/backtest#${firstHash}`, target: '_blank', textContent: 'Open the sweep results ↗' })));
+    jb.append(mk('div', { className: 'dim', textContent: `${key.includes(' x ') ? 'grid' : 'sweep'} of ${key}: ${done.length} of ${ids.length} runs finished${cur ? ` · now ${cur.n_done} of ${cur.n_total} events` : ''}${done.some((x) => x.status !== 'done') ? ' · some runs did not finish' : ''}` }));
+    this.batchBtn.disabled = this.sweepBtn.disabled = this.gridBtn.disabled = live;
+    if (!live) jb.append(mk('div', {}, mk('a', { href: `/backtest#${firstHash}`, target: '_blank', textContent: 'Open the results ↗' })));
     else this._poll = setTimeout(() => this.pollSweep(ids, firstHash, key), 1000);
   }
   async cancelBatch() { const id = this.state.batch.jobId; if (id) { try { await fetch(`/api/backtest/jobs/${id}`, { method: 'DELETE' }); } catch (e) { /* the poll shows the state */ } } }

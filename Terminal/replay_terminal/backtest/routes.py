@@ -247,6 +247,162 @@ def add_routes(routes, A, run, _json) -> None:
         out["pending"] = pending
         return _json(out)
 
+    # ------------------------------------------------------------------ robustness: grids, walk-forward, Monte Carlo (robust.py)
+    def _cap(cfg, n_closed, extra=""):
+        return figures._caption(cfg, {"events": {"n": cfg["n_events"], "n_ok": cfg["n_events"]}, "n_closed": n_closed, "n_open": 0}, extra)
+
+    @routes.post("/api/backtest/grids")
+    async def bt_grid(req):
+        """A grid of runs over one or two axes (each a strategy parameter or an engine setting), everything else equal: {strategy, params, settings, events, axes: [{kind, key, values: [2..8]}, ...],
+        workers?, ack_frozen?, label?}. At most 64 cells. Every cell is checked first (sealed dates, the full-tier gate) and all are queued, or none."""
+        import itertools
+        import uuid
+        b = await body_json(req)
+        strat = await run(get, str(b.get("strategy") or ""))
+        if strat is None:
+            return _json({"error": f"unknown strategy '{b.get('strategy')}'", "errors": errors()}, 404)
+        axes = b.get("axes")
+        if not isinstance(axes, list) or not 1 <= len(axes) <= 2:
+            return _json({"error": "axes needs one or two entries {kind, key, values}"}, 400)
+        keys = set()
+        for a in axes:
+            vals = a.get("values") if isinstance(a, dict) else None
+            if not isinstance(a, dict) or a.get("kind") not in ("param", "setting") or not isinstance(vals, list) or not 2 <= len(vals) <= 8 or len({str(v) for v in vals}) != len(vals):
+                return _json({"error": "each axis needs kind (param | setting), a key and 2 to 8 distinct values"}, 400)
+            k = (a["kind"], str(a.get("key") or ""))
+            if k in keys:
+                return _json({"error": "the two axes vary the same thing"}, 400)
+            keys.add(k)
+            if a["kind"] == "param" and k[1] not in {q.key for q in strat.params}:
+                return _json({"error": f"'{k[1]}' is not a parameter of {strat.id}"}, 400)
+            if a["kind"] == "setting" and k[1] not in {"signal_lag_ms", "order_latency_ms", "step_s", "fill_model", "session", "max_stale_ms", "eff_window_s"}:
+                return _json({"error": f"'{k[1]}' is not an engine setting a grid can vary"}, 400)
+        combos = list(itertools.product(*[a["values"] for a in axes]))
+        if len(combos) > 64:
+            return _json({"error": f"{len(combos)} cells is more than the 64 one grid may run"}, 400)
+        gid = uuid.uuid4().hex[:10]
+        ax = [{"kind": a["kind"], "key": str(a["key"]), "values": a["values"]} for a in axes]
+
+        def work():
+            plans = []
+            for co in combos:
+                p, st = dict(b.get("params") or {}), dict(b.get("settings") or {})
+                for a, v in zip(ax, co):
+                    (p if a["kind"] == "param" else st)[a["key"]] = v
+                settings = Settings.from_dict({**strat.settings, **st})
+                plans.append(jobs.prepare(strat, p, settings, b.get("events"), bool(b.get("ack_frozen")), b.get("workers"), str(b.get("label") or "")[:120], 0, None, {"id": gid, "axes": ax, "coords": list(co)}))
+            return [jobs.launch(pl).public() for pl in plans]
+        try:
+            return _json({"grid": gid, "cells": len(combos), "jobs": await run(work)})
+        except JobError as e:
+            return _json({"error": e.code, "detail": str(e)}, e.status)
+        except (TypeError, ValueError, StrategyError) as e:
+            return _json({"error": str(e)}, 400)
+
+    def grid_cells(gid, with_trades=True):
+        cells, cfg0, ax = [], None, None
+        for r in store.listing():
+            g = r.get("grid")
+            if not g or g.get("id") != gid:
+                continue
+            full = store.load(r["hash"])
+            cfg0, ax = cfg0 or full["config"], g["axes"]
+            co = g["coords"]
+            cells.append({"coords": co, "label": " / ".join(figures_lab(v) for v in co), "hash": r["hash"], "trades": full["trades"], "events": full["events"]})
+        return cells, cfg0, ax
+
+    def figures_lab(v):
+        return f"{v:g}" if isinstance(v, (int, float)) and not isinstance(v, bool) else str(v)
+
+    @routes.get("/api/backtest/grids/{gid}")
+    async def bt_grid_get(req):
+        """The saved cells of a grid, the table (mean net bp per cell, n) and the heatmap and neighbourhood cards."""
+        from . import robust, robust_figures as RF
+        gid = req.match_info["gid"]
+
+        def work():
+            cells, cfg0, ax = grid_cells(gid)
+            pending = [j.public() for j in jobs.jobs.values() if (j.config.get("grid") or {}).get("id") == gid and j.status in ("queued", "running")]
+            if not cells:
+                return None, pending
+            gt = robust.grid_table(cells, ax)
+            nb = robust.neighbourhood(gt)
+            cards = RF.grid_cards(gt, nb) if len(ax) == 2 else []
+            cap = _cap(cfg0, sum(r["n"] for r in gt["rows"]), f"grid {gid} of {' x '.join(a['key'] for a in ax)}: {len(cells)} saved cells, each a separate run; this caption's params and settings are the first cell's")
+            for c in cards:
+                c["caption"], c["hash"] = cap, gid
+            n_total = 1
+            for a in ax:
+                n_total *= len(a["values"])
+            return {"id": gid, "axes": gt["axes"], "table": {"mean": gt["mean"], "n": gt["n"]}, "rows": gt["rows"], "n_saved": len(cells), "n_cells": n_total, "cards": cards}, pending
+        out, pending = await run(work)
+        if out is None:
+            return _json({"error": "no saved run in this grid (yet)", "pending": pending}, 404)
+        out["pending"] = pending
+        return _json(out)
+
+    @routes.get("/api/backtest/grids/{gid}/walkforward")
+    async def bt_walkforward(req):
+        """Walk-forward over the saved cells of a grid (no re-run). Query: train_months=24 test_months=12 step_months=12 mode=anchored|rolling criterion=mean_net_bp|median_net_bp|total_pnl_usd|t_stat
+        min_trades=20 reps=1000 seed=0. Ticker-blocked: a test event whose ticker is in the train window is dropped."""
+        from . import robust, robust_figures as RF
+        gid, q = req.match_info["gid"], req.query
+        try:
+            kw = {"train_months": int(q.get("train_months", 24)), "test_months": int(q.get("test_months", 12)), "step_months": int(q.get("step_months", 12)), "mode": q.get("mode", "anchored"),
+                  "criterion": q.get("criterion", "mean_net_bp"), "min_trades": int(q.get("min_trades", 20)), "reps": min(5000, max(50, int(q.get("reps", 1000)))), "seed": int(q.get("seed", 0))}
+            if not (1 <= kw["train_months"] <= 120 and 1 <= kw["test_months"] <= 60 and 1 <= kw["step_months"] <= 60 and kw["min_trades"] >= 1):
+                raise ValueError("months must be positive (train up to 120, test and step up to 60) and min_trades at least 1")
+        except ValueError as e:
+            return _json({"error": str(e)}, 400)
+
+        def work():
+            cells, cfg0, ax = grid_cells(gid)
+            if not cells:
+                return None
+            wf = robust.walk_forward(cells, cells[0]["events"], **kw)
+            cards = RF.wf_cards(wf)
+            cap = _cap(cfg0, wf.get("oos", {}).get("n", 0), f"walk-forward over the {len(cells)} cells of grid {gid} ({', '.join(f'{k}={v}' for k, v in kw.items() if k != 'seed')}, seed {kw['seed']}); test sides are ticker-blocked")
+            for c in cards:
+                c["caption"], c["hash"] = cap, gid
+            return {"walkforward": wf, "cards": cards}
+        try:
+            out = await run(work)
+        except ValueError as e:
+            return _json({"error": str(e)}, 400)
+        if out is None:
+            return _json({"error": "no saved run in this grid"}, 404)
+        return _json(out)
+
+    @routes.get("/api/backtest/runs/{rh}/robustness")
+    async def bt_robustness(req):
+        """Monte Carlo and leave-out cards for one saved run. Query: reps=1000 seed=0 skip=0.2 slip=10 limit=<dollars>."""
+        from . import robust, robust_figures as RF
+        rh, q = req.match_info["rh"], req.query
+        try:
+            kw = {"reps": min(5000, max(50, int(q.get("reps", 1000)))), "seed": int(q.get("seed", 0)), "skip_frac": float(q.get("skip", 0.2)), "slip_bp": float(q.get("slip", 10.0)),
+                  "limit_usd": float(q["limit"]) if q.get("limit") else None}
+            if not (0 <= kw["skip_frac"] < 1 and 0 <= kw["slip_bp"] <= 1000):
+                raise ValueError("skip must be in [0, 1) and slip between 0 and 1000 bp")
+        except ValueError as e:
+            return _json({"error": str(e)}, 400)
+        r = await run(load_run, rh)
+        if r is None:
+            return _json({"error": "no such run"}, 404)
+
+        def work():
+            t = r["trades"]
+            closed = t[t["status"] == "closed"] if len(t) else t
+            if len(closed) < 5:
+                return {"error": "needs at least 5 closed trades"}
+            mc, lo = robust.monte_carlo(closed, **kw), robust.leave_out(closed)
+            cards = RF.mc_cards(mc, lo)
+            cap = figures._caption(r["config"], r["summary"], f"Monte Carlo: {kw['reps']} replicates, seed {kw['seed']}, skips {kw['skip_frac']:.0%}, slippage mean {kw['slip_bp']:g} bp")
+            for c in cards:
+                c["caption"], c["hash"] = cap, rh
+            return {"cards": cards, "limit_usd": mc.get("limit_usd")}
+        out = await run(work)
+        return _json(out, 422 if "error" in out else 200)
+
     @routes.get("/backtest")
     async def bt_page(req):
         return web.FileResponse(STATIC / "backtest.html")
