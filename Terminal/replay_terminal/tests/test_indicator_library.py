@@ -346,6 +346,26 @@ def test_quote_refresh_counts_refreshes_over_minutes_or_over_the_last_prints(src
     assert np.nanmin(pr) >= 0.0 and np.all(pr[np.isfinite(pr)] <= u[np.isfinite(pr)] + 1e-9) and np.all(sm[np.isfinite(sm)] <= u[np.isfinite(sm)] + 1e-9)
 
 
+@pytest.mark.parametrize("halts", [False, True])
+def test_quote_refresh_never_uses_rows_after_the_clock_in_any_mode(halts):
+    # every unit x definition, on tapes with and without trading halts (the library self-test runs the halts tape on defaults only): the value at a time
+    # before the clock is the same whether the rows after the clock are present or not
+    s = ST.synthetic(halts=halts)
+    for params in ({"unit": u, "count": c, "window_min": w, "window_trades": n}
+                   for u, w, n in (("min", 0.1, 100), ("min", 3.0, 100), ("trades", 1.0, 5), ("trades", 1.0, 400)) for c in ("update", "price", "stamp")):
+        for clock in ST.CLOCKS[1:]:
+            for lag in ST.LAGS:
+                g = np.linspace(clock - 2.0 * H, clock, 150)
+                g = g[g >= -DAY_MS]
+                cut = _run("quote_refresh", s, g, params, clock=clock, lag=lag)["v"]
+                full = _run("quote_refresh", s, g, params, lag=lag)["v"]
+                # inside a halt that the cut cannot know yet (learned only at its reopen, after the clock) the uncut run blanks the value and the replay cannot:
+                # not comparable (the library self-test makes the same exemption). Everywhere else the two must be identical.
+                outside = ~s.warp.inside(g - lag)
+                np.testing.assert_allclose(cut[outside], full[outside], rtol=1e-12, equal_nan=True, err_msg=f"{params} clock={clock} lag={lag} halts={halts}")
+                assert outside.sum() > 100                                  # the comparison is not vacuous
+
+
 def test_path_plugins_use_the_equal_volume_path(src):
     tr = src.feed(None, 0.0).trades
     g = np.array([3 * H, 9 * H])
