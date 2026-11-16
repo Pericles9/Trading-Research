@@ -1,0 +1,188 @@
+"""The strategy plug-in contract. A strategy is one `.py` file in `Terminal/replay_terminal/strategies/` (name not starting with `_`); every Strategy object at module level is registered.
+
+    from Terminal.replay_terminal.backtest.strategy import strategy, Plan, Exits, Size, Number, Int, Choice, Toggle
+
+    @strategy(id="burst_long", name="Intensity burst, long", params=(Number("z", "Entry z-score", 1.5), Int("hold_s", "Max hold (s)", 300)))
+    def signals(ctx, p):
+        z = ctx.value("rz(kalman_intensity, 900)")            # a causal array on the decision grid (functions that read the future are refused)
+        return Plan(enter=z > p["z"], exits=Exits(stop_bp=100, trail_bp=80, max_hold_s=p["hold_s"]), size=Size(notional=2000))
+
+`signals(ctx, p)` runs once per event and returns a Plan: arrays over the decision grid (`ctx.g`, one point per `step_s`) saying where to enter (and optionally exit), plus the exit rules
+and the size. It never sees prices after the decision time: the arrays come from the same lattice machinery as composite indicators (data stamped at or before g - signal_lag), the
+simulator (`engine.simulate`) plays the market (fills at the quote, halts, latency) and the load-time self-test (`selftest.py`) runs the whole strategy on a tape cut at a clock and on
+the full tape and requires the same trades: a look-ahead anywhere in the strategy shows up there, however the plug-in is written.
+
+LONG ONLY (D5): there is no short side in this API and none will be added here.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from ..indicators.base import Choice, Int, Number, Param, Toggle        # noqa: F401  (re-exported: the same parameter types as indicators)
+
+_ID = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+_HHMM = re.compile(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$")
+
+
+class StrategyError(Exception):
+    """A strategy did something the contract does not allow (wrong array shape, a short position, an unknown option...)."""
+
+
+@dataclass(frozen=True)
+class Exits:
+    """When to leave. Every rule that is set can fire; the earliest wins (ties: stop, trail, giveback, target, signal, max hold, flat-at, session end).
+    stop_bp / target_bp / trail_bp / giveback are checked on every QUOTE after the fill (tick-accurate; the exit then pays the bid it meets, so a gap is realised, not capped at the stop).
+      stop_bp     the bid falls this many bp below the entry price
+      target_bp   the bid rises this many bp above the entry price
+      trail_bp    the bid falls this many bp below its high since the fill (the entry price counts as a high)
+      giveback    0 < x <= 1: once in profit, the bid gives back this share of the open profit's peak (1 = all of it)
+      max_hold_s  seconds after the fill
+      flat_at     'HH:MM' or 'HH:MM:SS' Eastern: flat by then (no entry is made at or after it)
+    The Plan's own `exit` array (a causal signal) is the other exit. With nothing set the position leaves at the end of the session window (`session_end`)."""
+    stop_bp: float | None = None
+    target_bp: float | None = None
+    trail_bp: float | None = None
+    giveback: float | None = None
+    max_hold_s: float | None = None
+    flat_at: str | None = None
+
+    def problems(self) -> list[str]:
+        out = []
+        for k in ("stop_bp", "target_bp", "trail_bp", "max_hold_s"):
+            v = getattr(self, k)
+            if v is not None and not (isinstance(v, (int, float)) and np.isfinite(v) and v > 0):
+                out.append(f"exits.{k} must be a positive number (got {v!r})")
+        if self.giveback is not None and not (0 < self.giveback <= 1):
+            out.append(f"exits.giveback must be in (0, 1] (got {self.giveback!r})")
+        if self.flat_at is not None and flat_at_ms(self.flat_at) is None:
+            out.append(f"exits.flat_at must be 'HH:MM' or 'HH:MM:SS' Eastern (got {self.flat_at!r})")
+        return out
+
+
+def flat_at_ms(text: str | None):
+    """'15:55' -> ms after 04:00 ET of the session (the axis convention), or None when it is not a valid clock time."""
+    if text is None:
+        return None
+    m = _HHMM.match(str(text).strip())
+    if not m:
+        return None
+    hh, mm, ss = int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)
+    if not (4 <= hh < 20 and mm < 60 and ss < 60):
+        return None
+    return float(((hh - 4) * 3600 + mm * 60 + ss) * 1000)
+
+
+@dataclass(frozen=True)
+class Size:
+    """A fixed size per trade: a dollar notional (shares = floor(notional / fill price), at least 1) or a share count. Trade-level only: no capital or concurrency model."""
+    notional: float | None = 2000.0
+    shares: int | None = None
+
+    def problems(self) -> list[str]:
+        if self.shares is not None:
+            return [] if isinstance(self.shares, (int, np.integer)) and self.shares > 0 else [f"size.shares must be a positive whole number (got {self.shares!r})"]
+        if self.notional is None or not (np.isfinite(self.notional) and self.notional > 0):
+            return [f"size.notional must be a positive number of dollars (got {self.notional!r})"]
+        return []
+
+
+@dataclass
+class Plan:
+    """What a strategy asks for. enter / exit are arrays over ctx.g (NaN counts as False).
+      enter   edge=True (default): enter at the first point of each run of True, while flat. edge=False: at any True point while flat.
+      exit    optional causal signal: leave at the first True point after the fill.
+      min_gap_s   seconds that must pass after the last exit fill before the next entry; max_trades  cap per event."""
+    enter: np.ndarray
+    exits: Exits = field(default_factory=Exits)
+    exit: np.ndarray | None = None
+    size: Size = field(default_factory=Size)
+    edge: bool = True
+    min_gap_s: float = 0.0
+    max_trades: int | None = None
+
+    def validate(self, n: int) -> "Plan":
+        out = []
+        for name in ("enter", "exit"):
+            a = getattr(self, name)
+            if a is None:
+                continue
+            a = np.asarray(a)
+            if a.shape != (n,):
+                raise StrategyError(f"Plan.{name} has shape {a.shape}; it needs one value per decision point ({n}): build it from ctx.value / ctx.regime and numpy operations on ctx.g")
+            if a.dtype != bool:
+                with np.errstate(invalid="ignore"):
+                    a = np.where(np.isfinite(a.astype(float)), a.astype(float) != 0, False)
+            setattr(self, name, a.astype(bool))
+        if not isinstance(self.exits, Exits):
+            out.append("Plan.exits must be an Exits object")
+        else:
+            out += self.exits.problems()
+        if not isinstance(self.size, Size):
+            out.append("Plan.size must be a Size object")
+        else:
+            out += self.size.problems()
+        if not (isinstance(self.min_gap_s, (int, float)) and self.min_gap_s >= 0):
+            out.append("Plan.min_gap_s must be >= 0")
+        if self.max_trades is not None and not (isinstance(self.max_trades, (int, np.integer)) and self.max_trades > 0):
+            out.append("Plan.max_trades must be a positive whole number or None")
+        if out:
+            raise StrategyError("; ".join(out))
+        return self
+
+
+class Strategy:
+    """A registered strategy. `signals(ctx, p) -> Plan`; `params` are Number / Int / Choice / Toggle like an indicator's."""
+
+    def __init__(self, id, name, signals=None, params=(), doc="", category="", anchors=(), settings=None):
+        self.id, self.name, self.params, self.doc, self.category = id, name, tuple(params), doc, category
+        self.anchors = tuple(anchors)                 # D5: any session / day anchor a strategy uses is named here, so the report says so
+        self.settings = dict(settings or {})          # engine setting overrides this strategy wants by default (step_s, session...)
+        self._fn = signals
+        self._file = None
+        self.version = 0
+        self.source_sha = ""
+
+    def __repr__(self):
+        return f"<Strategy {self.id} ({self.name})>"
+
+    def signals(self, ctx, p: dict) -> Plan:
+        if self._fn is None:
+            raise NotImplementedError(f"{self.id}: define signals(ctx, p)")
+        plan = self._fn(ctx, p)
+        if not isinstance(plan, Plan):
+            raise StrategyError(f"{self.id}: signals() must return a Plan (got {type(plan).__name__})")
+        return plan.validate(ctx.n)
+
+    def resolve(self, raw: dict | None) -> dict:
+        return {q.key: q.coerce((raw or {}).get(q.key)) for q in self.params}
+
+    def problems(self) -> list[str]:
+        out = []
+        if not isinstance(self.id, str) or not _ID.match(self.id):
+            out.append(f"id {self.id!r} must be lower_snake_case, start with a letter, at most 40 characters")
+        if not self.name or not isinstance(self.name, str):
+            out.append("name is empty")
+        keys = [q.key for q in self.params]
+        if len(set(keys)) != len(keys):
+            out.append("two params share a key")
+        for q in self.params:
+            out += q.problems() if isinstance(q, Param) else [f"params must be Param objects (got {type(q).__name__})"]
+        if self._fn is None:
+            out.append("no signals function")
+        return out
+
+    def spec(self) -> dict:
+        return {"id": self.id, "name": self.name, "doc": self.doc, "category": self.category, "file": self._file, "version": self.version, "sha": self.source_sha,
+                "anchors": list(self.anchors), "settings": self.settings, "params": [q.spec() for q in self.params]}
+
+
+def strategy(**kw):
+    """Decorator: turns `def signals(ctx, p)` into a registered Strategy. `doc` defaults to the first paragraph of the function's docstring."""
+    def wrap(fn):
+        if "doc" not in kw:
+            kw["doc"] = " ".join((fn.__doc__ or "").strip().split("\n\n")[0].split())
+        return Strategy(signals=fn, **kw)
+    return wrap

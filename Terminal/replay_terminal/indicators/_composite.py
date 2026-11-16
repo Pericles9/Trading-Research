@@ -72,11 +72,12 @@ def _blank(ind, out: dict, feed, g: np.ndarray) -> dict:
     return _blank_halts(ind, out, feed, g)
 
 
-def _lattice(feed, step_s: float, times: np.ndarray):
-    """(lattice, Grid) for expressions with windows: every `step_s` seconds from the 04:00 of each session the `times` fall in, up to the cut and no further than the last of
-    `times` (causal: nothing past it is needed), with each point's session, halt flag and prints seen so far (for windows in ticks). None when there is no point."""
+def _lattice(feed, step_s: float, times: np.ndarray, slots=None):
+    """(lattice, Grid) for expressions with windows: every `step_s` seconds from the 04:00 of each session the `times` fall in (or of `slots` when given: the backtest's decision
+    grid uses the event day only), up to the cut and no further than the last of `times` (causal: nothing past it is needed), with each point's session, halt flag and prints
+    seen so far (for windows in ticks). None when there is no point."""
     X = _x()
-    lat = feed.lattice(step_s * 1000.0, for_grid=times)
+    lat = feed.lattice(step_s * 1000.0, slots=slots) if slots is not None else feed.lattice(step_s * 1000.0, for_grid=times)
     k = int(np.searchsorted(lat.u, float(np.max(feed.u(times))), "right"))
     lat.u, lat.grid, lat.slot, lat.active = lat.u[:k], lat.grid[:k], lat.slot[:k], lat.active[:k]
     if not lat.u.size:
