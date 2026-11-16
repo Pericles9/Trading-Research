@@ -40,6 +40,19 @@ async function startupLayout() {
   layoutName = null; applyBuiltin(api, 'Single event');
 }
 
+/** `/?bt=<run hash>#date/ticker` (the results page's event links): the saved backtest run's trades for that event, drawn on the chart. Kept in App.btOverlay so a chart opened later still gets them. */
+async function loadBtOverlay() {
+  const h = new URLSearchParams(location.search).get('bt'), m = location.hash.match(/#(\d{4}-\d{2}-\d{2})\/([A-Za-z.-]+)/);
+  if (!h || !m || !/^[0-9a-f]{6,32}$/.test(h)) return;
+  const [date, ticker] = [m[1], m[2].toUpperCase()];
+  try {
+    const [t, runs] = await Promise.all([fetch(`/api/backtest/runs/${h}/trades?ticker=${ticker}&date=${date}&limit=5000`).then((r) => r.json()), fetch('/api/backtest/runs').then((r) => r.json())]);
+    const run = (runs.runs || []).find((r) => r.hash === h);
+    App.btOverlay = { ticker, date, label: `${run ? run.strategy_name || run.strategy : 'run'} · run ${h}`, trades: t.trades || [] };
+    if (!App.btOverlay.trades.length) toast(`run ${h} has no trade on ${ticker} ${date}`);
+  } catch (e) { console.error('backtest overlay failed', e); }
+}
+
 async function initialContext() {
   const m = location.hash.match(/#(\d{4}-\d{2}-\d{2})\/([A-Za-z.-]+)/);
   let date = m ? m[1] : App.days[Math.floor(App.days.length * 0.6)], ticker = m ? m[2] : null;
@@ -174,6 +187,7 @@ async function boot() {
   window.__dock = api; window.__clock = App.clock;
   window.__app = { App, addPanel, capture: (n) => capture(api, n), apply: (d) => apply(api, d), applyBuiltin: (n) => applyBuiltin(api, n), setCtx, eventsFor, panelsOfType };
   App.groups.A = await initialContext();
+  await loadBtOverlay();
   $('#layoutsBtn').onclick = (e) => layoutMenu(e.currentTarget);
   $('#panelsBtn').onclick = (e) => panelsMenu(e.currentTarget);
   $('#helpBtn').onclick = shortcutSheet;

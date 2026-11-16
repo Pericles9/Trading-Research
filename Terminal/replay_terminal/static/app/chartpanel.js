@@ -115,7 +115,7 @@ export class ChartPanel extends Panel {
 
   /** Backtest trades are drawn only on the event they were run on. */
   _applyBt() {
-    const p = this._bt, ok = p && this.cur && p.ticker === this.cur.ticker && p.date === this.cur.date;
+    const p = this._bt || App.btOverlay, ok = p && this.cur && p.ticker === this.cur.ticker && p.date === this.cur.date;
     if (this.engine) this.engine.x.setTrades(ok ? p.trades : [], ok ? p.label : '');
   }
   _btFocus(p) {

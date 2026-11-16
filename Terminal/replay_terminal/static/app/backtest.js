@@ -101,7 +101,7 @@ function sortable(rows, cols, opts = {}) {
 function eventsTable(run) {
   const rows = run.events;
   const cols = [
-    { k: 'ticker', h: 'event', left: true, node: (r) => mk('a', { href: `/#${r.date}/${r.ticker}`, target: '_blank', textContent: `${r.ticker} ${r.date}`, title: 'open in the terminal' }) },
+    { k: 'ticker', h: 'event', left: true, node: (r) => mk('a', { href: `/?bt=${run.config.run_hash}#${r.date}/${r.ticker}`, target: '_blank', textContent: `${r.ticker} ${r.date}`, title: 'open this event in the terminal with the trades on the chart' }) },
     { k: 'first_seen', h: 'first-seen', f: (v) => (v ? 'yes' : '') }, { k: 'segment', h: '+30% in', left: true }, { k: 'momentum_pct', h: 'mom %', f: (v) => (v == null ? '' : v.toFixed(1)) },
     { k: 'n_trades', h: 'trades' }, { k: 'n_open', h: 'open', f: (v) => v || '' }, { k: 'mean_net_bp', h: 'mean net bp', f: (v) => sg(v, 0), cls: (r) => cl(r.mean_net_bp) }, { k: 'pnl_usd', h: 'P&L', f: usd, cls: (r) => cl(r.pnl_usd) },
     { k: 'compute_ms', h: 'ms', f: (v) => Math.round(v) }, { k: 'error', h: 'error', left: true, f: (v) => v || '' },
@@ -121,7 +121,7 @@ async function loadTrades() {
   box.textContent = '';
   $('#tradesHead').textContent = `Trades${tradeFilter ? ` — ${tradeFilter.ticker} ${tradeFilter.date}` : ''} (${d.n})`;
   const cols = [
-    { k: 'ticker', h: 'event', left: true, node: (r) => mk('a', { href: `/#${r.date}/${r.ticker}`, target: '_blank', textContent: `${r.ticker} ${r.date}` }) }, { k: 'i', h: '#' },
+    { k: 'ticker', h: 'event', left: true, node: (r) => mk('a', { href: `/?bt=${CUR.run.config.run_hash}#${r.date}/${r.ticker}`, target: '_blank', textContent: `${r.ticker} ${r.date}`, title: 'open this event in the terminal with the trades on the chart' }) }, { k: 'i', h: '#' },
     { k: 'entry_t', h: 'bought', f: (v) => clock(v) }, { k: 'entry_px', h: 'px', f: (v) => (v == null ? '' : v.toFixed(v < 1 ? 4 : 2)) }, { k: 'exit_t', h: 'sold', f: (v, r) => (r.status === 'closed' ? clock(v) : 'open') },
     { k: 'exit_px', h: 'px', f: (v) => (v == null ? '' : v.toFixed(v < 1 ? 4 : 2)) }, { k: 'exit_reason', h: 'why', left: true, f: (v, r) => (v || '') + (r.spans_halt ? ' ⏸' : '') }, { k: 'hold_s', h: 'held s', f: (v) => (v == null ? '' : v.toFixed(1)) },
     { k: 'gross_bp', h: 'gross bp', f: (v) => sg(v, 0), cls: (r) => cl(r.gross_bp) }, { k: 'net_bp', h: 'net bp', f: (v) => sg(v, 0), cls: (r) => cl(r.net_bp) }, { k: 'net_stack_bp', h: 'stack bp', f: (v) => sg(v, 0), cls: (r) => cl(r.net_stack_bp) },
