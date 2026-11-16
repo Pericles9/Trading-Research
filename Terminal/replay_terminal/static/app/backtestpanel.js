@@ -2,6 +2,7 @@
 // (entry / exit arrows, holding bands, hover cards) and listed here with the summary. With "Follow the Replay clock" the strategy is re-run as of the clock, so you see what it
 // would have done up to now and nothing after: the same causal engine, cut at the clock (the load-time self-test proves the cut run equals the full run).
 import { fmtClock } from '../engine/format.js';
+import { openStrategyDocs } from './btdocs.js';
 import { Panel } from './panel.js';
 import { App, bus, ctxOf, panelsOfType } from './store.js';
 
@@ -31,16 +32,20 @@ export class BacktestPanel extends Panel {
     this.followCb.onchange = () => { this.state.follow = this.followCb.checked; this.saveState(); if (this.state.follow) this._live(true); else if (this.result && this.result.clock_ms != null) this.run({ clock: null }); };
     fl.append(this.followCb, ' follow the Replay clock');
     this.status = mk('span', { className: 'dim small', textContent: '' });
-    this.top.append(this.sel, this.runBtn, fl, this.status);
+    const docBtn = mk('button', { className: 'addind', textContent: 'Docs ?', title: 'documentation: the strategy contract, how a trade happens, what the numbers mean, examples' });
+    docBtn.onclick = () => openStrategyDocs({ tab: 'guide' });
+    this.top.append(this.sel, this.runBtn, fl, docBtn, this.status);
     this.banner = mk('div', { className: 'btbanner', textContent: 'Research tool, long only. Fills are at the touch after the order latency (the spread is crossed both ways); depth, queue position and partial fills are not modelled, so costs are a lower bound (D11). A backtest here does not reopen D24 / D25. 2025 is sealed (D40).' });
     this.form = mk('div', { className: 'btform' });
     this.res = mk('div', { className: 'btres' });
-    b.append(this.top, this.banner, this.form, this.res);
+    this.batch = mk('details', { className: 'btbatch' });
+    b.append(this.top, this.banner, this.form, this.batch, this.res);
+    this.drawBatch();
     this.offClock = App.clock.on((kind, c, extra) => { if (this.state.follow && App.replay && App.clock.t != null) this._live(kind === 'set' && !!(extra && extra.jump)); });
     this.offMode = bus.on('mode', () => { if (this.state.follow && this.result) { if (App.replay) this._live(true); else this.run({ clock: null }); } });
     this.load();
   }
-  onDispose() { this.offClock && this.offClock(); this.offMode && this.offMode(); clearTimeout(this._liveTimer); }
+  onDispose() { this.offClock && this.offClock(); this.offMode && this.offMode(); clearTimeout(this._liveTimer); clearTimeout(this._poll); }
 
   async load() {
     this.status.textContent = 'loading strategies (the first time, the indicators are checked too: up to a minute)…';
@@ -102,6 +107,162 @@ export class BacktestPanel extends Panel {
     row('Trade during', sel('session', this.meta.sessions, SESSION_LABEL));
     ed.append(mk('div', { className: 'dim small', textContent: `Cost stack of record: ${d.round_trip_bp} bp / ${d.round_trip_cents} ¢ round trip (${this.meta.cost_stack.source}); shown beside what the fills actually paid, never mixed with it.` }));
     f.append(ed);
+  }
+
+  // ------------------------------------------------------------------ batch: the same strategy and settings on many events, in worker processes; the results open on their own page
+  batchSpec() {
+    const b = this.state.batch;
+    if (b.kind === 'dev') return { kind: 'dev' };
+    if (b.kind === 'list') return { kind: 'list', events: (b.list || '').split(/[\s,;]+/).filter(Boolean) };
+    const f = b.f;
+    return { kind: 'filter', date_from: f.date_from || null, date_to: f.date_to || null, min_momentum: f.min_momentum || null, max_momentum: f.max_momentum || null, segments: f.segments || [], sample: f.sample ? +f.sample : null, seed: 42, exclude_eth_dominant: !!f.eth };
+  }
+  drawBatch() {
+    const d = this.batch; d.textContent = '';
+    const b = (this.state.batch = this.state.batch || { kind: 'dev', list: '', f: { segments: [] }, workers: '', label: '', frozen: false });
+    b.f = b.f || { segments: [] };
+    d.append(mk('summary', { textContent: 'Batch: run on many events' }));
+    const row = (label, node, title) => d.append(mk('label', { className: 'setrow', title: title || '' }, mk('span', { textContent: label }), node));
+    const kind = mk('select');
+    for (const [v, t] of [['dev', 'Dev sample v3 (50 events, seed 42)'], ['list', 'A list of events'], ['filter', 'A filter on the catalog (full tier)']]) kind.add(new Option(t, v));
+    kind.value = b.kind; kind.onchange = () => { b.kind = kind.value; this.saveState(); this.drawBatch(); };
+    row('Events', kind, 'all development runs on the dev sample; a filter is a full-tier run and needs a finished dev run of this configuration plus the freeze');
+    const inp = (key, ph, w = 100, type = 'text') => { const i = mk('input', { type, value: b.f[key] ?? '', placeholder: ph, style: `width:${w}px` }); i.onchange = () => { b.f[key] = i.value; this.saveState(); this.checkSet(); }; return i; };
+    if (b.kind === 'list') {
+      const ta = mk('textarea', { value: b.list || '', placeholder: 'TICKER:YYYY-MM-DD, one per line or comma separated', spellcheck: false });
+      ta.onchange = () => { b.list = ta.value; this.saveState(); this.checkSet(); };
+      d.append(ta);
+      d.append(mk('button', { className: 'addind', textContent: "+ the chart's event", onclick: () => { const c = this.ctx(); if (!c) return; ta.value = `${ta.value.trim()}${ta.value.trim() ? '\n' : ''}${c.ticker}:${c.date}`; ta.onchange(); } }));
+    } else if (b.kind === 'filter') {
+      row('Dates', mk('span', {}, inp('date_from', 'from YYYY-MM-DD', 110), ' – ', inp('date_to', 'to YYYY-MM-DD', 110)), '2025 is sealed: a filter never reaches it');
+      row('Momentum %', mk('span', {}, inp('min_momentum', 'min', 60, 'number'), ' – ', inp('max_momentum', 'max', 60, 'number')));
+      const seg = mk('span');
+      for (const sname of ['premarket', 'rth', 'post', 'none']) {
+        const cb = mk('input', { type: 'checkbox', checked: (b.f.segments || []).includes(sname) });
+        cb.onchange = () => { b.f.segments = ['premarket', 'rth', 'post', 'none'].filter((x) => (x === sname ? cb.checked : (b.f.segments || []).includes(x))); this.saveState(); this.checkSet(); };
+        seg.append(mk('label', { className: 'dim small', style: 'margin-right:8px' }, cb, ` ${sname}`));
+      }
+      row('+30% crossing in', seg, 'the session of the first +30% crossing; none ticked = all');
+      row('Random sample', inp('sample', 'all', 70, 'number'), 'n events, seed 42 (deterministic); empty = every event the filter keeps');
+      const eth = mk('input', { type: 'checkbox', checked: !!b.f.eth }); eth.onchange = () => { b.f.eth = eth.checked; this.saveState(); this.checkSet(); };
+      row('Skip ETH-dominant', eth, 'drop events whose T=0 ticks are mostly outside the regular session');
+    }
+    this.setBox = mk('div', { className: 'bset dim small', textContent: 'counting…' }); d.append(this.setBox);
+    const wk = mk('input', { type: 'number', min: 0, max: 8, value: b.workers, placeholder: 'auto', style: 'width:70px' }); wk.onchange = () => { b.workers = wk.value; this.saveState(); };
+    row('Worker processes', wk, '0 runs inside the server process (slow, but no extra memory); auto = up to 4');
+    const lb = mk('input', { type: 'text', value: b.label || '', placeholder: 'optional note', style: 'width:180px' }); lb.onchange = () => { b.label = lb.value; this.saveState(); };
+    row('Label', lb, "a note shown in the runs list; not part of the run's hash");
+    const cr = mk('input', { type: 'number', min: 0, max: 1000, value: b.control || '', placeholder: 'off', style: 'width:70px' }); cr.onchange = () => { b.control = cr.value; this.saveState(); };
+    row('Random-entry control', cr, 'replicates (10-1000; 0 = off): the same exits and costs, the same number of entries per event, entry times drawn at random. The negative control: does the strategy beat entering at random?');
+    this.drawSweep(d, row);
+    this.frozenRow = mk('label', { className: 'setrow', hidden: true, title: 'the configuration (strategy source, parameters, settings) is committed and will not change before this run' });
+    const fz = mk('input', { type: 'checkbox', checked: !!b.frozen }); fz.onchange = () => { b.frozen = fz.checked; this.saveState(); };
+    this.frozenRow.append(mk('span', { textContent: 'Config is frozen' }), fz);
+    d.append(this.frozenRow);
+    this.batchBtn = mk('button', { className: 'addind', textContent: '▶ Run batch', onclick: () => this.startBatch() });
+    this.sweepBtn = mk('button', { className: 'addind', textContent: '▶ Run sweep', title: 'one run per value above, everything else equal', onclick: () => this.startSweep() });
+    this.cancelBtn = mk('button', { className: 'addind', textContent: 'Cancel', hidden: true, onclick: () => this.cancelBatch() });
+    d.append(mk('div', { className: 'btrow' }, this.batchBtn, this.sweepBtn, this.cancelBtn, mk('a', { href: '/backtest', target: '_blank', textContent: 'Results page ↗', className: 'small' })));
+    this.jobBox = mk('div', { className: 'small btjob' }); d.append(this.jobBox);
+    d.open = !!b.open; d.ontoggle = () => { b.open = d.open; this.saveState(); };
+    this.checkSet();
+    if (b.jobId && !this._poll) this.poll(b.jobId);
+  }
+  async checkSet() {
+    const tok = (this._setTok = (this._setTok || 0) + 1), box = this.setBox; if (!box) return;
+    box.className = 'bset dim small'; box.textContent = 'counting…';
+    let r, j;
+    try { r = await fetch('/api/backtest/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.batchSpec()) }); j = await r.json(); } catch (e) { return; }
+    if (tok !== this._setTok) return;
+    box.textContent = '';
+    if (!r.ok) { box.className = 'bset small'; box.style.color = '#ef9a96'; box.textContent = j.detail ? `${j.error}: ${j.detail}` : j.error; this.frozenRow.hidden = true; this._set = null; return; }
+    box.style.color = ''; this._set = j;
+    const yrs = Object.entries(j.years).sort().map(([y, n]) => `${y}: ${n}`).join('  ');
+    box.append(mk('span', { className: `badge ${j.tier}`, textContent: `${j.tier} tier` }), `${j.n} events · ${j.n_tickers} tickers · ${j.n_first_seen} first-seen`, mk('br'), mk('span', { className: 'dim', textContent: yrs }));
+    if (j.n_excluded) box.append(mk('br'), mk('span', { style: 'color:#e0a526', textContent: `${j.n_excluded} left out: ${Object.entries(j.excluded).map(([k, v]) => `${v} ${k}`).join('; ')}` }));
+    if (j.tier === 'full') box.append(mk('br'), mk('span', { style: 'color:#e0a526', textContent: 'Full tier: needs a finished dev-sample run of this exact configuration, and the config frozen.' }));
+    if (j.tier === 'adhoc') box.append(mk('br'), mk('span', { style: 'color:#b9a0ff', textContent: 'Ad hoc: exploration. Not the dev sample, not comparable with a dev or full run.' }));
+    this.frozenRow.hidden = j.tier !== 'full';
+  }
+  async startBatch() {
+    const s = this.spec(); if (!s) return;
+    const b = this.state.batch;
+    this.jobBox.textContent = ''; this.batchBtn.disabled = true;
+    const body = { strategy: s.id, params: this.state.params[s.id] || {}, settings: this.state.settings, events: this.batchSpec(), workers: b.workers === '' ? null : +b.workers, label: b.label || '', ack_frozen: !!b.frozen, control_reps: +b.control || 0 };
+    try {
+      const r = await fetch('/api/backtest/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (!r.ok) { this.batchBtn.disabled = false; this.jobBox.append(mk('div', { className: 'warnbox', textContent: j.detail || j.error })); return; }
+      b.jobId = j.id; this.saveState(); this.poll(j.id);
+    } catch (e) { this.batchBtn.disabled = false; this.jobBox.append(mk('div', { className: 'warnbox', textContent: String(e.message || e) })); }
+  }
+  drawSweep(d, row) {
+    const b = this.state.batch, s = this.spec();
+    b.sweep = b.sweep || { var: '', values: '' };
+    const vars = [];
+    if (s) for (const q of s.params) if (!['select', 'bool'].includes(q.kind)) vars.push([`param:${q.key}`, `parameter: ${q.label}`]);
+    for (const [k, t] of [['order_latency_ms', 'order latency (ms)'], ['signal_lag_ms', 'signal lag (ms)'], ['step_s', 'decision step (s)'], ['fill_model', 'fill model'], ['session', 'trade during']]) vars.push([`setting:${k}`, `setting: ${t}`]);
+    const sel = mk('select', { style: 'max-width:230px' }); sel.add(new Option('(no sweep)', ''));
+    for (const [v, t] of vars) sel.add(new Option(t, v));
+    sel.value = vars.some(([v]) => v === b.sweep.var) ? b.sweep.var : '';
+    const vals = mk('input', { type: 'text', value: b.sweep.values || '', placeholder: 'e.g. 250, 500, 1000, 2000', style: 'width:100%;box-sizing:border-box' });
+    sel.onchange = () => { b.sweep.var = sel.value; this.saveState(); };
+    vals.onchange = () => { b.sweep.values = vals.value; this.saveState(); };
+    row('Sweep', sel, 'one saved run per value, every other parameter and setting equal; the results page draws every point and chooses none');
+    d.append(mk('label', { className: 'setrow', title: 'two to twelve values, comma separated' }, mk('span', { textContent: 'values' }), vals));
+  }
+  async startSweep() {
+    const s = this.spec(), b = this.state.batch;
+    if (!s) return;
+    const [kind, key] = (b.sweep.var || '').split(':');
+    if (!key) { this.jobBox.textContent = ''; this.jobBox.append(mk('div', { className: 'warnbox', textContent: 'choose what to sweep, and its values' })); return; }
+    const raw = (b.sweep.values || '').split(/[\s,;]+/).filter(Boolean);
+    const values = raw.map((x) => (['fill_model', 'session'].includes(key) ? x : Number(x)));
+    if (values.some((v) => typeof v === 'number' && !Number.isFinite(v))) { this.jobBox.textContent = ''; this.jobBox.append(mk('div', { className: 'warnbox', textContent: 'the sweep values must be numbers (or fill-model / session names)' })); return; }
+    this.jobBox.textContent = ''; this.batchBtn.disabled = this.sweepBtn.disabled = true;
+    const body = { strategy: s.id, params: this.state.params[s.id] || {}, settings: this.state.settings, events: this.batchSpec(), workers: b.workers === '' ? null : +b.workers, label: b.label || '', ack_frozen: !!b.frozen,
+                   control_reps: +b.control || 0, vary: { kind, key, values } };
+    try {
+      const r = await fetch('/api/backtest/sweeps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json();
+      this.batchBtn.disabled = this.sweepBtn.disabled = false;
+      if (!r.ok) { this.jobBox.append(mk('div', { className: 'warnbox', textContent: j.detail || j.error })); return; }
+      this.pollSweep(j.jobs.map((x) => x.id), j.jobs[0].run_hash, j.key);
+    } catch (e) { this.batchBtn.disabled = this.sweepBtn.disabled = false; this.jobBox.append(mk('div', { className: 'warnbox', textContent: String(e.message || e) })); }
+  }
+  async pollSweep(ids, firstHash, key) {
+    clearTimeout(this._poll); this._poll = null;
+    let js;
+    try { js = (await (await fetch('/api/backtest/jobs')).json()).jobs.filter((x) => ids.includes(x.id)); } catch (e) { this._poll = setTimeout(() => this.pollSweep(ids, firstHash, key), 2000); return; }
+    const done = js.filter((x) => ['done', 'error', 'cancelled'].includes(x.status)), cur = js.find((x) => x.status === 'running');
+    const live = done.length < ids.length;
+    this.cancelBtn.hidden = true;
+    const jb = this.jobBox; jb.textContent = '';
+    jb.append(mk('div', { className: `btprog ${live ? '' : 'done'}` }, mk('i', { style: `width:${100 * (done.length + (cur && cur.n_total ? cur.n_done / cur.n_total : 0)) / ids.length}%` })));
+    jb.append(mk('div', { className: 'dim', textContent: `sweep of ${key}: ${done.length} of ${ids.length} runs finished${cur ? ` · now ${cur.n_done} of ${cur.n_total} events` : ''}${done.some((x) => x.status !== 'done') ? ' · some runs did not finish' : ''}` }));
+    this.batchBtn.disabled = this.sweepBtn.disabled = live;
+    if (!live) jb.append(mk('div', {}, mk('a', { href: `/backtest#${firstHash}`, target: '_blank', textContent: 'Open the sweep results ↗' })));
+    else this._poll = setTimeout(() => this.pollSweep(ids, firstHash, key), 1000);
+  }
+  async cancelBatch() { const id = this.state.batch.jobId; if (id) { try { await fetch(`/api/backtest/jobs/${id}`, { method: 'DELETE' }); } catch (e) { /* the poll shows the state */ } } }
+  async poll(id) {
+    clearTimeout(this._poll); this._poll = null;
+    let j;
+    try {
+      const r = await fetch(`/api/backtest/jobs/${id}`);
+      if (!r.ok) { this.state.batch.jobId = null; this.saveState(); this.batchBtn.disabled = false; this.cancelBtn.hidden = true; return; }
+      j = await r.json();
+    } catch (e) { this._poll = setTimeout(() => this.poll(id), 2000); return; }
+    const live = j.status === 'queued' || j.status === 'running';
+    this.batchBtn.disabled = live; this.cancelBtn.hidden = !live;
+    const jb = this.jobBox; jb.textContent = '';
+    const pct = j.n_total ? 100 * j.n_done / j.n_total : 0, mm = (x) => (x == null ? '' : x >= 90 ? `${Math.round(x / 60)} min` : `${Math.round(x)} s`);
+    jb.append(mk('div', { className: `btprog ${j.status === 'done' ? 'done' : j.status === 'error' || j.status === 'cancelled' ? 'err' : ''}` }, mk('i', { style: `width:${pct}%` })));
+    jb.append(mk('div', { className: 'dim', textContent: `${j.status}${j.reused ? ' (already saved)' : ''}: ${j.n_done} of ${j.n_total} events · ${j.n_trades} trades${j.n_err ? ` · ${j.n_err} failed` : ''} · ${mm(j.elapsed_s)}${j.eta_s != null ? ` · about ${mm(j.eta_s)} left` : ''} · ${j.workers} worker${j.workers === 1 ? '' : 's'}` }));
+    if (j.message && !live) jb.append(mk('div', { className: j.status === 'done' ? 'dim' : '', style: j.status === 'done' ? '' : 'color:#ef9a96', textContent: j.message }));
+    for (const e of j.errors || []) jb.append(mk('div', { className: 'warnbox', textContent: `${e.ticker} ${e.date}: ${e.error}` }));
+    if (j.status === 'done') jb.append(mk('div', {}, mk('a', { href: `/backtest#${j.run_hash}`, target: '_blank', textContent: `Open the results (run ${j.run_hash}) ↗` })));
+    if (live) this._poll = setTimeout(() => this.poll(id), 800);
   }
 
   // ------------------------------------------------------------------ run

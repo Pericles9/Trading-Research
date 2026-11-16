@@ -95,3 +95,23 @@ def summarize(df: pd.DataFrame, reps: int = 2000, seed: int = 0) -> dict:
         out["max_drawdown_usd"] = float(eq["drawdown_usd"].min()) if len(eq) else 0.0
         out["final_equity_usd"] = float(eq["equity_usd"].iloc[-1]) if len(eq) else 0.0
     return out
+
+
+def group_stats(closed: pd.DataFrame, by: str, reps: int = 1000, seed: int = 0) -> list[dict]:
+    """One row per value of `by` (n trades, n tickers, n events, mean / median net bp with a ticker-clustered interval, the stack-of-record mean, the win rate): the same numbers for every slice,
+    so slices compare. A slice with one ticker has no clustered interval (None), never a made-up one."""
+    out = []
+    for k, g in closed.groupby(by, sort=True, dropna=False):
+        row = {"key": None if pd.isna(k) else (k.item() if hasattr(k, "item") else k), "n": int(len(g)), "n_tickers": int(g["ticker"].nunique()) if "ticker" in g else None,
+               "n_events": int(g.drop_duplicates(["ticker", "date"]).shape[0]) if {"ticker", "date"} <= set(g.columns) else None,
+               "mean_net_bp": float(g["net_bp"].mean()), "median_net_bp": float(g["net_bp"].median()), "mean_stack_bp": float(g["net_stack_bp"].mean()),
+               "win_rate": float((g["net_bp"] > 0).mean()), "pnl_usd": float(g["pnl_usd"].sum())}
+        row["ci_net_bp"] = cluster_bootstrap(g, "net_bp", "ticker", reps, seed) if "ticker" in g and g["ticker"].nunique() >= 2 else None
+        out.append(row)
+    return out
+
+
+def event_table(closed: pd.DataFrame) -> pd.DataFrame:
+    """One row per event: its trades, total P&L and mean net bp (the unit of independence for concentration is the event, and the name for inference)."""
+    g = closed.groupby(["ticker", "date"], sort=True)
+    return g.agg(n=("net_bp", "size"), pnl_usd=("pnl_usd", "sum"), mean_net_bp=("net_bp", "mean"), first_seen=("first_seen", "first") if "first_seen" in closed else ("net_bp", "size")).reset_index()

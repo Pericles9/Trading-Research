@@ -1,0 +1,125 @@
+"""Finished batch runs on disk: user/backtests/<run_hash>/{config.json, trades.parquet, events.parquet, summary.json}  (user/ is git-ignored: a run is research output of this machine, not the dataset).
+
+The CONFIG hash covers what decides a trade: the strategy's id and source sha, its resolved parameters, the engine settings (resolved, cost stack included) and the engine version. The RUN hash adds the
+event set. The same hashes name the figures' captions, so a picture can always be traced to the exact run that drew it. A run is immutable: asking for the same hash again returns the saved run.
+Writes go to a temporary folder that is renamed into place, so a crash never leaves half a run that looks complete."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import threading
+import time
+from pathlib import Path
+
+import pandas as pd
+
+from .. import config as C
+
+DIR = C.USER_DIR / "backtests"
+_lock = threading.Lock()
+SCHEMA = 1
+
+
+def _h(obj) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
+def config_hash(strategy_id: str, sha: str, params: dict, settings: dict, engine: str) -> str:
+    return _h({"strategy": strategy_id, "sha": sha, "params": params, "settings": settings, "engine": engine})
+
+
+def run_hash(chash: str, ehash: str, control: dict | None = None) -> str:
+    """The run's name: its configuration and event set, and the random-entry control when one is asked for (a run without it keeps the name it always had)."""
+    d = {"config": chash, "events": ehash, "schema": SCHEMA}
+    if control and control.get("reps"):
+        d["control"] = {"reps": int(control["reps"]), "seed": int(control.get("seed", 0))}
+    return _h(d)
+
+
+def path(rh: str) -> Path:
+    if not rh or not all(c in "0123456789abcdef" for c in rh) or len(rh) > 32:
+        raise KeyError(rh)
+    return DIR / rh
+
+
+def exists(rh: str) -> bool:
+    try:
+        return (path(rh) / "summary.json").is_file()
+    except KeyError:
+        return False
+
+
+def _clean_df(df: pd.DataFrame) -> pd.DataFrame:
+    """Parquet needs one type per column: an all-None column or a mixed one becomes plain object -> string/float."""
+    df = df.copy()
+    for c in df.columns:
+        if df[c].dtype == object:
+            vals = df[c].dropna()
+            if vals.empty:
+                df[c] = pd.Series([None] * len(df), dtype="float64")
+            elif vals.map(lambda x: isinstance(x, bool)).all():
+                df[c] = df[c].astype("boolean")
+            elif vals.map(lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)).all():
+                df[c] = pd.to_numeric(df[c], errors="coerce")
+            else:
+                df[c] = df[c].map(lambda x: None if x is None else str(x))
+    return df
+
+
+def save(rh: str, config: dict, trades: pd.DataFrame, events: pd.DataFrame, summary: dict) -> Path:
+    dest = path(rh)
+    DIR.mkdir(parents=True, exist_ok=True)
+    tmp = DIR / f".{rh}.{os.getpid()}.{threading.get_ident()}.tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    try:
+        (tmp / "config.json").write_text(json.dumps(config, indent=1, default=str), encoding="utf-8")
+        _clean_df(trades).to_parquet(tmp / "trades.parquet", index=False)
+        _clean_df(events).to_parquet(tmp / "events.parquet", index=False)
+        (tmp / "summary.json").write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")        # last: its presence marks a complete run
+        with _lock:
+            shutil.rmtree(dest, ignore_errors=True)
+            os.replace(tmp, dest)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return dest
+
+
+def load(rh: str) -> dict:
+    """{config, summary, trades (DataFrame), events (DataFrame)}; KeyError when there is no such complete run."""
+    p = path(rh)
+    if not (p / "summary.json").is_file():
+        raise KeyError(rh)
+    return {"config": json.loads((p / "config.json").read_text(encoding="utf-8")), "summary": json.loads((p / "summary.json").read_text(encoding="utf-8")),
+            "trades": pd.read_parquet(p / "trades.parquet"), "events": pd.read_parquet(p / "events.parquet")}
+
+
+def listing() -> list[dict]:
+    """Every complete run, newest first: its config header and the few numbers a list needs."""
+    out = []
+    if not DIR.is_dir():
+        return out
+    for p in DIR.iterdir():
+        if p.name.startswith(".") or not (p / "summary.json").is_file():
+            continue
+        try:
+            cfg = json.loads((p / "config.json").read_text(encoding="utf-8"))
+            sm = json.loads((p / "summary.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        nb = (sm.get("net_bp") or {})
+        out.append({"hash": p.name, "config_hash": cfg.get("config_hash"), "strategy": cfg.get("strategy"), "strategy_name": cfg.get("strategy_name"), "tier": cfg.get("tier"),
+                    "events_desc": cfg.get("events_desc"), "n_events": cfg.get("n_events"), "created": cfg.get("created"), "elapsed_s": cfg.get("elapsed_s"),
+                    "n": sm.get("n", 0), "mean_net_bp": nb.get("mean"), "total_pnl_usd": sm.get("total_pnl_usd"), "params": cfg.get("params"), "label": cfg.get("label"), "control": bool(cfg.get("control")), "sweep": cfg.get("sweep")})
+    out.sort(key=lambda r: r.get("created") or 0, reverse=True)
+    return out
+
+
+def has_dev_run(chash: str) -> bool:
+    return any(r["config_hash"] == chash and r["tier"] == "dev" for r in listing())
+
+
+def now() -> float:
+    return time.time()

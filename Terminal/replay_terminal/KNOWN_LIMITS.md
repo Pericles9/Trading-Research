@@ -1,6 +1,6 @@
 # Known limits (plain words)
 
-Updated 2026-11-14, after the hawkes-ofi-impact indicators, and before that after Stage 5 (indicators, print filter, annotations, bookmarks, theme, layout PNG), on top of Stage 4 (cross-market grid, overlay, leaderboard, activity strip) and Stage 3 (timeline, event
+Updated 2026-11-15, after the backtesting engine (single event, batch, results page, controls, sweeps, docs), and before that after the hawkes-ofi-impact indicators, and before that after Stage 5 (indicators, print filter, annotations, bookmarks, theme, layout PNG), on top of Stage 4 (cross-market grid, overlay, leaderboard, activity strip) and Stage 3 (timeline, event
 list, fundamentals card, dockable layouts, link groups), the scanner, terminal-wide Replay and the multi-day chart.
 Anything not listed here either works or has not been built yet.
 
@@ -238,3 +238,25 @@ Anything not listed here either works or has not been built yet.
 - My own automated checks never opened a 2025 chart; they verified that 2025 is hidden, refused with HTTP 403 when off,
   and revealed in the calendar when the switch is on. The red sealed-year banner is covered by code review and one logic
   test, not by opening a 2025 day.
+
+## Backtests
+- **Fills are at the touch, with no depth, queue or partial fills.** A buy fills at the ask of the last valid quote when the order arrives (after the order latency), a sell at the bid, whatever the displayed size; `size_vs_ask` on each trade says
+  how much of it the order used. Realised costs are therefore a LOWER bound (D11). The stack of record (70.98 bp / 2.512 cents) is shown beside the realised numbers and never mixed with them; on wide-spread names the realised cost is above it.
+- **A stop or trail tighter than the spread fires on the first quote after the fill.** On a $1 stock whose spread is 100+ bp that is the market's tick size, not a bug; the exit then pays the bid it meets (a gap is realised, not capped).
+- **Latency is a parameter, not a network model.** Signal lag and order latency are fixed numbers (default 500 ms each); the decision grid has a one-second floor (stops, targets and trails are still checked on every quote).
+- **Long only, one position at a time, fixed size per trade.** No shorting (D5), no capital or concurrency model: the equity curve is a sequence of independent bets in time order, not a portfolio. Trades are scored only when closed; in Replay an unfilled
+  exit is an open trade marked at the bid.
+- **Causality is enforced by a test, not impossible.** A strategy is run on a synthetic tape cut at several clocks and on the full tape (two lags, with and without halts) and must give the same closed trades. It is still ordinary Python: a
+  file that reaches around `ctx` (for example by importing the day store) is not stopped, and the tape is synthetic, so a look-ahead that only shows on real data shapes could pass. Review a new strategy before trusting a result.
+- **Batch runs do not apply the chart's print filter** (condition codes); strategies see every print. **Halts are known to the engine only when the terminal's `skip halts in indicators` setting is on** (the default; they are detected from the tape): with it off a run plays one
+  continuous market (no halt blocks an entry, no exit is held through a reopen). The setting is part of a run's configuration (hash, results header and every figure caption say which it was).
+- **The first Backtest panel load after a server start is slow** (about 30 s on an idle machine, longer while the server is also loading a chart: the load-time self-test runs every indicator and strategy once). The panel says so. A strategy edited
+  while a batch runs fails the rest of that batch loudly (the worker checks the source hash the run was named with). The job list lives in the server's memory (a restart loses it; saved runs stay on disk).
+- **Tiers are enforced for what the server can see.** A full-tier run needs a finished dev run of the same configuration and a 'config is frozen' tick, but the server cannot verify that the configuration is COMMITTED; that is on the researcher.
+  An explicit list of up to 50 events that are not the dev sample is allowed as 'ad hoc' exploration (labelled everywhere); it is a loophole a careful researcher does not use for headline numbers.
+- **The random-entry control is the negative control only** (no positive control, null-parameter sweep or blindness test, so 'beats random entry' is not yet a complete 'real exceeds null' claim). Its entries are uniform over the session's decision points
+  (not matched on time of day) and replicates that cannot place all k trades (overlap, no fill) place fewer; the card states the average. **Sweeps** draw every value and choose none; there is no multiple-comparison correction, and a sweep point
+  is a separate saved run with its own caption.
+- **`first-seen` ticker** means the ticker's first in-scope event in the whole catalog (computed from the catalog, so it does not depend on what else was selected); it is a repeat-ticker check, not a claim about what any trader had seen.
+- **Measured** (this machine, 12 logical cores, 4 workers): the 50-event dev sample v3 with the intensity-burst example and 30 random-entry replicates, 1,753 trades on 44 trading events, **22 s** end to end (the target was 2 min); two events (MLGO,
+  ABOS) 6 s. Worker memory was not measured on the busiest days (AMC 2021-06-02, 3.6M prints): use fewer workers (the panel's 'Worker processes') if a run reports a dead worker.

@@ -45,6 +45,9 @@ function rich(text) {
 }
 
 export async function loadDocs() { return load(); }
+/** The popup's building blocks, shared with the strategy documentation (btdocs.js): one stylesheet, one set of helpers. */
+export function ensureStyle() { if (!document.getElementById('cdocs-style')) document.head.append(el('style', { id: 'cdocs-style', textContent: CSS })); }
+export { el, rich, copy };
 
 async function load() {
   if (DOC) return DOC;
@@ -149,6 +152,7 @@ function indicators(d, opts) {
 const TABS = [['guide', 'Guide', guide], ['functions', 'Functions & windows', functions], ['examples', 'Examples', examples], ['indicators', 'Indicators', indicators]];
 let onKey = null;
 
+export function onKeyHandler(h) { if (onKey) document.removeEventListener('keydown', onKey, true); onKey = h; if (h) document.addEventListener('keydown', h, true); }
 export function close() {
   const b = document.getElementById('cdocs-back'); if (b) b.remove();
   if (onKey) { document.removeEventListener('keydown', onKey, true); onKey = null; }
@@ -156,7 +160,7 @@ export function close() {
 
 export async function openCompositeDocs(opts = {}) {
   close();
-  if (!document.getElementById('cdocs-style')) document.head.append(el('style', { id: 'cdocs-style', textContent: CSS }));
+  ensureStyle();
   const back = el('div', { id: 'cdocs-back' }), box = el('div', { id: 'cdocs' });
   back.setAttribute('data-keep-popover', '');                  // opened from the Indicators menu: clicking in here must not close the menu (and the unsaved composite in it)
   if (opts.onInsert) box.classList.add('ins');

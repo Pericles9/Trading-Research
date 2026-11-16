@@ -366,11 +366,36 @@ axis. In Replay the sessions before the clock are shown in full and everything a
   or at the clock when the cursor is off the plot), in the print tooltip, as a `q age` column in the tape, and as a meter
   in the quote panel. Green under 1 s, amber under 10 s, red beyond.
 
+## Backtesting (strategies that run on the indicator files)
+
+A strategy is one Python file in `strategies/`, like an indicator in `indicators/`: it reads any indicator, composite, expression or regime through `ctx`, and returns a `Plan` (where to enter, the exit rules, the size).
+The engine (`backtest/`) plays the Plan against the event's quotes and prints. **Long only** (D5: there is no short side in the API). Open **Panels > Backtest**, or the **Backtest** built-in layout (events | chart | Backtest panel),
+and press **Docs ?** for the full documentation: the contract, how a trade happens, what the numbers mean, tiers, controls, limits, and the example sources.
+
+- **One event, on the chart.** Pick a strategy, set its parameters and the engine settings, press Run: the trades are drawn on the chart (blue ▲ the buy at the ask, ▼ the sell at the bid, green / red / amber-hollow for win / loss / open,
+  a band over each holding period, a hover card with both fills, net bp and cents, the stack of record, MFE / MAE) and listed in the panel; click a row to centre the chart on it. **Follow the Replay clock** re-runs the strategy as of the
+  clock: what it would have done by now and nothing after (an unfilled exit is an OPEN trade marked at the bid).
+- **Many events (Batch).** The same strategy and settings on the dev sample v3 (50 events, seed 42), on a list, or on a filter (dates, momentum, +30% crossing session, a seeded random sample), in worker processes; progress
+  is polled, Cancel stops it. Runs are saved under `user/backtests/<hash>/` (git-ignored) and open on the **results page** (`/backtest`, also linked from the panel).
+  **Tiers (CLAUDE.md two-tier execution):** *dev* = every event is in the dev sample; *ad hoc* = an explicit list of up to 50 other events (labelled exploration); *full* = anything bigger or any filter, allowed only for a configuration with a
+  finished dev run (same strategy source, parameters, settings) and a 'config is frozen' acknowledgement. 2025 is sealed (D40): a filter never reaches it and a list naming a 2025 day is refused.
+- **The results page** has the saved runs on the left and, for the chosen run: its configuration (every hash), summary tiles (mean net bp with a ticker-clustered interval, median, stack of record, win rate with a Wilson interval,
+  P&L, drawdown, halt and session-crossing flags), figure cards (equity and drawdown; net bp and cents distributions; by exit reason; holding time; MFE / MAE; time of day; year and first-seen tickers; realised cost against the stack of record;
+  cost-multiple sensitivity; P&L concentration), the events and the trades. Each card states its question, what a failing hypothesis looks like, n per bucket, and a caption with the run and config hash. Outliers are never clipped.
+- **Controls and sensitivities.** *Random-entry control* (a batch option): the same exits and costs, the same number of entries per event, entry times drawn at random, pooled into one mean per replicate and drawn against the strategy's mean.
+  It is the negative control only. *Sweeps*: one run per value of one parameter or setting (order latency, signal lag, the strategy's own parameters); every point is drawn, none is chosen (sensitivity, not re-selection).
+- **Causality is tested, not assumed.** On load, each strategy is run on a synthetic tape cut at several clocks and on the full tape (two lags, with and without halts) and must give the same closed trades; a look-ahead anywhere makes it
+  not offered. Strategies that fail are listed with the reason in the panel and in `python -m Terminal.replay_terminal.backtest list`.
+- **From a terminal:** `python -m Terminal.replay_terminal.backtest new ID` (a starting point), `check [ID]`, `run ID TICKER DATE [--clock HH:MM:SS --set key=value ...]`.
+- **Costs** are read three ways and never merged (D19): gross (mid to mid), net realised (the spread crossed both ways), and the stack of record (gross minus 70.98 bp / 2.512 cents, read from `config/phase_10e.json`). Realised costs are a lower
+  bound (D11). A backtest here does not reopen D24 / D25. See `KNOWN_LIMITS.md` for what is not modelled.
+
 ## Where things live
 - `cache/` is deletable and git-ignored: the events catalog and the processed-day cache (`cache/days/`, about 70 MB for a
   3.6M-print day; it makes re-opening a huge day take 0.2 s instead of 4 s).
-- `user/` is git-ignored: `settings.json` (sealed-2025 switch, start-at-end-of-yesterday, skip-halts, theme), `layouts/` (saved layouts), `annotations.json`, `bookmarks.json`.
+- `user/` is git-ignored: `settings.json` (sealed-2025 switch, start-at-end-of-yesterday, skip-halts, theme), `layouts/` (saved layouts), `annotations.json`, `bookmarks.json`, `composites.json`, `backtests/` (saved batch runs, one folder per run hash).
 - `indicators/` is the plug-in folder (tracked): one `.py` per indicator, see "Adding an indicator" above.
+- `strategies/` is the strategy plug-in folder (tracked), `backtest/` the engine (see "Backtesting" above); `static/backtest.html` + `static/app/backtest*.js` the results page and the panel.
 - `vendor/dockview/` is dockview-core 8.8.3 (MIT), fetched once with Cooper's authorization; used from Stage 3.
 
 ## Tests
@@ -390,4 +415,8 @@ axis. In Replay the sessions before the clock are shown in full and everything a
     python -m Terminal.replay_terminal.scripts.leadin_check [DATE]                       # 'start at end of yesterday': range, start, playback through 04:00, off again, no-prior-session name
     python -m Terminal.replay_terminal.scripts.daybar_check [DATE]                       # day bar: day / week arrows vs the calendar, bar click, date field (no-event day, sealed 2025), group chip, [ ] { }, Timeline still works
     python -m Terminal.replay_terminal.scripts.stage5_check [DATE TICKER]               # indicators (replay == full-day values, lag), print filter, annotations, bookmarks, theme, layout PNG
+    python -m pytest Terminal/replay_terminal/tests -q -k backtest                       # engine vs an independent step-by-step reference, replay equivalence, metrics, batch jobs, controls and sweeps, figures, docs
+    python -m Terminal.replay_terminal.backtest check                                    # the strategy self-test, verbosely
+    python -m Terminal.replay_terminal.scripts.backtest_check MLGO 2024-02-08            # Backtest panel: run, trades listed and drawn, hover card, focus, Replay follow (server must be running)
+    python -m Terminal.replay_terminal.scripts.backtest_batch_check [dev|list] [png-prefix|-] [control reps]   # batch from the panel, progress, the results page and every card
     python -m Terminal.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist
