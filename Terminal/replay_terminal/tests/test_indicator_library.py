@@ -298,6 +298,54 @@ def test_touch_share_counts_prints_at_the_prevailing_bid_or_ask(src):
     assert np.nanmin(got) >= 0.0 and np.nanmax(got) <= 100.0
 
 
+def test_quote_refresh_counts_refreshes_over_minutes_or_over_the_last_prints(src):
+    # hand-built quote tape: t=1000 first quote, 1000 again (size only, same stamp), 2000 price moves, 3500 size only, 4000 ask moves,
+    # 6000 crossed (invalid), 7000 both move
+    qt = np.array([1000.0, 1000, 2000, 3500, 4000, 6000, 7000])
+    bid = np.array([10.00, 10.00, 10.01, 10.01, 10.01, 10.05, 10.02])
+    ask = np.array([10.02, 10.02, 10.02, 10.02, 10.03, 10.00, 10.04])
+    bsz = np.array([5, 9, 5, 7, 5, 5, 5], np.int64)
+    tt = np.array([500.0, 1500, 2000, 2500, 3000, 3500, 4000, 5500, 6000, 6500, 7000])
+    s2 = Source({"t": tt, "price": np.full(tt.size, 10.01), "size": np.full(tt.size, 100)},
+                {"t": qt, "bid": bid, "ask": ask, "bsz": bsz, "asz": np.full(qt.size, 5, np.int64)}, [0.0])
+    valid = (bid > 0) & (ask >= bid)
+    chg = np.zeros(qt.size, bool)
+    last = None
+    for i in np.flatnonzero(valid):
+        chg[i] = last is None or (bid[i], ask[i]) != last
+        last = (bid[i], ask[i])
+    first_stamp = valid & np.concatenate(([True], qt[1:] != qt[:-1]))
+    flags = {"update": valid, "price": chg, "stamp": first_stamp}
+    assert [int(flags[k].sum()) for k in ("update", "price", "stamp")] == [6, 4, 5]
+    g = np.array([900.0, 1200, 2100, 3100, 4200, 5000, 6200, 7000, 7600])
+    w = 0.05 * MIN                                                     # 3 s
+    for how, m in flags.items():
+        got = _run("quote_refresh", s2, g, {"unit": "min", "window_min": 0.05, "count": how})["v"]
+        for gi, v in zip(g, got):
+            n = int((m & (qt > gi - w) & (qt <= gi)).sum())
+            assert math.isclose(v, n / (min(w, gi) / MIN), rel_tol=1e-9), (how, "min", gi, v, n)
+        for X in (2, 3):
+            got = _run("quote_refresh", s2, g, {"unit": "trades", "window_trades": X, "count": how})["v"]
+            for gi, v in zip(g, got):
+                seen = tt[tt <= gi]
+                if seen.size < X + 1:
+                    assert math.isnan(v), (how, X, gi, v)               # fewer than X+1 prints so far: undefined, not diluted
+                    continue
+                t_lo = seen[-X - 1]
+                n = int((m & (qt > t_lo) & (qt <= gi)).sum())
+                assert math.isclose(v, n / ((gi - t_lo) / MIN), rel_tol=1e-9), (how, "trades", X, gi, v, n)
+    # a quiet lag shifts the evaluation time, never the window's content: value at g with lag L == value at g - L without
+    a = _run("quote_refresh", s2, g + 500.0, {"unit": "trades", "window_trades": 3}, lag=500.0)["v"]
+    b = _run("quote_refresh", s2, g, {"unit": "trades", "window_trades": 3})["v"]
+    np.testing.assert_allclose(a, b, rtol=1e-12, equal_nan=True)
+    # the fixture day: a rate is never negative, and the busiest definition is never below the stricter ones
+    g2 = np.linspace(1 * H, 11 * H, 40)
+    u = _run("quote_refresh", src, g2, {"count": "update"})["v"]
+    pr = _run("quote_refresh", src, g2, {"count": "price"})["v"]
+    sm = _run("quote_refresh", src, g2, {"count": "stamp"})["v"]
+    assert np.nanmin(pr) >= 0.0 and np.all(pr[np.isfinite(pr)] <= u[np.isfinite(pr)] + 1e-9) and np.all(sm[np.isfinite(sm)] <= u[np.isfinite(sm)] + 1e-9)
+
+
 def test_path_plugins_use_the_equal_volume_path(src):
     tr = src.feed(None, 0.0).trades
     g = np.array([3 * H, 9 * H])
