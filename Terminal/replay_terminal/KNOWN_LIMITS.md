@@ -265,4 +265,7 @@ Anything not listed here either works or has not been built yet.
   its cells are all looked at, so the best one is optimistic. Walk-forward uses only the saved cells: its choice set is the grid, its folds are by calendar month over the event set's dates, and on the 50-event dev sample (about 10 events a year, each a
   different ticker) folds hold a handful of events and few trades: the intervals are wide and the random-choice comparison is one comparison on a few folds. Ticker blocking drops test events (it never drops train events); the number dropped is shown per fold.
   A full-tier grid needs a finished dev run of EVERY cell, so in practice a grid is run on the dev sample first.
-
+- **The ported strategies are the rules the terminal can express, not the original systems.** Anything that needs buy / sell trade signing (OFI, CVD, EXIT_D, the sell-ratio gate), a fitted model (XGBoost scores, BOCPD, the archetype classifier) or state across events
+  (cross-sectional ranks, pooled percentiles) is not in them, and each file says what it left out; the engine's fills, latency and costs replace the originals', so a port's numbers do not reproduce the original's reported ones and are not evidence about them.
+  `epg_rapid` counts its entry lag from crossing + gate warm-up (the research's gate warmed from an earlier anchor); `bivariate_momentum`'s catalyst timeout (60 s) is an assumption; the v5 and bivariate sources are not in this checkout, so those two follow
+  the research notes' defaults. See `PORTED_STRATEGIES.md`.

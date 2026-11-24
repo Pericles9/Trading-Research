@@ -372,6 +372,9 @@ A strategy is one Python file in `strategies/`, like an indicator in `indicators
 The engine (`backtest/`) plays the Plan against the event's quotes and prints. **Long only** (D5: there is no short side in the API). Open **Panels > Backtest**, or the **Backtest** built-in layout (events | chart | Backtest panel),
 and press **Docs ?** for the full documentation: the contract, how a trade happens, what the numbers mean, tiers, controls, limits, and the example sources.
 
+- **Ported strategies.** Nine strategies from the research tree are in `strategies/` (category **Ported: …**): `epg_momentum`, `epg_rapid`, `scanner_vwap` (scanner-epg-momentum), `hawkes_gate3` (hawkes-ofi-impact Phase E),
+  `alpha_momentum_v5` and `bivariate_momentum` (the research notes), `phase4_baseline`, `participation_exit`, `absolute_floor_gate` (the research folders). Rules are ported as written, long only; what needs trade signing, a model the
+  terminal does not have, or state across events is left out and said so in each file's docstring. **`PORTED_STRATEGIES.md` is the ledger** (what was ported, what was not and why, how each was checked, dev-sample results with n).
 - **One event, on the chart.** Pick a strategy, set its parameters and the engine settings, press Run: the trades are drawn on the chart (blue ▲ the buy at the ask, ▼ the sell at the bid, green / red / amber-hollow for win / loss / open,
   a band over each holding period, a hover card with both fills, net bp and cents, the stack of record, MFE / MAE) and listed in the panel; click a row to centre the chart on it. **Follow the Replay clock** re-runs the strategy as of the
   clock: what it would have done by now and nothing after (an unfilled exit is an OPEN trade marked at the bid).
