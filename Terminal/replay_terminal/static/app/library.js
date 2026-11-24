@@ -1,5 +1,6 @@
 // The strategy library (/backtest#library): every strategy, its saved backtest runs, and the user's own notes, status, tags and log. Everything typed here is saved on the server
 // (user/strategy_library.json, atomic, with the previous version kept as .bak) as it is typed, and flushed before the page changes or closes: nothing here needs a Save button or a re-run.
+import { icon } from './icons.js';
 const $ = (s, el = document) => el.querySelector(s);
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
 const sg = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}`);
@@ -66,7 +67,7 @@ function drawList() {
       if (s.category !== cat) { cat = s.category; box.append(mk('div', { className: 'lcat', textContent: cat })); }
       const d = mk('div', { className: `ls${CUR === s.id ? ' on' : ''}` });
       d.append(mk('div', { className: 't' }, mk('b', { textContent: s.name }), ...(s.status ? [mk('span', { className: `st ${s.status}`, textContent: s.status })] : [])));
-      d.append(mk('div', { className: 'h', textContent: [s.offered ? '' : 'not offered', `${s.n_runs} run${s.n_runs === 1 ? '' : 's'}`, s.n_starred ? `★${s.n_starred}` : '', s.has_notes || s.n_entries ? 'notes' : ''].filter(Boolean).join(' · ') }));
+      d.append(mk('div', { className: 'h', textContent: [s.offered ? '' : 'not offered', `${s.n_runs} run${s.n_runs === 1 ? '' : 's'}`, s.n_starred ? `${s.n_starred} starred` : '', s.has_notes || s.n_entries ? 'notes' : ''].filter(Boolean).join(' · ') }));
       if (s.latest) d.append(mk('div', { className: 'small' }, mk('span', { className: 'dim', textContent: `latest ${s.latest.tier}: ` }), mk('span', { className: cl(s.latest.mean_net_bp), textContent: `${sg(s.latest.mean_net_bp)} bp` }), mk('span', { className: 'dim', textContent: ` (n ${s.latest.n}, ${s.latest.n_events} ev)` })));
       if (s.verdict) d.append(mk('div', { className: 'small dim', textContent: s.verdict }));
       d.onclick = () => { location.hash = `library/${s.id}`; };
@@ -143,7 +144,7 @@ async function showStrategy(sid) {
     list.textContent = '';
     if (!entries.length) list.append(mk('div', { className: 'dim small', textContent: 'no entries yet' }));
     for (const e of entries) {
-      const del = mk('a', { href: '#', textContent: 'delete', style: 'color:#ef5b57' });
+      const del = mk('a', { href: '#', textContent: 'delete', style: 'color:#d9645f' });
       del.onclick = async (ev) => { ev.preventDefault(); if (!confirm('Delete this log entry?')) return; try { draw((await api(`/api/backtest/library/${sid}/entries/${e.id}`, 'DELETE')).entries); loadList(); } catch (x) { msg.textContent = x.message; msg.className = 'saved bad'; } };
       list.append(mk('div', { className: 'entry' }, mk('div', { className: 'd' }, mk('span', { textContent: when(e.t) }), del), e.text));
     }
@@ -179,8 +180,8 @@ function performance(d) {
     const plot = mk('div'); holder.append(plot);
     drawPlot(plot, rows);
     const cols = [
-      { k: 'star', h: '★', node: (r) => { const s = mk('span', { className: `star${r.star ? ' on' : ''}`, textContent: '★', title: 'star a run to find it again' }); s.onclick = async () => { try { await api(`/api/backtest/runs/${r.hash}/note`, 'PUT', { star: !r.star }); r.star = !r.star; draw(); loadList(); } catch (e) { alert(e.message); } }; return s; } },
-      { k: 'hash', h: 'run', left: true, node: (r) => mk('a', { href: `#${r.hash}`, textContent: r.hash, style: 'color:#7ab8ff' }) },
+      { k: 'star', h: 'star', node: (r) => { const s = mk('span', { className: `star${r.star ? ' on' : ''}`, title: 'star a run to find it again' }, icon(r.star ? 'star-fill' : 'star')); s.onclick = async () => { try { await api(`/api/backtest/runs/${r.hash}/note`, 'PUT', { star: !r.star }); r.star = !r.star; draw(); loadList(); } catch (e) { alert(e.message); } }; return s; } },
+      { k: 'hash', h: 'run', left: true, node: (r) => mk('a', { href: `#${r.hash}`, textContent: r.hash, style: 'color:#8db4de' }) },
       { k: 'tier', h: 'tier', left: true, f: (v, r) => v + (r.single ? ' · 1 event' : r.control ? ' · control' : r.grid ? ' · grid' : r.sweep ? ' · sweep' : '') },
       { k: 'n_events', h: 'events' }, { k: 'n', h: 'n trades' },
       { k: 'mean_net_bp', h: 'mean net bp', f: (v) => sg(v), cls: (r) => cl(r.mean_net_bp) },
@@ -207,23 +208,23 @@ function performance(d) {
 function runNote(r) {
   const i = mk('input', { className: 'rn', type: 'text', value: r.note || '', placeholder: 'note…', maxLength: 5000 });
   const ind = mk('span');                                           // the per-row indicator is the border colour
-  const s = saver(ind, async (keep) => { try { await api(`/api/backtest/runs/${r.hash}/note`, 'PUT', { note: i.value }, keep); r.note = i.value; i.style.borderColor = ''; } catch (e) { i.style.borderColor = '#ef5b57'; i.title = `NOT SAVED: ${e.message}`; throw e; } });
-  i.addEventListener('input', () => { i.style.borderColor = '#e0a526'; s.touch(800); }); i.addEventListener('blur', () => s.flush());
+  const s = saver(ind, async (keep) => { try { await api(`/api/backtest/runs/${r.hash}/note`, 'PUT', { note: i.value }, keep); r.note = i.value; i.style.borderColor = ''; } catch (e) { i.style.borderColor = '#d9645f'; i.title = `NOT SAVED: ${e.message}`; throw e; } });
+  i.addEventListener('input', () => { i.style.borderColor = '#c9a04e'; s.touch(800); }); i.addEventListener('blur', () => s.flush());
   return i;
 }
 function drawPlot(div, rows) {
   const rr = rows.filter((r) => r.mean_net_bp != null).reverse();                       // newest at the top
   if (!rr.length) { div.textContent = ''; return; }
   const y = rr.map((r) => `${r.hash.slice(0, 7)} · ${r.tier} · n ${r.n}`);
-  const tr = { type: 'scatter', mode: 'markers', x: rr.map((r) => r.mean_net_bp), y, marker: { size: 9, color: rr.map((r) => (r.star ? '#e0a526' : '#5cc0ff')) },
-    error_x: { type: 'data', symmetric: false, array: rr.map((r) => (r.ci_hi == null ? 0 : Math.max(0, r.ci_hi - r.mean_net_bp))), arrayminus: rr.map((r) => (r.ci_lo == null ? 0 : Math.max(0, r.mean_net_bp - r.ci_lo))), color: '#7f8ba0', thickness: 1.2 },
+  const tr = { type: 'scatter', mode: 'markers', x: rr.map((r) => r.mean_net_bp), y, marker: { size: 9, color: rr.map((r) => (r.star ? '#c9a04e' : '#6aaec6')) },
+    error_x: { type: 'data', symmetric: false, array: rr.map((r) => (r.ci_hi == null ? 0 : Math.max(0, r.ci_hi - r.mean_net_bp))), arrayminus: rr.map((r) => (r.ci_lo == null ? 0 : Math.max(0, r.mean_net_bp - r.ci_lo))), color: '#8b8f94', thickness: 1.2 },
     customdata: rr.map((r) => [r.n_events, r.changed.length ? r.changed.map(([a, b]) => `${a}=${b}`).join(' ') : 'defaults']), hovertemplate: '%{y}<br>mean net %{x:.1f} bp<br>%{customdata[0]} events · %{customdata[1]}<extra></extra>' };
   const H = Math.min(580, 130 + 26 * rr.length);                                   // explicit: the container is not on the page yet when this is drawn, so Plotly cannot measure it
   div.style.height = `${H}px`;
   const lo = Math.min(0, ...rr.map((r) => (r.ci_lo ?? r.mean_net_bp))), hi = Math.max(0, ...rr.map((r) => (r.ci_hi ?? r.mean_net_bp))), pad = Math.max(10, 0.08 * (hi - lo));
-  Plotly.newPlot(div, [tr], { height: H, margin: { l: 150, r: 20, t: 26, b: 60 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#c3cbd8', size: 11 },
+  Plotly.newPlot(div, [tr], { height: H, margin: { l: 150, r: 20, t: 26, b: 60 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: '"Source Sans 3", Segoe UI, sans-serif', color: '#cbcdd0', size: 12 },
     title: { text: 'Mean net bp per trade, one row per saved run (bars: 95% CI by ticker; n trades in each label; orange = starred)', font: { size: 12 } },
-    xaxis: { title: 'mean net bp per trade (realised; zero line = break-even)', range: [lo - pad, hi + pad], gridcolor: '#222a38', zeroline: true, zerolinecolor: '#7f8ba0' }, yaxis: { type: 'category', gridcolor: '#222a38', automargin: true }, showlegend: false }, { responsive: true, displaylogo: false });
+    xaxis: { title: 'mean net bp per trade (realised; zero line = break-even)', range: [lo - pad, hi + pad], gridcolor: '#2a2c30', zeroline: true, zerolinecolor: '#8b8f94' }, yaxis: { type: 'category', gridcolor: '#2a2c30', automargin: true }, showlegend: false }, { responsive: true, displaylogo: false });
 }
 
 // ---------------------------------------------------------------- entry point

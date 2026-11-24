@@ -16,13 +16,13 @@ from plotly.subplots import make_subplots
 
 from . import metrics
 
-GRID, AXIS, BG, TXT = "rgba(128,128,128,0.18)", "rgba(128,128,128,0.45)", "rgba(0,0,0,0)", "#d0d4dc"
-WIN, LOSS, NEUT, ACC, AMB = "#2fbf8f", "#ef5b57", "#8896ab", "#5cc0ff", "#e0a526"
+GRID, AXIS, BG, TXT = "rgba(128,128,128,0.18)", "rgba(128,128,128,0.45)", "rgba(0,0,0,0)", "#d4d6d8"
+WIN, LOSS, NEUT, ACC, AMB = "#3da57f", "#d9645f", "#95999e", "#6aaec6", "#c9a04e"
 SAMPLE = 3000
 
 
 def _layout(fig: go.Figure, title: str, height: int = 520) -> go.Figure:
-    fig.update_layout(template="plotly_dark", paper_bgcolor=BG, plot_bgcolor=BG, font=dict(color=TXT, size=12), title=dict(text=title, x=0.01, font=dict(size=14)), height=height,
+    fig.update_layout(template="plotly_dark", paper_bgcolor=BG, plot_bgcolor=BG, font=dict(family='"Source Sans 3", "Segoe UI", sans-serif', color=TXT, size=12), title=dict(text=title, x=0.01, font=dict(size=14)), height=height,
                       margin=dict(l=70, r=30, t=60, b=60), legend=dict(orientation="h", y=-0.15), hoverlabel=dict(font_size=11))
     fig.update_xaxes(gridcolor=GRID, zerolinecolor=AXIS, linecolor=AXIS)
     fig.update_yaxes(gridcolor=GRID, zerolinecolor=AXIS, linecolor=AXIS)
@@ -73,7 +73,7 @@ def equity_card(closed: pd.DataFrame):
     ht = "trade %{x}  %{customdata[0]} %{customdata[1]}<br>net %{customdata[2]} bp  P&L $%{customdata[3]}  (%{customdata[4]})<extra></extra>"
     fig.add_trace(go.Scattergl(x=eq["n"], y=eq["equity_usd"], mode="lines+markers", line=dict(color=ACC, width=1.5, shape="hv"), marker=dict(size=3, color=np.where(eq["pnl_usd"] >= 0, WIN, LOSS)),
                                customdata=cd, hovertemplate=ht, name="equity", showlegend=False), row=1, col=1)
-    fig.add_trace(go.Scattergl(x=eq["n"], y=eq["drawdown_usd"], mode="lines", line=dict(color=LOSS, width=1.2, shape="hv"), fill="tozeroy", fillcolor="rgba(239,91,87,0.18)",
+    fig.add_trace(go.Scattergl(x=eq["n"], y=eq["drawdown_usd"], mode="lines", line=dict(color=LOSS, width=1.2, shape="hv"), fill="tozeroy", fillcolor="rgba(217,100,95,0.18)",
                                customdata=cd, hovertemplate=ht, showlegend=False), row=2, col=1)
     fig.update_xaxes(title_text=f"trade number in time order (n = {len(eq)} closed trades)", row=2, col=1)
     fig.update_yaxes(title_text="$", row=1, col=1)
@@ -89,7 +89,7 @@ def _violin(fig, y, name, color, row, col, n_note=True):
     d = d[np.isfinite(d)]
     s = d if d.size <= SAMPLE else np.random.default_rng(0).choice(d, SAMPLE, replace=False)
     fig.add_trace(go.Violin(y=s, name=f"{name} (n={d.size:,})", box_visible=True, meanline_visible=True, points="all" if s.size <= 1500 else "outliers", jitter=0.4, pointpos=0,
-                            marker=dict(size=3, color=color, opacity=0.55), line=dict(color=color), fillcolor="rgba(136,150,171,0.15)", spanmode="hard", hoverinfo="y"), row=row, col=col)
+                            marker=dict(size=3, color=color, opacity=0.55), line=dict(color=color), fillcolor="rgba(149,153,158,0.15)", spanmode="hard", hoverinfo="y"), row=row, col=col)
     return d.size > SAMPLE
 
 
@@ -230,7 +230,7 @@ def year_card(closed: pd.DataFrame):
                                  offsetgroup=nm, customdata=np.array([[r[2]["n"], r[2]["n_tickers"], r[2]["n_events"], r[2]["median_net_bp"], r[2]["mean_stack_bp"]] for r in rr], dtype=float),
                                  hovertemplate=f"{nm}<br>%{{y}}: mean %{{x:.1f}} bp<br>n=%{{customdata[0]:.0f}} trades, %{{customdata[1]:.0f}} tickers, %{{customdata[2]:.0f}} events<br>median %{{customdata[3]:.1f}} bp  stack of record mean %{{customdata[4]:.1f}} bp<extra></extra>"))
     e2 = ev.copy()
-    fig.add_trace(go.Scattergl(x=e2["mean_net_bp"], y=e2["year"].astype(str), mode="markers", marker=dict(size=4, color="rgba(136,150,171,0.45)"), name=f"per-event mean (n={len(e2)} events)",
+    fig.add_trace(go.Scattergl(x=e2["mean_net_bp"], y=e2["year"].astype(str), mode="markers", marker=dict(size=4, color="rgba(149,153,158,0.45)"), name=f"per-event mean (n={len(e2)} events)",
                                customdata=np.column_stack([e2["ticker"], e2["date"], e2["n"]]), hovertemplate="%{customdata[0]} %{customdata[1]}<br>event mean %{x:.1f} bp over %{customdata[2]} trades<extra></extra>"))
     fig.add_vline(x=0, line=dict(color=AMB, dash="dot", width=1))
     fig.update_xaxes(title_text="mean net bp (realised)")
@@ -254,7 +254,7 @@ def cost_card(closed: pd.DataFrame, cs: dict):
             v = v[np.isfinite(v)]
             s = v if v.size <= 1200 else np.random.default_rng(0).choice(v, 1200, replace=False)
             fig.add_trace(go.Violin(y=s, name=f"{nm} (n={v.size:,})", box_visible=True, meanline_visible=True, points="all" if s.size <= 400 else False, marker=dict(size=3, color=color, opacity=0.5), line=dict(color=color),
-                                    fillcolor="rgba(136,150,171,0.12)", spanmode="hard", legendgroup=nm, showlegend=(j == 0), hovertemplate="%{y:.2f}<extra>" + nm + "</extra>"), row=1, col=j + 1)
+                                    fillcolor="rgba(149,153,158,0.12)", spanmode="hard", legendgroup=nm, showlegend=(j == 0), hovertemplate="%{y:.2f}<extra>" + nm + "</extra>"), row=1, col=j + 1)
         fig.add_hline(y=ln, line=dict(color=AMB, dash="dash", width=1), annotation_text=f"stack of record round trip {ln:g} {unit}", annotation_position="top left", row=1, col=j + 1)
         fig.update_yaxes(title_text=unit, row=1, col=j + 1)
     _layout(fig, f"What each trade earned and what it paid — n = {len(closed):,} closed trades", 520)
@@ -380,7 +380,7 @@ def sweep_card(points: list[dict], key: str, kind: str):
         s = y if y.size <= 1500 else np.random.default_rng(0).choice(y, 1500, replace=False)
         sub |= y.size > 1500
         fig.add_trace(go.Violin(x=[cat] * s.size, y=s, name=cat, box_visible=True, meanline_visible=True, points="all" if s.size <= 400 else False, jitter=0.4, pointpos=0, spanmode="hard",
-                                marker=dict(size=3, color=ACC, opacity=0.5), line=dict(color=ACC), fillcolor="rgba(136,150,171,0.15)", showlegend=False, hoverinfo="y"), row=1, col=1)
+                                marker=dict(size=3, color=ACC, opacity=0.5), line=dict(color=ACC), fillcolor="rgba(149,153,158,0.15)", showlegend=False, hoverinfo="y"), row=1, col=1)
     xs, ym, lo, hi, yg, ns = [], [], [], [], [], []
     for p, cat in zip(pts, cats):
         t = p["trades"]

@@ -2,7 +2,7 @@
 import { fmtClock, fmtNum, fmtPrice } from './format.js';
 import { ChartEngine } from './chart.js';
 
-const COL = { fresh: '#2fbf8f', aging: '#e0a526', stale: '#ef5b57', buy: '#2fbf8f', sell: '#ef5b57', mid: '#8793a8' };
+const COL = { fresh: '#3da57f', aging: '#c9a04e', stale: '#d9645f', buy: '#3da57f', sell: '#d9645f', mid: '#93979c' };
 
 /** Age -> {color, word}. Same thresholds the chart HUD uses (cfg.quoteAge). */
 export function ageClass(ageMs, qa = { warnS: 1, badS: 10 }) {
@@ -96,12 +96,12 @@ export class Scrub {
     const cv = this.cv, dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#0d1017'; ctx.fillRect(0, 0, w, h);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#111213'; ctx.fillRect(0, 0, w, h);
     const E = this.engine, m = E.meta;
     const [d0, d1] = this.domain(), X = (ms) => (ms - d0) / (d1 - d0) * w, clk = this.clock.t;
     const rp = E.replay && clk != null;
-    if (d0 < 0) { ctx.fillStyle = 'rgba(255,255,255,0.045)'; ctx.fillRect(0, 0, X(0), h); ctx.fillStyle = '#2b3347'; ctx.fillRect(Math.round(X(0)), 0, 1, h); }   // yesterday after its close
-    if (m && m.rth_ms) { ctx.fillStyle = 'rgba(70,100,200,0.10)'; const xa = Math.max(0, X(0)); ctx.fillRect(xa, 0, Math.max(0, X(m.rth_ms[0]) - xa), h); ctx.fillStyle = 'rgba(210,140,60,0.09)'; ctx.fillRect(Math.min(w, X(m.rth_ms[1])), 0, w, h); }
+    if (d0 < 0) { ctx.fillStyle = 'rgba(238,240,243,0.045)'; ctx.fillRect(0, 0, X(0), h); ctx.fillStyle = '#35383d'; ctx.fillRect(Math.round(X(0)), 0, 1, h); }   // yesterday after its close
+    if (m && m.rth_ms) { ctx.fillStyle = 'rgba(82,106,188,0.10)'; const xa = Math.max(0, X(0)); ctx.fillRect(xa, 0, Math.max(0, X(m.rth_ms[0]) - xa), h); ctx.fillStyle = 'rgba(196,139,74,0.09)'; ctx.fillRect(Math.min(w, X(m.rth_ms[1])), 0, w, h); }
     // profile from the whole-session buffer: closes per bin (agg) or prints (raw), decimated; stops at the clock in replay
     const src = E.cfg.mode === 'dots' ? E.trades : E.bars, c = src.coarse, pts = [];
     if (c && c.hdr.n) {
@@ -114,20 +114,20 @@ export class Scrub {
     if (vis.length > 1) {
       let lo = Infinity, hi = -Infinity; for (const p of vis) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; }
       if (hi <= lo) hi = lo + 1e-6;
-      ctx.strokeStyle = '#6f87b8'; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.strokeStyle = '#7689b1'; ctx.lineWidth = 1; ctx.beginPath();
       vis.forEach((p, i) => { const x = X(p[0]), y = h - 6 - (p[1] - lo) / (hi - lo) * (h - 14); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
     }
     for (const mk of E._visibleMarkers()) {
       if (mk.kind === 'gap') continue;
-      ctx.fillStyle = mk.kind === 'cross30' ? '#ffb300' : '#b388ff'; ctx.fillRect(X(mk.t_ms) - 0.5, 0, 1, 8);
+      ctx.fillStyle = mk.kind === 'cross30' ? '#d4a64a' : '#a79bd8'; ctx.fillRect(X(mk.t_ms) - 0.5, 0, 1, 8);
     }
     if (rp) { ctx.fillStyle = 'rgba(0,0,0,0.0)'; }
     if (clk != null) {
-      const x = X(clk); ctx.fillStyle = rp ? '#e0a526' : '#ffffff'; ctx.fillRect(x - 1, 0, 2, h);
+      const x = X(clk); ctx.fillStyle = rp ? '#c9a04e' : '#eef0f3'; ctx.fillRect(x - 1, 0, 2, h);
       ctx.beginPath(); ctx.moveTo(x - 5, 0); ctx.lineTo(x + 5, 0); ctx.lineTo(x, 6); ctx.closePath(); ctx.fill();
     }
-    ctx.font = '11px "Segoe UI", sans-serif'; ctx.fillStyle = '#7f8ba0'; ctx.textBaseline = 'bottom';
+    ctx.font = '11px "Source Sans 3", Segoe UI, sans-serif'; ctx.fillStyle = '#8b8f94'; ctx.textBaseline = 'bottom';
     ctx.textAlign = 'left'; ctx.fillText(fmtClock(d0, 0), 4, h - 2); ctx.textAlign = 'right'; ctx.fillText(fmtClock(d1, 0), w - 4, h - 2);
-    if (this._hoverX != null) { const ms = d0 + this._hoverX / w * (d1 - d0); ctx.textAlign = 'center'; ctx.fillStyle = '#c8d1e0'; ctx.fillText(fmtClock(ms, 0), Math.min(Math.max(this._hoverX, 30), w - 30), h - 2); }
+    if (this._hoverX != null) { const ms = d0 + this._hoverX / w * (d1 - d0); ctx.textAlign = 'center'; ctx.fillStyle = '#d1d3d7'; ctx.fillText(fmtClock(ms, 0), Math.min(Math.max(this._hoverX, 30), w - 30), h - 2); }
   }
 }

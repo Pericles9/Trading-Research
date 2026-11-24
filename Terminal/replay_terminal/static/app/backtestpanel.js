@@ -4,6 +4,7 @@
 import { fmtClock } from '../engine/format.js';
 import { openStrategyDocs } from './btdocs.js';
 import { Panel } from './panel.js';
+import { icon, label as withIcon, svg } from './icons.js';
 import { App, bus, ctxOf, panelsOfType } from './store.js';
 
 const mk = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); for (const k of kids) e.append(k); return e; };
@@ -25,7 +26,7 @@ export class BacktestPanel extends Panel {
     this.top = mk('div', { className: 'btrow' });
     this.sel = mk('select', { title: 'the strategy (strategies/*.py; python -m Terminal.replay_terminal.backtest new my_id writes a starting point)' });
     this.sel.onchange = () => { this.state.strategy = this.sel.value; this.saveState(); this.drawForm(); };
-    this.runBtn = mk('button', { className: 'addind', textContent: '▶ Run', title: 'run on the linked chart\'s event (hindsight: the whole day)' });
+    this.runBtn = mk('button', { className: 'addind', title: 'run on the linked chart\'s event (hindsight: the whole day)' }, withIcon('play', 'Run'));
     this.runBtn.onclick = () => this.run({ clock: null });
     const fl = mk('label', { className: 'dim small', title: 'in Replay, re-run as of the clock: what the strategy would have done by now, and nothing after' });
     this.followCb = mk('input', { type: 'checkbox', checked: !!this.state.follow });
@@ -159,11 +160,11 @@ export class BacktestPanel extends Panel {
     const fz = mk('input', { type: 'checkbox', checked: !!b.frozen }); fz.onchange = () => { b.frozen = fz.checked; this.saveState(); };
     this.frozenRow.append(mk('span', { textContent: 'Config is frozen' }), fz);
     d.append(this.frozenRow);
-    this.batchBtn = mk('button', { className: 'addind', textContent: '▶ Run batch', onclick: () => this.startBatch() });
-    this.gridBtn = mk('button', { className: 'addind', textContent: '▶ Run grid', title: 'every combination of the two axes above, everything else equal', onclick: () => this.startGrid() });
-    this.sweepBtn = mk('button', { className: 'addind', textContent: '▶ Run sweep', title: 'one run per value above, everything else equal', onclick: () => this.startSweep() });
+    this.batchBtn = mk('button', { className: 'addind', onclick: () => this.startBatch() }, withIcon('play', 'Run batch'));
+    this.gridBtn = mk('button', { className: 'addind', title: 'every combination of the two axes above, everything else equal', onclick: () => this.startGrid() }, withIcon('play', 'Run grid'));
+    this.sweepBtn = mk('button', { className: 'addind', title: 'one run per value above, everything else equal', onclick: () => this.startSweep() }, withIcon('play', 'Run sweep'));
     this.cancelBtn = mk('button', { className: 'addind', textContent: 'Cancel', hidden: true, onclick: () => this.cancelBatch() });
-    d.append(mk('div', { className: 'btrow' }, this.batchBtn, this.sweepBtn, this.gridBtn, this.cancelBtn, mk('a', { href: '/backtest', target: '_blank', textContent: 'Results page ↗', className: 'small' }), mk('a', { href: '/backtest#library', target: '_blank', textContent: 'Strategy library ↗', className: 'small', style: 'margin-left:10px' })));
+    d.append(mk('div', { className: 'btrow' }, this.batchBtn, this.sweepBtn, this.gridBtn, this.cancelBtn, mk('a', { href: '/backtest', target: '_blank', className: 'small' }, 'Results page', icon('external', 'after')), mk('a', { href: '/backtest#library', target: '_blank', className: 'small', style: 'margin-left:10px' }, 'Strategy library', icon('external', 'after'))));
     this.jobBox = mk('div', { className: 'small btjob' }); d.append(this.jobBox);
     d.open = !!b.open; d.ontoggle = () => { b.open = d.open; this.saveState(); };
     this.checkSet();
@@ -176,13 +177,13 @@ export class BacktestPanel extends Panel {
     try { r = await fetch('/api/backtest/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.batchSpec()) }); j = await r.json(); } catch (e) { return; }
     if (tok !== this._setTok) return;
     box.textContent = '';
-    if (!r.ok) { box.className = 'bset small'; box.style.color = '#ef9a96'; box.textContent = j.detail ? `${j.error}: ${j.detail}` : j.error; this.frozenRow.hidden = true; this._set = null; return; }
+    if (!r.ok) { box.className = 'bset small'; box.style.color = '#e59a96'; box.textContent = j.detail ? `${j.error}: ${j.detail}` : j.error; this.frozenRow.hidden = true; this._set = null; return; }
     box.style.color = ''; this._set = j;
     const yrs = Object.entries(j.years).sort().map(([y, n]) => `${y}: ${n}`).join('  ');
     box.append(mk('span', { className: `badge ${j.tier}`, textContent: `${j.tier} tier` }), `${j.n} events · ${j.n_tickers} tickers · ${j.n_first_seen} first-seen`, mk('br'), mk('span', { className: 'dim', textContent: yrs }));
-    if (j.n_excluded) box.append(mk('br'), mk('span', { style: 'color:#e0a526', textContent: `${j.n_excluded} left out: ${Object.entries(j.excluded).map(([k, v]) => `${v} ${k}`).join('; ')}` }));
-    if (j.tier === 'full') box.append(mk('br'), mk('span', { style: 'color:#e0a526', textContent: 'Full tier: needs a finished dev-sample run of this exact configuration, and the config frozen.' }));
-    if (j.tier === 'adhoc') box.append(mk('br'), mk('span', { style: 'color:#b9a0ff', textContent: 'Ad hoc: exploration. Not the dev sample, not comparable with a dev or full run.' }));
+    if (j.n_excluded) box.append(mk('br'), mk('span', { style: 'color:#c9a04e', textContent: `${j.n_excluded} left out: ${Object.entries(j.excluded).map(([k, v]) => `${v} ${k}`).join('; ')}` }));
+    if (j.tier === 'full') box.append(mk('br'), mk('span', { style: 'color:#c9a04e', textContent: 'Full tier: needs a finished dev-sample run of this exact configuration, and the config frozen.' }));
+    if (j.tier === 'adhoc') box.append(mk('br'), mk('span', { style: 'color:#a79bd8', textContent: 'Ad hoc: exploration. Not the dev sample, not comparable with a dev or full run.' }));
     this.frozenRow.hidden = j.tier !== 'full';
   }
   async startBatch() {
@@ -272,7 +273,7 @@ export class BacktestPanel extends Panel {
     jb.append(mk('div', { className: `btprog ${live ? '' : 'done'}` }, mk('i', { style: `width:${100 * (done.length + (cur && cur.n_total ? cur.n_done / cur.n_total : 0)) / ids.length}%` })));
     jb.append(mk('div', { className: 'dim', textContent: `${key.includes(' x ') ? 'grid' : 'sweep'} of ${key}: ${done.length} of ${ids.length} runs finished${cur ? ` · now ${cur.n_done} of ${cur.n_total} events` : ''}${done.some((x) => x.status !== 'done') ? ' · some runs did not finish' : ''}` }));
     this.batchBtn.disabled = this.sweepBtn.disabled = this.gridBtn.disabled = live;
-    if (!live) jb.append(mk('div', {}, mk('a', { href: `/backtest#${firstHash}`, target: '_blank', textContent: 'Open the results ↗' })));
+    if (!live) jb.append(mk('div', {}, mk('a', { href: `/backtest#${firstHash}`, target: '_blank', }, 'Open the results', icon('external', 'after'))));
     else this._poll = setTimeout(() => this.pollSweep(ids, firstHash, key), 1000);
   }
   async cancelBatch() { const id = this.state.batch.jobId; if (id) { try { await fetch(`/api/backtest/jobs/${id}`, { method: 'DELETE' }); } catch (e) { /* the poll shows the state */ } } }
@@ -290,9 +291,9 @@ export class BacktestPanel extends Panel {
     const pct = j.n_total ? 100 * j.n_done / j.n_total : 0, mm = (x) => (x == null ? '' : x >= 90 ? `${Math.round(x / 60)} min` : `${Math.round(x)} s`);
     jb.append(mk('div', { className: `btprog ${j.status === 'done' ? 'done' : j.status === 'error' || j.status === 'cancelled' ? 'err' : ''}` }, mk('i', { style: `width:${pct}%` })));
     jb.append(mk('div', { className: 'dim', textContent: `${j.status}${j.reused ? ' (already saved)' : ''}: ${j.n_done} of ${j.n_total} events · ${j.n_trades} trades${j.n_err ? ` · ${j.n_err} failed` : ''} · ${mm(j.elapsed_s)}${j.eta_s != null ? ` · about ${mm(j.eta_s)} left` : ''} · ${j.workers} worker${j.workers === 1 ? '' : 's'}` }));
-    if (j.message && !live) jb.append(mk('div', { className: j.status === 'done' ? 'dim' : '', style: j.status === 'done' ? '' : 'color:#ef9a96', textContent: j.message }));
+    if (j.message && !live) jb.append(mk('div', { className: j.status === 'done' ? 'dim' : '', style: j.status === 'done' ? '' : 'color:#e59a96', textContent: j.message }));
     for (const e of j.errors || []) jb.append(mk('div', { className: 'warnbox', textContent: `${e.ticker} ${e.date}: ${e.error}` }));
-    if (j.status === 'done') jb.append(mk('div', {}, mk('a', { href: `/backtest#${j.run_hash}`, target: '_blank', textContent: `Open the results (run ${j.run_hash}) ↗` })));
+    if (j.status === 'done') jb.append(mk('div', {}, mk('a', { href: `/backtest#${j.run_hash}`, target: '_blank', }, `Open the results (run ${j.run_hash})`, icon('external', 'after'))));
     if (live) this._poll = setTimeout(() => this.poll(id), 800);
   }
 
@@ -347,7 +348,7 @@ export class BacktestPanel extends Panel {
       const open = tr.status !== 'closed', row = mk('tr', { className: open ? 'open' : '' });
       const cell = (txt, c, title) => row.append(mk('td', { textContent: txt, className: c || '', title: title || '' }));
       cell(String(tr.i)); cell(fmtClock(tr.entry_t, 1)); cell(tr.entry_px.toFixed(tr.entry_px < 1 ? 4 : 2), '', `ask ${tr.entry_ask}, bid ${tr.entry_bid}${tr.entry_stale_ms ? `, quote ${Math.round(tr.entry_stale_ms)} ms old` : ''}`);
-      cell(open ? 'open' : fmtClock(tr.exit_t, 1)); cell(open ? (tr.mark_px ?? 0).toFixed(2) : tr.exit_px.toFixed(tr.exit_px < 1 ? 4 : 2)); cell(open ? (tr.exit_pending || '') : tr.exit_reason + (tr.spans_halt ? ' ⏸' : ''), '', tr.spans_halt ? 'spans a trading halt' : '');
+      cell(open ? 'open' : fmtClock(tr.exit_t, 1)); cell(open ? (tr.mark_px ?? 0).toFixed(2) : tr.exit_px.toFixed(tr.exit_px < 1 ? 4 : 2)); cell(open ? (tr.exit_pending || '') : tr.exit_reason + (tr.spans_halt ? ' · halt' : ''), '', tr.spans_halt ? 'spans a trading halt' : '');
       cell(tr.hold_s.toFixed(1)); cell(sgn(tr.gross_bp, 0), cls(tr.gross_bp)); cell(sgn(tr.net_bp, 0), cls(tr.net_bp)); cell(sgn(tr.net_stack_bp, 0), cls(tr.net_stack_bp)); cell(sgn(tr.net_cents, 1), cls(tr.net_cents)); cell(usd(tr.pnl_usd), cls(tr.pnl_usd));
       row.onclick = () => {
         for (const x of t.querySelectorAll('tr.sel')) x.classList.remove('sel');

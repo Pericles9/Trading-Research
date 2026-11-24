@@ -1,6 +1,7 @@
 // Panels that read the shared clock and a ticker: quote (with the quote-age meter), tape, and the fundamentals card.
 import { QuotePanel, StatePoller, TapePanel } from '../engine/panels.js';
 import { fmtNum } from '../engine/format.js';
+import { svg } from './icons.js';
 import { Panel } from './panel.js';
 import { App, bus, ctxOf, j, priorFor } from './store.js';
 
@@ -52,7 +53,7 @@ export class Fundamentals extends Panel {
     if (tok !== this._tok) return;
     if (!r.card) { this.box.innerHTML = `<div class="pad"><b>${ticker}</b> <span class="dim">${date}</span><div class="dim">No fundamentals row for this event (F1 covers the 20,951 in-scope events).</div></div>`; return; }
     const c = r.card, rs = c.reverse_split, so = c.shares_outstanding, si = c.short_interest, lf = c.last_filing, fin = c.financials, fp = c.financials_period;
-    const warn = (t) => `<div class="fcaveat">⚠ ${t}</div>`;
+    const warn = (t) => `<div class="fcaveat">${svg('warning')} ${t}</div>`;
     this.box.innerHTML = `
       <div class="fhead"><b>${ticker}</b> <span class="dim">${date}</span> <span class="dim small">F1 anchor t0: ${c.t0.ns || '–'} (${c.t0.source || '–'})</span></div>
       <div class="frow"><span>Shares outstanding</span><b>${fmtInt(so.value)}</b></div>
@@ -61,7 +62,7 @@ export class Fundamentals extends Panel {
       <div class="frow"><span>Short interest</span><b>${fmtInt(si.shares_short)}</b></div>
       <div class="fsub dim">settlement date ${si.settlement_date || '–'}</div>${warn(si.caveat)}
       <div class="frow"><span>Last filing before t0</span><b>${lf.form || '–'}</b></div>
-      <div class="fsub dim">accepted ${lf.accepted || '–'} · ${lf.n_filings_24h ?? '–'} filings in 24 h · ${lf.n_filings_72h ?? '–'} in 72 h${lf.dilution_form_before_t0 ? ' · <b style="color:#e0a526">dilution-type form before t0</b>' : ''}</div>
+      <div class="fsub dim">accepted ${lf.accepted || '–'} · ${lf.n_filings_24h ?? '–'} filings in 24 h · ${lf.n_filings_72h ?? '–'} in 72 h${lf.dilution_form_before_t0 ? ' · <b style="color:#c9a04e">dilution-type form before t0</b>' : ''}</div>
       <div class="fsub dim small">${lf.caveat}</div>
       <div class="fhead2">Latest financials ${fp.period_end ? `<span class="dim small">period ${fp.period_end} ${fp.timeframe || ''}, filed ${fp.accepted || '–'}</span>` : ''}</div>
       <div class="fgrid">${Object.entries(fin).map(([k, v]) => `<span class="dim">${k.replace(/_/g, ' ')}</span><b>${money(v)}</b>`).join('')}</div>`;

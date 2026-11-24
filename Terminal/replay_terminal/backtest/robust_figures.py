@@ -19,7 +19,7 @@ def fan_card(mc: dict):
     f, a = mc["fan"], mc["actual"]
     x, q = np.array(f["x"]), np.array(f["q"])
     fig = go.Figure()
-    for (lo, hi, col, nm) in ((0, 4, "rgba(92,192,255,0.14)", "5–95%"), (1, 3, "rgba(92,192,255,0.28)", "25–75%")):
+    for (lo, hi, col, nm) in ((0, 4, "rgba(106,174,198,0.14)", "5–95%"), (1, 3, "rgba(106,174,198,0.28)", "25–75%")):
         fig.add_trace(go.Scatter(x=np.r_[x, x[::-1]], y=np.r_[q[hi], q[lo][::-1]], fill="toself", fillcolor=col, line=dict(width=0), name=f"{nm} of {mc['reps']:,} bootstrap paths", hoverinfo="skip"))
     fig.add_trace(go.Scatter(x=x, y=q[2], mode="lines", line=dict(color=ACC, width=1.5), name="median bootstrap path", hovertemplate="trade %{x}: median $%{y:.0f}<extra></extra>"))
     path = np.array(a["path"])
@@ -43,7 +43,7 @@ def _mode_violins(mc: dict, key: str, unit: str, title: str, actual: float, cid:
         v = np.asarray(d[key], float)
         if np.ptp(v) == 0 and m == "shuffle" and key == "final":
             continue
-        fig.add_trace(go.Violin(y=v, name=f"{MODE_LABEL[m]} (n={v.size:,})", box_visible=True, meanline_visible=True, points=False, spanmode="hard", line=dict(width=1.2), fillcolor="rgba(136,150,171,0.15)",
+        fig.add_trace(go.Violin(y=v, name=f"{MODE_LABEL[m]} (n={v.size:,})", box_visible=True, meanline_visible=True, points=False, spanmode="hard", line=dict(width=1.2), fillcolor="rgba(149,153,158,0.15)",
                                 hovertemplate="%{y:.1f}<extra>" + MODE_LABEL[m] + "</extra>"))
     fig.add_hline(y=actual, line=dict(color=AMB, width=2), annotation_text=f"the actual run: {actual:,.0f}", annotation_position="top left")
     if key == "final":
@@ -84,7 +84,7 @@ def leave_out_card(lo: dict):
     lt = sorted(lo["loto"], key=lambda r: r["mean_net_bp"])
     v = np.array([r["mean_net_bp"] for r in lt])
     fig.add_trace(go.Violin(y=v, name=f"left-one-ticker-out (n={v.size})", points="all", jitter=0.4, pointpos=0, box_visible=True, spanmode="hard", marker=dict(size=4, color=ACC, opacity=0.6),
-                            line=dict(color=ACC), fillcolor="rgba(136,150,171,0.15)", showlegend=False, customdata=[[r["ticker"], r["n"]] for r in lt], hovertemplate="without %{customdata[0]} (%{customdata[1]} trades): %{y:.1f} bp<extra></extra>"), row=1, col=2)
+                            line=dict(color=ACC), fillcolor="rgba(149,153,158,0.15)", showlegend=False, customdata=[[r["ticker"], r["n"]] for r in lt], hovertemplate="without %{customdata[0]} (%{customdata[1]} trades): %{y:.1f} bp<extra></extra>"), row=1, col=2)
     fig.add_hline(y=lo["mean_net_bp"], line=dict(color=AMB, width=1.5), row=1, col=2)
     if v.size and min(v.min(), lo["mean_net_bp"]) < 0 < max(v.max(), lo["mean_net_bp"]):
         fig.add_hline(y=0, line=dict(color=AXIS, dash="dot", width=1), row=1, col=2)
@@ -119,7 +119,7 @@ def heatmap_card(gt: dict, nb: list[dict]):
     text = [[(f"{z[i, j]:+.0f}<br>n={n[i, j]}" if np.isfinite(z[i, j]) else (f"–<br>n={n[i, j]}")) for j in range(z.shape[1])] for i in range(z.shape[0])]
     cd = [[[(rows.get((ya["values"][i], xa["values"][j])) or {}).get(k) for k in ("n_tickers", "median_net_bp", "mean_stack_bp", "win_rate", "lo", "hi", "hash")] for j in range(z.shape[1])] for i in range(z.shape[0])]
     lim = float(np.nanmax(np.abs(z))) if np.isfinite(z).any() else 1.0
-    fig = go.Figure(go.Heatmap(z=z, x=[_lab(v) for v in xa["values"]], y=[_lab(v) for v in ya["values"]], text=text, texttemplate="%{text}", colorscale=[[0, LOSS], [0.5, "#161b27"], [1, WIN]], zmid=0, zmin=-lim, zmax=lim,
+    fig = go.Figure(go.Heatmap(z=z, x=[_lab(v) for v in xa["values"]], y=[_lab(v) for v in ya["values"]], text=text, texttemplate="%{text}", colorscale=[[0, LOSS], [0.5, "#1c1e21"], [1, WIN]], zmid=0, zmin=-lim, zmax=lim,
                                colorbar=dict(title="mean net bp"), customdata=cd, xgap=2, ygap=2,
                                hovertemplate=f"{ya['key']} %{{y}}, {xa['key']} %{{x}}<br>mean net %{{z:.1f}} bp (95% CI %{{customdata[4]:.0f}} to %{{customdata[5]:.0f}})<br>median %{{customdata[1]:.1f}} bp, stack mean %{{customdata[2]:.1f}} bp<br>"
                                              "win rate %{customdata[3]:.0%}, %{customdata[0]} tickers<br>run %{customdata[6]}<extra></extra>"))

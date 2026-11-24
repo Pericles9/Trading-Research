@@ -4,6 +4,7 @@ import { ChartEngine, DEFAULT_THEME } from '../engine/chart.js';
 import { StatePoller } from '../engine/panels.js';
 import { fmtNum } from '../engine/format.js';
 import { Panel, showPopover, closePopover } from './panel.js';
+import { icon, label as withIcon, svg } from './icons.js';
 import { App, bus, ctxOf, j, setCtx, noteStart, startFor } from './store.js';
 import { engineTheme } from './theme.js';
 import { addBookmarkHere } from './bookmarks.js';
@@ -19,12 +20,12 @@ const DEFAULTS = {
   regimes: [],                 // [{key, name, color, on, lagMs, step_s, form}] stretches of the day where conditions on indicators hold, shaded on the chart (see regimeui.js)
 };
 // Colours are NOT in the saved state until the user picks one in the gear menu; until then the theme (theme.js) decides.
-const COLOR_DEFAULTS = { buyColor: '#2fbf8f', sellColor: '#ef5b57', upColor: '#2fbf8f', downColor: '#ef5b57', bidColor: '#2fbf8f', askColor: '#ef5b57' };
+const COLOR_DEFAULTS = { buyColor: '#3da57f', sellColor: '#d9645f', upColor: '#3da57f', downColor: '#d9645f', bidColor: '#3da57f', askColor: '#d9645f' };
 
 let specsP = null;                                        // /api/indicators, fetched once per page load (reload the page after adding a plug-in file... or use the menu's refresh)
 let plotsMetaP = null;                                    // /api/plots/meta: which indicator outputs are discrete states (and their names), for the regime editor
 const plotsMeta = () => { if (!plotsMetaP) plotsMetaP = j('/api/plots/meta').catch(() => ({ states: {}, functions: [], builtins: [] })); return plotsMetaP; };
-const REGIME_COLORS = ['#40c4aa', '#e0a526', '#c97ab0', '#5cc0ff', '#9ad04a', '#f07a5c'];
+const REGIME_COLORS = ['#4aae9b', '#c9a04e', '#c281ad', '#6aaec6', '#98c456', '#e38269'];
 export const indicatorSpecs = (force = false) => { if (!specsP || force) specsP = j('/api/indicators').catch(() => ({ indicators: [], errors: {} })); return specsP; };
 
 export class ChartPanel extends Panel {
@@ -44,7 +45,7 @@ export class ChartPanel extends Panel {
 
   build() {
     const tools = this.tools = document.createElement('div'); tools.className = 'ctools';
-    const mk = (txt, title, fn, cls = '') => { const b = document.createElement('button'); b.textContent = txt; b.title = title; b.className = cls; b.onclick = fn; return b; };
+    const mk = (txt, title, fn, cls = '') => { const b = document.createElement('button'); b.replaceChildren(...[].concat(txt)); b.title = title; b.className = cls; b.onclick = fn; return b; };
     this.tickerInput = Object.assign(document.createElement('input'), { size: 6, placeholder: 'ticker', spellcheck: false, title: 'type a ticker and press Enter (same date)' });
     this.tickerInput.onkeydown = (e) => { if (e.key === 'Enter') { const t = this.tickerInput.value.trim().toUpperCase(); if (t) setCtx(this, { ticker: t }); } };
     tools.appendChild(this.tickerInput);
@@ -59,9 +60,9 @@ export class ChartPanel extends Panel {
     this.indBtn = mk('Indicators ▾', 'indicator plug-ins (files in Terminal/replay_terminal/indicators/); they only see data up to the clock', () => this.indicatorMenu(this.indBtn)); this.indBtn.setAttribute('data-keep-popover', '');
     this.filtBtn = mk('Filter ▾', 'hide prints by condition code', () => this.filterMenu(this.filtBtn)); this.filtBtn.setAttribute('data-keep-popover', '');
     this.annBtn = mk('Annotate ▾', 'draw notes and lines on the chart', () => this.annotateMenu(this.annBtn)); this.annBtn.setAttribute('data-keep-popover', '');
-    this.relBtn = mk('Relate ↗', 'open relationship plots for this chart in a new tab: regressions, binned distributions, lead / lag, matrices; it uses this chart\'s indicators and, in Replay, only data up to the clock', () => this.openPlots());
+    this.relBtn = mk(['Relate', icon('external', 'after')], 'open relationship plots for this chart in a new tab: regressions, binned distributions, lead / lag, matrices; it uses this chart\'s indicators and, in Replay, only data up to the clock', () => this.openPlots());
     this.regBtn = mk('Regimes ▾', 'regimes: pick an indicator, set a range (or states, or a rolling z-score / percentile) and shade where it holds on the chart; in Replay only what is known at the clock', () => this.regimeMenu(this.regBtn)); this.regBtn.setAttribute('data-keep-popover', '');
-    tools.append(this.indBtn, this.regBtn, this.filtBtn, this.annBtn, this.relBtn, mk('★', 'bookmark this place at the clock (B)', () => addBookmarkHere()));
+    tools.append(this.indBtn, this.regBtn, this.filtBtn, this.annBtn, this.relBtn, mk([icon('star')], 'bookmark this place at the clock (B)', () => addBookmarkHere()));
     tools.appendChild(mk('Fit', 'fit the data', () => this.engine.fitData())); tools.appendChild(mk('Session', 'whole 04:00-20:00 session', () => this.engine.fitSession()));
     this.allBtn = mk('All days', 'show every session we have for this name (up to T-3 .. T+3; nights and weekends are skipped)', () => this.engine.fitAll()); tools.appendChild(this.allBtn);
     tools.appendChild(mk('PNG', 'save the chart as PNG', () => { const a = document.createElement('a'); a.href = this.engine.toPNG(); a.download = `${this.cur?.ticker || 'chart'}_${this.cur?.date || ''}.png`; a.click(); }));
@@ -198,7 +199,7 @@ export class ChartPanel extends Panel {
       const unit = field('Unit', mk('input', { type: 'text', value: d.unit || '', style: 'width:80px' }), 'shown next to the value');
       const step = field('Step (s)', mk('input', { type: 'number', value: d.step_s ?? 5, min: 1, max: 60, step: 1, style: 'width:80px' }), 'only for expressions with a window (roll, rz, ema, lag...): they run on a fixed grid of this many seconds, and a value can be up to this stale');
       const lev = field('Levels', mk('input', { type: 'text', value: (d.levels || []).join(', '), placeholder: 'e.g. 0, 1.5', style: 'width:120px' }), 'faint reference lines');
-      const col = field('Colour', mk('input', { type: 'color', value: d.color || '#e0a526' }));
+      const col = field('Colour', mk('input', { type: 'color', value: d.color || '#c9a04e' }));
       el.appendChild(msg);
       dbtn.onclick = () => openCompositeDocs({ tab: 'functions', onInsert: (txt) => insert(txt), onUse: (e, title) => { expr.value = e; if (!name.value.trim()) name.value = title; msg.textContent = ''; expr.focus(); } });
       const body = () => ({ id: d.id || undefined, name: name.value, expr: expr.value, pane: pane.value, unit: unit.value, step_s: +step.value || 5, color: col.value, levels: lev.value.split(/[ ,;]+/).filter(Boolean).map(Number) });
@@ -262,9 +263,9 @@ export class ChartPanel extends Panel {
       const sx = byId.get(a.id), det = mk('details', { className: 'indrow act' }), err = this.engine && this.engine.x.errors.get(a.key);
       det.open = rowsOpen.has(a.key); det.ontoggle = () => { if (det.open) rowsOpen.add(a.key); else rowsOpen.delete(a.key); };
       const nm = mk('b', { textContent: sx ? sx.name : `${a.id} (not available)` }); nm.style.color = a.color || (sx && sx.color) || '';
-      const rm = mk('button', { className: 'pbtn', textContent: '✕', title: 'remove from the chart' });
+      const rm = mk('button', { className: 'pbtn', title: 'remove from the chart' }, icon('x'));
       rm.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); this._setInds(this.state.indicators.filter((x) => x.key !== a.key)); renderBody(); };
-      det.append(mk('summary', {}, nm, mk('span', { className: 'dim small', textContent: a.lagMs ? `  lag ${a.lagMs} ms` : '' }), ...(err ? [mk('span', { className: 'bad', textContent: ' ⚠', title: err })] : []), rm));
+      det.append(mk('summary', {}, nm, mk('span', { className: 'dim small', textContent: a.lagMs ? `  lag ${a.lagMs} ms` : '' }), ...(err ? [mk('span', { className: 'bad', title: err }, ' ', icon('warning'))] : []), rm));
       if (err) det.append(mk('div', { className: 'warnbox', textContent: err }));
       if (!sx) { const why = Object.entries(sp.errors || {}).find(([k]) => k.endsWith(':' + a.id)); det.append(mk('div', { className: 'dim small', textContent: why ? 'not offered: it fails its self-test (below)' : 'no plug-in with this id is loaded' })); }
       const upd = (patch) => this._setInds(this.state.indicators.map((x) => (x.key === a.key ? { ...x, ...patch, params: { ...x.params, ...(patch.params || {}) } } : x)));
@@ -325,7 +326,7 @@ export class ChartPanel extends Panel {
       const comps = sp.indicators.filter((x) => x.composite), cshown = comps.filter((x) => shown.has(x.id));
       const gc = group('sec:comp', 'Composite indicators', searching ? `${cshown.length} of ${comps.length}` : String(comps.length), searching ? cshown.length > 0 : null);
       const bar = mk('div', { className: 'indcat' });
-      const nb = mk('button', { className: 'addind', textContent: '＋ New composite…', title: 'build an indicator from other indicators: arithmetic, rolling z-score / percentile, EMA, gates' });
+      const nb = mk('button', { className: 'addind', title: 'build an indicator from other indicators: arithmetic, rolling z-score / percentile, EMA, gates' }, withIcon('plus', 'New composite…'));
       nb.onclick = () => { editing = { def: null }; build(el0); };
       const dg = mk('button', { className: 'addind', textContent: 'Docs ?', title: 'documentation for composite indicators: the language, windows in seconds or ticks, examples, every indicator' });
       dg.onclick = () => openCompositeDocs({ tab: 'guide' });
@@ -333,9 +334,9 @@ export class ChartPanel extends Panel {
       for (const sx of (searching ? cshown.sort((a, b) => shown.get(b.id).score - shown.get(a.id).score) : comps)) {
         const row = mk('div', { className: 'indcrow' });
         row.append(itemRow(sx, terms, searching || gc.open ? items.length : null));
-        const ed = mk('button', { className: 'pbtn', textContent: '✎', title: 'edit the expression' });
+        const ed = mk('button', { className: 'pbtn', title: 'edit the expression' }, icon('edit'));
         ed.onclick = () => { editing = { def: { id: sx.id, name: sx.name, expr: sx.composite.expr, pane: sx.pane, unit: sx.unit, step_s: sx.composite.step_s, color: sx.color, levels: sx.levels } }; build(el0); };
-        const rm = mk('button', { className: 'pbtn', textContent: '✕', title: 'delete this composite (refused while another composite uses it)' });
+        const rm = mk('button', { className: 'pbtn', title: 'delete this composite (refused while another composite uses it)' }, icon('x'));
         rm.onclick = async () => {
           if (!confirm(`Delete the composite "${sx.name}"?`)) return;
           const r = await api('DELETE', `/api/composites/${sx.id}`);
@@ -383,7 +384,7 @@ export class ChartPanel extends Panel {
       el.textContent = ''; el.classList.add('indmenu'); el.style.minWidth = '440px'; el.style.maxWidth = '600px'; el.style.maxHeight = '78vh'; el.style.overflow = 'auto';
       const head = mk('div', { className: 'indhead' });
       const top = mk('div', { className: 'pophead', style: 'padding:0 0 4px', textContent: 'Indicators (they only see data up to the clock)' });
-      const rl = mk('button', { className: 'pbtn', textContent: '↻', title: 'reload the plug-in folder (files are also re-read whenever this menu opens)' });
+      const rl = mk('button', { className: 'pbtn', title: 'reload the plug-in folder (files are also re-read whenever this menu opens)' }, icon('refresh'));
       rl.onclick = async () => { await refresh(el); };
       top.appendChild(rl);
       const box = mk('input', { type: 'search', className: 'indsearch', value: q, spellcheck: false, placeholder: `Search ${sp.indicators.length} indicators: name, id, category, what it does…`, title: 'every word must match; "exact phrase"; -word leaves matches out; cat:book, id:, unit:, pane:price, is:composite' });
@@ -440,7 +441,7 @@ export class ChartPanel extends Panel {
       const head = mk('div', { className: 'pophead', textContent: 'Regimes: shade where indicator conditions hold' });
       const dbtn = mk('button', { className: 'pbtn', textContent: 'Docs ?', title: 'the expression language the conditions use: functions, windows in seconds or ticks, indicators' }); dbtn.onclick = () => openCompositeDocs({ tab: 'functions' });
       head.appendChild(dbtn); el.appendChild(head);
-      const nb = mk('button', { className: 'addind', textContent: '＋ New regime', title: 'pick an indicator and set a range for it' });
+      const nb = mk('button', { className: 'addind', title: 'pick an indicator and set a range for it' }, withIcon('plus', 'New regime'));
       nb.onclick = () => {
         const first = (this.state.indicators || [])[0], n = regs().length, key = `rg-${Date.now().toString(36)}`;
         const expr = first ? first.id : 'trades_per_min';
@@ -453,9 +454,9 @@ export class ChartPanel extends Panel {
         const upd = () => { this._setRegs([...regs()]); build(el); };
         const det = mk('details', { open: open.has(r.key), className: 'indrow' });
         det.ontoggle = () => { if (det.open) open.add(r.key); else open.delete(r.key); };
-        const sw = mk('span', { textContent: '■ ', style: `color:${r.color}` });
+        const sw = mk('span', { className: 'swatch', style: `background:${r.color}` });
         const on = mk('input', { type: 'checkbox', checked: r.on !== false, title: 'show this regime' }); on.onchange = () => { r.on = on.checked; upd(); };
-        const rm = mk('button', { className: 'pbtn', textContent: '✕', title: 'remove this regime' }); rm.onclick = (ev) => { ev.preventDefault(); this._setRegs(regs().filter((x) => x.key !== r.key)); build(el); };
+        const rm = mk('button', { className: 'pbtn', title: 'remove this regime' }, icon('x')); rm.onclick = (ev) => { ev.preventDefault(); this._setRegs(regs().filter((x) => x.key !== r.key)); build(el); };
         det.appendChild(mk('summary', { style: 'cursor:pointer' }, sw, mk('b', { textContent: r.name }), mk('span', { className: 'dim small', textContent: `  ${formText(r.form)}`.slice(0, 70) }), on, rm));
         const field = (label, node, title) => { const l = mk('label', { className: 'setrow', title: title || '' }); l.append(mk('span', { textContent: label })); l.appendChild(node); det.appendChild(l); return node; };
         const nm = field('Name', mk('input', { type: 'text', value: r.name, style: 'width:200px' })); nm.onchange = () => { r.name = nm.value.trim() || r.name; upd(); };
@@ -463,7 +464,7 @@ export class ChartPanel extends Panel {
         const box = mk('div'); det.appendChild(box);
         const redraw = () => renderConditions(box, r.form, { lookup, listId: 'rg-exprs', onChange: () => { this._setRegs([...regs()]); redraw(); paintSums(); } });
         redraw();
-        const add = mk('button', { className: 'pbtn', textContent: '＋ condition', title: 'another indicator or expression to combine' });
+        const add = mk('button', { className: 'pbtn', title: 'another indicator or expression to combine' }, withIcon('plus', 'condition'));
         add.onclick = () => { r.form.conds.push({ expr: '', kind: 'range', states: [], text: '', window_min: 30, invert: false }); upd(); };
         const comb = mk('select', { title: 'all conditions must hold, or any one' }); comb.add(new Option('all must hold', 'all', false, r.form.combine !== 'any')); comb.add(new Option('any one holds', 'any', false, r.form.combine === 'any')); comb.onchange = () => { r.form.combine = comb.value; upd(); };
         det.appendChild(mk('div', { className: 'row' }, add, comb));
@@ -511,7 +512,7 @@ export class ChartPanel extends Panel {
     showPopover(anchor, (el) => {
       const h = document.createElement('div'); h.className = 'pophead'; h.textContent = 'Annotate: pick a tool, then click the chart'; el.appendChild(h);
       for (const [v, t] of [[null, 'Off (pan / zoom)'], ['note', 'Note at a point'], ['hline', 'Price line'], ['vline', 'Time line'], ['erase', 'Erase (click one)']]) {
-        const b = document.createElement('button'); b.className = 'menuitem'; b.textContent = (this.engine.x.tool === v ? '● ' : '○ ') + t;
+        const b = document.createElement('button'); b.className = 'menuitem'; b.replaceChildren(withIcon(this.engine.x.tool === v ? 'radio-on' : 'radio-off', t));
         b.onclick = () => { this.setTool(v); closePopover(); }; el.appendChild(b);
       }
       const n = this.engine.x.anns.length, d = document.createElement('div'); d.className = 'dim small'; d.style.padding = '4px 8px 8px';

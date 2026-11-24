@@ -91,7 +91,7 @@ def _caption(tbl: Table, view: str, h: str, res, opts: dict, ranges, spec, until
         f"<b>Looks like this if the hypothesis is wrong:</b> {html.escape(spec['failure'])}",
     ]
     if tbl.hindsight:
-        parts.append("<b style='color:#E69F00'>Hindsight:</b> " + html.escape(", ".join(tbl.hindsight)) + " uses data from AFTER its own time stamp (an outcome or a whole-sample normalisation). "
+        parts.append("<b style='color:#d19715'>Hindsight:</b> " + html.escape(", ".join(tbl.hindsight)) + " uses data from AFTER its own time stamp (an outcome or a whole-sample normalisation). "
                      "The picture describes the day; it is not a signal available at the time.")
     for n_ in res.notes:
         parts.append("<b>Note:</b> " + html.escape(n_))
@@ -116,8 +116,8 @@ def _hm(ms) -> str:
     return f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
 
 
-_PAGE_STYLE = ("<style>body{background:#0f1115;color:#d0d4dc;font-family:system-ui,Segoe UI,sans-serif;margin:0;padding:0 16px}"
-               ".cap{max-width:1500px;margin:6px auto 30px;font-size:12px;line-height:1.55;color:#aab1bd;border-top:1px solid #333;padding-top:10px}a{color:#7ab8ff}</style>")
+_PAGE_STYLE = ("<style>body{background:#111213;color:#d4d6d8;font-family:'Source Sans 3','Segoe UI',system-ui,sans-serif;margin:0;padding:0 16px}"
+               ".cap{max-width:1500px;margin:6px auto 30px;font-size:12px;line-height:1.55;color:#b1b3b6;border-top:1px solid #333;padding-top:10px}a{color:#8db4de}</style>")
 
 
 def _write(fig, path: Path, caption: str):

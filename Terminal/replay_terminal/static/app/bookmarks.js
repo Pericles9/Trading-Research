@@ -3,6 +3,7 @@
 // to bookmark where you are. A bookmark is navigation only: opening one in Replay does not reveal anything after its time.
 import { fmtClock } from '../engine/format.js';
 import { Panel } from './panel.js';
+import { icon, label as withIcon, svg } from './icons.js';
 import { App, bus, j, panelsOfType, primaryChart, setCtx, sealedDate } from './store.js';
 
 let cache = null;
@@ -34,7 +35,7 @@ export class BookmarksPanel extends Panel {
   constructor() { super('bookmarks', 'Bookmarks'); this.state = { ...this.state, link: 'none' }; this.filter = ''; }
   build() {
     const tools = document.createElement('div'); tools.className = 'etools';
-    const add = Object.assign(document.createElement('button'), { textContent: '★ Bookmark here', title: 'bookmark the focused chart at the clock (B)' });
+    const add = Object.assign(document.createElement('button'), { title: 'bookmark the focused chart at the clock (B)' }); add.append(withIcon('star', 'Bookmark here'));
     add.onclick = () => addBookmarkHere();
     const f = Object.assign(document.createElement('input'), { placeholder: 'filter…', size: 12, spellcheck: false }); f.oninput = () => { this.filter = f.value.trim().toLowerCase(); this.render(); };
     this.count = document.createElement('span'); this.count.className = 'dim small';
@@ -50,7 +51,7 @@ export class BookmarksPanel extends Panel {
     const rows = (cache || []).filter((b) => !this.filter || `${b.label} ${b.ticker} ${b.date} ${b.note}`.toLowerCase().includes(this.filter)).sort((a, b) => (b.created || '').localeCompare(a.created || ''));
     this.count.textContent = `${rows.length} bookmark${rows.length === 1 ? '' : 's'}`;
     this.list.textContent = '';
-    if (!rows.length) { const d = document.createElement('div'); d.className = 'dim pad'; d.textContent = 'No bookmarks yet. Press B on a chart, or ★ above.'; this.list.appendChild(d); return; }
+    if (!rows.length) { const d = document.createElement('div'); d.className = 'dim pad'; d.textContent = 'No bookmarks yet. Press B on a chart, or use Bookmark here above.'; this.list.appendChild(d); return; }
     for (const b of rows) {
       const row = document.createElement('div'); row.className = 'bmrow'; row.dataset.id = b.id;
       const lab = document.createElement('span'); lab.className = 'bmlabel'; lab.textContent = b.label || '(untitled)'; lab.title = 'double-click to rename';
@@ -58,7 +59,7 @@ export class BookmarksPanel extends Panel {
         const done = async (ok) => { if (ok) await j(`/api/bookmarks/${b.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label: inp.value }) }); await this.reload(); };
         inp.onkeydown = (ev) => { if (ev.key === 'Enter') done(true); else if (ev.key === 'Escape') done(false); }; inp.onblur = () => done(true); };
       const meta = document.createElement('span'); meta.className = 'dim small'; meta.textContent = `${b.ticker}  ${b.date}  ${fmtClock(b.t_ms, 0)} ET`;
-      const del = Object.assign(document.createElement('button'), { textContent: '✕', title: 'delete this bookmark', className: 'pbtn' });
+      const del = Object.assign(document.createElement('button'), { title: 'delete this bookmark', className: 'pbtn' }); del.append(icon('x'));
       del.onclick = async (e) => { e.stopPropagation(); await j(`/api/bookmarks/${b.id}`, { method: 'DELETE' }); await this.reload(); };
       row.append(lab, meta, del); row.onclick = () => gotoBookmark(b);
       this.list.appendChild(row);

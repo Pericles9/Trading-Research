@@ -12,11 +12,11 @@ import { LodSource } from './data.js';
 import { Extras } from './extras.js';
 
 export const DEFAULT_THEME = {
-  bg: '#0d1017', grid: '#1a2030', axis: '#2b3347', text: '#8e9aaf', textStrong: '#c8d1e0',
-  buy: '#2fbf8f', sell: '#ef5b57', neutral: '#8793a8', up: '#2fbf8f', down: '#ef5b57',
-  bid: '#2fbf8f', ask: '#ef5b57', pre: 'rgba(70,100,200,0.10)', post: 'rgba(210,140,60,0.09)',
-  prior: '#d7b13a', cross: '#ffb300', close: '#b388ff', gap: 'rgba(255,255,255,0.07)', halt: 'rgba(235,80,80,0.20)', halt2: 'rgba(235,80,80,0.11)', haltText: '#ff9a94',
-  crosshair: '#6f7b94', dotSize: 2, quoteWidth: 1, font: '11px "Segoe UI", system-ui, sans-serif',
+  bg: '#111213', grid: '#222528', axis: '#35383d', text: '#9a9ea3', textStrong: '#d1d3d7',
+  buy: '#3da57f', sell: '#d9645f', neutral: '#93979c', up: '#3da57f', down: '#d9645f',
+  bid: '#3da57f', ask: '#d9645f', pre: 'rgba(82,106,188,0.10)', post: 'rgba(196,139,74,0.09)',
+  prior: '#c9a04e', cross: '#d4a64a', close: '#a79bd8', gap: 'rgba(238,240,243,0.07)', halt: 'rgba(221,94,94,0.20)', halt2: 'rgba(221,94,94,0.11)', haltText: '#f5a39e',
+  crosshair: '#7c8187', dotSize: 2, quoteWidth: 1, font: '11px "Source Sans 3", Segoe UI, system-ui, sans-serif',
 };
 
 const AXIS_R = 68, AXIS_B = 22, RAW_COL_PX = 3;
@@ -43,8 +43,8 @@ export class ChartEngine {
     for (const c of [this.cv, this.ov]) { c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%'; host.appendChild(c); }
     this.ov.style.cursor = 'crosshair';
     this.tip = document.createElement('div');
-    this.tip.style.cssText = 'position:absolute;display:none;pointer-events:none;z-index:5;background:#161b26ee;border:1px solid #2b3347;' +
-      'border-radius:4px;padding:6px 8px;font:12px "Segoe UI",system-ui,sans-serif;color:#c8d1e0;white-space:pre;line-height:1.45';
+    this.tip.style.cssText = 'position:absolute;display:none;pointer-events:none;z-index:5;background:#1c1e20ee;border:1px solid #35383d;' +
+      'border-radius:3px;padding:6px 8px;font:12px "Source Sans 3", Segoe UI,system-ui,sans-serif;color:#d1d3d7;white-space:pre;line-height:1.45';
     host.appendChild(this.tip);
     this.dotCv = document.createElement('canvas');
     const urlFor = (kind, p) => this._url(kind, p);
@@ -258,7 +258,7 @@ export class ChartEngine {
   // ------------------------------------------------------------------ quote age
   _ageColor(ageMs) {
     const s = ageMs / 1000, q = this.cfg.quoteAge;
-    return s < q.warnS ? '#2fbf8f' : s < q.badS ? '#e0a526' : '#ef5b57';
+    return s < q.warnS ? '#3da57f' : s < q.badS ? '#c9a04e' : '#d9645f';
   }
   static fmtAge(ms) {
     if (ms == null || !isFinite(ms)) return '–';
@@ -300,7 +300,7 @@ export class ChartEngine {
     const age = q ? ChartEngine.fmtAge(q.ageMs) : '–';
     const txt = q ? `quote @${src}  ${fmtPrice(q.bid)} × ${fmtPrice(q.ask)}  (${q.bsz}×${q.asz})${q.valid ? '' : '  [invalid]'}   age ${age}` : `quote @${src}  none yet`;
     const w = ctx.measureText(txt).width + 16, x = L.pw - 8, y = 10;
-    ctx.fillStyle = '#10141dd9'; ctx.fillRect(x - w, y - 9, w, 20);
+    ctx.fillStyle = '#151618d9'; ctx.fillRect(x - w, y - 9, w, 20);
     ctx.fillStyle = q ? this._ageColor(q.ageMs) : T.text; ctx.fillRect(x - w, y - 9, 3, 20);       // age colour bar: green fresh, amber, red stale
     ctx.fillStyle = T.textStrong; ctx.fillText(txt, x - 6, y + 1);
   }
@@ -463,7 +463,7 @@ export class ChartEngine {
       ctx.stroke();
     } else if (rth) { band(0, rth[0], T.pre); band(rth[1], this.dayMs, T.post); }
     if (this.startMs != null && this.startMs < 0 && !this.sessions.some((s) => s.off_ms < 0)) {        // the lead-in before 04:00 when this name has no prior session on disk
-      band(this.startMs, 0, 'rgba(255,255,255,0.035)');
+      band(this.startMs, 0, 'rgba(238,240,243,0.035)');
       const x = this._X(this.startMs), xe = this._X(0);
       if (xe > 60) { ctx.save(); ctx.fillStyle = T.text; ctx.font = T.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('prior session: no data for this name', Math.max(6, x + 6), 6); ctx.restore(); }
     }
@@ -553,7 +553,7 @@ export class ChartEngine {
     }
     if (this.clockMs != null) {
       const x = this._X(this.clockMs);
-      ctx.strokeStyle = this.replay ? '#e0a526' : '#ffffff'; ctx.lineWidth = 1; ctx.setLineDash(this.replay ? [] : [4, 3]);
+      ctx.strokeStyle = this.replay ? '#c9a04e' : '#eef0f3'; ctx.lineWidth = 1; ctx.setLineDash(this.replay ? [] : [4, 3]);
       ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, L.bottom); ctx.stroke(); ctx.setLineDash([]);
     }
   }
@@ -725,10 +725,10 @@ export class ChartEngine {
     const base = L.ay + L.ah - 2, k = (L.ah - 6) / topLog, Y = (ms) => base - Math.log10(Math.max(ms, 1)) * k;
     ctx.save(); ctx.beginPath(); ctx.rect(0, L.ay, L.pw, L.ah); ctx.clip();
     const yw = Y(qa.warnS * 1000), yb = Y(qa.badS * 1000);                       // bands: fresh / aging / stale, same thresholds as the HUD
-    ctx.fillStyle = 'rgba(47,191,143,0.07)'; ctx.fillRect(0, yw, L.pw, base + 2 - yw);
-    ctx.fillStyle = 'rgba(224,165,38,0.07)'; ctx.fillRect(0, yb, L.pw, yw - yb);
-    ctx.fillStyle = 'rgba(239,91,87,0.08)'; ctx.fillRect(0, L.ay, L.pw, Math.max(0, yb - L.ay));
-    ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.strokeStyle = '#3a4560'; ctx.beginPath();
+    ctx.fillStyle = 'rgba(61,165,127,0.07)'; ctx.fillRect(0, yw, L.pw, base + 2 - yw);
+    ctx.fillStyle = 'rgba(201,160,78,0.07)'; ctx.fillRect(0, yb, L.pw, yw - yb);
+    ctx.fillStyle = 'rgba(217,100,95,0.08)'; ctx.fillRect(0, L.ay, L.pw, Math.max(0, yb - L.ay));
+    ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.strokeStyle = '#484c52'; ctx.beginPath();
     for (const y of [yw, yb]) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(L.pw, Math.round(y) + 0.5); }
     ctx.stroke(); ctx.setLineDash([]);
     this._ageTicks = [[1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s'], [60000, '1 min'], [600000, '10 min']]
@@ -744,7 +744,7 @@ export class ChartEngine {
       else { const P = paths[cls(Math.max(val, prev))]; P.moveTo(xs(c - 1), Y(prev)); P.lineTo(xs(c), y); }
     }
     ctx.lineWidth = 1.2;
-    [['#2fbf8f', 0], ['#e0a526', 1], ['#ef5b57', 2]].forEach(([col, i]) => { ctx.strokeStyle = col; ctx.fillStyle = col; ctx.stroke(paths[i]); ctx.fill(paths[i]); });
+    [['#3da57f', 0], ['#c9a04e', 1], ['#d9645f', 2]].forEach(([col, i]) => { ctx.strokeStyle = col; ctx.fillStyle = col; ctx.stroke(paths[i]); ctx.fill(paths[i]); });
     ctx.restore();
   }
 
@@ -796,15 +796,15 @@ export class ChartEngine {
     ctx.font = T.font; ctx.textBaseline = 'middle';
     const ms = this._msAt(m.x), span = this.view.x1 - this.view.x0;
     const lab = this._stamp(ms, span < 2 ? 6 : 3), tw = ctx.measureText(lab).width + 10;
-    ctx.fillStyle = '#2b3347'; ctx.fillRect(Math.min(Math.max(m.x - tw / 2, 0), L.pw - tw), L.H - AXIS_B + 1, tw, AXIS_B - 2);
-    ctx.fillStyle = '#e3e9f5'; ctx.textAlign = 'center'; ctx.fillText(lab, Math.min(Math.max(m.x, tw / 2), L.pw - tw / 2), L.H - AXIS_B / 2);
+    ctx.fillStyle = '#35383d'; ctx.fillRect(Math.min(Math.max(m.x - tw / 2, 0), L.pw - tw), L.H - AXIS_B + 1, tw, AXIS_B - 2);
+    ctx.fillStyle = '#e5eaf3'; ctx.textAlign = 'center'; ctx.fillText(lab, Math.min(Math.max(m.x, tw / 2), L.pw - tw / 2), L.H - AXIS_B / 2);
     if (m.y <= L.ph) {
       const p = this._priceAt(m.y);
-      ctx.fillStyle = '#2b3347'; ctx.fillRect(L.pw + 1, m.y - 9, AXIS_R - 2, 18);
-      ctx.fillStyle = '#e3e9f5'; ctx.textAlign = 'left'; ctx.fillText(this._priceLabel(p), L.pw + 6, m.y);
+      ctx.fillStyle = '#35383d'; ctx.fillRect(L.pw + 1, m.y - 9, AXIS_R - 2, 18);
+      ctx.fillStyle = '#e5eaf3'; ctx.textAlign = 'left'; ctx.fillText(this._priceLabel(p), L.pw + 6, m.y);
     }
     if (this.hover && this.hover.kind === 'print') {
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(this.hover.x, this.hover.y, 5, 0, 6.2832); ctx.stroke();
+      ctx.strokeStyle = '#eef0f3'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(this.hover.x, this.hover.y, 5, 0, 6.2832); ctx.stroke();
     }
   }
 

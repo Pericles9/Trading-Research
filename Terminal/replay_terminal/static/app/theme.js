@@ -6,16 +6,16 @@ import { App, bus, j } from './store.js';
 import { showPopover, closePopover } from './panel.js';
 
 export const THEME_FIELDS = [
-  ['bg', 'Background', '#0b0e14'], ['panel', 'Panels / bars', '#11151e'], ['line', 'Borders', '#222a3a'], ['text', 'Text', '#c8d1e0'],
-  ['dim', 'Dim text', '#7f8ba0'], ['accent', 'Accent / selected', '#4c8dff'], ['buy', 'Up / buy', '#2fbf8f'], ['sell', 'Down / sell', '#ef5b57'],
-  ['chartBg', 'Chart background', '#0d1017'], ['chartGrid', 'Chart grid', '#1a2030'],
+  ['bg', 'Background', '#0e0f11'], ['panel', 'Panels / bars', '#161719'], ['line', 'Borders', '#2b2d31'], ['text', 'Text', '#d1d3d7'],
+  ['dim', 'Dim text', '#8b8f94'], ['accent', 'Accent / selected', '#5b8fd0'], ['buy', 'Up / buy', '#3da57f'], ['sell', 'Down / sell', '#d9645f'],
+  ['chartBg', 'Chart background', '#111213'], ['chartGrid', 'Chart grid', '#222528'],
 ];
 export const PRESETS = {
   'Default dark': {},
-  Darker: { bg: '#05070b', panel: '#0a0d13', line: '#1a2030', chartBg: '#05070b', chartGrid: '#121826' },
-  Slate: { bg: '#141a24', panel: '#1b2332', line: '#2e3a50', text: '#d5dcea', dim: '#94a0b8', chartBg: '#161d2a', chartGrid: '#243047' },
-  'High contrast': { bg: '#000000', panel: '#0a0a0a', line: '#444444', text: '#ffffff', dim: '#b0b0b0', accent: '#00aaff', buy: '#00e676', sell: '#ff1744', chartBg: '#000000', chartGrid: '#2a2a2a' },
-  Amber: { bg: '#0a0700', panel: '#120d00', line: '#3a2a00', text: '#ffb000', dim: '#a07000', accent: '#ffb000', chartBg: '#0a0700', chartGrid: '#2a1e00' },
+  Darker: { bg: '#070809', panel: '#0d0e10', line: '#222528', chartBg: '#070809', chartGrid: '#1a1c1e' },
+  Slate: { bg: '#1a1c1e', panel: '#242629', line: '#3a3e44', text: '#d7dde8', dim: '#a1a5ab', chartBg: '#1e2022', chartGrid: '#31353a' },
+  'High contrast': { bg: '#000000', panel: '#0a0a0a', line: '#444444', text: '#eef0f3', dim: '#b0b0b0', accent: '#17a2e8', buy: '#15d175', sell: '#ea2c51', chartBg: '#000000', chartGrid: '#2a2a2a' },
+  Amber: { bg: '#080602', panel: '#0e0b04', line: '#2e250c', text: '#d4a64a', dim: '#926a0e', accent: '#d4a64a', chartBg: '#080602', chartGrid: '#221a08' },
 };
 const DV = { bg: ['--dv-background-color', '--dv-group-view-background-color'], panel: ['--dv-tabs-and-actions-container-background-color', '--dv-activegroup-hiddenpanel-tab-background-color', '--dv-inactivegroup-hiddenpanel-tab-background-color'],
   line: ['--dv-paneview-header-border-color', '--dv-separator-border', '--dv-tab-divider-color'], text: ['--dv-activegroup-visiblepanel-tab-color'], dim: ['--dv-activegroup-hiddenpanel-tab-color', '--dv-inactivegroup-hiddenpanel-tab-color'] };

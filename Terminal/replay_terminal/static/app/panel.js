@@ -1,6 +1,7 @@
 // Base class for every dockable panel: title bar with the link-group picker and a settings menu, state that saves
 // with the layout (dockview panel parameters), and the contract dockview's vanilla renderer expects (element, init, dispose).
 import { App, GROUPS, GROUP_COLOR, adoptIfEmpty, ctxOf } from './store.js';
+import { icon } from './icons.js';
 
 let popover = null;
 export function closePopover() { if (popover) { popover.remove(); popover = null; } }
@@ -75,7 +76,7 @@ export class Panel {
     this.bar.appendChild(this.linkBtn); this._paintLink();
     const schema = this.settingsSchema();
     if (schema.length) {
-      const gear = document.createElement('button'); gear.className = 'pbtn'; gear.textContent = '⚙'; gear.title = 'panel settings'; gear.setAttribute('data-keep-popover', '');
+      const gear = document.createElement('button'); gear.className = 'pbtn'; gear.replaceChildren(icon('sliders')); gear.title = 'panel settings'; gear.setAttribute('data-keep-popover', '');
       gear.onclick = () => showPopover(gear, (el) => this._settingsForm(el));
       this.bar.appendChild(gear);
     }

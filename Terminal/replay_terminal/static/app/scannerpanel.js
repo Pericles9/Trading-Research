@@ -4,6 +4,7 @@
 // Alert time = the stored tick-derived crossing (tau). Prices "now" come from the minute bars (last COMPLETED minute in
 // Replay), so nothing after the clock enters. The clock range is the whole 04:00-20:00 session while a scanner is open.
 import { fmtClock, fmtNum } from '../engine/format.js';
+import { icon, svg } from './icons.js';
 import { EventsPanel, fmtVol } from './eventspanel.js';
 import { App, DAY_MS, ctxOf, setCtx } from './store.js';
 import { Watch } from './crossmarket.js';
@@ -38,8 +39,8 @@ export class ScannerPanel extends EventsPanel {
       { key: 'sound', label: 'Beep on a new alert', type: 'bool', default: false }];
   }
   extraBar(bar) {
-    for (const [txt, dir, tip] of [['⏮', -1, 'previous alert (Shift+A)'], ['⏭', 1, 'jump to the next alert (A)']]) {
-      const b = document.createElement('button'); b.className = 'pbtn'; b.textContent = txt; b.title = tip; b.onclick = () => this.jump(dir); bar.appendChild(b);
+    for (const [txt, dir, tip] of [['skip-start', -1, 'previous alert (Shift+A)'], ['skip-end', 1, 'jump to the next alert (A)']]) {
+      const b = document.createElement('button'); b.className = 'pbtn'; b.replaceChildren(icon(txt)); b.title = tip; b.onclick = () => this.jump(dir); bar.appendChild(b);
     }
   }
   build() {
@@ -119,7 +120,7 @@ export class ScannerPanel extends EventsPanel {
       const fl = this._flash.get(r.ticker), el = fl == null ? null : (now - fl) / 1000;
       const flash = el != null && el < FLASH_S ? ` new" style="animation-delay:-${el.toFixed(2)}s` : '';
       const cls = `${r.ticker === cur ? 'sel ' : ''}${r.in_scope ? '' : 'out '}${isFired ? '' : 'future'}`;
-      return `<tr data-t="${r.ticker}" class="${cls}${flash}"><td>${am == null ? '–' : fmtClock(am, 0)}</td><td><b>${r.ticker}</b><span class="addw" title="add to the watchlist (Grid / Overlay / Leaderboard / Activity)">＋</span></td><td class="dim">${isFired ? ageText(clock - am) : ''}</td>
+      return `<tr data-t="${r.ticker}" class="${cls}${flash}"><td>${am == null ? '–' : fmtClock(am, 0)}</td><td><b>${r.ticker}</b><span class="addw" title="add to the watchlist (Grid / Overlay / Leaderboard / Activity)">${svg('plus')}</span></td><td class="dim">${isFired ? ageText(clock - am) : ''}</td>
         <td>${r.tau_price != null ? r.tau_price.toFixed(2) : '–'}</td><td>${mv && mv.price != null ? mv.price.toFixed(2) : '–'}</td>
         <td class="${mv && mv.pct != null ? (mv.pct >= 0 ? 'pos' : 'neg') : ''}">${pct}</td>
         <td class="${since == null ? '' : since >= 0 ? 'pos' : 'neg'}">${since == null ? '–' : `${since >= 0 ? '+' : ''}${since.toFixed(1)}%`}</td>

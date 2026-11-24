@@ -10,7 +10,7 @@ const STOPS = [[0.0, [17, 24, 48]], [0.35, [30, 96, 176]], [0.65, [47, 191, 143]
 function ramp(t) {
   t = Math.min(1, Math.max(0, t));
   for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) { const [t0, c0] = STOPS[i - 1], [t1, c1] = STOPS[i], f = (t - t0) / (t1 - t0); return `rgb(${Math.round(c0[0] + (c1[0] - c0[0]) * f)},${Math.round(c0[1] + (c1[1] - c0[1]) * f)},${Math.round(c0[2] + (c1[2] - c0[2]) * f)})`; }
-  return 'rgb(255,213,79)';
+  return 'rgb(239,205,95)';
 }
 
 export class ActivityPanel extends MarketPanel {
@@ -55,11 +55,11 @@ export class ActivityPanel extends MarketPanel {
     const total = new Float64Array(MIN); let tmax = 1;                                   // index = minute - m0
     for (const r of uni) for (let i = 0; i < MIN; i++) { const c = this.count(ts, r.ticker, i + m0, sec, rp); if (c) total[i] += c; }
     for (let i = 0; i < MIN; i++) if (total[i] > tmax) tmax = total[i];
-    ctx.font = '10px "Segoe UI", sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right'; ctx.fillStyle = '#6f7b94';
+    ctx.font = '10px "Source Sans 3", Segoe UI, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right'; ctx.fillStyle = '#7c8187';
     ctx.fillText('all names', GUT - 6, TOP / 2 + 2);
-    ctx.fillStyle = '#6f7b94'; ctx.textAlign = 'left'; ctx.fillText(`max ${fmtVol(tmax)}/min`, plotX + 4, 8);
-    for (let i = 0; i < MIN; i++) if (total[i] > 0) { const bh = Math.max(1, (Math.log10(1 + total[i]) / Math.log10(1 + tmax)) * (TOP - 6)); ctx.fillStyle = 'rgba(76,141,255,0.8)'; ctx.fillRect(plotX + i * mw, TOP - bh, Math.max(1, mw), bh); }
-    if (m0 < 0) { const x0 = plotX + (0 - m0) * mw; ctx.fillStyle = 'rgba(255,255,255,0.035)'; ctx.fillRect(plotX, 0, x0 - plotX, H - AXIS); ctx.strokeStyle = '#2b3347'; ctx.beginPath(); ctx.moveTo(Math.round(x0) + 0.5, 0); ctx.lineTo(Math.round(x0) + 0.5, H - AXIS); ctx.stroke(); }   // yesterday after its close, then today
+    ctx.fillStyle = '#7c8187'; ctx.textAlign = 'left'; ctx.fillText(`max ${fmtVol(tmax)}/min`, plotX + 4, 8);
+    for (let i = 0; i < MIN; i++) if (total[i] > 0) { const bh = Math.max(1, (Math.log10(1 + total[i]) / Math.log10(1 + tmax)) * (TOP - 6)); ctx.fillStyle = 'rgba(91,143,208,0.8)'; ctx.fillRect(plotX + i * mw, TOP - bh, Math.max(1, mw), bh); }
+    if (m0 < 0) { const x0 = plotX + (0 - m0) * mw; ctx.fillStyle = 'rgba(238,240,243,0.035)'; ctx.fillRect(plotX, 0, x0 - plotX, H - AXIS); ctx.strokeStyle = '#35383d'; ctx.beginPath(); ctx.moveTo(Math.round(x0) + 0.5, 0); ctx.lineTo(Math.round(x0) + 0.5, H - AXIS); ctx.stroke(); }   // yesterday after its close, then today
     this.hits.push({ x: plotX, y: 0, w: plotW, h: TOP, strip: true });
     // heat rows
     const lmax = Math.log10(1 + s.scaleMax);
@@ -67,20 +67,20 @@ export class ActivityPanel extends MarketPanel {
     rows.forEach((r, i) => {
       const y = plotY + i * rowH;
       for (let i = 0; i < MIN; i++) { const c = this.count(ts, r.ticker, i + m0, sec, rp); if (c) { ctx.fillStyle = ramp(Math.log10(1 + c) / lmax); ctx.fillRect(plotX + i * mw, y, Math.max(1, mw), Math.max(1, rowH - 1)); } }
-      if (rowH >= 9) { ctx.font = '10px Consolas, monospace'; ctx.fillStyle = r.ticker === cur ? '#ffffff' : colorOf(r.ticker); ctx.textAlign = 'right'; ctx.fillText(r.ticker, GUT - 6, y + rowH / 2); }
-      else { ctx.fillStyle = r.ticker === cur ? '#ffffff' : colorOf(r.ticker); ctx.fillRect(GUT - 8, y, 6, Math.max(1, rowH - 1)); }
-      if (r.ticker === cur) { ctx.strokeStyle = '#4c8dff'; ctx.lineWidth = 1; ctx.strokeRect(plotX + 0.5, y + 0.5, plotW - 1, Math.max(1, rowH - 1)); }
-      if (r.tau_ms != null && (!rp || r.tau_ms <= ms)) { const xa = plotX + (r.tau_ms / 60000 - m0) * mw; ctx.fillStyle = '#ffb300'; ctx.fillRect(Math.round(xa) - 0.5, y, 1.5, Math.max(1, rowH - 1)); }
+      if (rowH >= 9) { ctx.font = '10px Cascadia Mono, Consolas, monospace'; ctx.fillStyle = r.ticker === cur ? '#eef0f3' : colorOf(r.ticker); ctx.textAlign = 'right'; ctx.fillText(r.ticker, GUT - 6, y + rowH / 2); }
+      else { ctx.fillStyle = r.ticker === cur ? '#eef0f3' : colorOf(r.ticker); ctx.fillRect(GUT - 8, y, 6, Math.max(1, rowH - 1)); }
+      if (r.ticker === cur) { ctx.strokeStyle = '#5b8fd0'; ctx.lineWidth = 1; ctx.strokeRect(plotX + 0.5, y + 0.5, plotW - 1, Math.max(1, rowH - 1)); }
+      if (r.tau_ms != null && (!rp || r.tau_ms <= ms)) { const xa = plotX + (r.tau_ms / 60000 - m0) * mw; ctx.fillStyle = '#d4a64a'; ctx.fillRect(Math.round(xa) - 0.5, y, 1.5, Math.max(1, rowH - 1)); }
       this.hits.push({ x: 0, y, w: GUT, h: rowH, ticker: r.ticker, row: r, label: true });
       this.hits.push({ x: plotX, y, w: plotW, h: rowH, ticker: r.ticker, row: r, heat: true });
     });
-    if (uni.length > rows.length) { ctx.fillStyle = '#586077'; ctx.font = '10px "Segoe UI", sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`+${uni.length - rows.length} more names (make the panel taller or filter)`, plotX + 4, H - AXIS - 4); }
-    if (!uni.length) { ctx.fillStyle = '#586077'; ctx.font = '13px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(this.source() === 'watch' ? 'Watchlist is empty: type a ticker above, press ＋ in the event list, or All events.' : (rp ? 'No alert yet at this clock.' : 'No events match.'), W / 2, H / 2); }
+    if (uni.length > rows.length) { ctx.fillStyle = '#63676c'; ctx.font = '10px "Source Sans 3", Segoe UI, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`+${uni.length - rows.length} more names (make the panel taller or filter)`, plotX + 4, H - AXIS - 4); }
+    if (!uni.length) { ctx.fillStyle = '#63676c'; ctx.font = '13px "Source Sans 3", Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(this.source() === 'watch' ? 'Watchlist is empty: type a ticker above, press + in the event list, or All events.' : (rp ? 'No alert yet at this clock.' : 'No events match.'), W / 2, H / 2); }
     // hour axis + clock
-    ctx.fillStyle = '#6f7b94'; ctx.font = '10px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.strokeStyle = '#1a2030'; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.fillStyle = '#7c8187'; ctx.font = '10px "Source Sans 3", Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.strokeStyle = '#222528'; ctx.lineWidth = 1; ctx.beginPath();
     for (let m = Math.ceil(m0 / 120) * 120; m <= END_MIN; m += 120) { const x = Math.round(plotX + (m - m0) * mw) + 0.5; ctx.moveTo(x, TOP); ctx.lineTo(x, H - AXIS); ctx.fillText(hhmm(m * 60000), Math.min(Math.max(x, plotX + 12), plotX + plotW - 12), H - AXIS + 4); }
     ctx.stroke();
-    const xc = plotX + (ms / 60000 - m0) * mw; ctx.strokeStyle = rp ? '#e0a526' : '#ffffff'; ctx.setLineDash(rp ? [] : [3, 3]); ctx.beginPath(); ctx.moveTo(Math.round(xc) + 0.5, 0); ctx.lineTo(Math.round(xc) + 0.5, H - AXIS); ctx.stroke(); ctx.setLineDash([]);
+    const xc = plotX + (ms / 60000 - m0) * mw; ctx.strokeStyle = rp ? '#c9a04e' : '#eef0f3'; ctx.setLineDash(rp ? [] : [3, 3]); ctx.beginPath(); ctx.moveTo(Math.round(xc) + 0.5, 0); ctx.lineTo(Math.round(xc) + 0.5, H - AXIS); ctx.stroke(); ctx.setLineDash([]);
     this._geo = { plotX, plotW, mw, total, m0, MIN };
   }
 

@@ -436,3 +436,9 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
     python -m Terminal.replay_terminal.scripts.backtest_robust_check [dev] [png-prefix]  # a grid from the panel, then Monte Carlo, leave-out and walk-forward on the results page (dev: a 3x3 grid on the dev sample)
     python -m Terminal.replay_terminal.scripts.backtest_batch_check [dev|list] [png-prefix|-] [control reps]   # batch from the panel, progress, the results page and every card
     python -m Terminal.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist
+
+## Appearance
+
+One look across the terminal, the results page, the strategy library and the relationship plots: a neutral graphite palette with muted buy / sell / accent colours, `Source Sans 3` for labels and tables (tabular figures, so numbers line up) and `Cascadia Mono` for prices, the
+clock, code and identifiers, small uniform corner radii, and one set of line icons (`static/app/icons.js`, SVG in the colour of the surrounding text). The tokens (colours, radius, the two font stacks) are the `:root` block at the top of `static/app.css`, and the
+"Design pass" block at its end holds the control, focus and scrollbar styling; the **Theme** menu still switches the chart colours. If a font is not installed the browser falls back to Segoe UI / Consolas. This is cosmetic only: no behaviour or wording depends on it.

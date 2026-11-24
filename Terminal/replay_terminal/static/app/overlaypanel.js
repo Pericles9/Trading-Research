@@ -58,8 +58,8 @@ export class OverlayPanel extends MarketPanel {
     let uni = this.universe().filter((r) => ts.has(r.ticker) && (dv || (s.yMode === 'prior' ? r.prior_close_exact : r.tau_price)));
     if (s.align === 'alert') uni = uni.filter((r) => r.tau_ms != null);
     if (!uni.length) {
-      ctx.fillStyle = '#586077'; ctx.font = '13px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(this.source() === 'watch' ? 'Watchlist is empty: type a ticker above, press ＋ in the event list, or All events.' : (rp ? 'No alert yet at this clock.' : 'No events match.'), W / 2, H / 2); return;
+      ctx.fillStyle = '#63676c'; ctx.font = '13px "Source Sans 3", Segoe UI, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(this.source() === 'watch' ? 'Watchlist is empty: type a ticker above, press + in the event list, or All events.' : (rp ? 'No alert yet at this clock.' : 'No events match.'), W / 2, H / 2); return;
     }
     // rank by the live value, keep the strongest few lines
     const liveDv = (r) => (ts.cumDol(r.ticker, sec) - ts.cumDol(r.ticker, sec - 300)) / 5;               // $ per minute over the last 5 minutes
@@ -100,23 +100,23 @@ export class OverlayPanel extends MarketPanel {
     if (tot) {
       const ys = new Float32Array(cols).fill(NaN);
       for (let c = 0; c < cols; c++) if (totN[c]) { const u = dv ? this._dvU(tot[c]) : this._u(tot[c]); if (u != null) { ys[c] = u; if (u < lo) lo = u; if (u > hi) hi = u; } }
-      totalSeries = { r: { ticker: 'Cumulative' }, ys, total: true, color: '#ffffff', n: uni.length };
+      totalSeries = { r: { ticker: 'Cumulative' }, ys, total: true, color: '#eef0f3', n: uni.length };
     }
-    if ((!series.length && !totalSeries) || !(hi >= lo)) { ctx.fillStyle = '#586077'; ctx.font = '13px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('no prints in this window yet', W / 2, H / 2); return; }
+    if ((!series.length && !totalSeries) || !(hi >= lo)) { ctx.fillStyle = '#63676c'; ctx.font = '13px "Source Sans 3", Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('no prints in this window yet', W / 2, H / 2); return; }
     if (!(hi > lo)) { hi += 1; lo -= 1; }
     const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
     const Y = (u) => plotY + plotH - ((u - lo) / (hi - lo)) * plotH, X = (c) => plotX + (c + 0.5) * plotW / cols;
     // grid + axes
-    ctx.font = '10px "Segoe UI", sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+    ctx.font = '10px "Source Sans 3", Segoe UI, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
     const loP = dv ? lo : this._fromU(lo), hiP = dv ? hi : this._fromU(hi);
     const ticks = dv ? (s.log ? logTicks(10 ** lo, 10 ** hi, plotH, 34) : linearTicks(lo, hi, plotH, 34)) : linearTicks(loP, hiP, plotH, 34);
     const tickU = (t) => (dv ? (s.log ? Math.log10(t) : t) : s.log ? Math.log(Math.max(1e-6, 1 + t / 100)) : t);
-    ctx.strokeStyle = '#1a2030'; ctx.fillStyle = '#6f7b94'; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.strokeStyle = '#222528'; ctx.fillStyle = '#7c8187'; ctx.lineWidth = 1; ctx.beginPath();
     for (const t of ticks) { const y = Math.round(Y(tickU(t))) + 0.5; if (y > plotY && y < plotY + plotH) { ctx.moveTo(plotX, y); ctx.lineTo(plotX + plotW, y); } }
     ctx.stroke();
     for (const t of ticks) { const y = Y(tickU(t)); if (y > plotY + 5 && y < plotY + plotH - 5) ctx.fillText(dv ? fmtUsd(t) : fmtPct(t), plotX - 4, y); }
-    if (!dv && loP < 0 && hiP > 0) { const y = Math.round(Y(0)) + 0.5; ctx.strokeStyle = '#d7b13a'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(plotX, y); ctx.lineTo(plotX + plotW, y); ctx.stroke(); ctx.setLineDash([]); }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#6f7b94';
+    if (!dv && loP < 0 && hiP > 0) { const y = Math.round(Y(0)) + 0.5; ctx.strokeStyle = '#c9a04e'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(plotX, y); ctx.lineTo(plotX + plotW, y); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = '#7c8187';
     const nt = Math.max(2, Math.floor(plotW / 90));
     for (let i = 0; i <= nt; i++) {
       const frac = i / nt, secv = a + frac * (b - a), x = plotX + frac * plotW;
@@ -128,27 +128,27 @@ export class OverlayPanel extends MarketPanel {
     }
     const sel = series.find((x) => x.r.ticker === cur); if (sel) this._line(ctx, sel, cols, X, Y, 2.4, 1);
     if (totalSeries) { ctx.setLineDash([6, 3]); this._line(ctx, totalSeries, cols, X, Y, 2.2, 1); ctx.setLineDash([]); }
-    if (s.align === 'alert') { const x0 = plotX + ((0 - a) / (b - a)) * plotW; ctx.strokeStyle = '#ffb300'; ctx.beginPath(); ctx.moveTo(Math.round(x0) + 0.5, plotY); ctx.lineTo(Math.round(x0) + 0.5, plotY + plotH); ctx.stroke(); }
-    if (s.align === 'time' && s.view === 'day') { const xc = plotX + ((ms / 1000 - a) / (b - a)) * plotW; ctx.strokeStyle = rp ? '#e0a526' : '#ffffff'; ctx.setLineDash(rp ? [] : [3, 3]); ctx.beginPath(); ctx.moveTo(Math.round(xc) + 0.5, plotY); ctx.lineTo(Math.round(xc) + 0.5, plotY + plotH); ctx.stroke(); ctx.setLineDash([]); }
+    if (s.align === 'alert') { const x0 = plotX + ((0 - a) / (b - a)) * plotW; ctx.strokeStyle = '#d4a64a'; ctx.beginPath(); ctx.moveTo(Math.round(x0) + 0.5, plotY); ctx.lineTo(Math.round(x0) + 0.5, plotY + plotH); ctx.stroke(); }
+    if (s.align === 'time' && s.view === 'day') { const xc = plotX + ((ms / 1000 - a) / (b - a)) * plotW; ctx.strokeStyle = rp ? '#c9a04e' : '#eef0f3'; ctx.setLineDash(rp ? [] : [3, 3]); ctx.beginPath(); ctx.moveTo(Math.round(xc) + 0.5, plotY); ctx.lineTo(Math.round(xc) + 0.5, plotY + plotH); ctx.stroke(); ctx.setLineDash([]); }
     ctx.restore();
     // legend: sorted by the live value, one row per line
     const lx = W - LEG_W + 6, rowH = Math.min(15, Math.max(11, (H - 10) / Math.max(1, series.length)));
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '11px Consolas, monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '11px Cascadia Mono, Consolas, monospace';
     series.sort((p, q) => (live.get(q.r.ticker) ?? -Infinity) - (live.get(p.r.ticker) ?? -Infinity)).forEach((sr, i) => {
       const y = 8 + i * rowH; if (y > H - (totalSeries ? 34 : 6)) return;
       this.hits.push({ x: lx - 2, y: y - rowH / 2, w: LEG_W - 4, h: rowH, ticker: sr.r.ticker, row: sr.r });
       ctx.fillStyle = colorOf(sr.r.ticker); ctx.fillRect(lx, y - 3, 8, 6);
-      ctx.fillStyle = sr.r.ticker === cur ? '#ffffff' : '#c8d1e0'; ctx.fillText(sr.r.ticker, lx + 13, y);
+      ctx.fillStyle = sr.r.ticker === cur ? '#eef0f3' : '#d1d3d7'; ctx.fillText(sr.r.ticker, lx + 13, y);
       const v = live.get(sr.r.ticker); const x = v == null ? null : dv ? v : this._fromU(v);
-      ctx.textAlign = 'right'; ctx.fillStyle = dv ? '#c8d1e0' : x == null ? '#6f7b94' : x >= 0 ? '#2fbf8f' : '#ef5b57'; ctx.fillText(dv ? fmtUsd(x) : fmtPct(x), W - 8, y); ctx.textAlign = 'left';
+      ctx.textAlign = 'right'; ctx.fillStyle = dv ? '#d1d3d7' : x == null ? '#7c8187' : x >= 0 ? '#3da57f' : '#d9645f'; ctx.fillText(dv ? fmtUsd(x) : fmtPct(x), W - 8, y); ctx.textAlign = 'left';
     });
     if (totalSeries) {
       const y = H - 22, tv = uni.reduce((q, r) => { const v = live.get(r.ticker); return q + (v == null ? 0 : dv ? v : this._fromU(v)); }, 0);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(lx, y - 3, 8, 6); ctx.fillText('Cumulative', lx + 13, y);
+      ctx.fillStyle = '#eef0f3'; ctx.fillRect(lx, y - 3, 8, 6); ctx.fillText('Cumulative', lx + 13, y);
       ctx.textAlign = 'right'; ctx.fillText(dv ? fmtUsd(tv) : fmtPct(tv), W - 8, y); ctx.textAlign = 'left';
     }
-    if (dv) { ctx.fillStyle = '#586077'; ctx.font = '10px "Segoe UI", sans-serif'; ctx.fillText('dollars per minute', plotX + 6, plotY + 8); ctx.font = '11px Consolas, monospace'; }
-    if (series.length < uni.length) { ctx.fillStyle = '#586077'; ctx.fillText(`+${uni.length - series.length} more${totalSeries ? ' (in cumulative)' : ''}`, lx, H - 8); }
+    if (dv) { ctx.fillStyle = '#63676c'; ctx.font = '10px "Source Sans 3", Segoe UI, sans-serif'; ctx.fillText('dollars per minute', plotX + 6, plotY + 8); ctx.font = '11px Cascadia Mono, Consolas, monospace'; }
+    if (series.length < uni.length) { ctx.fillStyle = '#63676c'; ctx.fillText(`+${uni.length - series.length} more${totalSeries ? ' (in cumulative)' : ''}`, lx, H - 8); }
     this.hits.push({ x: plotX, y: plotY, w: plotW, h: plotH, plot: true });
     this._dom = { a, b, plotX, plotW, cols, series, Y, lo, hi, dv };
   }

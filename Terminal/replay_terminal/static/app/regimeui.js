@@ -6,9 +6,9 @@ export const KIND_LABEL = { states: 'is one of these states', range: 'value is i
 
 const CSS = `
 .rgui .row { display: flex; gap: 6px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
-.rgui .cond { border: 1px solid var(--line, #222a3a); border-radius: 4px; padding: 5px 8px 6px; margin: 6px 0; background: #0e121a; } .rgui .cond .bad { color: #ef5b57; font-size: 11px; }
-.rgui .cond .x { margin-left: auto; color: var(--dim, #7f8ba0); cursor: pointer; } .rgui .cond .x:hover { color: var(--sell, #ef5b57); } .rgui .cond label.cb { color: var(--text, #c8d1e0); margin-right: 8px; display: inline-flex; gap: 4px; align-items: center; }
-.rgui input[type=text], .rgui input[type=number], .rgui select { background: #171c28; color: var(--text, #c8d1e0); border: 1px solid var(--line, #222a3a); border-radius: 3px; padding: 2px 6px; font: 12px Consolas, monospace; max-width: 100%; }
+.rgui .cond { border: 1px solid var(--line, #2b2d31); border-radius: 3px; padding: 5px 8px 6px; margin: 6px 0; background: #121415; } .rgui .cond .bad { color: #d9645f; font-size: 11px; }
+.rgui .cond .x { margin-left: auto; color: var(--dim, #8b8f94); cursor: pointer; } .rgui .cond .x:hover { color: var(--sell, #d9645f); } .rgui .cond label.cb { color: var(--text, #d1d3d7); margin-right: 8px; display: inline-flex; gap: 4px; align-items: center; }
+.rgui input[type=text], .rgui input[type=number], .rgui select { background: #1d1f22; color: var(--text, #d1d3d7); border: 1px solid var(--line, #2b2d31); border-radius: 3px; padding: 2px 6px; font: 12px Cascadia Mono, Consolas, monospace; max-width: 100%; }
 .rgui .cond input[type=text] { flex: 1; min-width: 150px; }
 `;
 /** The conditions form styled for a page that has no CSS of its own for it (the chart's menu): put it inside an element with class "rgui". */

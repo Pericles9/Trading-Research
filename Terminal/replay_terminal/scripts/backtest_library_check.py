@@ -64,7 +64,7 @@ RUNS_TAB = r"""
 (async () => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   document.querySelector('#tabRuns').click();
-  for (let i = 0; i < 100; i++) { await sleep(150); const t = document.querySelector('#main textarea'); if (t) return { note: t.value, star: document.querySelector('#main .star').classList.contains('on'), listStar: document.querySelector('#runs .run').textContent.includes('★'), lib: document.querySelector('#wrap').classList.contains('lib') }; }
+  for (let i = 0; i < 100; i++) { await sleep(150); const t = document.querySelector('#main textarea'); if (t) return { note: t.value, star: document.querySelector('#main .star').classList.contains('on'), listStar: !!document.querySelector('#runs .run .starred'), lib: document.querySelector('#wrap').classList.contains('lib') }; }
   return { error: 'no run page' };
 })()
 """

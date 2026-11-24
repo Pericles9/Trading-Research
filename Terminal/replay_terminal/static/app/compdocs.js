@@ -4,31 +4,32 @@
 //
 //   import { openCompositeDocs } from './compdocs.js';
 //   openCompositeDocs({ tab: 'functions', onInsert: (text) => ..., onUse: (expr) => ... })     // onInsert / onUse: only when opened from an editor
+import { icon } from './icons.js';
 let DOC = null;
 
 const CSS = `
-#cdocs-back { position: fixed; inset: 0; background: rgba(4, 6, 10, .62); z-index: 20000; display: flex; align-items: center; justify-content: center; }
-#cdocs { width: min(980px, 94vw); height: min(86vh, 860px); background: var(--panel, #11151e); color: var(--text, #c8d1e0); border: 1px solid var(--line, #222a3a); border-radius: 8px; box-shadow: 0 18px 60px rgba(0,0,0,.6); display: flex; flex-direction: column; font: 13px "Segoe UI", sans-serif; }
-#cdocs header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line, #222a3a); }
+#cdocs-back { position: fixed; inset: 0; background: rgba(6,7,8, .62); z-index: 20000; display: flex; align-items: center; justify-content: center; }
+#cdocs { width: min(980px, 94vw); height: min(86vh, 860px); background: var(--panel, #161719); color: var(--text, #d1d3d7); border: 1px solid var(--line, #2b2d31); border-radius: 3px; box-shadow: 0 18px 60px rgba(0,0,0,.6); display: flex; flex-direction: column; font: 13px "Source Sans 3", Segoe UI, sans-serif; }
+#cdocs header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line, #2b2d31); }
 #cdocs header b { font-size: 14px; } #cdocs header .sp { flex: 1; }
-#cdocs nav { display: flex; gap: 2px; padding: 6px 14px 0; border-bottom: 1px solid var(--line, #222a3a); }
-#cdocs nav button { background: transparent; color: var(--dim, #7f8ba0); border: 1px solid transparent; border-bottom: 0; border-radius: 5px 5px 0 0; padding: 5px 14px; cursor: pointer; font: inherit; }
-#cdocs nav button.on { background: var(--bg, #0b0e14); color: var(--text, #c8d1e0); border-color: var(--line, #222a3a); }
-#cdocs main { flex: 1; overflow: auto; padding: 12px 18px 22px; background: var(--bg, #0b0e14); border-radius: 0 0 8px 8px; line-height: 1.5; }
-#cdocs h3 { margin: 16px 0 6px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent, #4c8dff); } #cdocs h3:first-child { margin-top: 2px; }
+#cdocs nav { display: flex; gap: 2px; padding: 6px 14px 0; border-bottom: 1px solid var(--line, #2b2d31); }
+#cdocs nav button { background: transparent; color: var(--dim, #8b8f94); border: 1px solid transparent; border-bottom: 0; border-radius: 3px 5px 0 0; padding: 5px 14px; cursor: pointer; font: inherit; }
+#cdocs nav button.on { background: var(--bg, #0e0f11); color: var(--text, #d1d3d7); border-color: var(--line, #2b2d31); }
+#cdocs main { flex: 1; overflow: auto; padding: 12px 18px 22px; background: var(--bg, #0e0f11); border-radius: 0 0 8px 8px; line-height: 1.5; }
+#cdocs h3 { margin: 16px 0 6px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent, #5b8fd0); } #cdocs h3:first-child { margin-top: 2px; }
 #cdocs p { margin: 6px 0; max-width: 78ch; }
-#cdocs code, #cdocs pre { font: 12px Consolas, monospace; background: #171c28; border: 1px solid var(--line, #222a3a); border-radius: 3px; padding: 0 4px; }
+#cdocs code, #cdocs pre { font: 12px Cascadia Mono, Consolas, monospace; background: #1d1f22; border: 1px solid var(--line, #2b2d31); border-radius: 3px; padding: 0 4px; }
 #cdocs pre { padding: 6px 9px; margin: 6px 0; white-space: pre-wrap; overflow-x: auto; }
-#cdocs table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; } #cdocs td, #cdocs th { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line, #222a3a); vertical-align: top; }
-#cdocs th { color: var(--dim, #7f8ba0); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-#cdocs .tag { font: 10px Consolas, monospace; border: 1px solid var(--line, #222a3a); border-radius: 8px; padding: 0 6px; color: var(--dim, #7f8ba0); margin-left: 6px; } #cdocs .tag.h { border-color: #7a5a1a; color: #e0a526; } #cdocs .tag.t { border-color: #2a6a5a; color: #2fbf8f; }
-#cdocs .ex { border: 1px solid var(--line, #222a3a); border-radius: 6px; padding: 8px 12px; margin: 8px 0; background: var(--panel, #11151e); } #cdocs .ex b { display: block; margin-bottom: 2px; } #cdocs .ex .row { display: flex; gap: 6px; margin-top: 6px; }
-#cdocs button.b { background: #171c28; color: var(--text, #c8d1e0); border: 1px solid var(--line, #222a3a); border-radius: 4px; padding: 3px 10px; cursor: pointer; font: inherit; } #cdocs button.b:hover { border-color: var(--accent, #4c8dff); }
-#cdocs input.q { width: 100%; box-sizing: border-box; padding: 6px 9px; background: #171c28; color: var(--text, #c8d1e0); border: 1px solid var(--line, #222a3a); border-radius: 4px; font: inherit; margin-bottom: 8px; }
-#cdocs details { border-bottom: 1px solid var(--line, #222a3a); padding: 3px 0; } #cdocs summary { cursor: pointer; padding: 3px 0; } #cdocs summary .id { font: 12px Consolas, monospace; color: var(--accent, #4c8dff); margin-right: 8px; }
-#cdocs .cat { margin: 14px 0 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim, #7f8ba0); }
-#cdocs .dim { color: var(--dim, #7f8ba0); } #cdocs .long { white-space: pre-wrap; color: var(--dim, #7f8ba0); font-size: 12px; margin: 6px 0; max-width: 90ch; }
-#cdocs td.k { font: 12px Consolas, monospace; white-space: nowrap; cursor: default; } #cdocs.ins td.k.fn { cursor: pointer; color: var(--accent, #4c8dff); }
+#cdocs table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; } #cdocs td, #cdocs th { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line, #2b2d31); vertical-align: top; }
+#cdocs th { color: var(--dim, #8b8f94); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+#cdocs .tag { font: 10px Cascadia Mono, Consolas, monospace; border: 1px solid var(--line, #2b2d31); border-radius: 3px; padding: 0 6px; color: var(--dim, #8b8f94); margin-left: 6px; } #cdocs .tag.h { border-color: #67542d; color: #c9a04e; } #cdocs .tag.t { border-color: #375d54; color: #3da57f; }
+#cdocs .ex { border: 1px solid var(--line, #2b2d31); border-radius: 4px; padding: 8px 12px; margin: 8px 0; background: var(--panel, #161719); } #cdocs .ex b { display: block; margin-bottom: 2px; } #cdocs .ex .row { display: flex; gap: 6px; margin-top: 6px; }
+#cdocs button.b { background: #1d1f22; color: var(--text, #d1d3d7); border: 1px solid var(--line, #2b2d31); border-radius: 3px; padding: 3px 10px; cursor: pointer; font: inherit; } #cdocs button.b:hover { border-color: var(--accent, #5b8fd0); }
+#cdocs input.q { width: 100%; box-sizing: border-box; padding: 6px 9px; background: #1d1f22; color: var(--text, #d1d3d7); border: 1px solid var(--line, #2b2d31); border-radius: 3px; font: inherit; margin-bottom: 8px; }
+#cdocs details { border-bottom: 1px solid var(--line, #2b2d31); padding: 3px 0; } #cdocs summary { cursor: pointer; padding: 3px 0; } #cdocs summary .id { font: 12px Cascadia Mono, Consolas, monospace; color: var(--accent, #5b8fd0); margin-right: 8px; }
+#cdocs .cat { margin: 14px 0 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim, #8b8f94); }
+#cdocs .dim { color: var(--dim, #8b8f94); } #cdocs .long { white-space: pre-wrap; color: var(--dim, #8b8f94); font-size: 12px; margin: 6px 0; max-width: 90ch; }
+#cdocs td.k { font: 12px Cascadia Mono, Consolas, monospace; white-space: nowrap; cursor: default; } #cdocs.ins td.k.fn { cursor: pointer; color: var(--accent, #5b8fd0); }
 `;
 
 function el(tag, props, ...kids) {
@@ -164,7 +165,7 @@ export async function openCompositeDocs(opts = {}) {
   const back = el('div', { id: 'cdocs-back' }), box = el('div', { id: 'cdocs' });
   back.setAttribute('data-keep-popover', '');                  // opened from the Indicators menu: clicking in here must not close the menu (and the unsaved composite in it)
   if (opts.onInsert) box.classList.add('ins');
-  const x = el('button', { className: 'b', textContent: '✕', title: 'close (Esc)' }); x.onclick = close;
+  const x = el('button', { className: 'b', title: 'close (Esc)' }); x.append(icon('x')); x.onclick = close;
   const main = el('main', { textContent: 'Loading…' });
   const nav = el('nav');
   box.append(el('header', {}, el('b', { textContent: 'Composite indicators: documentation' }), el('span', { className: 'dim', textContent: 'build an indicator from other indicators' }), el('span', { className: 'sp' }), x), nav, main);

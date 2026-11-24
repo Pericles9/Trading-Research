@@ -65,7 +65,7 @@ export class LeaderboardPanel extends MarketPanel {
         <td>${fmtVol(x.vol)}</td><td>${x.rate >= 10 ? x.rate.toFixed(0) : x.rate.toFixed(1)}</td><td>${fmtVol(x.dayvol)}</td>
         <td>${r.tau_ms != null && (!App.replay || x.age != null) ? fmtClock(r.tau_ms, 0) : '–'}</td><td class="dim">${x.age == null ? '' : ageText(x.age)}</td></tr>`;
     }).join('');
-    const empty = !rows.length ? `<div class="dim pad">${this.source() === 'watch' ? 'Watchlist is empty: type a ticker above, press ＋ in the event list, or All events.' : (App.replay ? 'No alert yet at this clock. Press play, or A to jump to the first alert.' : 'No events match.')}</div>` : '';
+    const empty = !rows.length ? `<div class="dim pad">${this.source() === 'watch' ? 'Watchlist is empty: type a ticker above, press + in the event list, or All events.' : (App.replay ? 'No alert yet at this clock. Press play, or A to jump to the first alert.' : 'No events match.')}</div>` : '';
     const st = this.cvWrap.scrollTop;
     this.cvWrap.innerHTML = `<table><thead><tr>${head.map((h, i) => `<th>${h}${i === keyCol ? (this.state.sortKey === 'age' ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>${empty}`;
     this.cvWrap.scrollTop = st;

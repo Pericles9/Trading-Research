@@ -30,7 +30,7 @@ export const Watch = {
 };
 
 // ------------------------------------------------------------------ small helpers
-export const PALETTE = ['#4c8dff', '#2fbf8f', '#e0a526', '#ef5b57', '#b388ff', '#26c6da', '#ff8a65', '#9ccc65', '#f06292', '#ffd54f', '#7e8ce0', '#4db6ac', '#ba68c8', '#a1887f', '#90a4ae', '#dce775'];
+export const PALETTE = ['#5b8fd0', '#3da57f', '#c9a04e', '#d9645f', '#a79bd8', '#36b9ca', '#f19173', '#9bc36e', '#e36f96', '#efcd5f', '#8792d7', '#56ada4', '#b471bf', '#8b8f95', '#9b9ea3', '#d4dd7f'];
 export function colorOf(t) { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return PALETTE[h % PALETTE.length]; }
 export const fmtPct = (x) => (x == null || !isFinite(x) ? '–' : `${x >= 0 ? '+' : ''}${Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(1)}%`);
 export const pctOf = (r, price) => (price != null && r.prior_close_exact ? (price / r.prior_close_exact - 1) * 100 : null);
@@ -138,7 +138,7 @@ export class MarketPanel extends Panel {
     this._last = performance.now();
     const dpr = window.devicePixelRatio || 1, W = this.cvWrap.clientWidth, H = this.cvWrap.clientHeight;
     if (this.cv.width !== Math.round(W * dpr) || this.cv.height !== Math.round(H * dpr)) { this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); }
-    const ctx = this.cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#0d1017'; ctx.fillRect(0, 0, W, H);
+    const ctx = this.cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#111213'; ctx.fillRect(0, 0, W, H);
     this.hits = []; this.W = W; this.H = H;
     if (!this.date) return;
     this.paint(ctx, W, H);

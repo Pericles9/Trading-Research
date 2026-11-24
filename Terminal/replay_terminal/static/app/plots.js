@@ -19,7 +19,7 @@ const S = { events: [], chartEvent: 0, session: 'all', step: 10, lag: 0, useCloc
 const CTX = (() => { try { const p = new URLSearchParams(location.search).get('ctx'); return p ? b64.dec(p) : null; } catch { return null; } })();
 let pending = 0;
 const busy = (d) => { pending = Math.max(0, pending + d); $('#bar').classList.toggle('on', pending > 0); };
-const status = (t, bad = false) => { const s = $('#status'); s.textContent = t; s.style.color = bad ? '#ef5b57' : ''; };
+const status = (t, bad = false) => { const s = $('#status'); s.textContent = t; s.style.color = bad ? '#d9645f' : ''; };
 
 // ---------------------------------------------------------------------------------------------------------- state <-> URL
 const save = () => {
@@ -61,7 +61,7 @@ function initChart() {
     condName: () => '',
     onStatus: (s) => { $('#chartStatus').textContent = `${S.events[S.chartEvent] ? S.events[S.chartEvent].join(' ') : ''} | ${s.replay ? 'REPLAY' : 'hindsight'} | ${s.mode} ${Math.round(s.drawn)} marks`; },
   });
-  engine.theme = { ...DEFAULT_THEME, buy: '#2fbf8f', sell: '#ef5b57', up: '#2fbf8f', down: '#ef5b57', bid: '#2fbf8f', ask: '#ef5b57', dotSize: 2, quoteWidth: 1 };
+  engine.theme = { ...DEFAULT_THEME, buy: '#3da57f', sell: '#d9645f', up: '#3da57f', down: '#d9645f', bid: '#3da57f', ask: '#d9645f', dotSize: 2, quoteWidth: 1 };
   engine.setConfig({ mode: S.mode === 'dots' ? 'dots' : 'candles', barSeconds: S.mode === 'dots' ? 60 : +S.mode, quotes: true, volume: true, autoY: true });
   engine.x.bandOn = true;
   engine.x.onBand = (b, final) => setCrop(b ? [b.t0, b.t1] : null, { final, fromChart: true });

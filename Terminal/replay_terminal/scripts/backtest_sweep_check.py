@@ -23,7 +23,7 @@ SWEEP = r"""
   [...document.querySelectorAll('.btp button')].find(b => b.textContent.includes('Run sweep')).click();
   let txt = '';
   for (let i = 0; i < 300; i++) { await sleep(1000); txt = document.querySelector('.btp .btjob').textContent; if (/3 of 3 runs finished/.test(txt) || /some runs did not finish/.test(txt)) break; }
-  const a = document.querySelector('.btp .btjob a[href^="/backtest#"]');
+  const a = document.querySelector('.btp .btjob a[href^="/backtest#"]:not([href="/backtest#library"])');
   return { text: txt, href: a ? a.getAttribute('href') : null };
 })()
 """

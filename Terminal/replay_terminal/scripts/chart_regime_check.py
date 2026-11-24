@@ -59,7 +59,7 @@ async def main(tk, date, out=None):
         await b.goto("http://127.0.0.1:8765/")
         await b.wait_js("!!window.__app", 60)
         assert await b.js(CTX_JS.replace("__TK__", tk).replace("__DATE__", date))
-        assert await b.js(BTN.replace("__T__", "＋ New regime").replace("__W__", "600")) == "ok"
+        assert await b.js(BTN.replace("__T__", "New regime").replace("__W__", "600")) == "ok"
         r = await b.js(COND.replace("__EXPR__", "kalman_intensity").replace("__KIND__", "z").replace("__TEXT__", ">1"))
         print("form:", r["n"], "condition(s)")
         await b.wait_js("window.__app.panelsOfType('chart')[0].engine.x.regimeData.size === 1", 120)
@@ -105,7 +105,7 @@ async def main(tk, date, out=None):
         await b.js("(() => { const c = document.querySelector('.rgui details input[type=checkbox]'); c.click(); })()")
         await asyncio.sleep(0.8)
         assert (await data(b)) == []
-        await b.js("(() => { [...document.querySelectorAll('.rgui details button')].find(x => x.textContent === '✕').click(); })()")
+        await b.js("(() => { [...document.querySelectorAll('.rgui details button')].find(x => x.title === 'remove this regime').click(); })()")
         await asyncio.sleep(0.5)
         left = await b.js("window.__app.panelsOfType('chart')[0].state.regimes.length")
         print("after remove:", left)

@@ -2,7 +2,7 @@
 import { ClockStore } from '../engine/clock.js';
 
 export const GROUPS = ['none', 'A', 'B', 'C', 'D'];
-export const GROUP_COLOR = { none: '#586077', A: '#ef5b57', B: '#2fbf8f', C: '#4c8dff', D: '#e0a526' };
+export const GROUP_COLOR = { none: '#63676c', A: '#d9645f', B: '#3da57f', C: '#5b8fd0', D: '#c9a04e' };
 
 const handlers = {};
 export const bus = {

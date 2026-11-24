@@ -1,5 +1,6 @@
 // Boot: dockview shell, header menus (layouts, panels, shortcuts), global keyboard shortcuts, sealed-2025 switch.
 import { Panel, showPopover, closePopover } from './panel.js';
+import { icon, svg } from './icons.js';
 import { ChartPanel } from './chartpanel.js';
 import { TransportPanel, jumpMarker, setReplayMode, stepBy } from './transportpanel.js';
 import { EventsPanel } from './eventspanel.js';
@@ -72,9 +73,9 @@ function layoutMenu(anchor) {
     head(`Saved${lst.names.length ? '' : ' (none yet)'}`);
     for (const n of lst.names) {
       const row = document.createElement('div'); row.className = 'menurow';
-      const b = document.createElement('button'); b.className = 'menuitem grow'; b.textContent = (n === lst.default ? '★ ' : '') + n; b.onclick = async () => { closePopover(); try { apply(api, await server.get(n)); layoutName = n; } catch (e) { alert('Could not load layout: ' + (e.body || e)); } };
-      const star = document.createElement('button'); star.className = 'pbtn'; star.textContent = n === lst.default ? '★' : '☆'; star.title = 'make this the default layout (loaded at startup)'; star.onclick = async () => { await server.setDefault(n === lst.default ? null : n); closePopover(); };
-      const del = document.createElement('button'); del.className = 'pbtn'; del.textContent = '✕'; del.title = 'delete'; del.onclick = async () => { if (confirm(`Delete layout "${n}"?`)) { await server.remove(n); closePopover(); } };
+      const b = document.createElement('button'); b.className = 'menuitem grow'; b.replaceChildren(...(n === lst.default ? [icon('star-fill', 'starred'), ' '] : []), n); b.onclick = async () => { closePopover(); try { apply(api, await server.get(n)); layoutName = n; } catch (e) { alert('Could not load layout: ' + (e.body || e)); } };
+      const star = document.createElement('button'); star.className = 'pbtn'; star.replaceChildren(icon(n === lst.default ? 'star-fill' : 'star')); star.title = 'make this the default layout (loaded at startup)'; star.onclick = async () => { await server.setDefault(n === lst.default ? null : n); closePopover(); };
+      const del = document.createElement('button'); del.className = 'pbtn'; del.replaceChildren(icon('x')); del.title = 'delete'; del.onclick = async () => { if (confirm(`Delete layout "${n}"?`)) { await server.remove(n); closePopover(); } };
       row.append(b, star, del); el.appendChild(row);
     }
     head('Current layout');
@@ -111,7 +112,7 @@ const SHORTCUTS = [
 ];
 function shortcutSheet() {
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="card"><div class="pophead">Keyboard shortcuts <button class="pbtn close">✕</button></div><table>${SHORTCUTS.map(([k, d]) => `<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join('')}</table></div>`;
+  m.innerHTML = `<div class="card"><div class="pophead">Keyboard shortcuts <button class="pbtn close">${svg('x')}</button></div><table>${SHORTCUTS.map(([k, d]) => `<tr><td><kbd>${k}</kbd></td><td>${d}</td></tr>`).join('')}</table></div>`;
   m.onclick = (e) => { if (e.target === m || e.target.classList.contains('close')) m.remove(); };
   document.body.appendChild(m);
 }

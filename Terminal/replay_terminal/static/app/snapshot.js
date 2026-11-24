@@ -47,7 +47,7 @@ export async function layoutPNG(scale = window.devicePixelRatio || 1) {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   await img.decode();
   const cv = document.createElement('canvas'); cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
-  const ctx = cv.getContext('2d'); ctx.fillStyle = getComputedStyle(document.body).backgroundColor || '#0b0e14'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const ctx = cv.getContext('2d'); ctx.fillStyle = getComputedStyle(document.body).backgroundColor || '#0e0f11'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, W, H);
   const blob = await new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('canvas export failed (tainted?)'))), 'image/png'));
   return { blob, width: cv.width, height: cv.height };

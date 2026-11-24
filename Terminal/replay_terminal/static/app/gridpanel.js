@@ -2,6 +2,7 @@
 // 6x6 grid costs no requests while playing. Replay: a cell stops at the last completed second before the clock; the alert
 // marker appears when the clock reaches it. Click a cell to open that name in the linked chart.
 import { fmtClock } from '../engine/format.js';
+import { icon } from './icons.js';
 import { App } from './store.js';
 import { MarketPanel, columns, clockSec, colorOf, fmtPct, fmtVol, pctOf, watchControls, daySec, DAY_S } from './crossmarket.js';
 
@@ -26,9 +27,9 @@ export class GridPanel extends MarketPanel {
     for (const [r, c] of LAYOUTS) lay.add(new Option(`${r}×${c}`, `${r}x${c}`));
     lay.value = `${this.state.rows}x${this.state.cols}`; this.laySel = lay;
     lay.onchange = () => { const [r, c] = lay.value.split('x').map(Number); this.state.page = 0; this.setSetting('rows', r); this.setSetting('cols', c); this.draw(); };
-    const pg = (txt, d) => { const b = document.createElement('button'); b.textContent = txt; b.title = d > 0 ? 'next page' : 'previous page'; b.onclick = () => { this.state.page = Math.max(0, (this.state.page || 0) + d); this.saveState(); this.draw(); }; return b; };
+    const pg = (txt, d) => { const b = document.createElement('button'); b.replaceChildren(icon(txt)); b.title = d > 0 ? 'next page' : 'previous page'; b.onclick = () => { this.state.page = Math.max(0, (this.state.page || 0) + d); this.saveState(); this.draw(); }; return b; };
     this.pageLbl = document.createElement('span'); this.pageLbl.className = 'dim small';
-    tools.append(lay, pg('◀', -1), pg('▶', 1), this.pageLbl);
+    tools.append(lay, pg('chev-left', -1), pg('chev-right', 1), this.pageLbl);
   }
   onSetting() { if (this.laySel) this.laySel.value = `${this.state.rows}x${this.state.cols}`; super.onSetting(); }
 
@@ -50,8 +51,8 @@ export class GridPanel extends MarketPanel {
     const list = uni.slice(s.page * per, s.page * per + per);
     if (this.pageLbl) this.pageLbl.textContent = `${uni.length} name${uni.length === 1 ? '' : 's'}${pages > 1 ? ` · page ${s.page + 1}/${pages}` : ''}`;
     if (!list.length) {
-      ctx.fillStyle = '#586077'; ctx.font = '13px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(this.source() === 'watch' ? 'Watchlist is empty: type a ticker above, press ＋ in the event list, or All events.' : (App.replay ? 'No alert yet at this clock. Press play, or A to jump to the first alert.' : 'No events match.'), W / 2, H / 2);
+      ctx.fillStyle = '#63676c'; ctx.font = '13px "Source Sans 3", Segoe UI, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(this.source() === 'watch' ? 'Watchlist is empty: type a ticker above, press + in the event list, or All events.' : (App.replay ? 'No alert yet at this clock. Press play, or A to jump to the first alert.' : 'No events match.'), W / 2, H / 2);
       return;
     }
     const gap = 3, cw = (W - gap * (s.cols + 1)) / s.cols, ch = (H - gap * (s.rows + 1)) / s.rows;
@@ -64,18 +65,18 @@ export class GridPanel extends MarketPanel {
 
   cell(ctx, r, x, y, w, h, ts, sec, ms, selected) {
     const s = this.state, pct = s.yMode === 'pct' && r.prior_close_exact, rp = App.replay;
-    ctx.fillStyle = '#111622'; ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = selected ? '#4c8dff' : '#1f2638'; ctx.lineWidth = selected ? 1.5 : 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    ctx.fillStyle = '#18191b'; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = selected ? '#5b8fd0' : '#282b2f'; ctx.lineWidth = selected ? 1.5 : 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     const head = 16, plotY = y + head, plotH = h - head - 2, plotX = x + 2, plotW = w - 4;
     // time domain, seconds since 04:00
     const d0 = daySec(this.date), a = s.view === 'day' ? d0 : Math.max(d0, Math.floor(ms / 1000) - s.windowMin * 60), b = s.view === 'day' ? DAY_S : Math.max(a + 60, Math.floor(ms / 1000) + 1);
     const cols = Math.max(2, Math.floor(plotW)), d = columns(ts, r.ticker, a, b, cols, rp ? sec : null);
     const price = ts.price(r.ticker, sec), pc = pctOf(r, price);
-    ctx.font = 'bold 11px "Segoe UI", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = colorOf(r.ticker);
+    ctx.font = 'bold 11px "Source Sans 3", Segoe UI, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = colorOf(r.ticker);
     ctx.fillText(r.ticker, x + 5, y + head / 2 + 0.5);
-    ctx.font = '11px Consolas, monospace'; ctx.fillStyle = '#c8d1e0'; const tw = ctx.measureText(r.ticker).width + 12;
+    ctx.font = '11px Cascadia Mono, Consolas, monospace'; ctx.fillStyle = '#d1d3d7'; const tw = ctx.measureText(r.ticker).width + 12;
     if (w >= 150 || price == null && w >= 120) ctx.fillText(price == null ? 'no prints yet' : price.toFixed(price >= 100 ? 2 : 3), x + 5 + tw - 1, y + head / 2 + 0.5);      // narrow cells keep just the ticker and %
-    if (price != null) { ctx.fillStyle = pc == null ? '#8e9aaf' : pc >= 0 ? '#2fbf8f' : '#ef5b57'; ctx.textAlign = 'right'; ctx.fillText(fmtPct(pc), x + w - 5, y + head / 2 + 0.5); }
+    if (price != null) { ctx.fillStyle = pc == null ? '#9a9ea3' : pc >= 0 ? '#3da57f' : '#d9645f'; ctx.textAlign = 'right'; ctx.fillText(fmtPct(pc), x + w - 5, y + head / 2 + 0.5); }
     if (!d.any) return;
     const val = (p) => (pct ? (p / r.prior_close_exact - 1) * 100 : p);
     let lo = Infinity, hi = -Infinity;
@@ -86,21 +87,21 @@ export class GridPanel extends MarketPanel {
     ctx.save(); ctx.beginPath(); ctx.rect(plotX, plotY, plotW, plotH); ctx.clip();
     if (volH) {                                                                                  // volume bars from the cumulative-volume track
       let vm = 0; for (let c = 0; c < cols; c++) if (d.vol[c] > vm) vm = d.vol[c];
-      if (vm > 0) { ctx.fillStyle = 'rgba(142,154,175,0.35)'; for (let c = 0; c < cols; c++) if (d.vol[c] > 0) { const bh = Math.max(1, (d.vol[c] / vm) * volH); ctx.fillRect(plotX + c * plotW / cols, plotY + plotH - bh, Math.max(1, plotW / cols), bh); } }
+      if (vm > 0) { ctx.fillStyle = 'rgba(154,158,163,0.35)'; for (let c = 0; c < cols; c++) if (d.vol[c] > 0) { const bh = Math.max(1, (d.vol[c] / vm) * volH); ctx.fillRect(plotX + c * plotW / cols, plotY + plotH - bh, Math.max(1, plotW / cols), bh); } }
     }
-    if (pct && 0 > lo && 0 < hi) { ctx.strokeStyle = '#d7b13a'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(plotX, Y(0) + 0.5); ctx.lineTo(plotX + plotW, Y(0) + 0.5); ctx.stroke(); ctx.setLineDash([]); }
+    if (pct && 0 > lo && 0 < hi) { ctx.strokeStyle = '#c9a04e'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(plotX, Y(0) + 0.5); ctx.lineTo(plotX + plotW, Y(0) + 0.5); ctx.stroke(); ctx.setLineDash([]); }
     const X = (c) => plotX + (c + 0.5) * plotW / cols;
-    ctx.strokeStyle = 'rgba(76,141,255,0.45)'; ctx.lineWidth = 1; ctx.beginPath();                // high-low span per column
+    ctx.strokeStyle = 'rgba(91,143,208,0.45)'; ctx.lineWidth = 1; ctx.beginPath();                // high-low span per column
     for (let c = 0; c < cols; c++) if (d.last[c] === d.last[c]) { const yh = Y(val(d.hi[c])), yl = Y(val(d.lo[c])); if (yl - yh > 1.5) { ctx.moveTo(X(c), yh); ctx.lineTo(X(c), yl); } }
     ctx.stroke();
-    ctx.strokeStyle = '#8fb4ff'; ctx.lineWidth = 1.2; ctx.beginPath(); let on = false;               // last print per column
+    ctx.strokeStyle = '#99b7f5'; ctx.lineWidth = 1.2; ctx.beginPath(); let on = false;               // last print per column
     for (let c = 0; c < cols; c++) { if (d.last[c] !== d.last[c]) { on = false; continue; } const yy = Y(val(d.last[c])); if (!on) { ctx.moveTo(X(c), yy); on = true; } else ctx.lineTo(X(c), yy); }
     ctx.stroke();
     const xAt = (tms) => plotX + ((tms / 1000 - a) / (b - a)) * plotW;
-    if (r.tau_ms != null && (!rp || r.tau_ms <= ms) && r.tau_ms / 1000 >= a && r.tau_ms / 1000 <= b) { ctx.strokeStyle = '#ffb300'; ctx.beginPath(); ctx.moveTo(Math.round(xAt(r.tau_ms)) + 0.5, plotY); ctx.lineTo(Math.round(xAt(r.tau_ms)) + 0.5, plotY + plotH); ctx.stroke(); }
-    if (s.view === 'day') { ctx.strokeStyle = rp ? '#e0a526' : '#ffffff'; ctx.setLineDash(rp ? [] : [3, 3]); ctx.beginPath(); ctx.moveTo(Math.round(xAt(ms)) + 0.5, plotY); ctx.lineTo(Math.round(xAt(ms)) + 0.5, plotY + plotH); ctx.stroke(); ctx.setLineDash([]); }
+    if (r.tau_ms != null && (!rp || r.tau_ms <= ms) && r.tau_ms / 1000 >= a && r.tau_ms / 1000 <= b) { ctx.strokeStyle = '#d4a64a'; ctx.beginPath(); ctx.moveTo(Math.round(xAt(r.tau_ms)) + 0.5, plotY); ctx.lineTo(Math.round(xAt(r.tau_ms)) + 0.5, plotY + plotH); ctx.stroke(); }
+    if (s.view === 'day') { ctx.strokeStyle = rp ? '#c9a04e' : '#eef0f3'; ctx.setLineDash(rp ? [] : [3, 3]); ctx.beginPath(); ctx.moveTo(Math.round(xAt(ms)) + 0.5, plotY); ctx.lineTo(Math.round(xAt(ms)) + 0.5, plotY + plotH); ctx.stroke(); ctx.setLineDash([]); }
     ctx.restore();
-    ctx.font = '10px "Segoe UI", sans-serif'; ctx.fillStyle = '#6f7b94'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.font = '10px "Source Sans 3", Segoe UI, sans-serif'; ctx.fillStyle = '#7c8187'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
     ctx.fillText(pct ? fmtPct(hi) : hi.toFixed(2), plotX + 2, plotY + 10); ctx.textBaseline = 'alphabetic'; ctx.fillText(pct ? fmtPct(lo) : lo.toFixed(2), plotX + 2, plotY + pH - 2);
   }
 

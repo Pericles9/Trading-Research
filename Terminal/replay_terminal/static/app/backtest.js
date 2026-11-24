@@ -1,5 +1,6 @@
 // The backtest results page (/backtest): saved batch runs (user/backtests/<hash>/) on the left; for the chosen run, its configuration, summary tiles, the figure cards the server builds
 // (backtest/figures.py: each with its question, what a failing hypothesis looks like, n per bucket and a caption carrying the config hash) and the events and trades behind them.
+import { icon } from './icons.js';
 const $ = (s, el = document) => el.querySelector(s);
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
 const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (!r.ok) throw new Error(t.detail ? `${t.error}: ${t.detail}` : t.error || `HTTP ${r.status}`); return t; };
@@ -8,7 +9,7 @@ const cl = (v) => (v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '');
 const usd = (v) => (v == null ? '–' : `${v >= 0 ? '+' : '-'}$${Math.abs(v).toFixed(2)}`);
 const P2 = (n) => String(n).padStart(2, '0');
 const clock = (ms) => { if (ms == null) return ''; const s = Math.round(ms / 1000) + 4 * 3600; return `${P2(Math.floor(s / 3600))}:${P2(Math.floor(s % 3600 / 60))}:${P2(s % 60)}`; };
-const status = (t, bad = false) => { const s = $('#status'); s.textContent = t; s.style.color = bad ? '#ef5b57' : ''; };
+const status = (t, bad = false) => { const s = $('#status'); s.textContent = t; s.style.color = bad ? '#d9645f' : ''; };
 
 let RUNS = [], CUR = null, tradeOff = 0, tradeFilter = null, LASTRUN = null, LIBMOD = null;
 
@@ -22,7 +23,7 @@ function drawList() {
   if (!rs.length) box.append(mk('div', { className: 'dim small', textContent: RUNS.length ? 'no run matches' : 'no saved runs yet' }));
   for (const r of rs) {
     const d = mk('div', { className: `run${CUR && CUR.run.config.run_hash === r.hash ? ' on' : ''}` });
-    d.append(mk('div', { className: 't' }, mk('b', { textContent: (r.star ? '★ ' : '') + (r.strategy_name || r.strategy) }), mk('span', { className: `badge ${r.tier}`, textContent: r.single ? '1 event' : r.tier })));
+    d.append(mk('div', { className: 't' }, mk('b', {}, ...(r.star ? [icon('star-fill', 'starred'), ' '] : []), r.strategy_name || r.strategy), mk('span', { className: `badge ${r.tier}`, textContent: r.single ? '1 event' : r.tier })));
     if (r.note) d.append(mk('div', { className: 'small dim', textContent: r.note.split(String.fromCharCode(10))[0].slice(0, 80) }));
     d.append(mk('div', { className: 'small', textContent: `${r.n_events} events · ${r.n} trades · ` }, mk('span', { className: cl(r.mean_net_bp), textContent: `mean ${sg(r.mean_net_bp)} bp` })));
     d.append(mk('div', { className: 'h', textContent: `${r.hash} · cfg ${r.config_hash}${r.label ? ` · ${r.label}` : ''}${r.control ? ' · control' : ''}${r.sweep ? ` · sweep ${r.sweep.key}=${r.sweep.value}` : ''}${r.grid ? ` · grid ${r.grid.coords.join('/')}` : ''}` }));
@@ -142,16 +143,16 @@ async function openRun(hash) {
 /** The user's own note and star on a run, saved on the server as it is typed (user/strategy_library.json; the same note shows in the strategy library). */
 function noteBox(hash) {
   const r = RUNS.find((x) => x.hash === hash) || {}, box = mk('div', { style: 'margin:8px 0;display:flex;gap:8px;align-items:flex-start' });
-  const star = mk('span', { className: `star${r.star ? ' on' : ''}`, textContent: '★', title: 'star this run', style: 'font-size:20px;cursor:pointer;color:' + (r.star ? '#e0a526' : '#7f8ba0') });
-  const ta = mk('textarea', { value: r.note || '', placeholder: 'Your note on this run (saved as you type)…', rows: 2, maxLength: 5000, style: 'flex:1;max-width:110ch;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:4px 6px;font:12.5px "Segoe UI",sans-serif;resize:vertical' });
+  const star = mk('span', { className: `star${r.star ? ' on' : ''}`, title: 'star this run', style: 'font-size:20px;cursor:pointer;color:' + (r.star ? '#c9a04e' : '#8b8f94') }, icon(r.star ? 'star-fill' : 'star'));
+  const ta = mk('textarea', { value: r.note || '', placeholder: 'Your note on this run (saved as you type)…', rows: 2, maxLength: 5000, style: 'flex:1;max-width:110ch;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:4px 6px;font:12.5px "Source Sans 3", Segoe UI,sans-serif;resize:vertical' });
   const ind = mk('span', { className: 'dim small', style: 'min-width:150px' });
   let t = null, dirty = false;
   const put = (body, keep = false) => fetch(`/api/backtest/runs/${hash}/note`, { method: 'PUT', keepalive: keep, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async (x) => { if (!x.ok) throw new Error((await x.json().catch(() => ({}))).error || `HTTP ${x.status}`); });
-  const flush = async (keep = false) => { clearTimeout(t); if (!dirty) return; dirty = false; ind.textContent = 'saving…'; try { await put({ note: ta.value }, keep); const e = RUNS.find((x) => x.hash === hash); if (e) e.note = ta.value; ind.textContent = `saved ${new Date().toLocaleTimeString()}`; } catch (e) { dirty = true; ind.textContent = `NOT SAVED: ${e.message}`; ind.style.color = '#ef5b57'; } };
+  const flush = async (keep = false) => { clearTimeout(t); if (!dirty) return; dirty = false; ind.textContent = 'saving…'; try { await put({ note: ta.value }, keep); const e = RUNS.find((x) => x.hash === hash); if (e) e.note = ta.value; ind.textContent = `saved ${new Date().toLocaleTimeString()}`; } catch (e) { dirty = true; ind.textContent = `NOT SAVED: ${e.message}`; ind.style.color = '#d9645f'; } };
   ta.addEventListener('input', () => { dirty = true; ind.textContent = 'unsaved…'; ind.style.color = ''; clearTimeout(t); t = setTimeout(flush, 800); });
   ta.addEventListener('blur', () => flush());
   window.addEventListener('beforeunload', () => flush(true));
-  star.onclick = async () => { const on = !star.classList.contains('on'); try { await put({ star: on }); star.classList.toggle('on', on); star.style.color = on ? '#e0a526' : '#7f8ba0'; const e = RUNS.find((x) => x.hash === hash); if (e) e.star = on; drawList(); } catch (e) { ind.textContent = `NOT SAVED: ${e.message}`; ind.style.color = '#ef5b57'; } };
+  star.onclick = async () => { const on = !star.classList.contains('on'); try { await put({ star: on }); star.classList.toggle('on', on); star.style.color = on ? '#c9a04e' : '#8b8f94'; star.replaceChildren(icon(on ? 'star-fill' : 'star')); const e = RUNS.find((x) => x.hash === hash); if (e) e.star = on; drawList(); } catch (e) { ind.textContent = `NOT SAVED: ${e.message}`; ind.style.color = '#d9645f'; } };
   box.append(star, ta, ind);
   return box;
 }
@@ -193,7 +194,7 @@ async function loadTrades() {
   const cols = [
     { k: 'ticker', h: 'event', left: true, node: (r) => mk('a', { href: `/?bt=${CUR.run.config.run_hash}#${r.date}/${r.ticker}`, target: '_blank', textContent: `${r.ticker} ${r.date}`, title: 'open this event in the terminal with the trades on the chart' }) }, { k: 'i', h: '#' },
     { k: 'entry_t', h: 'bought', f: (v) => clock(v) }, { k: 'entry_px', h: 'px', f: (v) => (v == null ? '' : v.toFixed(v < 1 ? 4 : 2)) }, { k: 'exit_t', h: 'sold', f: (v, r) => (r.status === 'closed' ? clock(v) : 'open') },
-    { k: 'exit_px', h: 'px', f: (v) => (v == null ? '' : v.toFixed(v < 1 ? 4 : 2)) }, { k: 'exit_reason', h: 'why', left: true, f: (v, r) => (v || '') + (r.spans_halt ? ' ⏸' : '') }, { k: 'hold_s', h: 'held s', f: (v) => (v == null ? '' : v.toFixed(1)) },
+    { k: 'exit_px', h: 'px', f: (v) => (v == null ? '' : v.toFixed(v < 1 ? 4 : 2)) }, { k: 'exit_reason', h: 'why', left: true, f: (v, r) => (v || '') + (r.spans_halt ? ' · halt' : '') }, { k: 'hold_s', h: 'held s', f: (v) => (v == null ? '' : v.toFixed(1)) },
     { k: 'gross_bp', h: 'gross bp', f: (v) => sg(v, 0), cls: (r) => cl(r.gross_bp) }, { k: 'net_bp', h: 'net bp', f: (v) => sg(v, 0), cls: (r) => cl(r.net_bp) }, { k: 'net_stack_bp', h: 'stack bp', f: (v) => sg(v, 0), cls: (r) => cl(r.net_stack_bp) },
     { k: 'net_cents', h: 'net ¢', f: (v) => sg(v, 1), cls: (r) => cl(r.net_cents) }, { k: 'pnl_usd', h: 'P&L', f: usd, cls: (r) => cl(r.pnl_usd) },
   ];

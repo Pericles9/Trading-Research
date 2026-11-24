@@ -4,8 +4,8 @@
 import { j } from './store.js';
 
 export const DAY = 86400000;
-const SEG = { premarket: '#4c8dff', rth: '#2fbf8f', post: '#e0a526', none: '#586077' };
-const YEAR_COL = ['#4c8dff', '#2fbf8f', '#e0a526', '#b388ff', '#ef5b57', '#35c0d6', '#d98ab5'];
+const SEG = { premarket: '#5b8fd0', rth: '#3da57f', post: '#c9a04e', none: '#63676c' };
+const YEAR_COL = ['#5b8fd0', '#3da57f', '#c9a04e', '#a79bd8', '#d9645f', '#43b5c8', '#d291b4'];
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const dayMs = (d) => Date.parse(d + 'T00:00:00Z');
@@ -65,22 +65,22 @@ export class CalendarStrip {
   segments(d) {
     const s = this.opt.style();
     if (s.colorBy === 'year') return [[YEAR_COL[(+d.d.slice(0, 4) - 2020) % YEAR_COL.length], this.value(d)]];
-    if (s.colorBy === 'scope') return [['#4c8dff', d.n_in], ['#3a4256', d.n_out]];
+    if (s.colorBy === 'scope') return [['#5b8fd0', d.n_in], ['#44474c', d.n_out]];
     const out = ['premarket', 'rth', 'post', 'none'].map((k) => [SEG[k], d.seg[k] || 0]);
-    if (s.includeOut) out.push(['#3a4256', d.n_out]);
+    if (s.includeOut) out.push(['#44474c', d.n_out]);
     return out;
   }
 
   draw() {
     const cv = this.cv, dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || !this.view) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-    const C = !!this.opt.compact, ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#0d1017'; ctx.fillRect(0, 0, w, h);
+    const C = !!this.opt.compact, ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#111213'; ctx.fillRect(0, 0, w, h);
     const [a, b] = this.view, X = (t) => (t - a) / (b - a) * w, bottom = h - (C ? 12 : 18), top = C ? 2 : 6, pxPerDay = w / ((b - a) / DAY);
     let mx = 1; const vis = [];
     for (let i = 0; i < this.days.length; i++) { const t = this.dm[i]; if (t < a - DAY || t > b + DAY) continue; vis.push(i); mx = Math.max(mx, this.value(this.days[i])); }
-    ctx.font = C ? '10px "Segoe UI", sans-serif' : '11px "Segoe UI", sans-serif'; ctx.fillStyle = '#7f8ba0'; ctx.textBaseline = 'top';
+    ctx.font = C ? '10px "Source Sans 3", Segoe UI, sans-serif' : '11px "Source Sans 3", Segoe UI, sans-serif'; ctx.fillStyle = '#8b8f94'; ctx.textBaseline = 'top';
     // axis ticks: years, months or days depending on the zoom (the compact bar needs more room per label)
-    const spanD = (b - a) / DAY, gap = C ? 1.6 : 1; ctx.strokeStyle = '#1a2030'; ctx.beginPath();
+    const spanD = (b - a) / DAY, gap = C ? 1.6 : 1; ctx.strokeStyle = '#222528'; ctx.beginPath();
     const d0 = new Date(a), d1 = new Date(b), ty = bottom + (C ? 1 : 3);
     const tick = (x, label) => { if (x < 0 || x > w) return; ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, bottom); if (x + 3 + ctx.measureText(label).width <= w) ctx.fillText(label, x + 3, ty); };
     if (spanD > 700 * gap) { for (let y = d0.getUTCFullYear(); y <= d1.getUTCFullYear() + 1; y++) tick(X(Date.UTC(y, 0, 1)), String(y)); }
@@ -94,12 +94,12 @@ export class CalendarStrip {
       const d = this.days[i], x = X(this.dm[i] + DAY / 2) - bw / 2; let y = bottom;
       for (const [col, n] of this.segments(d)) { if (!n) continue; const hh = n / mx * (bottom - top - 4); ctx.fillStyle = col; ctx.fillRect(x, y - hh, bw, hh); y -= hh; }
       this.hit.push({ x, w: bw, i });
-      if (d.d === sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 1, y - 1, bw + 2, bottom - y + 2); ctx.lineWidth = 1; }
+      if (d.d === sel) { ctx.strokeStyle = '#eef0f3'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 1, y - 1, bw + 2, bottom - y + 2); ctx.lineWidth = 1; }
     }
     // the selected day as a full-height line too, so it is visible when the bars are a pixel wide
-    if (sel && C) { const xs = X(dayMs(sel) + DAY / 2); if (xs >= 0 && xs <= w) { ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.moveTo(Math.round(xs) + 0.5, 0); ctx.lineTo(Math.round(xs) + 0.5, bottom); ctx.stroke(); } }
-    ctx.fillStyle = '#7f8ba0'; ctx.textAlign = 'right'; ctx.fillText(`max ${mx}`, w - 4, 2); ctx.textAlign = 'left';
-    if (this.mx != null) { ctx.strokeStyle = '#6f7b94'; ctx.beginPath(); ctx.moveTo(Math.round(this.mx) + 0.5, 0); ctx.lineTo(Math.round(this.mx) + 0.5, bottom); ctx.stroke(); }
+    if (sel && C) { const xs = X(dayMs(sel) + DAY / 2); if (xs >= 0 && xs <= w) { ctx.strokeStyle = 'rgba(238,240,243,0.55)'; ctx.beginPath(); ctx.moveTo(Math.round(xs) + 0.5, 0); ctx.lineTo(Math.round(xs) + 0.5, bottom); ctx.stroke(); } }
+    ctx.fillStyle = '#8b8f94'; ctx.textAlign = 'right'; ctx.fillText(`max ${mx}`, w - 4, 2); ctx.textAlign = 'left';
+    if (this.mx != null) { ctx.strokeStyle = '#7c8187'; ctx.beginPath(); ctx.moveTo(Math.round(this.mx) + 0.5, 0); ctx.lineTo(Math.round(this.mx) + 0.5, bottom); ctx.stroke(); }
   }
 
   dayAt(px) {

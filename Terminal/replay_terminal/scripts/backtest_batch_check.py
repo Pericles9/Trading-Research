@@ -45,7 +45,7 @@ RUN = r"""
     if (i % 10 === 0) seen.push(txt.slice(0, 140));
     if (/\bdone:|\berror:|\bcancelled:/.test(txt)) break;
   }
-  const a = document.querySelector('.btp .btbatch a[href^="/backtest#"]');
+  const a = document.querySelector('.btp .btbatch a[href^="/backtest#"]:not([href="/backtest#library"])');
   return { secs: (performance.now() - t0) / 1000, seen, text: document.querySelector('.btp .btbatch').textContent.slice(-420), href: a ? a.getAttribute('href') : null };
 })()
 """

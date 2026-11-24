@@ -167,7 +167,7 @@ export class Extras {
     const H = L.bottom || L.ph, lim = e.replay && e.clockMs != null ? e.clockMs : Infinity;
     ctx.save();
     this.regimes.forEach((rg, idx) => {
-      const d = this.regimeData.get(rg.key), col = rg.color || '#40c4aa';
+      const d = this.regimeData.get(rg.key), col = rg.color || '#4aae9b';
       for (const [a, b0] of (d && d.episodes) || []) {
         const b = Math.min(b0, lim), x0 = Math.max(0, e._X(a)), x1 = Math.min(L.pw, e._X(b)); if (x1 < 0 || x0 > L.pw || x1 <= x0) continue;
         const w = Math.max(1, x1 - x0);
@@ -177,12 +177,12 @@ export class Extras {
     });
     ctx.font = e.theme.font; ctx.textBaseline = 'top'; ctx.textAlign = 'right';
     this.regimes.forEach((rg, idx) => {
-      const d = this.regimeData.get(rg.key), busy = this._rbusy.has(rg.key), col = rg.color || '#40c4aa';
+      const d = this.regimeData.get(rg.key), busy = this._rbusy.has(rg.key), col = rg.color || '#4aae9b';
       const note = d && d.error ? `${rg.name}: ${d.error}` : `${rg.name}${d && d.n_window ? `  ${(100 * d.coverage).toFixed(0)}% · ${d.episodes.length}` : ''}${busy ? '  computing…' : ''}`;
       const t = note.length > 80 ? `${note.slice(0, 79)}…` : note, tw = ctx.measureText(t).width + 14, x1 = L.pw - 8, y = 28 + idx * 16;                       // below the quote readout at the top right
-      ctx.fillStyle = 'rgba(20,22,28,0.8)'; ctx.fillRect(x1 - tw, y - 1, tw + 4, 15);
-      ctx.fillStyle = d && d.error ? '#ef5b57' : col; ctx.fillRect(x1 - tw + 3, y + 3, 6, 6);
-      ctx.fillStyle = d && d.error ? '#ef5b57' : col; ctx.fillText(t, x1, y + 1);
+      ctx.fillStyle = 'rgba(23,24,25,0.8)'; ctx.fillRect(x1 - tw, y - 1, tw + 4, 15);
+      ctx.fillStyle = d && d.error ? '#d9645f' : col; ctx.fillRect(x1 - tw + 3, y + 3, 6, 6);
+      ctx.fillStyle = d && d.error ? '#d9645f' : col; ctx.fillText(t, x1, y + 1);
     });
     ctx.restore();
   }
@@ -197,10 +197,10 @@ export class Extras {
     for (const [a, b] of r.list) {
       const x0 = Math.max(0, e._X(a)), x1 = Math.min(L.pw, e._X(b)); if (x1 < 0 || x0 > L.pw || x1 <= x0) continue;
       const w = Math.max(1, x1 - x0);
-      ctx.fillStyle = 'rgba(64,196,170,0.11)'; ctx.fillRect(x0, 0, w, H);
-      ctx.fillStyle = 'rgba(64,196,170,0.9)'; ctx.fillRect(x0, 0, w, 3);
+      ctx.fillStyle = 'rgba(74,174,155,0.11)'; ctx.fillRect(x0, 0, w, H);
+      ctx.fillStyle = 'rgba(74,174,155,0.9)'; ctx.fillRect(x0, 0, w, 3);
     }
-    if (r.label) { ctx.font = e.theme.font; ctx.textBaseline = 'top'; ctx.textAlign = 'right'; const t = `regime: ${r.label.length > 90 ? r.label.slice(0, 89) + '…' : r.label}`, tw = ctx.measureText(t).width, x1 = L.pw - 8; ctx.fillStyle = 'rgba(20,22,28,0.8)'; ctx.fillRect(x1 - tw - 4, 5, tw + 8, 15); ctx.fillStyle = 'rgba(64,196,170,1)'; ctx.fillText(t, x1, 8); }
+    if (r.label) { ctx.font = e.theme.font; ctx.textBaseline = 'top'; ctx.textAlign = 'right'; const t = `regime: ${r.label.length > 90 ? r.label.slice(0, 89) + '…' : r.label}`, tw = ctx.measureText(t).width, x1 = L.pw - 8; ctx.fillStyle = 'rgba(23,24,25,0.8)'; ctx.fillRect(x1 - tw - 4, 5, tw + 8, 15); ctx.fillStyle = 'rgba(74,174,155,1)'; ctx.fillText(t, x1, 8); }
     ctx.restore();
   }
 
@@ -244,12 +244,12 @@ export class Extras {
     const e = this.e, { L } = e, b = this.band; if (!this.bandOn || !b) return;
     const x0 = Math.max(0, Math.min(L.pw, e._X(b.t0))), x1 = Math.max(0, Math.min(L.pw, e._X(b.t1))), H = L.bottom || L.ph;
     ctx.save();
-    ctx.fillStyle = 'rgba(8,10,16,0.58)'; ctx.fillRect(0, 0, x0, H); ctx.fillRect(x1, 0, L.pw - x1, H);
-    ctx.strokeStyle = 'rgba(240,160,60,0.95)'; ctx.lineWidth = 1.5;
-    for (const x of [e._X(b.t0), e._X(b.t1)]) { if (x < -2 || x > L.pw + 2) continue; ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, H); ctx.stroke(); ctx.fillStyle = 'rgba(240,160,60,0.95)'; ctx.fillRect(x - 3, 0, 6, 18); }
+    ctx.fillStyle = 'rgba(11,12,13,0.58)'; ctx.fillRect(0, 0, x0, H); ctx.fillRect(x1, 0, L.pw - x1, H);
+    ctx.strokeStyle = 'rgba(224,158,76,0.95)'; ctx.lineWidth = 1.5;
+    for (const x of [e._X(b.t0), e._X(b.t1)]) { if (x < -2 || x > L.pw + 2) continue; ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, H); ctx.stroke(); ctx.fillStyle = 'rgba(224,158,76,0.95)'; ctx.fillRect(x - 3, 0, 6, 18); }
     const txt = `crop ${e._stamp(b.t0, 0)} → ${e._stamp(b.t1, 0)} ET  (${Math.round((b.t1 - b.t0) / 60000)} min)`;
     ctx.font = e.theme.font; ctx.textBaseline = 'top'; ctx.textAlign = 'center'; const tw = ctx.measureText(txt).width, cx = Math.min(L.pw - tw / 2 - 8, Math.max(tw / 2 + 8, (x0 + x1) / 2));
-    ctx.fillStyle = 'rgba(20,22,28,0.85)'; ctx.fillRect(cx - tw / 2 - 5, 22, tw + 10, 16); ctx.fillStyle = 'rgba(240,160,60,1)'; ctx.fillText(txt, cx, 25);
+    ctx.fillStyle = 'rgba(23,24,25,0.85)'; ctx.fillRect(cx - tw / 2 - 5, 22, tw + 10, 16); ctx.fillStyle = 'rgba(224,158,76,1)'; ctx.fillText(txt, cx, 25);
     ctx.restore();
   }
 
@@ -259,11 +259,11 @@ export class Extras {
     const e = this.e, { L } = e, names = this.active.filter((a) => this._busyMs(a) > 0); if (!names.length) return;
     const t = NOW(), w = Math.max(60, L.pw * 0.18), x = ((t / 900) % 1) * (L.pw + w) - w;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, L.pw, L.ph); ctx.clip();
-    ctx.fillStyle = 'rgba(240,160,60,0.18)'; ctx.fillRect(0, 0, L.pw, 3);
-    ctx.fillStyle = 'rgba(240,160,60,0.95)'; ctx.fillRect(x, 0, w, 3);
+    ctx.fillStyle = 'rgba(224,158,76,0.18)'; ctx.fillRect(0, 0, L.pw, 3);
+    ctx.fillStyle = 'rgba(224,158,76,0.95)'; ctx.fillRect(x, 0, w, 3);
     const el = Math.max(...names.map((a) => this._busyMs(a))), txt = `computing ${names.length > 1 ? names.length + ' indicators' : names[0].name}  ${(el / 1000).toFixed(1)} s`;
     ctx.font = e.theme.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const tw = ctx.measureText(txt).width, cx = L.pw / 2;
-    ctx.fillStyle = 'rgba(20,22,28,0.85)'; ctx.fillRect(cx - tw / 2 - 6, 5, tw + 12, 16); ctx.fillStyle = 'rgba(240,160,60,1)'; ctx.fillText(txt, cx, 8);
+    ctx.fillStyle = 'rgba(23,24,25,0.85)'; ctx.fillRect(cx - tw / 2 - 6, 5, tw + 12, 16); ctx.fillStyle = 'rgba(224,158,76,1)'; ctx.fillText(txt, cx, 8);
     ctx.restore();
   }
 
@@ -449,8 +449,8 @@ export class Extras {
       ctx.fillStyle = a.outs[0].color; ctx.fillRect(6, ly + 3, 10, 3);
       const err = this.errors.get(a.key);
       let x = 22; ctx.fillStyle = e.theme.textStrong; ctx.fillText(this._label(a), x, ly); x += ctx.measureText(this._label(a)).width + 8;
-      const bt = this._busyTag(a); if (bt) { ctx.fillStyle = 'rgba(240,160,60,1)'; ctx.fillText(bt, x, ly); x += ctx.measureText(bt).width + 10; }
-      if (err) { ctx.fillStyle = '#ef5b57'; ctx.fillText(`error: ${err}`, x, ly); }
+      const bt = this._busyTag(a); if (bt) { ctx.fillStyle = 'rgba(224,158,76,1)'; ctx.fillText(bt, x, ly); x += ctx.measureText(bt).width + 10; }
+      if (err) { ctx.fillStyle = '#d9645f'; ctx.fillText(`error: ${err}`, x, ly); }
       else for (const o of a.outs) {
         const v = this.valueAt(a, ref, o.key), txt = `${a.outs.length > 1 ? o.label + ' ' : ''}${v == null ? '–' : e._priceLabel(v)}`;
         ctx.fillStyle = a.outs.length > 1 ? o.color : e.theme.textStrong; ctx.fillText(txt, x, ly); x += ctx.measureText(txt).width + 10;
@@ -500,7 +500,7 @@ export class Extras {
     for (const v of [0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800, 3600]) {
       if (v < h.axis[0] * 0.999 || v > h.axis[h.nr - 1] * 1.001) continue;
       const y = Math.round(Y(v)) + 0.5; if (!(y >= top && y <= floor)) continue;
-      ctx.strokeStyle = 'rgba(200,205,220,0.14)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(L.pw, y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(207,210,213,0.14)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(L.pw, y); ctx.stroke();
       ctx.fillStyle = T.text; ctx.fillText(v >= 60 ? `${v / 60}m` : `${v}s`, L.pw - 4, y);
     }
     return Y;
@@ -511,7 +511,7 @@ export class Extras {
     for (const s of L.subs || []) {
       const a = s.ind, d = this.data.get(a.key), sp = a.spec || {};
       ctx.save(); ctx.beginPath(); ctx.rect(0, s.y, L.pw, s.h); ctx.clip();
-      ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fillRect(0, s.y, L.pw, s.h);
+      ctx.fillStyle = 'rgba(238,240,243,0.025)'; ctx.fillRect(0, s.y, L.pw, s.h);
       let lo = Infinity, hi = -Infinity;
       if (sp.y_range) { [lo, hi] = sp.y_range; }
       else if (d) {
@@ -526,10 +526,10 @@ export class Extras {
       const hm = sp.heatmap || null;
       if (hm) {                                                      // a heat-map pane: the colour map, then the other outputs as lines over it
         const Yh = this._drawHeat(ctx, a, s, top, floor);
-        for (const o of a.outs) if (o.key !== hm.key) this._drawOut(ctx, a, { ...o, color: o.style === 'scale' ? '#ffffff' : o.color, style: o.style === 'scale' ? 'line' : o.style }, Yh, floor);
+        for (const o of a.outs) if (o.key !== hm.key) this._drawOut(ctx, a, { ...o, color: o.style === 'scale' ? '#eef0f3' : o.color, style: o.style === 'scale' ? 'line' : o.style }, Yh, floor);
       } else if (floor - top >= 3) {                                // a pane squeezed to its legend strip draws no plot
         ctx.strokeStyle = T.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Math.round(floor) + 0.5); ctx.lineTo(L.pw, Math.round(floor) + 0.5); ctx.stroke();
-        ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(160,170,190,0.35)';
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(171,174,179,0.35)';
         const lvls = (sp.levels || []).map((lv) => [lv, Math.round(Y(lv)) + 0.5]).filter(([, y]) => y >= top - 1 && y <= floor);
         const roomy = lvls.every(([, y], i) => i === 0 || Math.abs(y - lvls[i - 1][1]) >= 12);      // labels only when they do not touch
         for (const [lv, y] of lvls) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(L.pw, y); ctx.stroke(); if (roomy) { ctx.fillStyle = T.text; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(fmt(lv), L.pw - 30, y - 1); } }
@@ -541,14 +541,14 @@ export class Extras {
       const ref = this._refMs(), err = this.errors.get(a.key);
       ctx.font = T.font; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = a.outs[0].color;
       let x = 6; ctx.fillText(this._label(a), x, s.y + 2); x += ctx.measureText(this._label(a)).width + 10;
-      const bt = this._busyTag(a); if (bt) { ctx.fillStyle = 'rgba(240,160,60,1)'; ctx.fillText(bt, x, s.y + 2); x += ctx.measureText(bt).width + 10; }
-      if (err) { ctx.fillStyle = '#ef5b57'; ctx.fillText(`error: ${err}`, x, s.y + 2); }
+      const bt = this._busyTag(a); if (bt) { ctx.fillStyle = 'rgba(224,158,76,1)'; ctx.fillText(bt, x, s.y + 2); x += ctx.measureText(bt).width + 10; }
+      if (err) { ctx.fillStyle = '#d9645f'; ctx.fillText(`error: ${err}`, x, s.y + 2); }
       else for (const o of a.outs) {
         if (hm && o.key === hm.key) continue;
         const v = this.valueAt(a, ref, o.key), txt = `${a.outs.length > 1 ? o.label + ' ' : ''}${v == null ? '–' : fmt(v)}${a.outs.length > 1 ? '' : ' ' + a.unit}`;
         ctx.fillStyle = a.outs.length > 1 ? o.color : T.textStrong; ctx.fillText(txt, x, s.y + 2); x += ctx.measureText(txt).width + 10;
       }
-      if (L.hiddenSubs && s === L.subs[L.subs.length - 1]) { ctx.fillStyle = '#ef8f57'; ctx.textAlign = 'left'; ctx.fillText(`+${L.hiddenSubs} more hidden: not enough height`, x, s.y + 2); }
+      if (L.hiddenSubs && s === L.subs[L.subs.length - 1]) { ctx.fillStyle = '#e19365'; ctx.textAlign = 'left'; ctx.fillText(`+${L.hiddenSubs} more hidden: not enough height`, x, s.y + 2); }
       if (hm) {
         const dh = this.data.get(a.key), hh = dh && dh.heat && dh.heat[hm.key];
         ctx.fillStyle = T.text; ctx.textAlign = 'right'; ctx.fillText(hh ? `${hh.label}  ${fmt(hh.vmin)} … ${fmt(hh.vmax)}` : '', L.pw - 6, s.y + 2);
@@ -582,7 +582,7 @@ export class Extras {
       if (rp && tr.entry_t > e.clockMs) continue;
       const end = this._tradeEnd(tr), x0 = e._X(tr.entry_t), x1 = e._X(end.t);
       if (x1 < -12 || x0 > L.pw + 12) continue;
-      const pnl = end.px / tr.entry_px - 1, col = end.open ? '#e0a526' : pnl > 0 ? '#2fbf8f' : '#ef5b57', foc = this.tradeFocus === tr.i;
+      const pnl = end.px / tr.entry_px - 1, col = end.open ? '#c9a04e' : pnl > 0 ? '#3da57f' : '#d9645f', foc = this.tradeFocus === tr.i;
       const bx0 = Math.max(0, x0), bx1 = Math.min(L.pw, Math.max(x1, x0 + 2));
       ctx.fillStyle = rgba(col, foc ? 0.2 : 0.085); ctx.fillRect(bx0, 0, Math.max(1, bx1 - bx0), L.ph);
       this._tbands.push({ x0: bx0, x1: bx1, tr, end });
@@ -590,7 +590,7 @@ export class Extras {
       ctx.strokeStyle = col; ctx.setLineDash(end.open ? [4, 3] : []); ctx.lineWidth = foc ? 2.5 : 1.5;
       ctx.beginPath(); ctx.moveTo(x0, ye); ctx.lineTo(x1, yx); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 1;
-      if (x0 >= -6 && x0 <= L.pw + 6) { ctx.fillStyle = '#5cc0ff'; ctx.beginPath(); ctx.moveTo(x0, ye - 9); ctx.lineTo(x0 - 6, ye + 2); ctx.lineTo(x0 + 6, ye + 2); ctx.closePath(); ctx.fill(); ctx.stroke(); this._tmarks.push({ x: x0, y: ye - 3, tr, end }); }
+      if (x0 >= -6 && x0 <= L.pw + 6) { ctx.fillStyle = '#6aaec6'; ctx.beginPath(); ctx.moveTo(x0, ye - 9); ctx.lineTo(x0 - 6, ye + 2); ctx.lineTo(x0 + 6, ye + 2); ctx.closePath(); ctx.fill(); ctx.stroke(); this._tmarks.push({ x: x0, y: ye - 3, tr, end }); }
       if (x1 >= -6 && x1 <= L.pw + 6) {
         ctx.beginPath(); ctx.moveTo(x1, yx + 9); ctx.lineTo(x1 - 6, yx - 2); ctx.lineTo(x1 + 6, yx - 2); ctx.closePath();
         if (end.open) { ctx.strokeStyle = col; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); ctx.stroke(); }
@@ -601,7 +601,7 @@ export class Extras {
     if (this.tradesLabel) {
       ctx.font = e.theme.font; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       const t = `backtest: ${this.tradesLabel}${rp ? '  (up to the clock)' : ''}  ·  ${seen.length} trade${seen.length === 1 ? '' : 's'} shown`, w = ctx.measureText(t).width + 10;
-      ctx.fillStyle = 'rgba(20,22,28,0.82)'; ctx.fillRect(6, L.ph - 22, w, 16); ctx.fillStyle = '#5cc0ff'; ctx.fillText(t, 11, L.ph - 10);
+      ctx.fillStyle = 'rgba(23,24,25,0.82)'; ctx.fillRect(6, L.ph - 22, w, 16); ctx.fillStyle = '#6aaec6'; ctx.fillText(t, 11, L.ph - 10);
     }
     ctx.restore();
   }
@@ -635,7 +635,7 @@ export class Extras {
         ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 5, y); ctx.closePath(); ctx.fill();
         if (a.text) {
           ctx.textAlign = 'left'; const w = ctx.measureText(a.text).width + 10, bx = Math.min(x + 9, L.pw - w - 2);
-          ctx.fillStyle = 'rgba(13,16,23,0.85)'; ctx.fillRect(bx, y - 9, w, 18); ctx.strokeRect(bx + 0.5, y - 8.5, w - 1, 17);
+          ctx.fillStyle = 'rgba(17,18,19,0.85)'; ctx.fillRect(bx, y - 9, w, 18); ctx.strokeRect(bx + 0.5, y - 8.5, w - 1, 17);
           ctx.fillStyle = T.textStrong; ctx.fillText(a.text, bx + 5, y);
         }
       }

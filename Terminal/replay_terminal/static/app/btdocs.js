@@ -2,6 +2,7 @@
 // Exits, Size, engine settings), and examples (the source of the strategies that ship and the template). The content comes from /api/backtest/docs (backtest/docs.py) and a test runs every
 // example through the strategy self-test, so it cannot drift from the code. It shares its look with the composite documentation (compdocs.js).
 import { close, copy, ensureStyle, el, onKeyHandler, rich } from './compdocs.js';
+import { icon } from './icons.js';
 
 let DOC = null;
 
@@ -58,7 +59,7 @@ export async function openStrategyDocs(opts = {}) {
   ensureStyle();
   const back = el('div', { id: 'cdocs-back' }), box = el('div', { id: 'cdocs' });
   back.setAttribute('data-keep-popover', '');
-  const x = el('button', { className: 'b', textContent: '✕', title: 'close (Esc)' }); x.onclick = close;
+  const x = el('button', { className: 'b', title: 'close (Esc)' }); x.append(icon('x')); x.onclick = close;
   const main = el('main', { textContent: 'Loading…' }), nav = el('nav');
   box.append(el('header', {}, el('b', { textContent: 'Backtests: documentation' }), el('span', { className: 'dim', textContent: 'strategies, fills, costs, tiers, controls' }), el('span', { className: 'sp' }), x), nav, main);
   back.append(box);

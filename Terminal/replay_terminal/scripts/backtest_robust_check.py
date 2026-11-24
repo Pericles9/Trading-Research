@@ -24,7 +24,7 @@ GRID = r"""
   [...document.querySelectorAll('.btp button')].find(b => b.textContent.includes('Run grid')).click();
   let txt = '';
   for (let i = 0; i < 400; i++) { await sleep(1000); txt = document.querySelector('.btp .btjob').textContent; if (/4 of 4 runs finished/.test(txt) || /did not finish/.test(txt)) break; }
-  const a = document.querySelector('.btp .btjob a[href^="/backtest#"]');
+  const a = document.querySelector('.btp .btjob a[href^="/backtest#"]:not([href="/backtest#library"])');
   return { text: txt, href: a ? a.getAttribute('href') : null };
 })()
 """
