@@ -35,12 +35,32 @@
   .tw { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
   button.p { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: 3px 9px; cursor: pointer; font: 12px "Segoe UI", sans-serif; } button.p:hover { border-color: var(--accent); }
   .err { color: #ef5b57; padding: 14px; font: 12px Consolas, monospace; white-space: pre-wrap; }
+  header#top a.tab { color: var(--dim); padding: 2px 10px; border-radius: 3px; text-decoration: none; font-size: 13px; } header#top a.tab.on { color: var(--text); background: #1a2233; border: 1px solid var(--accent); }
+  #wrap.lib #side, #wrap.lib #main { display: none; } #wrap:not(.lib) #libside, #wrap:not(.lib) #libmain { display: none; }
+  #libside { border-right: 1px solid var(--line); background: var(--panel); padding: 8px; overflow: auto; max-height: calc(100vh - 34px); position: sticky; top: 34px; }
+  #libside input[type=text], #libside select { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: 4px 6px; font: 12px Consolas, monospace; margin-bottom: 6px; }
+  #libmain { padding: 10px 18px 60px; min-width: 0; }
+  .lcat { margin: 12px 0 3px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); }
+  .ls { border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; margin: 4px 0; cursor: pointer; background: #0e121a; font-size: 12px; } .ls:hover, .ls.on { border-color: var(--accent); } .ls.on { background: #1a2233; }
+  .ls .t { display: flex; gap: 6px; align-items: baseline; } .ls .t b { flex: 1; overflow-wrap: anywhere; } .ls .h { font: 10.5px Consolas, monospace; color: var(--dim); }
+  .st { font: 10px Consolas, monospace; padding: 0 5px; border-radius: 8px; border: 1px solid var(--line); color: var(--dim); }
+  .st.idea { color: #b9a0ff; border-color: #5a4a80; } .st.testing { color: #5cc0ff; border-color: #2f5f80; } .st.promising { color: #2fbf8f; border-color: #1f6f55; } .st.parked { color: #e0a526; border-color: #7a5a1a; } .st.rejected { color: #ef5b57; border-color: #7a2f2d; }
+  .lctl { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 8px 0; } .lctl label { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--dim); }
+  .lctl input, .lctl select, textarea.ln { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: 4px 6px; font: 12px Consolas, monospace; }
+  textarea.ln { width: 100%; box-sizing: border-box; min-height: 160px; resize: vertical; line-height: 1.5; font-family: "Segoe UI", sans-serif; font-size: 13px; }
+  .saved { font: 11px Consolas, monospace; color: var(--dim); } .saved.bad { color: #ef5b57; }
+  details.lsec { margin: 14px 0; } details.lsec > summary { cursor: pointer; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); }
+  .about p { margin: 6px 0; max-width: 118ch; font-size: 12.5px; line-height: 1.55; color: #c3cbd8; white-space: pre-wrap; }
+  table.t.params td, table.t.params th { cursor: default; position: static; } .entry { border-left: 2px solid var(--line); padding: 4px 10px; margin: 8px 0; font-size: 13px; white-space: pre-wrap; max-width: 118ch; } .entry .d { font: 10.5px Consolas, monospace; color: var(--dim); display: flex; gap: 10px; }
+  .star { cursor: pointer; color: var(--dim); user-select: none; } .star.on { color: #e0a526; } input.rn { width: 100%; min-width: 180px; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: 2px 5px; font: 11.5px "Segoe UI", sans-serif; }
 </style>
 </head>
 <body>
-<header id="top"><b>Backtest results</b><span id="status"></span><span style="flex:1"></span><a href="/" target="_blank">Replay Terminal</a><a href="/plots" target="_blank">Relationship plots</a></header>
+<header id="top"><b>Backtest</b><a class="tab on" id="tabRuns" href="#">Runs</a><a class="tab" id="tabLib" href="#library">Strategy library</a><span id="status"></span><span style="flex:1"></span><a href="/" target="_blank">Replay Terminal</a><a href="/plots" target="_blank">Relationship plots</a></header>
 <div id="wrap">
   <aside id="side"><input type="text" id="find" placeholder="filter runs: strategy, hash, tier, label…" spellcheck="false"><div id="runs"></div></aside>
+  <aside id="libside"></aside>
+  <main id="libmain"></main>
   <main id="main"><div id="empty">Pick a run on the left. Runs are made from the Backtest panel of the terminal (event set: dev sample, a list, or a filter) and saved under <code>user/backtests/</code>.</div></main>
 </div>
 <script src="/vendor-plotly/plotly.min.js"></script>

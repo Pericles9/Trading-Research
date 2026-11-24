@@ -372,6 +372,13 @@ A strategy is one Python file in `strategies/`, like an indicator in `indicators
 The engine (`backtest/`) plays the Plan against the event's quotes and prints. **Long only** (D5: there is no short side in the API). Open **Panels > Backtest**, or the **Backtest** built-in layout (events | chart | Backtest panel),
 and press **Docs ?** for the full documentation: the contract, how a trade happens, what the numbers mean, tiers, controls, limits, and the example sources.
 
+- **Everything is saved; nothing is re-run to be shown.** A finished batch is saved under `user/backtests/<hash>/` and the same configuration is never computed twice. A one-event run from the chart is filed as a saved run too (the second
+  time it comes from the file; `refresh` recomputes; a Replay run up to a clock is not saved). Monte Carlo, leave-out, walk-forward, grid and figure cards are kept beside the run (`user/backtests/.cache/`, keyed by the run, the settings, the seed and a
+  fingerprint of the code that drew them, so editing the plotting code recomputes them). A batch that is cancelled, crashes or loses the server keeps every finished event (`.partial/`): run the same thing again and it continues from them.
+- **Strategy library** (`/backtest#library`, the second tab of the results page, also linked from the Backtest panel): every strategy (the examples and the ported ones, and any whose file is gone but has runs or notes), what it is (its file's
+  docstring and parameters), every saved run of it (n, mean net bp with its ticker-clustered 95 % interval, median, win rate, the parameters changed, a dot-and-interval chart; none is picked as "best"), and places for your own notes: a status
+  (idea / testing / promising / parked / rejected), tags, a one-line verdict, free notes, a dated log, and a note and a star on every run (the note also shows on the run's page). All of it is saved on the server as you type and flushed when you leave
+  (`user/strategy_library.json`, atomic, the previous version kept as `.bak`; git-ignored like the runs, so back `user/` up if it matters).
 - **Ported strategies.** Nine strategies from the research tree are in `strategies/` (category **Ported: …**): `epg_momentum`, `epg_rapid`, `scanner_vwap` (scanner-epg-momentum), `hawkes_gate3` (hawkes-ofi-impact Phase E),
   `alpha_momentum_v5` and `bivariate_momentum` (the research notes), `phase4_baseline`, `participation_exit`, `absolute_floor_gate` (the research folders). Rules are ported as written, long only; what needs trade signing, a model the
   terminal does not have, or state across events is left out and said so in each file's docstring. **`PORTED_STRATEGIES.md` is the ledger** (what was ported, what was not and why, how each was checked, dev-sample results with n).
@@ -425,6 +432,7 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
     python -m pytest Terminal/replay_terminal/tests -q -k backtest                       # engine vs an independent step-by-step reference, replay equivalence, metrics, batch jobs, controls and sweeps, figures, docs
     python -m Terminal.replay_terminal.backtest check                                    # the strategy self-test, verbosely
     python -m Terminal.replay_terminal.scripts.backtest_check MLGO 2024-02-08            # Backtest panel: run, trades listed and drawn, hover card, focus, Replay follow (server must be running)
+    python Terminal/replay_terminal/scripts/backtest_library_check.py http://127.0.0.1:PORT [png-prefix]  # WRITES notes and runs: use a server whose user/ is a temporary folder
     python -m Terminal.replay_terminal.scripts.backtest_robust_check [dev] [png-prefix]  # a grid from the panel, then Monte Carlo, leave-out and walk-forward on the results page (dev: a 3x3 grid on the dev sample)
     python -m Terminal.replay_terminal.scripts.backtest_batch_check [dev|list] [png-prefix|-] [control reps]   # batch from the panel, progress, the results page and every card
     python -m Terminal.replay_terminal.scripts.crossmarket_check [DATE]                  # grid / overlay / leaderboard / activity: no-peek universe, numbers vs tick data, clicks, watchlist

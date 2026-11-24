@@ -89,6 +89,8 @@ class Job:
         self.cancel = threading.Event()
         self.results: list[dict | None] = [None] * len(events)
         self.reused = False
+        self.force = False
+        self.resumed = 0                                            # events taken from the checkpoints of an earlier interrupted run of this exact configuration
 
     def public(self) -> dict:
         el = (self.finished or time.time()) - self.started if self.started else 0.0
@@ -97,7 +99,7 @@ class Job:
             eta = el / self.n_done * (len(self.events) - self.n_done)
         return {"id": self.id, "run_hash": self.run_hash, "status": self.status, "message": self.message, "n_total": len(self.events), "n_done": self.n_done, "n_err": self.n_err,
                 "n_trades": self.n_trades, "elapsed_s": el, "eta_s": eta, "tier": self.config.get("tier"), "strategy": self.config.get("strategy"), "workers": self.workers,
-                "reused": self.reused, "errors": [{"ticker": e["ticker"], "date": e["date"], "error": r["error"]} for e, r in zip(self.events, self.results) if r and not r["ok"]][:20]}
+                "reused": self.reused, "resumed": self.resumed, "errors": [{"ticker": e["ticker"], "date": e["date"], "error": r["error"]} for e, r in zip(self.events, self.results) if r and not r["ok"]][:20]}
 
 
 class Jobs:
@@ -157,6 +159,7 @@ class Jobs:
                 if j.run_hash == rh and j.status in ("queued", "running") and not force:
                     return j
             job = Job(f"j{next(self._ids)}", rh, cfg, pl["events"], pl["strat_id"], pl["workers"])
+            job.force = bool(force)
             self.jobs[job.id] = job
             while len(self.jobs) > 40:
                 old = next((k for k, v in self.jobs.items() if v.status in ("done", "error", "cancelled")), None)
@@ -197,6 +200,22 @@ class Jobs:
 
     def listing(self) -> list[dict]:
         return [j.public() for j in sorted(self.jobs.values(), key=lambda j: j.created, reverse=True)]
+
+    # ------------------------------------------------------------------ one event from the chart
+    def single_prepare(self, strat, params: dict, settings: Settings, ticker: str, date: str) -> dict | None:
+        """The plan of a one-event run named like any other run (an ad-hoc list of one event), or None when the event is not in the catalog (then the run is shown but cannot be filed as a run)."""
+        try:
+            pl = self.prepare(strat, params, settings, {"kind": "list", "events": [f"{ticker}:{date}"]}, workers=0, label="chart run")
+        except Exception:                                           # noqa: BLE001  (not in the catalog, sealed, ...: no saved run, the chart run itself still works)
+            return None
+        pl["cfg"]["single"] = True
+        return pl
+
+    def single_save(self, pl: dict, res: dict, compute_s: float) -> None:
+        """File a one-event run as a normal saved run: it opens on the results page, appears in the strategy library and is never recomputed."""
+        now = time.time()
+        build_and_save(pl["run_hash"], pl["cfg"], pl["events"], [{"ok": True, "error": None, "trades": res["trades"], "diag": res["diag"], "n_grid": res["n_grid"],
+                                                                 "compute_ms": res["compute_ms"], "control": None}], now - compute_s, now)
 
     # ------------------------------------------------------------------ running
     def _ensure_thread(self) -> None:
@@ -251,25 +270,38 @@ class Jobs:
             self._pool_n = n
         return self._pool
 
-    def _record(self, job: Job, i: int, res: dict) -> None:
+    def _record(self, job: Job, i: int, res: dict, checkpoint: bool = True) -> None:
         job.results[i] = res
         job.n_done += 1
         job.n_trades += len(res["trades"])
         if not res["ok"]:
             job.n_err += 1
+        elif checkpoint:                                            # a finished event is kept at once: a cancel, a crash or a restart no longer loses it
+            e = job.events[i]
+            store.partial_put(job.run_hash, f"{e['ticker']}|{e['date']}", res)
 
     def _run(self, job: Job) -> None:
         job.status, job.started = "running", time.time()
         tasks = self._tasks(job)
+        if job.force:
+            store.partial_clear(job.run_hash)
+        else:
+            before = store.partial_get(job.run_hash)
+            for i, e in enumerate(job.events):
+                r = before.get(f"{e['ticker']}|{e['date']}")
+                if r is not None:
+                    self._record(job, i, r, checkpoint=False)
+                    job.resumed += 1
+        todo = [i for i in range(len(tasks)) if job.results[i] is None]
         if job.workers <= 0:
-            for i, t in enumerate(tasks):
+            for i in todo:
                 if job.cancel.is_set():
                     break
-                self._record(job, i, self._run_local(t))
+                self._record(job, i, self._run_local(tasks[i]))
         else:
             pool = self._get_pool(job.workers)
             try:
-                futs = {pool.submit(_run_in_worker, t): i for i, t in enumerate(tasks)}
+                futs = {pool.submit(_run_in_worker, tasks[i]): i for i in todo}
                 pending = set(futs)
                 while pending:
                     done, pending = cf.wait(pending, timeout=0.5, return_when=cf.FIRST_COMPLETED)
@@ -287,10 +319,10 @@ class Jobs:
                         break
             except BrokenProcessPool:
                 self._pool = None
-                job.status, job.message, job.finished = "error", "a worker process died (out of memory?): try fewer workers", time.time()
+                job.status, job.message, job.finished = "error", f"a worker process died (out of memory?): try fewer workers. The {job.n_done} finished events are kept: run it again to continue", time.time()
                 return
         if job.cancel.is_set():
-            job.status, job.finished, job.message = "cancelled", time.time(), f"cancelled after {job.n_done} of {len(job.events)} events; nothing saved"
+            job.status, job.finished, job.message = "cancelled", time.time(), f"cancelled after {job.n_done} of {len(job.events)} events; those events are kept, run the same thing again to continue from them"
             return
         job.finished = time.time()
         if job.n_err == len(job.events):
@@ -302,41 +334,48 @@ class Jobs:
             traceback.print_exc()
             job.status, job.message = "error", f"could not save the run: {type(e).__name__}: {e}"
             return
+        store.partial_clear(job.run_hash)
         job.status = "done"
-        job.message = f"{job.n_trades} trades on {len(job.events) - job.n_err} events" + (f"; {job.n_err} events failed" if job.n_err else "")
+        job.message = (f"{job.n_trades} trades on {len(job.events) - job.n_err} events" + (f"; {job.n_err} events failed" if job.n_err else "")
+                       + (f"; {job.resumed} events came from an earlier interrupted run of this configuration" if job.resumed else ""))
 
     # ------------------------------------------------------------------ the saved run
     def _finish(self, job: Job) -> None:
-        rows, ev_rows, diag_tot = [], [], {}
-        for e, r in zip(job.events, job.results):
-            nt = r["trades"]
-            for t in nt:
-                rows.append({**t, "ticker": e["ticker"], "date": e["date"], "year": int(e["date"][:4]), "first_seen": e["first_seen"], "segment": e["segment"], "momentum_pct": e["momentum_pct"]})
-            for k, v in (r["diag"] or {}).items():
-                diag_tot[k] = diag_tot.get(k, 0) + v
-            done = [t for t in nt if t["status"] == "closed"]
-            ev_rows.append({**e, "ok": r["ok"], "error": r["error"], "n_trades": len(nt), "n_open": len(nt) - len(done), "n_grid": r["n_grid"], "compute_ms": r["compute_ms"],
-                            "pnl_usd": float(sum(t["pnl_usd"] for t in done)) if done else None, "mean_net_bp": float(sum(t["net_bp"] for t in done) / len(done)) if done else None,
-                            **{f"diag_{k}": v for k, v in (r["diag"] or {}).items()}})
-        trades = pd.DataFrame(rows)
-        events = pd.DataFrame(ev_rows)
-        closed = trades[trades["status"] == "closed"] if len(trades) else trades
-        summ = metrics.summarize(trades, reps=2000) if len(trades) else {"n": 0, "n_closed": 0, "n_open": 0}
-        summ["events"] = {"n": len(events), "n_ok": int(events["ok"].sum()), "n_failed": int((~events["ok"]).sum()), "n_with_trades": int((events["n_trades"] > 0).sum()),
-                          "n_first_seen": int(events["first_seen"].sum())}
-        summ["diag"] = diag_tot
-        summ["splits"] = {}
-        if len(closed):
-            summ["splits"] = {"year": metrics.group_stats(closed, "year"), "first_seen": metrics.group_stats(closed, "first_seen"), "segment": metrics.group_stats(closed, "segment")}
-        ctl = job.config.get("control")
-        if ctl and len(closed):
-            from . import null
-            per = [r["control"] for r in job.results if r and r.get("control")]
-            summ["control"] = null.summarize({"n": len(closed), "mean_net_bp": float(closed["net_bp"].mean()), "total_pnl_usd": float(closed["pnl_usd"].sum())}, per, ctl["reps"], ctl["seed"])
-        cfg = dict(job.config)
-        cfg["created"] = time.time()
-        cfg["elapsed_s"] = (job.finished or time.time()) - (job.started or time.time())
-        store.save(job.run_hash, cfg, trades, events, summ)
+        build_and_save(job.run_hash, job.config, job.events, job.results, job.started, job.finished)
+
+
+def build_and_save(run_hash: str, config: dict, events_in: list[dict], results: list[dict], started: float | None, finished: float | None) -> None:
+    """Assemble the saved run (trades, events, summary) from the per-event results and write it to user/backtests/<run_hash>/. Shared by batch jobs and single-event chart runs."""
+    rows, ev_rows, diag_tot = [], [], {}
+    for e, r in zip(events_in, results):
+        nt = r["trades"]
+        for t in nt:
+            rows.append({**t, "ticker": e["ticker"], "date": e["date"], "year": int(e["date"][:4]), "first_seen": e["first_seen"], "segment": e["segment"], "momentum_pct": e["momentum_pct"]})
+        for k, v in (r["diag"] or {}).items():
+            diag_tot[k] = diag_tot.get(k, 0) + v
+        done = [t for t in nt if t["status"] == "closed"]
+        ev_rows.append({**e, "ok": r["ok"], "error": r["error"], "n_trades": len(nt), "n_open": len(nt) - len(done), "n_grid": r["n_grid"], "compute_ms": r["compute_ms"],
+                        "pnl_usd": float(sum(t["pnl_usd"] for t in done)) if done else None, "mean_net_bp": float(sum(t["net_bp"] for t in done) / len(done)) if done else None,
+                        **{f"diag_{k}": v for k, v in (r["diag"] or {}).items()}})
+    trades = pd.DataFrame(rows)
+    events = pd.DataFrame(ev_rows)
+    closed = trades[trades["status"] == "closed"] if len(trades) else trades
+    summ = metrics.summarize(trades, reps=2000) if len(trades) else {"n": 0, "n_closed": 0, "n_open": 0}
+    summ["events"] = {"n": len(events), "n_ok": int(events["ok"].sum()), "n_failed": int((~events["ok"]).sum()), "n_with_trades": int((events["n_trades"] > 0).sum()),
+                      "n_first_seen": int(events["first_seen"].sum())}
+    summ["diag"] = diag_tot
+    summ["splits"] = {}
+    if len(closed):
+        summ["splits"] = {"year": metrics.group_stats(closed, "year"), "first_seen": metrics.group_stats(closed, "first_seen"), "segment": metrics.group_stats(closed, "segment")}
+    ctl = config.get("control")
+    if ctl and len(closed):
+        from . import null
+        per = [r["control"] for r in results if r and r.get("control")]
+        summ["control"] = null.summarize({"n": len(closed), "mean_net_bp": float(closed["net_bp"].mean()), "total_pnl_usd": float(closed["pnl_usd"].sum())}, per, ctl["reps"], ctl["seed"])
+    cfg = dict(config)
+    cfg["created"] = time.time()
+    cfg["elapsed_s"] = (finished or time.time()) - (started or time.time())
+    store.save(run_hash, cfg, trades, events, summ)
 
 
 __all__ = ["Jobs", "Job", "JobError"]

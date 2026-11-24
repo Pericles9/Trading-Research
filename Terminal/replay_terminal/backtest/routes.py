@@ -20,8 +20,8 @@ from ..indicators._feed import DAY_MS
 
 def add_routes(routes, A, run, _json) -> None:
     from pathlib import Path
-    from . import all_strategies, errors, get, status
-    from . import events as EV, figures, metrics, store
+    from . import DIR, all_strategies, errors, get, status
+    from . import events as EV, figures, library as LIB, metrics, store
     from .jobs import Jobs, JobError
     from .engine import FILL_MODELS, SESSIONS, Settings, cost_stack
     from .runner import run_event
@@ -41,6 +41,33 @@ def add_routes(routes, A, run, _json) -> None:
         sts = await run(all_strategies)
         return _json({"strategies": [s.spec() for s in sts], "errors": errors(), "status": status(), "defaults": asdict(Settings().resolved()), "cost_stack": cost_stack(),
                       "fill_models": list(FILL_MODELS), "sessions": list(SESSIONS)})
+
+    _EXTRA = ("ticker", "date", "year", "first_seen", "segment", "momentum_pct")                  # columns the saved run adds to each trade
+
+    def single_from_saved(rh, strat, tk, date):
+        """The response of a one-event run rebuilt from its saved run, so a chart run is never computed twice. None when the saved run is not a one-event run of this event."""
+        import pandas as pd
+        try:
+            sv = store.load(rh)
+        except (KeyError, OSError):
+            return None
+        cfg, ev = sv["config"], sv["events"]
+        if len(ev) != 1 or ev.iloc[0]["ticker"] != tk or str(ev.iloc[0]["date"]) != date:
+            return None
+
+        def clean(v):
+            try:
+                if v is None or pd.isna(v):
+                    return None
+            except (TypeError, ValueError):
+                pass
+            return v.item() if hasattr(v, "item") else v
+        trades = [{k: clean(v) for k, v in row.items() if k not in _EXTRA} for row in sv["trades"].to_dict("records")]
+        row = ev.iloc[0]
+        diag = {k[5:]: clean(row[k]) for k in ev.columns if k.startswith("diag_") and clean(row[k]) is not None}
+        return {"trades": trades, "diag": diag, "n_grid": int(row["n_grid"]), "settings": cfg["settings"], "params": cfg["params"], "clock_ms": None, "compute_ms": float(row["compute_ms"]),
+                "engine": cfg.get("engine"), "meta": {"ticker": tk, "date": date}, "summary": sv["summary"], "strategy": {"id": strat.id, "name": strat.name, "sha": strat.source_sha, "version": strat.version},
+                "ticker": tk, "date": date, "run_hash": rh, "cached": True}
 
     @routes.post("/api/backtest/event")
     async def backtest_event(req):
@@ -62,6 +89,11 @@ def add_routes(routes, A, run, _json) -> None:
             return _json({"error": str(e)}, 400)
 
         def work():
+            pl = jobs.single_prepare(strat, b.get("params") or {}, settings, tk, date) if clock is None else None      # a full-day run is a saved run like any other; a replay up to a clock is transient
+            if pl is not None and store.exists(pl["run_hash"]) and not b.get("refresh"):
+                got = single_from_saved(pl["run_hash"], strat, tk, date)
+                if got is not None:
+                    return got
             lay = A.multi.layout(tk, date)
             hi = DAY_MS if clock is None else min(DAY_MS, clock)
             src = A.indicator_source(lay, 0.0, hi, strat.sessions_back, cx)
@@ -69,6 +101,14 @@ def add_routes(routes, A, run, _json) -> None:
             r["summary"] = metrics.summarize(metrics.to_frame(r["trades"], {"ticker": tk, "date": date}), reps=500)
             r["strategy"] = {"id": strat.id, "name": strat.name, "sha": strat.source_sha, "version": strat.version}
             r["ticker"], r["date"] = tk, date
+            r["run_hash"], r["cached"] = None, False
+            if pl is not None:
+                try:
+                    jobs.single_save(pl, r, r["compute_ms"] / 1000.0)
+                    r["run_hash"] = pl["run_hash"]
+                except Exception:                                           # noqa: BLE001  (a run that cannot be filed is still shown)
+                    import traceback
+                    traceback.print_exc()
             return r
         try:
             return _json(await run(work))
@@ -142,7 +182,10 @@ def add_routes(routes, A, run, _json) -> None:
 
     @routes.get("/api/backtest/runs")
     async def bt_runs(req):
-        return _json({"runs": await run(store.listing)})
+        def work():
+            notes = LIB.load()["runs"]
+            return [{**r, "note": (notes.get(r["hash"]) or {}).get("note", ""), "star": bool((notes.get(r["hash"]) or {}).get("star"))} for r in store.listing()]
+        return _json({"runs": await run(work)})
 
     def load_run(rh):
         try:
@@ -178,8 +221,14 @@ def add_routes(routes, A, run, _json) -> None:
         r = await run(load_run, req.match_info["rh"])
         if r is None:
             return _json({"error": "no such run"}, 404)
+        key = store.cache_key("figures", req.match_info["rh"])
+        hit = await run(store.cache_get, key)
+        if hit is not None:
+            return _json(hit)
         try:
-            return _json({"cards": await run(figures.cards, r)})
+            out = {"cards": await run(figures.cards, r)}
+            await run(store.cache_put, key, out)
+            return _json(out)
         except Exception as e:                                      # noqa: BLE001
             import traceback
             traceback.print_exc()
@@ -320,9 +369,16 @@ def add_routes(routes, A, run, _json) -> None:
         from . import robust, robust_figures as RF
         gid = req.match_info["gid"]
 
+        def cell_hashes():
+            return sorted(r["hash"] for r in store.listing() if (r.get("grid") or {}).get("id") == gid)
+
         def work():
-            cells, cfg0, ax = grid_cells(gid)
             pending = [j.public() for j in jobs.jobs.values() if (j.config.get("grid") or {}).get("id") == gid and j.status in ("queued", "running")]
+            key = store.cache_key("grid", gid, cell_hashes())
+            hit = store.cache_get(key)
+            if hit is not None:
+                return hit, pending
+            cells, cfg0, ax = grid_cells(gid)
             if not cells:
                 return None, pending
             gt = robust.grid_table(cells, ax)
@@ -334,7 +390,9 @@ def add_routes(routes, A, run, _json) -> None:
             n_total = 1
             for a in ax:
                 n_total *= len(a["values"])
-            return {"id": gid, "axes": gt["axes"], "table": {"mean": gt["mean"], "n": gt["n"]}, "rows": gt["rows"], "n_saved": len(cells), "n_cells": n_total, "cards": cards}, pending
+            res = {"id": gid, "axes": gt["axes"], "table": {"mean": gt["mean"], "n": gt["n"]}, "rows": gt["rows"], "n_saved": len(cells), "n_cells": n_total, "cards": cards}
+            store.cache_put(key, res)
+            return res, pending
         out, pending = await run(work)
         if out is None:
             return _json({"error": "no saved run in this grid (yet)", "pending": pending}, 404)
@@ -356,6 +414,10 @@ def add_routes(routes, A, run, _json) -> None:
             return _json({"error": str(e)}, 400)
 
         def work():
+            key = store.cache_key("walkforward", gid, sorted(r["hash"] for r in store.listing() if (r.get("grid") or {}).get("id") == gid), sorted(kw.items()))
+            hit = store.cache_get(key)
+            if hit is not None:                                     # the same cells, folds, criterion and seed: the saved answer
+                return hit
             cells, cfg0, ax = grid_cells(gid)
             if not cells:
                 return None
@@ -364,7 +426,9 @@ def add_routes(routes, A, run, _json) -> None:
             cap = _cap(cfg0, wf.get("oos", {}).get("n", 0), f"walk-forward over the {len(cells)} cells of grid {gid} ({', '.join(f'{k}={v}' for k, v in kw.items() if k != 'seed')}, seed {kw['seed']}); test sides are ticker-blocked")
             for c in cards:
                 c["caption"], c["hash"] = cap, gid
-            return {"walkforward": wf, "cards": cards}
+            res = {"walkforward": wf, "cards": cards}
+            store.cache_put(key, res)
+            return res
         try:
             out = await run(work)
         except ValueError as e:
@@ -388,6 +452,10 @@ def add_routes(routes, A, run, _json) -> None:
         r = await run(load_run, rh)
         if r is None:
             return _json({"error": "no such run"}, 404)
+        key = store.cache_key("robustness", rh, sorted(kw.items()))
+        hit = await run(store.cache_get, key)
+        if hit is not None:                                         # the same run with the same settings and seed: the saved answer, not a recomputation
+            return _json(hit)
 
         def work():
             t = r["trades"]
@@ -401,7 +469,97 @@ def add_routes(routes, A, run, _json) -> None:
                 c["caption"], c["hash"] = cap, rh
             return {"cards": cards, "limit_usd": mc.get("limit_usd")}
         out = await run(work)
+        if "error" not in out:
+            await run(store.cache_put, key, out)
         return _json(out, 422 if "error" in out else 200)
+
+    # ------------------------------------------------------------------ the strategy library: every strategy, its saved runs, and the user's notes (user/strategy_library.json)
+    def _headline(rs):
+        """The latest run (not the best one: choosing the best of many runs is selection, and its mean is optimistic): the newest dev-tier run with trades, else the newest with trades."""
+        main = [r for r in rs if not r.get("single") and r.get("n")]
+        dev = [r for r in main if r["tier"] == "dev"]
+        r = (dev or main or [None])[0]
+        return None if r is None else {k: r.get(k) for k in ("hash", "tier", "n", "n_events", "mean_net_bp", "median_net_bp", "ci_lo", "ci_hi", "ci_clusters", "created", "label")}
+
+    def _file_doc(s):
+        import ast
+        try:
+            return ast.get_docstring(ast.parse((DIR / f"{s._file}.py").read_text(encoding="utf-8"))) or ""
+        except (OSError, SyntaxError):
+            return ""
+
+    @routes.get("/api/backtest/library")
+    async def bt_library(req):
+        def work():
+            sts, lib, runs = all_strategies(), LIB.load(), store.listing()
+            by = {}
+            for r in runs:
+                by.setdefault(r["strategy"], []).append(r)
+            def row(sid, name, category, doc, offered):
+                rec = {**LIB.blank_strategy(), **(lib["strategies"].get(sid) or {})}
+                rs = by.get(sid, [])
+                return {"id": sid, "name": name, "category": category, "doc": doc, "offered": offered, "status": rec["status"], "verdict": rec["verdict"], "tags": rec["tags"],
+                        "has_notes": bool(rec["notes"].strip()), "n_entries": len(rec["entries"]), "updated": rec["updated"], "n_runs": sum(1 for r in rs if not r.get("single")),
+                        "n_single": sum(1 for r in rs if r.get("single")), "n_starred": sum(1 for r in rs if (lib["runs"].get(r["hash"]) or {}).get("star")), "latest": _headline(rs)}
+            items = [row(s.id, s.name, s.category or "Other", s.doc, True) for s in sts]
+            have = {s.id for s in sts}
+            for sid in sorted((set(by) | set(lib["strategies"])) - have):               # a strategy whose file is gone still has runs and notes
+                names = [r.get("strategy_name") for r in by.get(sid, []) if r.get("strategy_name")]
+                items.append(row(sid, names[0] if names else sid, "Not offered", "This strategy's file is not loaded now (removed, renamed or failing its self-test); its saved runs and notes are kept.", False))
+            return {"strategies": items, "statuses": list(LIB.STATUSES), "errors": errors()}
+        return _json(await run(work))
+
+    @routes.get("/api/backtest/library/{sid}")
+    async def bt_library_one(req):
+        sid = req.match_info["sid"]
+
+        def work():
+            if not LIB._SID.match(sid):
+                return None
+            s, lib = get(sid), LIB.load()
+            rec = {**LIB.blank_strategy(), **(lib["strategies"].get(sid) or {})}
+            rs = [r for r in store.listing() if r["strategy"] == sid]
+            if s is None and not rs and sid not in lib["strategies"]:
+                return None
+            defaults = {q.key: q.default for q in s.params} if s else {}
+            out_runs = []
+            for r in rs:
+                n = lib["runs"].get(r["hash"]) or {}
+                p = r.get("params") or {}
+                out_runs.append({**{k: v for k, v in r.items() if k not in ("settings", "grid", "sweep")}, "grid": bool(r.get("grid")), "sweep": bool(r.get("sweep")),
+                                 "changed": [[k, v] for k, v in p.items() if k in defaults and v != defaults[k]], "note": n.get("note", ""), "star": bool(n.get("star")),
+                                 "current": bool(s) and r.get("sha") == s.source_sha, "settings_changed": bool(s) and any((r.get("settings") or {}).get(k) != v for k, v in (s.settings or {}).items())})
+            return {"id": sid, "offered": s is not None, "spec": s.spec() if s else None, "file_doc": _file_doc(s) if s else "", "notes": rec, "runs": out_runs, "statuses": list(LIB.STATUSES),
+                    "message": next((m["message"] for m in status() if m["id"] == sid), "") if s is None else ""}
+        out = await run(work)
+        return _json(out) if out is not None else _json({"error": "unknown strategy"}, 404)
+
+    async def _lib_call(req, fn, *a):
+        try:
+            return _json(await run(fn, *a))
+        except LIB.LibraryError as e:
+            return _json({"error": str(e)}, 400)
+        except KeyError:
+            return _json({"error": "not found"}, 404)
+
+    @routes.put("/api/backtest/library/{sid}")
+    async def bt_library_put(req):
+        return await _lib_call(req, LIB.set_strategy, req.match_info["sid"], await body_json(req))
+
+    @routes.post("/api/backtest/library/{sid}/entries")
+    async def bt_library_entry(req):
+        return await _lib_call(req, LIB.add_entry, req.match_info["sid"], (await body_json(req)).get("text"))
+
+    @routes.delete("/api/backtest/library/{sid}/entries/{eid}")
+    async def bt_library_entry_del(req):
+        return await _lib_call(req, LIB.delete_entry, req.match_info["sid"], req.match_info["eid"])
+
+    @routes.put("/api/backtest/runs/{rh}/note")
+    async def bt_run_note(req):
+        rh, b = req.match_info["rh"], await body_json(req)
+        if not await run(store.exists, rh):
+            return _json({"error": "no such run"}, 404)
+        return await _lib_call(req, LIB.set_run, rh, b.get("note"), b.get("star"))
 
     @routes.get("/backtest")
     async def bt_page(req):

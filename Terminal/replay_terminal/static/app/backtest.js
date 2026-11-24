@@ -10,7 +10,7 @@ const P2 = (n) => String(n).padStart(2, '0');
 const clock = (ms) => { if (ms == null) return ''; const s = Math.round(ms / 1000) + 4 * 3600; return `${P2(Math.floor(s / 3600))}:${P2(Math.floor(s % 3600 / 60))}:${P2(s % 60)}`; };
 const status = (t, bad = false) => { const s = $('#status'); s.textContent = t; s.style.color = bad ? '#ef5b57' : ''; };
 
-let RUNS = [], CUR = null, tradeOff = 0, tradeFilter = null;
+let RUNS = [], CUR = null, tradeOff = 0, tradeFilter = null, LASTRUN = null, LIBMOD = null;
 
 async function loadRuns() {
   try { RUNS = (await j('/api/backtest/runs')).runs; } catch (e) { status(`could not list runs: ${e.message}`, true); return; }
@@ -22,7 +22,8 @@ function drawList() {
   if (!rs.length) box.append(mk('div', { className: 'dim small', textContent: RUNS.length ? 'no run matches' : 'no saved runs yet' }));
   for (const r of rs) {
     const d = mk('div', { className: `run${CUR && CUR.run.config.run_hash === r.hash ? ' on' : ''}` });
-    d.append(mk('div', { className: 't' }, mk('b', { textContent: r.strategy_name || r.strategy }), mk('span', { className: `badge ${r.tier}`, textContent: r.tier })));
+    d.append(mk('div', { className: 't' }, mk('b', { textContent: (r.star ? '★ ' : '') + (r.strategy_name || r.strategy) }), mk('span', { className: `badge ${r.tier}`, textContent: r.single ? '1 event' : r.tier })));
+    if (r.note) d.append(mk('div', { className: 'small dim', textContent: r.note.split(String.fromCharCode(10))[0].slice(0, 80) }));
     d.append(mk('div', { className: 'small', textContent: `${r.n_events} events · ${r.n} trades · ` }, mk('span', { className: cl(r.mean_net_bp), textContent: `mean ${sg(r.mean_net_bp)} bp` })));
     d.append(mk('div', { className: 'h', textContent: `${r.hash} · cfg ${r.config_hash}${r.label ? ` · ${r.label}` : ''}${r.control ? ' · control' : ''}${r.sweep ? ` · sweep ${r.sweep.key}=${r.sweep.value}` : ''}${r.grid ? ` · grid ${r.grid.coords.join('/')}` : ''}` }));
     d.append(mk('div', { className: 'h', textContent: r.created ? new Date(r.created * 1000).toLocaleString() : '' }));
@@ -88,6 +89,7 @@ async function openRun(hash) {
   head.append(mk('div', { className: 'meta', innerHTML: '' }));
   head.lastChild.textContent = `run ${c.run_hash} · config ${c.config_hash} · events ${c.events_hash} · strategy source ${c.sha} · engine ${c.engine}\nparams ${JSON.stringify(c.params)}\nlag ${st.signal_lag_ms} ms · order latency ${st.order_latency_ms} ms · ${st.fill_model} fills · step ${st.step_s} s · ${st.session} · halts ${c.exclude_halts ? 'known to the engine' : 'NOT applied (skip halts off)'} · stack of record ${c.cost_stack.round_trip_bp} bp / ${c.cost_stack.round_trip_cents} ¢ (${c.cost_stack.source})\n${c.events_desc} · saved ${new Date(c.created * 1000).toLocaleString()} · ran ${Math.round(c.elapsed_s)} s on ${c.workers} worker${c.workers === 1 ? '' : 's'}`;
   head.lastChild.style.whiteSpace = 'pre-wrap';
+  head.append(noteBox(hash));
   main.append(head);
   const tierNote = { dev: 'Dev-sample run: the development tier. A full-tier run of this exact configuration is allowed once it is frozen and committed.', adhoc: 'Ad-hoc event list: exploration, not the dev sample and not comparable with a dev or full run.', full: 'Full-tier run: the configuration was frozen before this run (acknowledged at launch).' }[c.tier];
   main.append(mk('div', { className: `note${c.tier === 'adhoc' ? ' warn' : ''}`, textContent: `${tierNote} Long only (D5), fills cross the spread, realised cost is a lower bound (depth and queue not modelled, D11). A backtest here does not reopen D24 / D25. 2025 is sealed (D40).` }));
@@ -135,6 +137,23 @@ async function openRun(hash) {
     for (const cd of f.cards) renderCard(cards, cd);
     status(`run ${hash}: ${s.n_closed} closed trades · ${f.cards.length} figures`);
   } catch (e) { cards.append(mk('div', { className: 'err', textContent: `figures: ${e.message}` })); status(''); }
+}
+
+/** The user's own note and star on a run, saved on the server as it is typed (user/strategy_library.json; the same note shows in the strategy library). */
+function noteBox(hash) {
+  const r = RUNS.find((x) => x.hash === hash) || {}, box = mk('div', { style: 'margin:8px 0;display:flex;gap:8px;align-items:flex-start' });
+  const star = mk('span', { className: `star${r.star ? ' on' : ''}`, textContent: '★', title: 'star this run', style: 'font-size:20px;cursor:pointer;color:' + (r.star ? '#e0a526' : '#7f8ba0') });
+  const ta = mk('textarea', { value: r.note || '', placeholder: 'Your note on this run (saved as you type)…', rows: 2, maxLength: 5000, style: 'flex:1;max-width:110ch;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:4px 6px;font:12.5px "Segoe UI",sans-serif;resize:vertical' });
+  const ind = mk('span', { className: 'dim small', style: 'min-width:150px' });
+  let t = null, dirty = false;
+  const put = (body, keep = false) => fetch(`/api/backtest/runs/${hash}/note`, { method: 'PUT', keepalive: keep, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async (x) => { if (!x.ok) throw new Error((await x.json().catch(() => ({}))).error || `HTTP ${x.status}`); });
+  const flush = async (keep = false) => { clearTimeout(t); if (!dirty) return; dirty = false; ind.textContent = 'saving…'; try { await put({ note: ta.value }, keep); const e = RUNS.find((x) => x.hash === hash); if (e) e.note = ta.value; ind.textContent = `saved ${new Date().toLocaleTimeString()}`; } catch (e) { dirty = true; ind.textContent = `NOT SAVED: ${e.message}`; ind.style.color = '#ef5b57'; } };
+  ta.addEventListener('input', () => { dirty = true; ind.textContent = 'unsaved…'; ind.style.color = ''; clearTimeout(t); t = setTimeout(flush, 800); });
+  ta.addEventListener('blur', () => flush());
+  window.addEventListener('beforeunload', () => flush(true));
+  star.onclick = async () => { const on = !star.classList.contains('on'); try { await put({ star: on }); star.classList.toggle('on', on); star.style.color = on ? '#e0a526' : '#7f8ba0'; const e = RUNS.find((x) => x.hash === hash); if (e) e.star = on; drawList(); } catch (e) { ind.textContent = `NOT SAVED: ${e.message}`; ind.style.color = '#ef5b57'; } };
+  box.append(star, ta, ind);
+  return box;
 }
 
 function sortable(rows, cols, opts = {}) {
@@ -188,7 +207,21 @@ async function loadTrades() {
 }
 
 $('#find').addEventListener('input', drawList);
-const fromHash = () => { const h = location.hash.replace('#', ''); if (/^[0-9a-f]{6,32}$/.test(h)) openRun(h); };
+const setTab = (lib) => { $('#wrap').classList.toggle('lib', lib); $('#tabLib').classList.toggle('on', lib); $('#tabRuns').classList.toggle('on', !lib); };
+async function showLibrary(sid) {
+  setTab(true);
+  try { LIBMOD = LIBMOD || await import('/static/app/library.js'); } catch (e) { status(`could not load the library: ${e.message}`, true); return; }
+  status('');
+  await LIBMOD.show({ side: $('#libside'), main: $('#libmain'), sid });
+}
+const fromHash = () => {
+  const h = location.hash.replace('#', '');
+  if (h === 'library' || h.startsWith('library/')) { showLibrary(h.split('/')[1] || null); return; }
+  if (LIBMOD) LIBMOD.leave();
+  setTab(false);
+  if (/^[0-9a-f]{6,32}$/.test(h)) { LASTRUN = h; openRun(h); }
+};
+$('#tabRuns').addEventListener('click', (e) => { e.preventDefault(); location.hash = LASTRUN || (RUNS[0] && RUNS[0].hash) || ''; if (!location.hash) fromHash(); });
 window.addEventListener('hashchange', fromHash);
 loadRuns().then(() => { fromHash(); if (!location.hash && RUNS.length) location.hash = RUNS[0].hash; });
 window.__bt = { openRun, loadRuns };

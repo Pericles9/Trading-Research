@@ -163,7 +163,7 @@ export class BacktestPanel extends Panel {
     this.gridBtn = mk('button', { className: 'addind', textContent: '▶ Run grid', title: 'every combination of the two axes above, everything else equal', onclick: () => this.startGrid() });
     this.sweepBtn = mk('button', { className: 'addind', textContent: '▶ Run sweep', title: 'one run per value above, everything else equal', onclick: () => this.startSweep() });
     this.cancelBtn = mk('button', { className: 'addind', textContent: 'Cancel', hidden: true, onclick: () => this.cancelBatch() });
-    d.append(mk('div', { className: 'btrow' }, this.batchBtn, this.sweepBtn, this.gridBtn, this.cancelBtn, mk('a', { href: '/backtest', target: '_blank', textContent: 'Results page ↗', className: 'small' })));
+    d.append(mk('div', { className: 'btrow' }, this.batchBtn, this.sweepBtn, this.gridBtn, this.cancelBtn, mk('a', { href: '/backtest', target: '_blank', textContent: 'Results page ↗', className: 'small' }), mk('a', { href: '/backtest#library', target: '_blank', textContent: 'Strategy library ↗', className: 'small', style: 'margin-left:10px' })));
     this.jobBox = mk('div', { className: 'small btjob' }); d.append(this.jobBox);
     d.open = !!b.open; d.ontoggle = () => { b.open = d.open; this.saveState(); };
     this.checkSet();
@@ -310,7 +310,7 @@ export class BacktestPanel extends Panel {
       const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
       if (seq !== this._seq) return;
       if (!r.ok) { this.result = null; this.status.textContent = ''; this.drawResult(j.error || `error ${r.status}`); bus.emit('bt-trades', { ticker: c.ticker, date: c.date, label: '', trades: [] }); return; }
-      this.result = j; this.status.textContent = `${j.trades.length} trade${j.trades.length === 1 ? '' : 's'} · ${Math.round(j.compute_ms)} ms${clock != null ? ` · as of ${fmtClock(clock, 0)} ET` : ''}`;
+      this.result = j; this.status.textContent = `${j.trades.length} trade${j.trades.length === 1 ? '' : 's'} · ${j.cached ? 'saved run, not recomputed' : `${Math.round(j.compute_ms)} ms`}${clock != null ? ` · as of ${fmtClock(clock, 0)} ET` : j.run_hash ? ` · saved as run ${j.run_hash}` : ''}`;
       this.drawResult();
       bus.emit('bt-trades', { ticker: c.ticker, date: c.date, label: `${s.name}${clock != null ? '' : ''}`, trades: j.trades });
     } catch (e) { if (seq === this._seq) { this.status.textContent = ''; this.drawResult(String(e.message || e)); } }

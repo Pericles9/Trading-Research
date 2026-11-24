@@ -13,6 +13,7 @@ import threading
 import time
 from pathlib import Path
 
+import orjson
 import pandas as pd
 
 from .. import config as C
@@ -110,15 +111,98 @@ def listing() -> list[dict]:
         except (OSError, ValueError):
             continue
         nb = (sm.get("net_bp") or {})
+        ci = sm.get("net_bp_ci_by_ticker") or {}
+        wr = sm.get("win_rate") or {}
         out.append({"hash": p.name, "config_hash": cfg.get("config_hash"), "strategy": cfg.get("strategy"), "strategy_name": cfg.get("strategy_name"), "tier": cfg.get("tier"),
                     "events_desc": cfg.get("events_desc"), "n_events": cfg.get("n_events"), "created": cfg.get("created"), "elapsed_s": cfg.get("elapsed_s"),
-                    "n": sm.get("n", 0), "mean_net_bp": nb.get("mean"), "total_pnl_usd": sm.get("total_pnl_usd"), "params": cfg.get("params"), "label": cfg.get("label"), "control": bool(cfg.get("control")), "sweep": cfg.get("sweep"), "grid": cfg.get("grid")})
+                    "n": sm.get("n", 0), "mean_net_bp": nb.get("mean"), "total_pnl_usd": sm.get("total_pnl_usd"), "params": cfg.get("params"), "label": cfg.get("label"), "control": bool(cfg.get("control")), "sweep": cfg.get("sweep"), "grid": cfg.get("grid"),
+                    "single": bool(cfg.get("single")), "n_closed": sm.get("n_closed"), "n_tickers": sm.get("n_tickers"), "median_net_bp": nb.get("median"),
+                    "ci_lo": ci.get("lo"), "ci_hi": ci.get("hi"), "ci_clusters": ci.get("n_clusters"), "win_share": wr.get("share"),
+                    "mean_stack_bp": (sm.get("net_stack_bp") or {}).get("mean"), "settings": cfg.get("settings"), "sha": cfg.get("sha")})
     out.sort(key=lambda r: r.get("created") or 0, reverse=True)
     return out
 
 
+# ---------------------------------------------------------------- computed results kept beside the runs (Monte Carlo, walk-forward, figures)
+def _code_sha() -> str:
+    """A fingerprint of the code that computes derived results: a cached figure or Monte Carlo is only reused while the code that drew it is unchanged."""
+    h = hashlib.sha256()
+    here = Path(__file__).resolve().parent
+    for f in ("figures.py", "metrics.py", "robust.py", "robust_figures.py", "null.py"):
+        try:
+            h.update((here / f).read_bytes())
+        except OSError:
+            pass
+    return h.hexdigest()[:10]
+
+
+CODE_SHA = _code_sha()
+
+
+def cache_key(*parts) -> str:
+    return _h({"parts": parts, "code": CODE_SHA, "schema": SCHEMA})
+
+
+def cache_get(key: str):
+    """A saved derived result (a dict), or None. A run is immutable, so a result computed from it stays valid until the code that computed it changes (the key carries the code's fingerprint)."""
+    f = DIR / ".cache" / f"{key}.json"
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def cache_put(key: str, obj) -> None:
+    d = DIR / ".cache"
+    d.mkdir(parents=True, exist_ok=True)
+    tmp = d / f".{key}.{os.getpid()}.{threading.get_ident()}.tmp"
+    try:
+        tmp.write_bytes(orjson.dumps(obj, option=orjson.OPT_SERIALIZE_NUMPY | orjson.OPT_NON_STR_KEYS))        # the same encoding the server answers with (numpy arrays, NaN as null)
+        os.replace(tmp, d / f"{key}.json")
+    except OSError:
+        tmp.unlink(missing_ok=True)
+
+
+# ---------------------------------------------------------------- checkpoints: the events of a batch that has finished, kept until the whole run is saved
+def partial_dir(rh: str) -> Path:
+    return DIR / ".partial" / path(rh).name
+
+
+def partial_put(rh: str, key: str, res: dict) -> None:
+    """One finished event of a run in progress (key = 'TICKER|DATE'). A run interrupted by a cancel, a crash or a restart then continues from these instead of from nothing."""
+    import pickle
+    d = partial_dir(rh)
+    d.mkdir(parents=True, exist_ok=True)
+    safe = "".join(c if c.isalnum() or c in "-_." else "_" for c in key)
+    tmp = d / f".{safe}.{threading.get_ident()}.tmp"
+    try:
+        tmp.write_bytes(pickle.dumps({"key": key, "res": res}, protocol=4))
+        os.replace(tmp, d / f"{safe}.pkl")
+    except OSError:
+        tmp.unlink(missing_ok=True)
+
+
+def partial_get(rh: str) -> dict:
+    """{'TICKER|DATE': result} of the events already finished for this run (an unreadable file is skipped: that event simply runs again)."""
+    import pickle
+    out = {}
+    d = partial_dir(rh)
+    if d.is_dir():
+        for f in d.glob("*.pkl"):
+            try:
+                o = pickle.loads(f.read_bytes())
+                out[o["key"]] = o["res"]
+            except Exception:                                     # noqa: BLE001
+                continue
+    return out
+
+
+def partial_clear(rh: str) -> None:
+    shutil.rmtree(partial_dir(rh), ignore_errors=True)
+
+
 def has_dev_run(chash: str) -> bool:
-    return any(r["config_hash"] == chash and r["tier"] == "dev" for r in listing())
+    return any(r["config_hash"] == chash and r["tier"] == "dev" and not r.get("single") for r in listing())      # a one-event chart run on a dev event is not "the dev sample" run the full tier needs
 
 
 def now() -> float:
