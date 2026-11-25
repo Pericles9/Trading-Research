@@ -1,6 +1,6 @@
 // The backtest results page (/backtest): saved batch runs (user/backtests/<hash>/) on the left; for the chosen run, its configuration, summary tiles, the figure cards the server builds
 // (backtest/figures.py: each with its question, what a failing hypothesis looks like, n per bucket and a caption carrying the config hash) and the events and trades behind them.
-import { icon } from './icons.js';
+import { icon, button as iconBtn } from './icons.js';
 const $ = (s, el = document) => el.querySelector(s);
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
 const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (!r.ok) throw new Error(t.detail ? `${t.error}: ${t.detail}` : t.error || `HTTP ${r.status}`); return t; };
@@ -201,8 +201,8 @@ async function loadTrades() {
   box.append(sortable(d.trades, cols));
   const nav = mk('div', { className: 'small dim', style: 'padding:6px 0;display:flex;gap:8px;align-items:center' });
   const go = (o) => { tradeOff = Math.max(0, o); loadTrades(); };
-  nav.append(mk('button', { className: 'p', textContent: '‹ prev', disabled: tradeOff === 0, onclick: () => go(tradeOff - lim) }), mk('span', { textContent: `${Math.min(d.n, tradeOff + 1)}–${Math.min(d.n, tradeOff + lim)} of ${d.n}` }),
-    mk('button', { className: 'p', textContent: 'next ›', disabled: tradeOff + lim >= d.n, onclick: () => go(tradeOff + lim) }));
+  nav.append(iconBtn(mk('button', { className: 'p', disabled: tradeOff === 0, onclick: () => go(tradeOff - lim) }), 'chev-left', '‹ prev', 'previous trades'), mk('span', { textContent: `${Math.min(d.n, tradeOff + 1)}–${Math.min(d.n, tradeOff + lim)} of ${d.n}` }),
+    iconBtn(mk('button', { className: 'p', disabled: tradeOff + lim >= d.n, onclick: () => go(tradeOff + lim) }), 'chev-right', 'next ›', 'next trades'));
   if (tradeFilter) nav.append(mk('button', { className: 'p', textContent: 'all trades', onclick: () => { tradeFilter = null; go(0); } }));
   box.append(nav);
 }

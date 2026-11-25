@@ -3,6 +3,7 @@
 // The server (plotting/) computes with the same indicator engine as the chart and returns a Plotly figure with its caption and numbers; the page keeps its whole state in the URL.
 import { ChartEngine, DEFAULT_THEME } from '../engine/chart.js';
 import { openCompositeDocs } from './compdocs.js';
+import { button as iconBtn } from './icons.js';
 import { specFromForm, newCond as newCondShared, renderConditions } from './regimeui.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -143,7 +144,7 @@ function drawRanges() {
     const lo = mk('input', { type: 'number', value: r.lo ?? '', placeholder: 'min', step: 'any', style: 'width:64px' }), hi = mk('input', { type: 'number', value: r.hi ?? '', placeholder: 'max', step: 'any', style: 'width:64px' });
     const upd = () => { r.expr = ex.value; r.lo = lo.value === '' ? null : +lo.value; r.hi = hi.value === '' ? null : +hi.value; changed(); };
     ex.onchange = lo.onchange = hi.onchange = upd;
-    box.append(mk('div', { className: 'row' }, ex, lo, hi, mk('button', { className: 'p', textContent: '×', onclick: () => { S.ranges.splice(i, 1); drawRanges(); changed(); } })));
+    box.append(mk('div', { className: 'row' }, ex, lo, hi, iconBtn(mk('button', { className: 'p', onclick: () => { S.ranges.splice(i, 1); drawRanges(); changed(); } }), 'x', '×', 'remove this filter')));
   });
 }
 
@@ -231,9 +232,9 @@ function drawOpts() {
   const sel = mk('select'); for (const x of META.views) sel.add(new Option(x.name, x.name, false, x.name === c.view));
   sel.onchange = () => { c.view = sel.value; c.opts = { ...defaultOpts(c.view), ...carry(c.opts, c.view) }; drawTabs(); drawOpts(); changed(c); };
   box.append(mk('h4', { textContent: 'Plot options' }), mk('div', { className: 'row' }, sel,
-    mk('button', { className: 'p', textContent: '⟳ redraw', onclick: () => draw(c) }),
-    mk('button', { className: 'p', textContent: 'PNG', title: 'save this plot as PNG', onclick: () => window.Plotly && c.resp && Plotly.downloadImage($('#figHost'), { format: 'png', scale: 2, filename: `${c.view}_${(c.resp && c.resp.meta.hash) || ''}` }) }),
-    mk('button', { className: 'p', textContent: '⧉ duplicate', onclick: () => { const d = newCard(c.view, JSON.parse(JSON.stringify(c.opts))); activate(d.id); } })));
+    iconBtn(mk('button', { className: 'p', onclick: () => draw(c) }), 'refresh', '⟳ redraw', 'redraw this plot'),
+    iconBtn(mk('button', { className: 'p', title: 'save this plot as PNG', onclick: () => window.Plotly && c.resp && Plotly.downloadImage($('#figHost'), { format: 'png', scale: 2, filename: `${c.view}_${(c.resp && c.resp.meta.hash) || ''}` }) }), 'png', 'PNG'),
+    iconBtn(mk('button', { className: 'p', title: 'duplicate this plot (same options, a new card)', onclick: () => { const d = newCard(c.view, JSON.parse(JSON.stringify(c.opts))); activate(d.id); } }), 'copy', '⧉ duplicate')));
   box.append(mk('div', { className: 'qline dim', textContent: v.question }), mk('div', { className: 'qline small dim', textContent: `If wrong, it looks like: ${v.failure}` }));
   const grid = mk('div', { className: 'opts' });
   for (const [k, d] of Object.entries(v.defaults)) grid.append(optionField(c, v, k, d));

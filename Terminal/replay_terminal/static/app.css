@@ -170,10 +170,11 @@ a { color: #8db4de; text-decoration: none; } a:hover { text-decoration: underlin
 ::selection { background: #2c4a6e; color: var(--text-hi); }
 
 /* icons (static/app/icons.js): line icons in the colour of the text around them */
-.ic { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.14em; }
+.ic { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.14em; }
 .ic .f { fill: currentColor; stroke: none; } .ic .o { fill: var(--raised); }
 .ic.after { margin-left: .3em; } .ic.starred { color: var(--amber); }
 .iclabel { display: inline-flex; align-items: center; gap: .4em; }
+button.iconly { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; padding-left: 6px; padding-right: 6px; } button.iconly .ic { font-size: 1.25em; }
 button .ic { font-size: 1.05em; } .trow button .ic, #daybar .ic { font-size: 1.15em; }
 .swatch { display: inline-block; width: .72em; height: .72em; border-radius: 2px; margin-right: .5em; vertical-align: -.04em; }
 .star .ic { font-size: inherit; }

@@ -21,9 +21,9 @@ export class TransportPanel extends Panel {
         <span class="grp" id="speeds"></span>
       </div>
       <div class="trow">
-        <input id="jumpTo" size="12" placeholder="HH:MM:SS.mmm" spellcheck="false" title="jump to a time (ET)"><button id="jumpGo">Go</button>
+        <input id="jumpTo" size="12" placeholder="HH:MM:SS.mmm" spellcheck="false" title="jump to a time (ET)"><button id="jumpGo" title="jump to that time">${svg('go', '', 'Go')}</button>
         <button id="mPrev" title="previous marker (Shift+N)">${svg('marker-prev')}</button><button id="mNext" title="next marker (N): crossing, gap, open, close">${svg('marker-next')}</button>
-        <button id="follow" title="keep the clock in view during replay">Follow</button>
+        <button id="follow" title="keep the clock in view during replay">${svg('follow', '', 'Follow')}</button>
         <b id="clockText">--:--:--.---</b><span id="clockInfo" class="dim"></span>
       </div>`;
     const $ = (s) => this.body.querySelector(s);

@@ -25,6 +25,7 @@ from .day_store import DayStore, FolderIndex, NS
 from . import halts as HLT
 from . import indicators as IND
 from . import userdata as UD
+from . import iconset
 from . import plotting as PL
 from .meta import Catalog, SEALED_FROM, session_start, conditions_dictionary, markers_for, prior_close_for, rth_bounds, session_window
 
@@ -194,6 +195,11 @@ def make_app() -> web.Application:
         t0, t1 = ms("t0", day.t0400), ms("t1", day.t2000)
         clock = ms("clock", None) if "clock" in req.query else None
         return max(t0, day.t0400), min(t1, day.t2000), clock
+
+    @routes.get("/api/icons")
+    async def get_icons(req):
+        """The static/icons folder as {name: {vb, body}} (iconset.py); read on every request, so a dropped-in file shows on reload."""
+        return _json(iconset.bundle(STATIC / "icons"))
 
     @routes.get("/api/settings")
     async def get_settings(req):

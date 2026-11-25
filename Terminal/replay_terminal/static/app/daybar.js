@@ -5,6 +5,7 @@
 //   date field: any date; a day with no events opens the nearest event day (a toast says so); sealed 2025 (D40) is respected.
 import { App, GROUPS, GROUP_COLOR, bus, setCtx, sealedDate } from './store.js';
 import { CalendarStrip, DAY, WEEKDAYS, dayMs, isoOf, loadCalendar } from './calendar.js';
+import { svg } from './icons.js';
 
 const LS_GROUP = 'rt.daybar.group', LS_SPAN = 'rt.daybar.spanDays';
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
@@ -39,11 +40,11 @@ export class DayBar {
     root.innerHTML = `
       <button class="dbgrp" title="link group this bar moves (every panel linked to it follows; unlinked panels do not). Click to cycle A → B → C → D."></button>
       <span class="grp dbnav">
-        <button data-step="-7" title="back a week (7 days, then the nearest day with events)">«</button><button data-step="-1" title="previous day with events ( [ )">‹</button>
+        <button data-step="-7" title="back a week (7 days, then the nearest day with events)">${svg('chevrons-left', '', '«')}</button><button data-step="-1" title="previous day with events ( [ )">${svg('chev-left', '', '‹')}</button>
       </span>
       <div class="dbstrip"><canvas class="dbcanvas"></canvas></div>
       <span class="grp dbnav">
-        <button data-step="1" title="next day with events ( ] )">›</button><button data-step="7" title="forward a week (7 days, then the nearest day with events)">»</button>
+        <button data-step="1" title="next day with events ( ] )">${svg('chev-right', '', '›')}</button><button data-step="7" title="forward a week (7 days, then the nearest day with events)">${svg('chevrons-right', '', '»')}</button>
       </span>
       <input class="dbdate" type="date" title="go to a date (a day with no events opens the nearest event day)">
       <span class="dbinfo dim"></span>`;

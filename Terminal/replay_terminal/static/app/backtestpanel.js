@@ -4,7 +4,7 @@
 import { fmtClock } from '../engine/format.js';
 import { openStrategyDocs } from './btdocs.js';
 import { Panel } from './panel.js';
-import { icon, label as withIcon, svg } from './icons.js';
+import { icon, label as withIcon, svg, button as iconBtn } from './icons.js';
 import { App, bus, ctxOf, panelsOfType } from './store.js';
 
 const mk = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); for (const k of kids) e.append(k); return e; };
@@ -33,7 +33,7 @@ export class BacktestPanel extends Panel {
     this.followCb.onchange = () => { this.state.follow = this.followCb.checked; this.saveState(); if (this.state.follow) this._live(true); else if (this.result && this.result.clock_ms != null) this.run({ clock: null }); };
     fl.append(this.followCb, ' follow the Replay clock');
     this.status = mk('span', { className: 'dim small', textContent: '' });
-    const docBtn = mk('button', { className: 'addind', textContent: 'Docs ?', title: 'documentation: the strategy contract, how a trade happens, what the numbers mean, examples' });
+    const docBtn = iconBtn(mk('button', { className: 'addind', title: 'documentation: the strategy contract, how a trade happens, what the numbers mean, examples' }), 'docs', 'Docs ?');
     docBtn.onclick = () => openStrategyDocs({ tab: 'guide' });
     this.top.append(this.sel, this.runBtn, fl, docBtn, this.status);
     this.banner = mk('div', { className: 'btbanner', textContent: 'Research tool, long only. Fills are at the touch after the order latency (the spread is crossed both ways); depth, queue position and partial fills are not modelled, so costs are a lower bound (D11). A backtest here does not reopen D24 / D25. 2025 is sealed (D40).' });
@@ -163,7 +163,7 @@ export class BacktestPanel extends Panel {
     this.batchBtn = mk('button', { className: 'addind', onclick: () => this.startBatch() }, withIcon('play', 'Run batch'));
     this.gridBtn = mk('button', { className: 'addind', title: 'every combination of the two axes above, everything else equal', onclick: () => this.startGrid() }, withIcon('play', 'Run grid'));
     this.sweepBtn = mk('button', { className: 'addind', title: 'one run per value above, everything else equal', onclick: () => this.startSweep() }, withIcon('play', 'Run sweep'));
-    this.cancelBtn = mk('button', { className: 'addind', textContent: 'Cancel', hidden: true, onclick: () => this.cancelBatch() });
+    this.cancelBtn = iconBtn(mk('button', { className: 'addind', hidden: true, onclick: () => this.cancelBatch() }), 'stop', 'Cancel', 'cancel the running batch (finished events are kept)');
     d.append(mk('div', { className: 'btrow' }, this.batchBtn, this.sweepBtn, this.gridBtn, this.cancelBtn, mk('a', { href: '/backtest', target: '_blank', className: 'small' }, 'Results page', icon('external', 'after')), mk('a', { href: '/backtest#library', target: '_blank', className: 'small', style: 'margin-left:10px' }, 'Strategy library', icon('external', 'after'))));
     this.jobBox = mk('div', { className: 'small btjob' }); d.append(this.jobBox);
     d.open = !!b.open; d.ontoggle = () => { b.open = d.open; this.saveState(); };

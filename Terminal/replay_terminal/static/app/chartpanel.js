@@ -4,7 +4,7 @@ import { ChartEngine, DEFAULT_THEME } from '../engine/chart.js';
 import { StatePoller } from '../engine/panels.js';
 import { fmtNum } from '../engine/format.js';
 import { Panel, showPopover, closePopover } from './panel.js';
-import { icon, label as withIcon, svg } from './icons.js';
+import { icon, label as withIcon, svg, button as iconBtn } from './icons.js';
 import { App, bus, ctxOf, j, setCtx, noteStart, startFor } from './store.js';
 import { engineTheme } from './theme.js';
 import { addBookmarkHere } from './bookmarks.js';
@@ -166,7 +166,7 @@ export class ChartPanel extends Panel {
       el.textContent = ''; el.style.minWidth = '420px'; el.style.maxWidth = '560px'; el.style.maxHeight = '80vh'; el.style.overflow = 'auto';
       const d = editing.def || {};
       const head = mk('div', { className: 'pophead', textContent: d.id ? `Composite: ${d.name}` : 'New composite indicator' });
-      const dbtn = mk('button', { className: 'pbtn', textContent: 'Docs ?', title: 'the documentation: functions, windows in seconds or ticks, examples, every indicator you can use' });
+      const dbtn = iconBtn(mk('button', { className: 'pbtn', title: 'the documentation: functions, windows in seconds or ticks, examples, every indicator you can use' }), 'docs', 'Docs ?');
       head.appendChild(dbtn); el.appendChild(head);
       const field = (label, node, title) => { const l = mk('label', { className: 'setrow', title: title || '' }); l.append(mk('span', { textContent: label })); l.appendChild(node); el.appendChild(l); return node; };
       const name = field('Name', mk('input', { type: 'text', value: d.name || '', style: 'width:260px' }));
@@ -213,7 +213,7 @@ export class ChartPanel extends Panel {
         return true;
       };
       const bar = mk('div', { className: 'setrow' });
-      const chk = mk('button', { className: 'pbtn', textContent: 'Check' }), sv = mk('button', { className: 'addind', textContent: 'Save' }), cx = mk('button', { className: 'pbtn', textContent: 'Cancel' });
+      const chk = iconBtn(mk('button', { className: 'pbtn' }), 'check', 'Check', 'check the expression (the look-ahead self-test runs)'), sv = iconBtn(mk('button', { className: 'addind' }), 'save', 'Save'), cx = iconBtn(mk('button', { className: 'pbtn' }), 'x', 'Cancel', 'cancel: discard the edit');
       chk.onclick = () => go(true, chk);
       sv.onclick = async () => { if (await go(false, sv)) { editing = null; await refresh(el); } };
       cx.onclick = () => { editing = null; build(el); };
@@ -252,7 +252,7 @@ export class ChartPanel extends Panel {
       if (sx.unit) row.append(mk('span', { className: 'tag', textContent: sx.unit }));
       if (sx.pane === 'price') row.append(mk('span', { className: 'tag', textContent: 'on price', title: 'drawn over the price chart' }));
       if (n) row.append(mk('span', { className: 'tag on', textContent: `on chart${n > 1 ? ` ×${n}` : ''}` }));
-      const info = mk('button', { className: 'pbtn q', textContent: '?', title: 'what it computes: parameters, ranges, documentation' });
+      const info = iconBtn(mk('button', { className: 'pbtn q', title: 'what it computes: parameters, ranges, documentation' }), 'info', '?');
       info.onclick = (ev) => { ev.stopPropagation(); openCompositeDocs({ tab: 'indicators', search: sx.id }); };
       row.append(info);
       row.onclick = () => addInd(sx);
@@ -328,7 +328,7 @@ export class ChartPanel extends Panel {
       const bar = mk('div', { className: 'indcat' });
       const nb = mk('button', { className: 'addind', title: 'build an indicator from other indicators: arithmetic, rolling z-score / percentile, EMA, gates' }, withIcon('plus', 'New composite…'));
       nb.onclick = () => { editing = { def: null }; build(el0); };
-      const dg = mk('button', { className: 'addind', textContent: 'Docs ?', title: 'documentation for composite indicators: the language, windows in seconds or ticks, examples, every indicator' });
+      const dg = iconBtn(mk('button', { className: 'addind', title: 'documentation for composite indicators: the language, windows in seconds or ticks, examples, every indicator' }), 'docs', 'Docs ?');
       dg.onclick = () => openCompositeDocs({ tab: 'guide' });
       bar.append(nb, dg); gc.append(bar);
       for (const sx of (searching ? cshown.sort((a, b) => shown.get(b.id).score - shown.get(a.id).score) : comps)) {
@@ -439,7 +439,7 @@ export class ChartPanel extends Panel {
     const build = (el) => {
       el.textContent = ''; el.classList.add('rgui'); el.style.minWidth = '440px'; el.style.maxWidth = '560px'; el.style.maxHeight = '80vh'; el.style.overflow = 'auto'; sums.clear();
       const head = mk('div', { className: 'pophead', textContent: 'Regimes: shade where indicator conditions hold' });
-      const dbtn = mk('button', { className: 'pbtn', textContent: 'Docs ?', title: 'the expression language the conditions use: functions, windows in seconds or ticks, indicators' }); dbtn.onclick = () => openCompositeDocs({ tab: 'functions' });
+      const dbtn = iconBtn(mk('button', { className: 'pbtn', title: 'the expression language the conditions use: functions, windows in seconds or ticks, indicators' }), 'docs', 'Docs ?'); dbtn.onclick = () => openCompositeDocs({ tab: 'functions' });
       head.appendChild(dbtn); el.appendChild(head);
       const nb = mk('button', { className: 'addind', title: 'pick an indicator and set a range for it' }, withIcon('plus', 'New regime'));
       nb.onclick = () => {
