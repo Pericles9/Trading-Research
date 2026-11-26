@@ -45,7 +45,7 @@ export class ChartPanel extends Panel {
 
   build() {
     const tools = this.tools = document.createElement('div'); tools.className = 'ctools';
-    const mk = (txt, title, fn, cls = '') => { const b = document.createElement('button'); b.replaceChildren(...[].concat(txt)); b.title = title; b.className = cls; b.onclick = fn; return b; };
+    const mk = (txt, title, fn, cls = '') => { const b = document.createElement('button'); b.replaceChildren(...[].concat(txt)); b.title = title; if (!b.textContent.trim()) b.setAttribute('aria-label', title); b.className = cls; b.onclick = fn; return b; };
     this.tickerInput = Object.assign(document.createElement('input'), { size: 6, placeholder: 'ticker', spellcheck: false, title: 'type a ticker and press Enter (same date)' });
     this.tickerInput.onkeydown = (e) => { if (e.key === 'Enter') { const t = this.tickerInput.value.trim().toUpperCase(); if (t) setCtx(this, { ticker: t }); } };
     tools.appendChild(this.tickerInput);
@@ -63,9 +63,9 @@ export class ChartPanel extends Panel {
     this.relBtn = mk(['Relate', icon('external', 'after')], 'open relationship plots for this chart in a new tab: regressions, binned distributions, lead / lag, matrices; it uses this chart\'s indicators and, in Replay, only data up to the clock', () => this.openPlots());
     this.regBtn = mk('Regimes ▾', 'regimes: pick an indicator, set a range (or states, or a rolling z-score / percentile) and shade where it holds on the chart; in Replay only what is known at the clock', () => this.regimeMenu(this.regBtn)); this.regBtn.setAttribute('data-keep-popover', '');
     tools.append(this.indBtn, this.regBtn, this.filtBtn, this.annBtn, this.relBtn, mk([icon('star')], 'bookmark this place at the clock (B)', () => addBookmarkHere()));
-    tools.appendChild(mk('Fit', 'fit the data', () => this.engine.fitData())); tools.appendChild(mk('Session', 'whole 04:00-20:00 session', () => this.engine.fitSession()));
-    this.allBtn = mk('All days', 'show every session we have for this name (up to T-3 .. T+3; nights and weekends are skipped)', () => this.engine.fitAll()); tools.appendChild(this.allBtn);
-    tools.appendChild(mk('PNG', 'save the chart as PNG', () => { const a = document.createElement('a'); a.href = this.engine.toPNG(); a.download = `${this.cur?.ticker || 'chart'}_${this.cur?.date || ''}.png`; a.click(); }));
+    tools.appendChild(mk(icon('maximize', '', 'Fit'), 'fit the data', () => this.engine.fitData())); tools.appendChild(mk(icon('clock', '', 'Session'), 'whole 04:00-20:00 session', () => this.engine.fitSession()));
+    this.allBtn = mk(icon('all-days', '', 'All days'), 'show every session we have for this name (up to T-3 .. T+3; nights and weekends are skipped)', () => this.engine.fitAll()); tools.appendChild(this.allBtn);
+    tools.appendChild(mk(icon('png', '', 'PNG'), 'save the chart as PNG', () => { const a = document.createElement('a'); a.href = this.engine.toPNG(); a.download = `${this.cur?.ticker || 'chart'}_${this.cur?.date || ''}.png`; a.click(); }));
     this.banners = document.createElement('div'); this.banners.className = 'pbanners';
     this.hostWrap = document.createElement('div'); this.hostWrap.className = 'chostwrap';
     this.host = document.createElement('div'); this.host.className = 'chost'; this.hostWrap.appendChild(this.host);

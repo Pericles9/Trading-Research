@@ -14,7 +14,7 @@ export class TransportPanel extends Panel {
       <canvas class="scrub" id="scrub" title="drag to move the clock"></canvas>
       <div class="trow">
         <span class="grp" id="viewMode" title="Replay: nothing after the clock is drawn or scaled. Hindsight: the whole day is drawn and the clock is a line.">
-          <button data-vm="hindsight">Hindsight</button><button data-vm="replay">Replay</button></span>
+          <button data-vm="hindsight" title="Hindsight: the whole day is drawn, the clock is a line">${svg('hindsight', '', 'Hindsight')}</button><button data-vm="replay" title="Replay: nothing after the clock is drawn or scaled">${svg('replay', '', 'Replay')}</button></span>
         <button id="tStart" title="jump to the first print">${svg('skip-start')}</button><button id="tBack" title="step back (←)">${svg('step-back')}</button>
         <button id="tPlay" class="play" title="play / pause (Space)">${svg('play')}</button><button id="tFwd" title="step forward (→)">${svg('step-fwd')}</button>
         <select id="stepUnit" title="step size"><option value="print">1 print</option><option value="1000">1 second</option><option value="60000">1 minute</option></select>

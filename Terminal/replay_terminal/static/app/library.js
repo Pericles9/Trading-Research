@@ -1,6 +1,6 @@
 // The strategy library (/backtest#library): every strategy, its saved backtest runs, and the user's own notes, status, tags and log. Everything typed here is saved on the server
 // (user/strategy_library.json, atomic, with the previous version kept as .bak) as it is typed, and flushed before the page changes or closes: nothing here needs a Save button or a re-run.
-import { icon } from './icons.js';
+import { icon, button as iconBtn } from './icons.js';
 const $ = (s, el = document) => el.querySelector(s);
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
 const sg = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}`);
@@ -149,7 +149,7 @@ async function showStrategy(sid) {
       list.append(mk('div', { className: 'entry' }, mk('div', { className: 'd' }, mk('span', { textContent: when(e.t) }), del), e.text));
     }
   };
-  const addBtn = mk('button', { className: 'p', textContent: 'Add entry', style: 'margin-top:4px' });
+  const addBtn = iconBtn(mk('button', { className: 'p', style: 'margin-top:4px' }), 'plus', 'Add entry', 'add this to the log (dated)');
   addBtn.onclick = async () => {
     if (!add.value.trim()) return;
     addBtn.disabled = true;

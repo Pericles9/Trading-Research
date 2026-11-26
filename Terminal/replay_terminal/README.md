@@ -445,7 +445,7 @@ clock, code and identifiers, small uniform corner radii, and one set of line ico
 
 ### Icons instead of text
 
-Many controls that used to carry words (the top bar, day-bar arrows, Go, Follow, Docs, Check / Save / Cancel, the info marks, float / dock, PNG, duplicate, redraw, copy link, trial prev / next) are icons whose words became the tooltip and the accessible name.
+Many controls that used to carry words (the top bar, day-bar arrows, Hindsight / Replay, Go, Follow, Docs, Check / Save / Cancel, the info marks, float / dock, the chart's Fit / Session / All days / PNG, the plots page's Fit / Session / Crop, duplicate, redraw, copy link, trade prev / next, the library's Add entry; the layout menu items get a leading icon and keep their words) are icons whose words became the tooltip and the accessible name.
 The icons are the files in `static/icons/`: **drop `name.svg` in the folder and reload to add or swap one, delete the file to get the text back** — a control whose icon file is missing shows its words, never a blank. `static/icons/README.md` has the rules (single `<svg>`,
 `viewBox`, `currentColor`, no scripts) and how to put an icon on a new control (`iconBtn(button, 'name', 'Words')` in JavaScript, `data-icon="name"` in static HTML). The drawings are [Lucide](https://lucide.dev) (ISC licence, kept in the folder). The server reads the folder on every
 request to `/api/icons`, so a restart is needed only to pick up the new route itself. `python Terminal/replay_terminal/scripts/icons_check.py <url>` is the browser check (renames three icon files for a moment to prove the fallback; use a throwaway server).

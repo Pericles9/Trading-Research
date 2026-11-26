@@ -25,6 +25,8 @@ READ = r"""
     go: info('#jumpGo'), follow: info('#follow'),
     day: [...document.querySelectorAll('#daybar [data-step]')].map(b => ({ svg: !!b.querySelector('svg.ic'), text: b.textContent.trim() })),
     float: info('.pbtn[title^="float"]'),
+    mode: [...document.querySelectorAll('#viewMode button')].map(b => ({ svg: !!b.querySelector('svg.ic'), text: b.textContent.trim(), title: b.title })),
+    chart: [...document.querySelectorAll('.ctools button')].filter(b => ['fit the data', 'whole 04:00-20:00 session', 'save the chart as PNG'].includes(b.title) || b.title.startsWith('show every session')).map(b => ({ svg: !!b.querySelector('svg.ic'), text: b.textContent.trim(), aria: b.getAttribute('aria-label') })),
   };
 })()
 """
@@ -49,6 +51,8 @@ async def main(base, out):
     assert r["go"]["svg"] and r["go"]["text"] == "" and r["follow"]["svg"] and r["follow"]["text"] == ""
     assert r["day"] and all(d["svg"] and d["text"] == "" for d in r["day"]), r["day"]
     assert r["float"] and r["float"]["svg"] and r["float"]["aria"]
+    assert len(r["mode"]) == 2 and all(m["svg"] and m["text"] == "" and m["title"] for m in r["mode"]), r["mode"]
+    assert len(r["chart"]) == 4 and all(c["svg"] and c["text"] == "" and c["aria"] for c in r["chart"]), r["chart"]
     hidden = [FOLDER / "go.svg", FOLDER / "follow.svg", FOLDER / "snapshot.svg"]
     try:
         for p in hidden:

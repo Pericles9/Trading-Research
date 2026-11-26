@@ -55,8 +55,8 @@
     <div class="tb">
       <select id="chartEvent" title="which event the chart shows (the plots pool every event listed below)"></select>
       <select id="chartMode" title="what to draw"><option value="dots">Prints</option><option value="1">1s</option><option value="10">10s</option><option value="60">1m</option><option value="300">5m</option></select>
-      <button class="p" id="bLog" title="log price scale">Log</button><button class="p" id="bFit" title="fit the data">Fit</button><button class="p" id="bSess" title="whole 04:00-20:00 session">Session</button>
-      <button class="p" id="bView" title="crop to what the chart shows now">Crop to view</button><button class="p" id="bClear" title="remove the crop: read the whole day">Clear crop</button>
+      <button class="p" id="bLog" title="log price scale">Log</button><button class="p" id="bFit" data-icon="maximize" title="Fit: fit the data">Fit</button><button class="p" id="bSess" data-icon="clock" title="Session: whole 04:00-20:00 session">Session</button>
+      <button class="p" id="bView" data-icon="crop" title="Crop to view: crop to what the chart shows now">Crop to view</button><button class="p" id="bClear" data-icon="undo" title="Clear crop: remove the crop, read the whole day">Clear crop</button>
       <span class="hint">crop: Shift+drag · drag an edge · Alt+drag moves it</span>
     </div>
     <div id="chartHost"></div>

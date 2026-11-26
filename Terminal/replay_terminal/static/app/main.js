@@ -67,7 +67,7 @@ function layoutMenu(anchor) {
     el.classList.add('wide');
     const lst = await server.list().catch(() => ({ names: [], default: null }));
     const head = (t) => { const h = document.createElement('div'); h.className = 'pophead'; h.textContent = t; el.appendChild(h); };
-    const item = (txt, fn, extra) => { const b = document.createElement('button'); b.className = 'menuitem'; b.innerHTML = txt; b.onclick = () => { closePopover(); fn(); }; el.appendChild(b); if (extra) extra(b); return b; };
+    const item = (txt, fn, extra, ic) => { const b = document.createElement('button'); b.className = 'menuitem'; b.innerHTML = (ic ? svg(ic, 'lead') : '') + txt; b.onclick = () => { closePopover(); fn(); }; el.appendChild(b); if (extra) extra(b); return b; };
     head('Built-in');
     for (const n of Object.keys(BUILTINS)) item(n, () => { layoutName = null; applyBuiltin(api, n); });
     head(`Saved${lst.names.length ? '' : ' (none yet)'}`);
@@ -79,11 +79,11 @@ function layoutMenu(anchor) {
       row.append(b, star, del); el.appendChild(row);
     }
     head('Current layout');
-    item('Save…', async () => { const n = prompt('Layout name', layoutName || 'My layout'); if (!n) return; try { await server.save(n, capture(api, n)); layoutName = n; } catch (e) { alert('Could not save: ' + (e.body || e)); } });
-    if (layoutName) item(`Save over “${layoutName}”`, async () => { await server.save(layoutName, capture(api, layoutName)); });
-    item('Set as default…', async () => { let n = layoutName; if (!n) { n = prompt('Save the current layout as (it becomes the default)', 'My layout'); if (!n) return; await server.save(n, capture(api, n)); layoutName = n; } await server.setDefault(n); });
-    item('Export JSON', () => { const blob = new Blob([JSON.stringify(capture(api, layoutName), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(layoutName || 'layout').replace(/\W+/g, '_')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
-    item('Import JSON…', () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); apply(api, d); layoutName = null; if (d.name && confirm(`Also save it as "${d.name}"?`)) { await server.save(d.name, d); layoutName = d.name; } } catch (e) { alert('Not a valid layout file: ' + e.message); } }; inp.click(); });
+    item('Save…', async () => { const n = prompt('Layout name', layoutName || 'My layout'); if (!n) return; try { await server.save(n, capture(api, n)); layoutName = n; } catch (e) { alert('Could not save: ' + (e.body || e)); } }, null, 'save');
+    if (layoutName) item(`Save over “${layoutName}”`, async () => { await server.save(layoutName, capture(api, layoutName)); }, null, 'save');
+    item('Set as default…', async () => { let n = layoutName; if (!n) { n = prompt('Save the current layout as (it becomes the default)', 'My layout'); if (!n) return; await server.save(n, capture(api, n)); layoutName = n; } await server.setDefault(n); }, null, 'star');
+    item('Export JSON', () => { const blob = new Blob([JSON.stringify(capture(api, layoutName), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${(layoutName || 'layout').replace(/\W+/g, '_')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, null, 'download');
+    item('Import JSON…', () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); apply(api, d); layoutName = null; if (d.name && confirm(`Also save it as "${d.name}"?`)) { await server.save(d.name, d); layoutName = d.name; } } catch (e) { alert('Not a valid layout file: ' + e.message); } }; inp.click(); }, null, 'upload');
   });
 }
 

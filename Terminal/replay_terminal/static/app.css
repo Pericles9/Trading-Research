@@ -175,7 +175,8 @@ a { color: #8db4de; text-decoration: none; } a:hover { text-decoration: underlin
 .ic.after { margin-left: .3em; } .ic.starred { color: var(--amber); }
 .iclabel { display: inline-flex; align-items: center; gap: .4em; }
 button.iconly { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; padding-left: 6px; padding-right: 6px; } button.iconly .ic { font-size: 1.25em; }
-button .ic { font-size: 1.05em; } .trow button .ic, #daybar .ic { font-size: 1.15em; }
+button .ic { font-size: 1.05em; } .trow button .ic, #daybar .ic, #viewMode .ic, #jumpGo .ic, #follow .ic, .ctools button .ic { font-size: 1.2em; }
+.menuitem .ic.lead { margin-right: .55em; font-size: 1.1em; vertical-align: -.2em; color: var(--dim); }
 .swatch { display: inline-block; width: .72em; height: .72em; border-radius: 2px; margin-right: .5em; vertical-align: -.04em; }
 .star .ic { font-size: inherit; }
 
