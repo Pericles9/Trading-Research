@@ -3,6 +3,7 @@
         --ui:"Source Sans 3", Segoe UI, system-ui, sans-serif; --mono:Cascadia Mono, Consolas, monospace; }
 * { box-sizing: border-box; }
 html, body { height:100%; margin:0; background:var(--bg); color:var(--text); font:13px "Source Sans 3", Segoe UI, system-ui, sans-serif; }
+html.terminal, html.terminal body { overflow:hidden; }   /* the terminal (index.html) fills the window and every panel scrolls inside itself: the page never scrolls. Without this a fraction of a pixel of overflow (dockview rounds its overlay up) brings in a page scrollbar, the dock shrinks, the overflow goes, the scrollbar goes, and the whole layout pulses */
 body { display:flex; flex-direction:column; }
 header#top { display:flex; gap:8px; align-items:center; padding:5px 10px; background:var(--panel); border-bottom:1px solid var(--line); }
 .brand { letter-spacing:.04em; color:#eef0f3; margin-right:8px; } .grow { flex:1; }
@@ -174,8 +175,8 @@ a { color: #8db4de; text-decoration: none; } a:hover { text-decoration: underlin
 .ic .f { fill: currentColor; stroke: none; } .ic .o { fill: var(--raised); }
 .ic.after { margin-left: .3em; } .ic.starred { color: var(--amber); }
 .iclabel { display: inline-flex; align-items: center; gap: .4em; }
-button.iconly { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; padding-left: 6px; padding-right: 6px; } button.iconly .ic { font-size: 1.25em; }
-button .ic { font-size: 1.05em; } .trow button .ic, #daybar .ic, #viewMode .ic, #jumpGo .ic, #follow .ic, .ctools button .ic { font-size: 1.2em; }
+button.iconly { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; padding-left: 6px; padding-right: 6px; } button.iconly .ic { width: 17px; height: 17px; }
+button .ic { font-size: 1.05em; } .trow button .ic, #daybar .ic, #viewMode .ic, #jumpGo .ic, #follow .ic, .ctools button .ic { width: 17px; height: 17px; }   /* whole pixels: an em size gives fractional bar heights */
 .menuitem .ic.lead { margin-right: .55em; font-size: 1.1em; vertical-align: -.2em; color: var(--dim); }
 .swatch { display: inline-block; width: .72em; height: .72em; border-radius: 2px; margin-right: .5em; vertical-align: -.04em; }
 .star .ic { font-size: inherit; }
