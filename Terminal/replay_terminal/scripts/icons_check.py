@@ -23,6 +23,8 @@ READ = r"""
     bundle: Object.keys(await (await fetch('/api/icons')).json()).length,
     top: ['#layoutsBtn', '#panelsBtn', '#themeBtn', '#shotBtn', '#helpBtn'].map(info),
     go: info('#jumpGo'), follow: info('#follow'),
+    lib: (() => { const e = document.querySelector('#libBtn'); return e ? { svg: !!e.querySelector('svg.ic'), text: e.textContent.trim(), h: +document.querySelector('#top').getBoundingClientRect().height.toFixed(2) } : null; })(),
+    panelLib: (() => { const e = [...document.querySelectorAll('.btp button.libLink')][0]; return e ? { svg: !!e.querySelector('svg.ic'), text: e.textContent.trim() } : null; })(),
     day: [...document.querySelectorAll('#daybar [data-step]')].map(b => ({ svg: !!b.querySelector('svg.ic'), text: b.textContent.trim() })),
     float: info('.pbtn[title^="float"]'),
     mode: [...document.querySelectorAll('#viewMode button')].map(b => ({ svg: !!b.querySelector('svg.ic'), text: b.textContent.trim(), title: b.title })),
@@ -49,6 +51,7 @@ async def main(base, out):
     assert r["bundle"] >= 40
     assert all(t and t["svg"] and t["text"] == "" and t["title"] and t["aria"] for t in r["top"]), r["top"]
     assert r["go"]["svg"] and r["go"]["text"] == "" and r["follow"]["svg"] and r["follow"]["text"] == ""
+    assert r["lib"] and r["lib"]["svg"] and r["lib"]["text"] == "Strategy library" and r["lib"]["h"] == int(r["lib"]["h"]), r["lib"]      # labelled, with its icon, and the bar stays a whole number of pixels tall
     assert r["day"] and all(d["svg"] and d["text"] == "" for d in r["day"]), r["day"]
     assert r["float"] and r["float"]["svg"] and r["float"]["aria"]
     assert len(r["mode"]) == 2 and all(m["svg"] and m["text"] == "" and m["title"] for m in r["mode"]), r["mode"]

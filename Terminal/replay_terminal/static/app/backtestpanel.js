@@ -35,7 +35,9 @@ export class BacktestPanel extends Panel {
     this.status = mk('span', { className: 'dim small', textContent: '' });
     const docBtn = iconBtn(mk('button', { className: 'addind', title: 'documentation: the strategy contract, how a trade happens, what the numbers mean, examples' }), 'docs', 'Docs ?');
     docBtn.onclick = () => openStrategyDocs({ tab: 'guide' });
-    this.top.append(this.sel, this.runBtn, fl, docBtn, this.status);
+    const libBtn = mk('button', { className: 'addind libLink', title: 'the strategy library: this strategy\'s saved runs, your notes and log, and every other strategy\'s latest result (opens in a new tab)' }, withIcon('library', 'Library'), icon('external', 'after'));
+    libBtn.onclick = () => { const sid = this.sel.value || this.state.strategy; window.open(sid ? `/backtest#library/${sid}` : '/backtest#library', '_blank'); };       // this strategy's page; the overview before the list has loaded
+    this.top.append(this.sel, this.runBtn, fl, libBtn, docBtn, this.status);
     this.banner = mk('div', { className: 'btbanner', textContent: 'Research tool, long only. Fills are at the touch after the order latency (the spread is crossed both ways); depth, queue position and partial fills are not modelled, so costs are a lower bound (D11). A backtest here does not reopen D24 / D25. 2025 is sealed (D40).' });
     this.form = mk('div', { className: 'btform' });
     this.res = mk('div', { className: 'btres' });

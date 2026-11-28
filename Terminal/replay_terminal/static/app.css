@@ -189,3 +189,8 @@ button .ic { font-size: 1.05em; } .trow button .ic, #daybar .ic, #viewMode .ic, 
 .fgrid b, .frow b { font-family: var(--ui); font-weight: 600; }
 .indit .id, .indit .tag, .btbatch .badge, .btbatch textarea { font-family: var(--mono); }
 .indit .tag, .btbatch .badge { border-radius: var(--r); }
+
+/* The strategy library link: a labelled button with the accent outline (the other top-bar buttons are icon-only), so it is the one control that says where the library is. Whole-pixel icon: an em size makes fractional bar heights (the layout then pulses). */
+button.libLink { border-color: var(--accent-line); color: var(--text-hi); } button.libLink:hover { border-color: var(--accent); }
+button.libLink { display: inline-flex; align-items: center; gap: .35em; } button.libLink .ic { width: 16px; height: 16px; } button.libLink .ic.after { margin-left: 0; }
+header#top button.libLink { margin-left: 4px; height: 25px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }   /* the same 25 px as the icon-only buttons beside it: the bar stays 36 px */

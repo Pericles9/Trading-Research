@@ -1,6 +1,6 @@
 // Boot: dockview shell, header menus (layouts, panels, shortcuts), global keyboard shortcuts, sealed-2025 switch.
 import { Panel, showPopover, closePopover } from './panel.js';
-import { icon, svg } from './icons.js';
+import { icon, svg, label } from './icons.js';
 import { ChartPanel } from './chartpanel.js';
 import { TransportPanel, jumpMarker, setReplayMode, stepBy } from './transportpanel.js';
 import { EventsPanel } from './eventspanel.js';
@@ -87,6 +87,8 @@ function layoutMenu(anchor) {
   });
 }
 
+/** The strategy library is a page (/backtest#library), not a dock panel: this opens it in its own tab. */
+const openLibrary = () => window.open('/backtest#library', '_blank');
 function panelsMenu(anchor) {
   showPopover(anchor, (el) => {
     const h = document.createElement('div'); h.className = 'pophead'; h.textContent = 'Add a panel'; el.appendChild(h);
@@ -94,6 +96,10 @@ function panelsMenu(anchor) {
       const b = document.createElement('button'); b.className = 'menuitem'; b.textContent = PANEL_LABELS[t];
       b.onclick = () => { closePopover(); addPanel(t); }; el.appendChild(b);
     }
+    const sep = document.createElement('div'); sep.className = 'pophead'; sep.textContent = 'Not a panel'; el.appendChild(sep);
+    const lib = document.createElement('button'); lib.className = 'menuitem';
+    lib.append(label('library', 'Strategy library'), ' ', icon('external', 'after')); lib.title = 'every strategy with its latest saved results and your notes (opens in a new tab)';
+    lib.onclick = () => { closePopover(); openLibrary(); }; el.appendChild(lib);
   });
 }
 function addPanel(type) {
@@ -192,6 +198,7 @@ async function boot() {
   $('#layoutsBtn').onclick = (e) => layoutMenu(e.currentTarget);
   $('#panelsBtn').onclick = (e) => panelsMenu(e.currentTarget);
   $('#helpBtn').onclick = shortcutSheet;
+  $('#libBtn').replaceChildren(label('library', 'Strategy library'), ' ', icon('external', 'after')); $('#libBtn').onclick = openLibrary;
   $('#themeBtn').onclick = (e) => themeEditor(e.currentTarget);
   $('#shotBtn').onclick = async () => { try { const n = await downloadLayoutPNG('replay_terminal'); toast(`Saved layout PNG (${Math.round(n / 1024)} kB)`); } catch (e) { console.error(e); toast('Layout PNG failed: ' + e.message); } };
   await startupLayout();
