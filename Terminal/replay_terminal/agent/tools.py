@@ -85,6 +85,90 @@ TOOLS = [
     ("record_note", "Record what you tried and what you saw: a dated log entry on a strategy (prefixed '[agent]') and/or a note appended to one saved run. Status, verdict, tags and the "
                     "free notes are the human's and cannot be set here.",
      _schema({"strategy": STRAT, "entry": _d(S, "The log line."), "run_hash": RUN, "run_note": _d(S, "A note for that run (appended, never replacing the human's).")}, ("strategy",))),
+
+    # ---------------------------------------------------------------- building indicators and composites
+    ("indicator_docs", "The indicator contract, generated from the code: compute(feed, grid, p), every Feed / Stream helper (windows, EMAs, kernels, scans, bars, lattices), the market panel "
+                       "(feed.market: the other names of the day, each from when it became knowable), feed.context, feed.model, the self-test, the rules, templates (basic, market, lattice) and "
+                       "with examples=true the source of several shipped plug-ins. Read it before write_indicator.",
+     _schema({"examples": _d(B, "Include shipped plug-in sources (long).", default=False)})),
+    ("indicator_template", "A working starting file for a new indicator: kind 'basic' (a windowed helper), 'market' (a cross-name attention measure from feed.market) or 'lattice' (a recursion / "
+                           "state machine / online learner on a fixed lattice).",
+     _schema({"indicator": _d(S, "File name and id (lower_snake_case)."), "name": _d(S, "Display name."), "kind": _d(S, "", enum=["basic", "market", "lattice"], default="basic")}, ("indicator",))),
+    ("get_indicator", "One indicator: spec, version, what it reads (ticks / market / model), its source (plug-in), definition (composite) or model, and who uses it (composites, strategies).",
+     _schema({"indicator": _d(S, "Indicator id.")}, ("indicator",))),
+    ("write_indicator", "Install an indicator file as Terminal/replay_terminal/indicators/<indicator>.py (one file may define several indicators). It is staged, imported, self-tested on synthetic "
+                        "sessions (look-ahead at several clocks and lags, zoom, lag, view, halts, the event's crossing time, the market panel's membership), then checked for look-ahead on a "
+                        "REAL event (values at three Replay clocks must equal the full day's), and installed only if everything passes. Replacing a file needs overwrite=true and must be an "
+                        "agent-written file (the human's are not replaced).",
+     _schema({"indicator": _d(S, "File name (lower_snake_case); usually the id of its main indicator."), "source": _d(S, "The complete Python file."),
+              "overwrite": _d(B, "Replace an agent-written file (backed up first).", default=False), "log": _d(S, "One line: what this version is and why."),
+              "verify_event": _d(S, "'TICKER:YYYY-MM-DD' for the real-event check (default: a dev-sample event).")}, ("indicator", "source"))),
+    ("check_indicator", "Re-run an offered indicator's self-test and real-event look-ahead check verbosely, with its values on that event.",
+     _schema({"indicator": _d(S, "Indicator id."), "verify_event": _d(S, "'TICKER:YYYY-MM-DD' (default: a dev-sample event).")}, ("indicator",))),
+    ("save_composite", "Save a composite indicator: an expression over indicators ({id, name, expr, step_s 1-60, pane sub|price, unit, levels, doc}), e.g. 'gt(rz(kalman_intensity, 1800), 1.5) * "
+                       "touch_share'. Checked (no fwd/z/rank, known ids, no loops) and self-tested before it is saved to the human's composites; check_only=true tests without saving.",
+     _schema({"definition": _d(O, "{id, name, expr, step_s?, pane?, unit?, levels?, doc?}"), "overwrite": _d(B, "Replace an agent-made composite with this id.", default=False),
+              "check_only": _d(B, "Only check and self-test.", default=False)}, ("definition",))),
+
+    # ---------------------------------------------------------------- datasets and models
+    ("build_dataset", "Build a model dataset in the background (a task: poll task_status): rows every step_s of each event day, FEATURES (expressions, computed causally exactly as a strategy "
+                      "sees them) and LABELS that look forward (kinds fwd_mid_bp, fwd_max_bp, fwd_min_bp, fwd_cross_bp (+ cents), fwd_trade_bp, with horizon_s). Default events: the dev sample.",
+     _schema({"spec": _d(O, "{name, features: [expr, ...] (1-64), labels: [{kind, horizon_s}, ...], step_s: 1-60 (default 5), session: rth|all|pre|post, lag_ms (default the engine's signal lag), doc}"),
+              "events": EVENTS, "workers": _d(I, "Worker processes (0 = in this process; default up to 4)."), "overwrite": _d(B, "Rebuild an existing dataset.", default=False),
+              "wait_s": _d(N, "Wait up to this many seconds (max 600).", default=0)}, ("spec",))),
+    ("list_datasets", "Every dataset: name, hash, rows, events, tier, features and labels; and the label kinds.", _schema({})),
+    ("describe_dataset", "One dataset: its spec and every feature's and label's distribution (n, blanks, quantiles, mean), rows by year, tickers, failed events.",
+     _schema({"dataset": _d(S, "Dataset name.")}, ("dataset",))),
+    ("model_template", "A working starting model file (a gradient-boosted regressor on one dataset and target).",
+     _schema({"model": _d(S, "Model id."), "dataset": _d(S, "Dataset name."), "target": _d(S, "A label column, e.g. fwd_mid_bp_60."), "name": _d(S, "Display name.")}, ("model", "dataset", "target"))),
+    ("write_model", "Install a model file as Terminal/replay_terminal/models/<model>.py: one @model fit(X, y, info) returning an object with predict(X) (predict_proba for classification). "
+                    "Checked before it is installed; replacing needs overwrite=true on an agent-written file.",
+     _schema({"model": _d(S, "Model id = file name."), "source": _d(S, "The complete Python file."), "overwrite": _d(B, "", default=False), "log": _d(S, "One line: what and why.")},
+             ("model", "source"))),
+    ("fit_model", "Fit a model walk-forward in the background (a task): one fit per test period (year / half / quarter), trained only on rows dated before it minus the embargo, of tickers with "
+                  "no event in it; every fold's out-of-sample metrics. The fit becomes the indicator model_<id> (self-tested), usable in probes, strategies (ctx.model) and charts; not as a feature of another dataset.",
+     _schema({"model": _d(S, "Model id."), "wait_s": _d(N, "Wait up to this many seconds (max 600).", default=0)}, ("model",))),
+    ("get_model", "One model: spec, source, its current fit (folds with train / test sizes, cut dates, out-of-sample metrics by fold and pooled) and its model_<id> indicator.",
+     _schema({"model": _d(S, "Model id.")}, ("model",))),
+    ("list_models", "Every model file, whether it is fitted, its pooled out-of-sample correlation, and whether the fit is stale (file changed since).", _schema({})),
+    ("task_status", "A dataset build's or fit's progress; with wait_s, blocks until it ends (max 600 s). A finished task includes its result.",
+     _schema({"task_id": S, "wait_s": _d(N, "", default=0)}, ("task_id",))),
+    ("cancel_task", "Cancel a running dataset build or fit (nothing is saved).", _schema({"task_id": S}, ("task_id",))),
+    ("list_tasks", "The dataset builds and fits of this session, newest first.", _schema({})),
+
+    # ---------------------------------------------------------------- robustness
+    ("start_sweep", "One saved run per value of ONE strategy parameter or engine setting, everything else equal (2-12 values): vary = {kind: param | setting, key, values}. All points start or "
+                    "none (each is checked like start_batch). Read the whole curve with sweep_status, never just its best point.",
+     _schema({"strategy": STRAT, "vary": _d(O, "{kind: 'param' | 'setting', key, values: [...]}"), "params": PARAMS, "settings": SETTINGS, "events": EVENTS, "label": S,
+              "control_reps": _d(I, "", default=0), "workers": I, "ack_frozen": _d(B, "", default=False)}, ("strategy", "vary"))),
+    ("sweep_status", "A sweep's saved points (value, run hash, n, mean net bp) and how many are still running.", _schema({"sweep_id": S}, ("sweep_id",))),
+    ("start_grid", "One saved run per cell of one or two axes (each 2-8 values of a parameter or setting; at most 64 cells). Then grid_status for the table and neighbourhood, walk_forward for "
+                   "an honest out-of-sample read of choosing a cell.",
+     _schema({"strategy": STRAT, "axes": _d(A, "[{kind, key, values}, ...] (one or two)", items=O), "params": PARAMS, "settings": SETTINGS, "events": EVENTS, "label": S, "workers": I,
+              "ack_frozen": _d(B, "", default=False)}, ("strategy", "axes"))),
+    ("grid_status", "A grid's table (mean net bp and n per cell), rows, and the neighbourhood check (does a cell's result survive in its neighbours).", _schema({"grid_id": S}, ("grid_id",))),
+    ("walk_forward", "Walk-forward over a grid's saved cells (no re-run): on each train window the criterion picks a cell, which is read on the next test window, ticker-blocked; the stitched "
+                     "out-of-sample result and its bootstrap interval.",
+     _schema({"grid_id": S, "train_months": _d(I, "", default=24), "test_months": _d(I, "", default=12), "step_months": _d(I, "", default=12),
+              "mode": _d(S, "", enum=["anchored", "rolling"], default="anchored"), "criterion": _d(S, "", enum=["mean_net_bp", "median_net_bp", "total_pnl_usd", "t_stat"], default="mean_net_bp"),
+              "min_trades": _d(I, "", default=20), "reps": _d(I, "", default=1000), "seed": _d(I, "", default=0)}, ("grid_id",))),
+    ("robustness", "Monte Carlo and leave-out for one saved run: trades resampled (iid and by whole ticker), order shuffled, a share of trades skipped, extra slippage; probabilities of a loss "
+                   "and of a positive mean, drawdown quantiles; and whether a few tickers, events or trades carry the result.",
+     _schema({"run_hash": RUN, "reps": _d(I, "50-5000.", default=1000), "seed": _d(I, "", default=0), "skip_frac": _d(N, "Share of trades missed, 0-0.99.", default=0.2),
+              "slip_bp": _d(N, "Mean extra slippage per trade, bp.", default=10), "limit_usd": _d(N, "Drawdown limit for P(hit), dollars.")}, ("run_hash",))),
+
+    # ---------------------------------------------------------------- charts
+    ("plot_views", "The research chart views (regplot, binned, resid, qq, acf, leadlag, matrix, rolling, forest, dist): each one's question, what it looks like if the idea is wrong, and its options.",
+     _schema({})),
+    ("plot", "Draw one research chart over many events as a standalone HTML file (user/agent/charts/), with the caption the Evidence Standard asks for, and return the numbers behind it. x / y "
+             "are expressions; y may use fwd(x, s) (an event study looks forward by design, the caption says so). Default events: the dev sample.",
+     _schema({"view": S, "events": EVENTS, "x": S, "y": S, "options": _d(O, "The view's other options (plot_views lists them: color, facet, fits, bins, ...)."),
+              "session": _d(S, "", enum=["rth", "all", "pre", "post"], default="rth"), "step_s": _d(N, "Grid step, 1-300 s.", default=10), "lag_ms": _d(N, "", default=0),
+              "name": _d(S, "File name (default: view and hash).")}, ("view",))),
+    ("event_chart", "One event as a standalone HTML chart: last print and mid, a saved run's entries and exits on it, and one panel per expression beneath (shared time axis), with the values a "
+                    "strategy sees. For a human to look at what the agent built.",
+     _schema({"ticker": S, "date": S, "exprs": _d(A, "Up to 8 expressions, one panel each.", items=S), "run_hash": RUN, "session": _d(S, "", enum=["rth", "all", "pre", "post"], default="rth"),
+              "step_s": _d(N, "", default=5), "name": S}, ("ticker", "date"))),
 ]
 
 NAMES = [t[0] for t in TOOLS]

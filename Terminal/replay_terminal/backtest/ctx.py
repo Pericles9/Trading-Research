@@ -66,6 +66,15 @@ class Ctx:
         self._cache[text] = v
         return v
 
+    def model(self, model_id: str) -> np.ndarray:
+        """A fitted model's walk-forward prediction on the decision grid (the indicator `model_<id>`: this event is predicted by the fold of its own date, trained on earlier dates of other tickers)."""
+        return self.value(f"model_{model_id}")
+
+    @property
+    def market(self):
+        """The other names of the day (indicators/_market.py), cut like everything else: ctx.market.reduce('dollar', ctx.g, 'sum', window_ms=60_000). Values are as of u = g - signal lag."""
+        return self.feed.market
+
     def ind(self, ind_id: str, output: str | None = None, **params) -> np.ndarray:
         """One indicator's output on the decision grid: ctx.ind("rsi_bars", period=7) is the same as ctx.value("rsi_bars{period=7}")."""
         pp = ",".join(f"{k}={v:g}" if isinstance(v, (int, float)) and not isinstance(v, bool) else f"{k}={v}" for k, v in params.items())

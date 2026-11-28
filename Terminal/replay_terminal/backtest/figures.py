@@ -62,7 +62,18 @@ def _caption(cfg: dict, summ: dict, extra: str = "") -> str:
             f"params {html.escape(json.dumps(cfg['params']))} · sample: {html.escape(str(cfg['events_desc']))} — {ev.get('n_ok', '?')} of {ev.get('n', '?')} events ran, {summ.get('n_closed', 0)} closed trades "
             f"({summ.get('n_open', 0)} open, not scored) · signal lag {s['signal_lag_ms']:g} ms, order latency {s['order_latency_ms']:g} ms, {s['fill_model']} fills, step {s['step_s']:g} s, {s['session']}, halts {'known to the engine (skip halts on)' if cfg.get('exclude_halts') else 'NOT applied (skip halts off)'} · "
             f"long only, fixed size per trade · realised costs are a lower bound (depth and queue not modelled, D11); the stack of record is {cfg['cost_stack']['round_trip_bp']:.2f} bp / "
-            f"{cfg['cost_stack']['round_trip_cents']:.3f} ¢ round trip · 2025 sealed (D40){(' · ' + extra) if extra else ''}")
+            f"{cfg['cost_stack']['round_trip_cents']:.3f} ¢ round trip · 2025 sealed (D40){_reads_note(cfg)}{(' · ' + extra) if extra else ''}")
+
+
+def _reads_note(cfg: dict) -> str:
+    """What the strategy's indicators read besides this name's tape (config.reads): the market panel is selection-conditioned, a model is a walk-forward fit."""
+    r = set(cfg.get("reads") or ())
+    out = ""
+    if "market" in r:
+        out += " · reads the market panel (other momentum names of the day, each from when it became knowable): conditional on the archive's selection, size not measurable (A13)"
+    if "model" in r:
+        out += " · uses a walk-forward model (each event predicted by the fold of its date, trained on earlier dates of other tickers)"
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------- the cards

@@ -337,7 +337,7 @@ class Indicator:
                              "style": o.style, "dash": o.dash, "width": o.width} for i, o in enumerate(self.outputs)],
                 "levels": list(self.levels), "fills": [list(f) for f in self.fills], "y_range": list(self.y_range) if self.y_range else None,
                 "zero_based": self.zero_based, "sessions_back": self.sessions_back, "halts": self.halts,
-                "profile": self.profile is not None,
+                "profile": self.profile is not None, "reads": getattr(self, "reads", None),
                 "overlays": [{"output": o.output, "op": o.op, "level": o.level, "label": o.label, "color": o.color} for o in self.overlays],
                 "heatmap": None if self.heatmap is None else {"key": self.heatmap.key, "unit": self.heatmap.unit, "log": self.heatmap.log, "weight": self.heatmap.weight}}
 

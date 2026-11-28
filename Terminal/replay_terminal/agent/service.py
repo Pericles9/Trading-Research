@@ -11,7 +11,9 @@ Rules an agent cannot switch off here (they are checked in this file, whatever t
   * A strategy is written to a staging file first, imported and self-tested there (replay equivalence, long only, ...), and only installed into strategies/ when it passes. A file that already
     exists is replaced only with overwrite=true, and the previous version is kept under user/agent/strategy_backups/.
   * The library's status, verdict, tags and notes are the human's. An agent adds dated log entries (prefixed "[agent]") and run notes, nothing else.
-  * Long only (D5): the engine has no short side, so there is nothing to refuse."""
+  * Long only (D5): the engine has no short side, so there is nothing to refuse.
+  * Indicators, composites and models follow the same pattern (build.py): staged, checked (an indicator also on a real event), installed only when they pass; an agent replaces only what an
+    agent wrote. Sweeps, grids, datasets and charts obey the same tiers as batches (analysis.py, build.py)."""
 from __future__ import annotations
 
 import ast
@@ -134,7 +136,7 @@ def summary_view(s: dict) -> dict:
 
 
 # ---------------------------------------------------------------------- the service
-class Service:
+class _Core:
     """One agent session's access to the backtester. `A` (the server's App) and `jobs` (its job registry) are given by the HTTP transport, so agent jobs and the terminal's share one queue;
     the MCP server and the CLI make their own, headless (no server needed), on first use."""
 
@@ -149,6 +151,7 @@ class Service:
             if self._A is None:
                 from ..plotting.load import Loader
                 self._A = Loader().app                               # a headless App: the server's code paths, no server
+                self._A.settings["show_sealed_2025"] = False          # an agent's own process never shows 2025 (D40), whatever the terminal's setting
         return self._A
 
     @property
@@ -617,3 +620,12 @@ def _where(e: Exception) -> str:
     mine = [f for f in tb if "strategies" in f.filename.replace("\\", "/")]
     at = f" (at {mine[-1].filename.replace(chr(92), '/').split('/')[-1]}:{mine[-1].lineno})" if mine else ""
     return f"{type(e).__name__}: {e}{at}"
+
+
+from .analysis import AnalysisMixin  # noqa: E402  (the mixins import the helpers above)
+from .build import BuildMixin  # noqa: E402
+
+
+class Service(BuildMixin, AnalysisMixin, _Core):
+    """Every agent tool (tools.py lists them): reading and running (this file), building indicators / composites / datasets / models (build.py), sweeps, grids, walk-forward,
+    robustness and charts (analysis.py)."""

@@ -27,8 +27,12 @@ def _h(obj) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
 
-def config_hash(strategy_id: str, sha: str, params: dict, settings: dict, engine: str) -> str:
-    return _h({"strategy": strategy_id, "sha": sha, "params": params, "settings": settings, "engine": engine})
+def config_hash(strategy_id: str, sha: str, params: dict, settings: dict, engine: str, deps: str | None = None) -> str:
+    """deps: the version hash of the indicators, composites and models the strategy names (indicators.deps_hash), so a changed indicator is a new configuration."""
+    d = {"strategy": strategy_id, "sha": sha, "params": params, "settings": settings, "engine": engine}
+    if deps is not None:
+        d["deps"] = deps
+    return _h(d)
 
 
 def run_hash(chash: str, ehash: str, control: dict | None = None) -> str:

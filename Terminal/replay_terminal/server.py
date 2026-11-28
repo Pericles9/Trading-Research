@@ -114,6 +114,9 @@ class App:
                "shares_outstanding": num(ev.get("shs_shares_outstanding"))}
         tau = num(ev.get("tau_ns"))
         ctx["tau_ms"] = None if tau is None else (int(tau) - session_window(date)[2]) / 1e6
+        df = self.catalog.df
+        prior = sorted({str(x) for x in df[(df.ticker == tk) & (df.date < date) & df.in_scope.astype(bool)].date.dropna()})
+        ctx.update({"ticker": tk, "date": date, "prior_events": prior, "first_seen": not prior})     # earlier in-scope events of this name (dates only: known before the day)
         with self._ilock:
             self._ctx[key] = ctx
         return ctx
@@ -153,6 +156,9 @@ class App:
                 return ent[1]
         hl = [self.halts_for(lay.ticker, s["date"]) for s in sess] if skip else None
         src = IND.Source.from_days([(days[s["date"]], float(s["off_ms"])) for s in sess], [s["date"] for s in sess], hl)
+        from .indicators import _market as MK
+        show = bool(self.settings.get("show_sealed_2025"))
+        src.market = MK.Provider({float(s["off_ms"]): s["date"] for s in sess if show or s["date"] < SEALED_FROM}, self.catalog.df, lay.ticker)   # feed.market: the other names of each session (2025 only when shown)
         with self._ilock:
             self._isrc[key] = (tuple(days[s["date"]] for s in sess), src)
             while len(self._isrc) > 2:

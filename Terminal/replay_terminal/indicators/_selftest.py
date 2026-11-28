@@ -80,6 +80,8 @@ def synthetic(slots=SLOTS, seed=11, rows=True, one_row=False, halts=False) -> So
         quotes = {k: v[:1] for k, v in quotes.items()}
     src = Source(trades, quotes, slots, halts=[h for h in HALTS if slot_start(h[0]) in slots] if halts else None)
     src.context = dict(CONTEXT)
+    from ._market import SyntheticProvider
+    src.market = SyntheticProvider(slots, rows=rows)                         # feed.market: fake other names joining before and after the clocks
     return src
 
 
@@ -224,8 +226,36 @@ def check(ind: Indicator, full: bool = True) -> tuple[list[str], dict]:
         fails += _halt_checks(ind, ev, fine)
     if full and not fails and ind.profile is not None:
         fails += _profile_checks(ind)
+    if full and not fails:
+        fails += _context_checks(ind, fine)
+    info["reads"] = (["ticks"] + (["market"] if getattr(src.market, "touched", False) else []) + (["model"] if getattr(src, "models_touched", False) else []))
     info["ms"] = (time.perf_counter() - t_start) * 1000.0
     return fails, info
+
+
+def _context_checks(ind: Indicator, fine: np.ndarray) -> list[str]:
+    """feed.context['tau_ms'] (the event's first +30% crossing) is a fact of the whole day: before the crossing has happened it is the future. Values at times before the crossing
+    must not change when the crossing is moved later or is absent (an indicator may anchor ON the crossing once it has happened, never use it earlier)."""
+    p = ind.resolve({})
+    if getattr(ind, "selftest", "full") == "light":
+        p = {**p, **{k: next(q for q in ind.params if q.key == k).coerce(v) for k, v in ind.selftest_params.items()}}
+    tau = CONTEXT["tau_ms"]
+    runs = []
+    for alt in (tau, 9.5 * H, None):
+        s = synthetic()
+        s.context = {**CONTEXT, "tau_ms": alt}
+        try:
+            runs.append(ind.evaluate(s.feed(None, 0.0), fine, p))
+        except Exception as e:                                           # noqa: BLE001
+            return [f"CONTEXT: crashes when the event's +30% crossing is {'absent' if alt is None else 'later'}: {type(e).__name__}: {e}\n{_where(e)}"]
+    before = fine < tau
+    for alt, r in zip(("at 11:30 instead of 06:00", "absent"), runs[1:]):
+        d = _first_diff({k: v[before] for k, v in runs[0].items()}, {k: v[before] for k, v in r.items()})
+        if d:
+            k, i = d
+            return [f"CONTEXT look-ahead: output '{k}' at {stamp(fine[before][i])}, before the event's +30% crossing (06:00), changes when the crossing is {alt}. feed.context['tau_ms'] is only "
+                    f"knowable once it has happened: use it only for times u >= tau_ms (e.g. `np.where(feed.u(grid) >= tau, ..., np.nan)`), never to decide anything earlier."]
+    return []
 
 
 def _profile_checks(ind: Indicator) -> list[str]:

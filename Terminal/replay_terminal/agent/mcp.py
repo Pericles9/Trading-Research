@@ -21,9 +21,11 @@ from .service import Service, ToolError
 SERVER = {"name": "replay-terminal", "version": "1.0.0"}
 VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")                      # newest first; the client's version is used when we know it
 
-INSTRUCTIONS = ("Backtesting tools for the Replay Terminal (Mom_db research). Call `guide` first: it holds the standing rules (long only, 2025 sealed, dev sample first, full tier is the "
-                "human's call, costs in bp and cents, ticker-clustered uncertainty) and the workflow: library -> list_indicators / probe -> strategy_template / write_strategy -> run_event -> "
-                "start_batch on the dev sample -> job_status -> get_run -> record_note.")
+INSTRUCTIONS = ("Research tools for the Replay Terminal (Mom_db): build indicators (any computation from data available at the time, including the other names of the day and fitted "
+                "models), composites, datasets and walk-forward models, and strategies; backtest them; test their robustness; chart them. Everything is checked for look-ahead before it is "
+                "accepted. Call `guide` first: it holds the standing rules (long only, 2025 sealed, dev sample first, full tier is the human's call, costs in bp and cents, ticker-clustered "
+                "uncertainty) and the workflow: library -> indicator_docs / list_indicators -> write_indicator or save_composite -> probe / plot -> (build_dataset -> write_model -> fit_model) "
+                "-> write_strategy -> start_batch on the dev sample -> robustness / start_sweep / start_grid -> record_note.")
 
 
 def _result(rid, result) -> dict:

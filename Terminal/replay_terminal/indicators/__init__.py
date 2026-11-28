@@ -37,8 +37,21 @@ _stamp = [0]                                                           # bumped 
 SELFTEST = os.environ.get("RT_INDICATOR_SELFTEST", "1") != "0"
 
 
+AGENT_DIR = None                      # where agents install indicator files (agent/build.py): None = this folder (DIR); the tests point it at a temporary one
+
+
+def agent_dir() -> Path:
+    return Path(AGENT_DIR) if AGENT_DIR is not None else Path(DIR)
+
+
 def plugin_files() -> list[Path]:
-    return [f for f in sorted(DIR.glob("*.py")) if f.stem not in SKIP and not f.stem.startswith("_")]
+    dirs = [Path(DIR)] + ([agent_dir()] if agent_dir() != Path(DIR) else [])
+    return [f for d in dirs for f in sorted(Path(d).glob("*.py")) if f.stem not in SKIP and not f.stem.startswith("_")]
+
+
+def file_of(stem: str) -> Path:
+    """The path of a loaded plug-in file (by its stem)."""
+    return Path(_files.get(stem, {}).get("path") or DIR / f"{stem}.py")
 
 
 def _collect(mod) -> list[Indicator]:
@@ -50,13 +63,32 @@ def _collect(mod) -> list[Indicator]:
     return out
 
 
+def _import_file(mod_name: str, f: Path):
+    """Import (or re-import) the plug-in file `f` as module `mod_name` of this package, from wherever DIR points (the tests point it at a temporary folder). On failure the
+    previous version of the module stays in sys.modules."""
+    import importlib.util
+    old = sys.modules.get(mod_name)
+    spec = importlib.util.spec_from_file_location(mod_name, f)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        if old is not None:
+            sys.modules[mod_name] = old
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
 def _load(f: Path, sig) -> None:
     name = f.stem
     st = _files.setdefault(name, {"ids": [], "rejected": {}, "import_error": None})
-    st["sig"] = sig
+    st["sig"], st["path"] = sig, str(f)
     mod_name = f"{__name__}.{name}"
     try:
-        mod = importlib.reload(sys.modules[mod_name]) if mod_name in sys.modules else importlib.import_module(mod_name)
+        mod = _import_file(mod_name, f)
         found = _collect(mod)
         if not found:
             raise TypeError("defines no indicator (decorate a compute function with @indicator, or assign an Indicator object)")
@@ -79,10 +111,11 @@ def _load(f: Path, sig) -> None:
         if ind.id in st["ids"]:
             st["rejected"][str(ind.id)] = f"DUPLICATE ID: '{ind.id}' is defined twice in this file."
             continue
-        fails = ind.problems() if not SELFTEST else _selftest.check(ind)[0]
+        fails, info = (ind.problems(), {}) if not SELFTEST else _selftest.check(ind)
         if fails:
             st["rejected"][str(ind.id)] = "\n".join(fails)
             continue
+        ind.reads = info.get("reads")
         _registry[ind.id] = ind
         st["ids"].append(ind.id)
     st["ms"] = (time.perf_counter() - t0) * 1000.0
@@ -109,6 +142,7 @@ def refresh() -> None:
             del _files[name]
             _stamp[0] += 1
         _refresh_composites()
+        _refresh_models()
 
 
 def _refresh_composites() -> None:
@@ -133,13 +167,148 @@ def _refresh_composites() -> None:
     for cid, ind in built.items():
         if cid in errs:
             continue
-        fails = ind.problems() if not SELFTEST else _selftest.check(ind)[0]
+        fails, info = (ind.problems(), {}) if not SELFTEST else _selftest.check(ind)
         if fails:
             errs[cid] = "\n".join(fails)
             del _registry[cid]
         else:
+            ind.reads = info.get("reads")
             _comp["ids"].append(cid)
     _comp["errors"] = errs
+
+
+_mods: dict = {"sig": "unset", "ids": [], "errors": {}}
+
+
+def _refresh_models() -> None:
+    """(Re)build the `model_<id>` indicators when a fit is made current or the plug-ins / composites changed: one per model with a current fit, self-tested like any indicator."""
+    try:
+        from .. import models as MD
+    except Exception:                                                            # noqa: BLE001  (the models package is optional for the chart)
+        return
+    sig = (MD.signature(), _stamp[0], _comp["sig"])
+    if _mods["sig"] == sig:
+        return
+    _mods["sig"] = sig
+    for i in _mods["ids"]:
+        if getattr(_registry.get(i), "model_id", None) is not None:
+            del _registry[i]
+    _mods["ids"], _mods["errors"] = [], {}
+    from . import _selftest
+    for row in MD.fitted():
+        mid = f"model_{row['id']}"
+        try:
+            ind = MD.make_indicator(row["id"], row["manifest"])
+        except Exception as e:                                                   # noqa: BLE001  (a feature no longer builds)
+            _mods["errors"][mid] = f"cannot build: {type(e).__name__}: {e}"
+            continue
+        if mid in _registry:
+            _mods["errors"][mid] = f"DUPLICATE ID: '{mid}' is already an indicator ({_registry[mid]._file})"
+            continue
+        ind._file = "models"
+        _registry[mid] = ind
+        fails, info = (ind.problems(), {}) if not SELFTEST else _selftest.check(ind)
+        if fails:
+            del _registry[mid]
+            _mods["errors"][mid] = "\n".join(fails)
+            continue
+        ind.reads = info.get("reads")
+        _mods["ids"].append(mid)
+
+
+# ---------------------------------------------------------------------------------------------------------- versions: what a run hash must name
+_SHA: dict = {}
+
+
+def _sha_file(p: Path) -> str:
+    try:
+        s = os.stat(p)
+    except OSError:
+        return "missing"
+    sig = (s.st_mtime_ns, s.st_size)
+    hit = _SHA.get(str(p))
+    if hit and hit[0] == sig:
+        return hit[1]
+    import hashlib
+    h = hashlib.sha1(Path(p).read_bytes()).hexdigest()[:12]
+    _SHA[str(p)] = (sig, h)
+    return h
+
+
+_IMPORT = __import__("re").compile(r"^\s*from\s+\.([A-Za-z_][A-Za-z0-9_]*)\s+import|^\s*from\s+\.\s+import\s+([A-Za-z_][A-Za-z0-9_, ]*)", __import__("re").M)
+
+
+def _file_closure(stem: str) -> dict:
+    """{file stem: sha} of a plug-in file and every sibling module it imports (`from .x import ...`), transitively: a change in a shared helper re-versions its users."""
+    seen: dict = {}
+    stack = [stem]
+    while stack:
+        s = stack.pop()
+        if s in seen:
+            continue
+        p = file_of(s)
+        seen[s] = _sha_file(p)
+        try:
+            text = p.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for a, b in _IMPORT.findall(text):
+            for n in ([a] if a else [x.strip() for x in b.split(",")]):
+                if n and (file_of(n).exists()) and n not in seen:
+                    stack.append(n)
+    return seen
+
+
+def version_of(ind_id: str) -> str:
+    """A short hash that changes whenever what `ind_id` computes may change: its file and the files it imports (plug-in), its definition and its components (composite),
+    its fit and its features (model). 'missing' when it is not loaded."""
+    import hashlib
+    import json as _json
+    ind = _registry.get(ind_id)
+    if ind is None:
+        refresh()
+        ind = _registry.get(ind_id)
+    if ind is None:
+        return "missing"
+    from . import _composite as CP
+    if isinstance(ind, CP.Composite):
+        parts = {"def": {k: v for k, v in ind.definition.items() if k != "saved"}, "deps": {d: version_of(d) for d in ind.deps}}
+    elif getattr(ind, "model_id", None) is not None:
+        parts = {"fit": ind.model_version, "deps": {d: version_of(d) for d in getattr(ind, "dep_ids", ())}}
+    else:
+        parts = {"files": _file_closure(ind._file)} if ind._file else {"obj": ind_id}
+    return hashlib.sha1(_json.dumps(parts, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def core_version() -> str:
+    """The indicator machinery itself (_feed, _market, _selftest, _composite, base and the other underscore modules): a change here can change any value."""
+    import hashlib
+    h = hashlib.sha1()
+    for f in sorted(DIR.glob("*.py")):
+        if f.stem.startswith("_agent_"):                                         # an agent's staging file (agent/build.py), there for a moment: not machinery
+            continue
+        if f.stem.startswith("_") or f.stem == "base":
+            h.update(f.stem.encode() + _sha_file(f).encode())
+    return h.hexdigest()[:12]
+
+
+def deps_of_text(text: str) -> dict:
+    """{indicator id: version} for every loaded indicator / composite / model id that appears as a word in `text` (a strategy file), with what they depend on. A superset by design:
+    an id built at run time from pieces (f"rsi_{n}") is not seen, so say indicator ids literally."""
+    import re
+    refresh()
+    with _lock:
+        ids = set(_registry)
+    words = set(re.findall(r"[a-z][a-z0-9_]*", text or ""))
+    found = sorted(words & ids)
+    return {i: version_of(i) for i in found}
+
+
+def deps_hash(text: str) -> tuple[str, dict]:
+    import hashlib
+    import json as _json
+    d = deps_of_text(text)
+    return hashlib.sha1(_json.dumps({"core": core_version(), "deps": d}, sort_keys=True).encode()).hexdigest()[:12], d
 
 
 def adopt_composite(c) -> None:
@@ -188,6 +357,8 @@ def status() -> list[dict]:
             out += [{"file": name, "id": i, "ok": False, "message": m} for i, m in st["rejected"].items()]
         out += [{"file": "composites", "id": i, "ok": True, "message": ""} for i in _comp["ids"]]
         out += [{"file": "composites", "id": i, "ok": False, "message": m} for i, m in _comp["errors"].items()]
+        out += [{"file": "models", "id": i, "ok": True, "message": ""} for i in _mods["ids"]]
+        out += [{"file": "models", "id": i, "ok": False, "message": m} for i, m in _mods["errors"].items()]
     return out
 
 

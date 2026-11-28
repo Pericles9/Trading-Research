@@ -1348,6 +1348,25 @@ class Feed:
         self.t, self.price, self.size = self.trades.t, self.trades.col("price"), self.trades.col("size")
         self.qt = self.quotes.t
         self.bid, self.ask, self.bsz, self.asz = (self.quotes.col(k) for k in ("bid", "ask", "bsz", "asz"))
+        self._src = src
+        self._market = None
+        self._models: dict = {}
+
+    @property
+    def market(self):
+        """The other names trading on this date, cut at the same clock (see _market.py: who is in it and from when, and the selection it inherits)."""
+        if self._market is None:
+            from ._market import Market
+            prov = getattr(self._src, "market", None)
+            self._market = Market(prov, self.sessions.tolist(), self.as_of_ms, self.lag_ms, getattr(prov, "own_ticker", None))
+        return self._market
+
+    def model(self, model_id: str):
+        """A fitted model (models/), chosen for this event's date and ticker so that it was trained only on earlier dates and other tickers; see models/__init__.py."""
+        if model_id not in self._models:
+            from ..models import view
+            self._models[model_id] = view(model_id, self)
+        return self._models[model_id]
 
     def u(self, grid):
         return _f64(grid) - self.lag_ms

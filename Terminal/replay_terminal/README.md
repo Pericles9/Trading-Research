@@ -409,21 +409,44 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
 - **Costs** are read three ways and never merged (D19): gross (mid to mid), net realised (the spread crossed both ways), and the stack of record (gross minus 70.98 bp / 2.512 cents, read from `config/phase_10e.json`). Realised costs are a lower
   bound (D11). A backtest here does not reopen D24 / D25. See `KNOWN_LIMITS.md` for what is not modelled.
 
-## AI agents (build and backtest strategies from Claude Code or any other agent)
+## AI agents (build indicators, models and strategies from Claude Code or any other agent)
 
-`agent/` gives AI agents one set of tools for the backtester: discover indicators and events, probe expressions on a real event, write a strategy (staged and self-tested before it is
-installed), run it on one event or as a batch, read the results and record what was tried in the strategy library. **The guide is [`AGENTS.md`](AGENTS.md)**: how to connect, the rules,
-the workflow, every tool and every error code. The `guide` tool returns the same file.
+`agent/` gives AI agents one set of tools (46) for the whole research loop:
+- **Build.** An agent can write indicators (any computation from data available at that moment), save composites, build datasets and fit models.
+- **Look first.** An agent can probe expressions on a real event and draw research charts over the dev sample: the event study.
+- **Strategies and backtests.** An agent can write strategies, run them on one event or as batches, and read the results.
+- **Robustness.** An agent can run sweeps, grids, walk-forward and Monte Carlo.
+- **Record.** An agent records what it tried in the strategy library.
+
+**Everything an agent writes is checked for look-ahead before it is accepted.** **The guide is [`AGENTS.md`](AGENTS.md)**: how to connect, the data an indicator can read and when, the rules, the workflow, every tool and every error code. The `guide` tool returns the same file.
 
 - **MCP (stdio):** `python -m Terminal.replay_terminal.agent mcp`. The repository's `.mcp.json` registers it for Claude Code as `replay-terminal`; approve it once when Claude Code asks.
 - **CLI:** `python -m Terminal.replay_terminal.agent call TOOL '{"arg": ...}'` prints JSON. `tools` lists the tools and `guide` prints the guide.
 - **HTTP**, on the running terminal: `GET /api/agent/tools`, `POST /api/agent/call/TOOL`. Batches started this way share the terminal's queue.
 
+**What an indicator can read.**
+- **This name's tape** (prints and quotes, plus up to 3 earlier sessions), through the causal helpers.
+- **The market panel** (`feed.market`, `indicators/_market.py`): every other momentum name with a tape on the same date. Each name is in it only from the moment its selection was knowable: from 04:00 for names whose event was 1 to 3 sessions earlier, and from its +30% crossing for a name whose event is that day. Names whose event comes later are never in it. Values come from 1-second bars of the ticks and are cached per date in `cache/market/`. The panel is conditional on the archive's own selection (A13); `config.reads` and the results page caption say so.
+- **Per-event facts** (`feed.context`). `tau_ms`, the +30% crossing, is usable only once it has happened.
+- **Fitted models**, as the indicator `model_<id>`.
+
+**Models** (`models/`).
+- A dataset is built from causal features and forward labels (`models/_dataset.py`, `user/datasets/`).
+- A model file holds a `fit(X, y, info)`.
+- The harness fits it walk-forward (`models/_fit.py`, `user/models/`). Each test period is trained only on earlier dates, minus an embargo, and only on tickers with no event in that period.
+- The current fit becomes the indicator `model_<id>`. Each session is predicted by the fold of its own date.
+
 **Enforced for agents:**
 - 2025 is refused whatever the terminal shows.
-- Full-tier runs are refused unless you set `RT_AGENT_FULL_TIER=1` for the process serving the agent. The engine's own dev-run and freeze gates still apply.
-- A strategy file is installed only after it passes its self-test. A replaced file is backed up to `user/agent/strategy_backups/`.
+- Full-tier runs, sweeps, grids, datasets and charts are refused unless you set `RT_AGENT_FULL_TIER=1` for the process serving the agent. The engine's own dev-run and freeze gates still apply.
+- An indicator file is installed only after the synthetic self-test and a look-ahead check on a real event.
+  - The self-test also moves and removes the event's crossing time, and checks the market panel's membership.
+  - The same crossing-time check now runs on every indicator and strategy.
+- A strategy is installed only after its self-test. A model fold must predict row by row.
+- Replaced files are backed up to `user/agent/*_backups/`. Agents replace only what an agent wrote (`user/agent/authored.json`); your own files are refused unless you set `RT_AGENT_EDIT_HUMAN=1`.
 - Agents add `[agent]` log entries and run notes to the library. Status, verdict, tags and notes stay yours.
+
+**Run hashes follow the indicators.** A strategy's configuration hash covers the version of every indicator, composite and model it names, and what they depend on. Editing an indicator therefore makes a new run rather than reusing an old one. Runs saved before this change have hashes without it, so the same configuration run again gets a new hash once.
 
 Saved runs from agents are ordinary saved runs; they appear on the results page and in the library.
 
@@ -433,7 +456,8 @@ Saved runs from agents are ordinary saved runs; they appear on the results page 
 - `user/` is git-ignored: `settings.json` (sealed-2025 switch, start-at-end-of-yesterday, skip-halts, theme), `layouts/` (saved layouts), `annotations.json`, `bookmarks.json`, `composites.json`, `backtests/` (saved batch runs, one folder per run hash).
 - `indicators/` is the plug-in folder (tracked): one `.py` per indicator, see "Adding an indicator" above.
 - `strategies/` is the strategy plug-in folder (tracked), `backtest/` the engine (see "Backtesting" above); `static/backtest.html` + `static/app/backtest*.js` the results page and the panel.
-- `agent/` is the AI-agent interface (tools, MCP server, CLI, HTTP routes; see "AI agents" above and `AGENTS.md`); `user/agent/strategy_backups/` keeps strategy files an agent replaced.
+- `agent/` is the AI-agent interface (tools, MCP server, CLI, HTTP routes; `build.py` indicators / composites / datasets / models, `analysis.py` sweeps / grids / robustness / charts; see "AI agents" above and `AGENTS.md`); `user/agent/` keeps what an agent wrote (`authored.json`), the files it replaced (`*_backups/`) and its charts (`charts/`).
+- `models/` is the model plug-in folder (tracked; `base.py` the contract, `_dataset.py`, `_fit.py`); datasets and fits live in the git-ignored `user/datasets/` and `user/models/`. `indicators/_market.py` is the market panel (`cache/market/`).
 - `vendor/dockview/` is dockview-core 8.8.3 (MIT), fetched once with Cooper's authorization; used from Stage 3.
 
 ## Tests

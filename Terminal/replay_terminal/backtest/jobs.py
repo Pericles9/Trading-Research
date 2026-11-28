@@ -55,6 +55,27 @@ def _loader(exclude_halts):
     return _L
 
 
+def strategy_deps(strat) -> tuple[str, dict]:
+    """(hash, {indicator id: version}) of the indicators, composites and models a strategy file names (indicators.deps_hash)."""
+    from .. import backtest as B
+    from .. import indicators as IND
+    try:
+        text = (B.DIR / f"{strat._file}.py").read_text(encoding="utf-8") if strat._file else ""
+    except OSError:
+        text = ""
+    return IND.deps_hash(text)
+
+
+def strategy_reads(deps: dict) -> list[str]:
+    """What the named indicators read besides this name's own tape: 'market' (the other names of the day, selection-conditioned: _market.py) and 'model' (walk-forward fits)."""
+    from .. import indicators as IND
+    out = set()
+    for i in deps:
+        ind = IND.get(i)
+        out |= set(getattr(ind, "reads", None) or ())
+    return sorted(out)
+
+
 def _do(strat, src, context, params, settings: Settings, meta: dict, control: dict | None = None) -> dict:
     from .runner import run_event
     r = run_event(src, strat, params, settings, context=context, clock_ms=None, meta=meta, control=control)
@@ -77,6 +98,8 @@ def _run_in_worker(task: dict) -> dict:
             raise RuntimeError(f"strategy '{task['strategy']}' is not available in the worker")
         if strat.source_sha != task["sha"]:
             raise RuntimeError(f"strategy source changed during the job (job {task['sha']}, file now {strat.source_sha})")
+        if task.get("deps_hash") and strategy_deps(strat)[0] != task["deps_hash"]:
+            raise RuntimeError("an indicator, composite or model the strategy uses changed during the job (its version no longer matches the job's)")
         src, ctx = _loader(task.get("exclude_halts")).source(task["ticker"], task["date"], strat.sessions_back)
         return _do(strat, src, ctx, task["params"], Settings.from_dict(task["settings"]), {"ticker": task["ticker"], "date": task["date"]}, task.get("control"))
     except Exception as e:                                          # noqa: BLE001  (a strategy may raise anything; the job goes on)
@@ -138,7 +161,8 @@ class Jobs:
         p = strat.resolve(params)
         st = settings.resolved()
         halts = bool(self.A.settings.get("exclude_halts"))                   # the engine knows the halts only when this is on (indicator_source): it changes the trades, so it is part of the configuration
-        chash = store.config_hash(strat.id, strat.source_sha, p, {**asdict(st), "exclude_halts": halts}, ENGINE_VERSION)
+        dh, deps = strategy_deps(strat)                                      # the versions of the indicators / composites / models it names: an edited indicator is a new configuration
+        chash = store.config_hash(strat.id, strat.source_sha, p, {**asdict(st), "exclude_halts": halts}, ENGINE_VERSION, dh)
         ctl = {"reps": int(control_reps), "seed": 0} if control_reps and int(control_reps) > 0 else None
         if ctl and not 10 <= ctl["reps"] <= 1000:
             raise JobError(400, "bad_control", "the random-entry control takes between 10 and 1000 replicates")
@@ -152,7 +176,8 @@ class Jobs:
         n_w = self._workers(workers)
         cfg = {"schema": store.SCHEMA, "run_hash": rh, "config_hash": chash, "events_hash": es["hash"], "strategy": strat.id, "strategy_name": strat.name, "sha": strat.source_sha,
                "params": p, "settings": asdict(st), "engine": ENGINE_VERSION, "tier": es["tier"], "events_kind": es["kind"], "events_desc": es["description"], "n_events": len(es["events"]),
-               "n_excluded": es["n_excluded"], "excluded": es["excluded"], "events": es["events"], "label": label, "cost_stack": cost_stack(), "ack_frozen": bool(ack_frozen), "workers": n_w, "control": ctl, "sweep": sweep, "grid": grid, "exclude_halts": halts}
+               "n_excluded": es["n_excluded"], "excluded": es["excluded"], "events": es["events"], "label": label, "cost_stack": cost_stack(), "ack_frozen": bool(ack_frozen), "workers": n_w, "control": ctl, "sweep": sweep, "grid": grid, "exclude_halts": halts,
+               "deps_hash": dh, "deps": deps, "reads": strategy_reads(deps)}
         return {"cfg": cfg, "events": es["events"], "run_hash": rh, "strat_id": strat.id, "workers": n_w}
 
     def launch(self, pl: dict, force: bool = False) -> Job:
@@ -247,7 +272,8 @@ class Jobs:
 
     def _tasks(self, job: Job) -> list[dict]:
         c = job.config
-        return [{"strategy": c["strategy"], "sha": c["sha"], "params": c["params"], "settings": c["settings"], "ticker": e["ticker"], "date": e["date"], "control": c.get("control"), "exclude_halts": c.get("exclude_halts")} for e in job.events]
+        return [{"strategy": c["strategy"], "sha": c["sha"], "params": c["params"], "settings": c["settings"], "ticker": e["ticker"], "date": e["date"], "control": c.get("control"), "exclude_halts": c.get("exclude_halts"),
+                 "deps_hash": c.get("deps_hash")} for e in job.events]
 
     def _run_local(self, task: dict) -> dict:
         from . import get

@@ -124,8 +124,30 @@ def check(strat, full: bool = True) -> tuple[list[str], dict]:
                 break
         if fails:
             break
+    if not fails:
+        fails += _context_check(strat, p, src)
     info["ms"] = (time.perf_counter() - t_start) * 1000.0
     return fails, info
+
+
+def _context_check(strat, p, src) -> list[str]:
+    """ctx.context['tau_ms'] (the event's first +30% crossing) is a fact of the whole day. Moving it to the close or removing it must not change any trade decided before it."""
+    tau = 11.0 * H
+    st = _settings(strat, 500.0)
+    runs = []
+    for alt in (tau, 12.5 * H, None):
+        try:
+            runs.append(run_event(src, strat, p, st, context={**ST.CONTEXT, "tau_ms": alt}))
+        except Exception as e:                                                   # noqa: BLE001
+            return [f"CONTEXT: crashes when the event's +30% crossing is {'absent' if alt is None else 'moved'}: {type(e).__name__}: {e}\n{_where(e)}"]
+    early = lambda r: [t for t in r["trades"] if t["t_dec"] < tau]
+    ref = early(runs[0])
+    for what, r in (("moved to 16:30", runs[1]), ("absent", runs[2])):
+        other = early(r)
+        if len(other) != len(ref) or any(_eq(a, b, ("i", "t_dec", "entry_t", "entry_px", "shares")) for a, b in zip(ref, other)):
+            return [f"CONTEXT look-ahead: trades decided before the event's +30% crossing (15:00 here) change when the crossing is {what}. ctx.context['tau_ms'] is only knowable once it has "
+                    f"happened: use it only at decision times at or after it (e.g. `ctx.u >= tau`), never to decide anything earlier."]
+    return []
 
 
 def _where(e: Exception) -> str:

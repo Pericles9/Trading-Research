@@ -14,7 +14,7 @@ Anything not listed here either works or has not been built yet.
 - **Row-capped days.** Some of the busiest sessions are missing their start (AMC 2021-06-02 has no trades before
   12:16 ET). The chart flags it with a banner but cannot recover the prints. A stored "+30% crossing" on such a day can
   equal the first available print; the marker says so.
-- **No market index or ETF exists in the dataset** (no SPY/QQQ), so there is no market-wide panel to build.
+- **No market index or ETF exists for 2020-2024** (`data/daily/` has SPY/QQQ only for late 2025, and that folder is quarantined), so there is no index panel. The market panel for agents and indicators (`feed.market`) is built from the OTHER archived momentum names of each date; it is selection-conditioned (see the last section).
 - **Exchange ids are numbers.** The repo has no id-to-venue table.
 - **Condition names** come from `docs/massive_trade_conditions.json`, which is partial (15 codes). Other codes show as a
   bare number; their meaning is not inferred.
@@ -273,3 +273,19 @@ Anything not listed here either works or has not been built yet.
   recomputed, so a run made by an earlier version of a strategy file stays as it was (the library marks it "stale source"; it does not delete it). A Replay run up to a clock is transient and not saved. Checkpoints (`.partial/`) are kept after a cancel or crash and are only
   used by a run of the identical configuration; they are removed when the run is saved. The cached Monte Carlo / walk-forward / figure files can be deleted at any time (`user/backtests/.cache/`): they are recomputed on request.
 - **Fonts are the machine's.** The app is offline and ships no font files: it asks for Source Sans 3 and Cascadia Mono and falls back to Segoe UI and Consolas, so on a machine without them the proportions differ slightly (the tables are sized with room to spare for either).
+
+## Agent-built indicators, models and the market panel (2026-11-27)
+- **The market panel is selection-conditioned.**
+  - Only names that became momentum events, and cleared the spine's full-day volume floor, have tapes.
+  - A name joins at the moment its selection was knowable: post-event days from 04:00, its event day from its +30% crossing. That stops the future from leaking in through membership, but names that crossed and were then dropped by the volume floor are simply absent.
+  - The size of that bias is not measurable from disk (A13).
+  - Event-day names with no stored crossing never join.
+- **Panel values are 1-second bars of all prints**, readable from each bar's end, so they lag the tape by up to a second. There is no print filter and no halt detection for the other names.
+- **Panel cost.** Building a date's panel costs 3-5 s the first time (about 80 names); it is then cached.
+- **No quarantined data.** Indicators cannot read `daily/`, `minute/`, `second10/`, `quote_data/` (Inferred provenance; the bar folders hold short, mostly-2025 windows) or fundamentals beyond the SEC share count (D32). This is not an oversight: those need the human's decision.
+- **Model folds are ticker-blocked by test period.** A fold trains only on tickers with no in-scope event in its test period.
+  - On the full universe that keeps about 34-52% of the earlier events (2021-2024).
+  - On the dev sample (about 10 events a year) folds are small and the first period is always untrained. Dev-sample models are exploration.
+- **Strategy dependencies are found by id.** A strategy's run hash includes the indicators it names literally; an id assembled at run time is not seen.
+- **Hashes changed once.** Every strategy's configuration hash now includes the version of the indicators it names, so runs saved before 2026-11-27 are not reused for the same configuration. The old runs stay listed.
+- **Agent work stays local until committed.** Agent-written files land in the tracked `indicators/`, `models/` and `strategies/` folders and show as untracked files until committed or deleted.
