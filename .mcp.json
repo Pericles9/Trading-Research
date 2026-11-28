@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "replay-terminal": {
+      "type": "stdio",
+      "command": "E:/Trading Research/.venv/Scripts/python.exe",
+      "args": ["-m", "Terminal.replay_terminal.agent", "mcp"],
+      "env": {
+        "PYTHONPATH": "E:/Trading Research",
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}

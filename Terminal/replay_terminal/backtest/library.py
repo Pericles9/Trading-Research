@@ -144,6 +144,58 @@ def delete_entry(sid: str, eid: str) -> dict:
         return rec
 
 
+def _headline(rs: list[dict]) -> dict | None:
+    """The latest run (not the best one: choosing the best of many runs is selection, and its mean is optimistic): the newest dev-tier run with trades, else the newest with trades."""
+    main = [r for r in rs if not r.get("single") and r.get("n")]
+    dev = [r for r in main if r["tier"] == "dev"]
+    r = (dev or main or [None])[0]
+    return None if r is None else {k: r.get(k) for k in ("hash", "tier", "n", "n_events", "mean_net_bp", "median_net_bp", "ci_lo", "ci_hi", "ci_clusters", "created", "label")}
+
+
+def brief(r: dict | None, s=None) -> dict | None:
+    """One saved run as the overview shows it: its numbers, what kind of run it was, which parameters differ from the strategy's defaults (`s`, the loaded Strategy, or None), and whether today's file made it."""
+    if r is None:
+        return None
+    defaults = {q.key: q.default for q in s.params} if s else {}
+    kind = "control" if r.get("control") else "grid" if r.get("grid") else "sweep" if r.get("sweep") else ""
+    return {**{k: r.get(k) for k in ("hash", "tier", "label", "created", "n_events", "n", "n_tickers", "mean_net_bp", "median_net_bp", "ci_lo", "ci_hi", "ci_clusters", "win_share",
+                                     "mean_net_cents", "total_pnl_usd", "mean_stack_bp", "control_p_ge", "control_null_mean")},
+            "kind": kind, "changed": [[k, v] for k, v in (r.get("params") or {}).items() if k in defaults and v != defaults[k]],
+            "current": None if s is None else r.get("sha") == s.source_sha}
+
+
+def _recent(rs: list[dict], s) -> dict:
+    """The newest saved run of a strategy, overall and per tier (single-event chart runs apart): newest, not best, so the table cannot pick a winner out of many tries."""
+    main = [r for r in rs if not r.get("single")]
+    first = lambda xs: xs[0] if xs else None                                                       # noqa: E731  (store.listing() is newest first)
+    return {"any": brief(first(main), s), **{t: brief(first([r for r in main if r["tier"] == t]), s) for t in ("dev", "full", "adhoc")},
+            "single": brief(first([r for r in rs if r.get("single")]), s), "last_tried": max((r.get("created") or 0 for r in rs), default=None) or None}
+
+
+def overview() -> dict:
+    """Every strategy (offered, and any whose file is gone but that has runs or notes) with the user's status / verdict / tags, run counts and its newest saved runs per tier.
+    Served by /api/backtest/library (the library page) and the agent tool `library` alike."""
+    from . import all_strategies, errors, store
+    sts, lib, runs = all_strategies(), load(), store.listing()
+    by: dict[str, list[dict]] = {}
+    for r in runs:
+        by.setdefault(r["strategy"], []).append(r)
+
+    def row(sid, name, category, doc, offered, s=None):
+        rec = {**blank_strategy(), **(lib["strategies"].get(sid) or {})}
+        rs = by.get(sid, [])
+        return {"id": sid, "name": name, "category": category, "doc": doc, "offered": offered, "status": rec["status"], "verdict": rec["verdict"], "tags": rec["tags"],
+                "has_notes": bool(rec["notes"].strip()), "n_entries": len(rec["entries"]), "updated": rec["updated"], "n_runs": sum(1 for r in rs if not r.get("single")),
+                "n_single": sum(1 for r in rs if r.get("single")), "n_starred": sum(1 for r in rs if (lib["runs"].get(r["hash"]) or {}).get("star")), "latest": _headline(rs),
+                "recent": _recent(rs, s)}
+    items = [row(s.id, s.name, s.category or "Other", s.doc, True, s) for s in sts]
+    have = {s.id for s in sts}
+    for sid in sorted((set(by) | set(lib["strategies"])) - have):                       # a strategy whose file is gone still has runs and notes
+        names = [r.get("strategy_name") for r in by.get(sid, []) if r.get("strategy_name")]
+        items.append(row(sid, names[0] if names else sid, "Not offered", "This strategy's file is not loaded now (removed, renamed or failing its self-test); its saved runs and notes are kept.", False))
+    return {"strategies": items, "statuses": list(STATUSES), "errors": errors()}
+
+
 def set_run(rh: str, note: str | None = None, star: bool | None = None) -> dict:
     if not _RUN.match(rh or ""):
         raise LibraryError("bad run hash")

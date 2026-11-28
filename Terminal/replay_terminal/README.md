@@ -409,12 +409,31 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
 - **Costs** are read three ways and never merged (D19): gross (mid to mid), net realised (the spread crossed both ways), and the stack of record (gross minus 70.98 bp / 2.512 cents, read from `config/phase_10e.json`). Realised costs are a lower
   bound (D11). A backtest here does not reopen D24 / D25. See `KNOWN_LIMITS.md` for what is not modelled.
 
+## AI agents (build and backtest strategies from Claude Code or any other agent)
+
+`agent/` gives AI agents one set of tools for the backtester: discover indicators and events, probe expressions on a real event, write a strategy (staged and self-tested before it is
+installed), run it on one event or as a batch, read the results and record what was tried in the strategy library. **The guide is [`AGENTS.md`](AGENTS.md)**: how to connect, the rules,
+the workflow, every tool and every error code. The `guide` tool returns the same file.
+
+- **MCP (stdio):** `python -m Terminal.replay_terminal.agent mcp`. The repository's `.mcp.json` registers it for Claude Code as `replay-terminal`; approve it once when Claude Code asks.
+- **CLI:** `python -m Terminal.replay_terminal.agent call TOOL '{"arg": ...}'` prints JSON. `tools` lists the tools and `guide` prints the guide.
+- **HTTP**, on the running terminal: `GET /api/agent/tools`, `POST /api/agent/call/TOOL`. Batches started this way share the terminal's queue.
+
+**Enforced for agents:**
+- 2025 is refused whatever the terminal shows.
+- Full-tier runs are refused unless you set `RT_AGENT_FULL_TIER=1` for the process serving the agent. The engine's own dev-run and freeze gates still apply.
+- A strategy file is installed only after it passes its self-test. A replaced file is backed up to `user/agent/strategy_backups/`.
+- Agents add `[agent]` log entries and run notes to the library. Status, verdict, tags and notes stay yours.
+
+Saved runs from agents are ordinary saved runs; they appear on the results page and in the library.
+
 ## Where things live
 - `cache/` is deletable and git-ignored: the events catalog and the processed-day cache (`cache/days/`, about 70 MB for a
   3.6M-print day; it makes re-opening a huge day take 0.2 s instead of 4 s).
 - `user/` is git-ignored: `settings.json` (sealed-2025 switch, start-at-end-of-yesterday, skip-halts, theme), `layouts/` (saved layouts), `annotations.json`, `bookmarks.json`, `composites.json`, `backtests/` (saved batch runs, one folder per run hash).
 - `indicators/` is the plug-in folder (tracked): one `.py` per indicator, see "Adding an indicator" above.
 - `strategies/` is the strategy plug-in folder (tracked), `backtest/` the engine (see "Backtesting" above); `static/backtest.html` + `static/app/backtest*.js` the results page and the panel.
+- `agent/` is the AI-agent interface (tools, MCP server, CLI, HTTP routes; see "AI agents" above and `AGENTS.md`); `user/agent/strategy_backups/` keeps strategy files an agent replaced.
 - `vendor/dockview/` is dockview-core 8.8.3 (MIT), fetched once with Cooper's authorization; used from Stage 3.
 
 ## Tests

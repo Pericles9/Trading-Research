@@ -34,6 +34,9 @@ class JobError(Exception):
 
 def _init_worker() -> None:
     global _L, _L_halts
+    if os.environ.get("RT_STDOUT_TO_STDERR") == "1":               # the agent's MCP server speaks its protocol on stdout: a worker it starts inherits that pipe and must print elsewhere
+        import sys
+        sys.stdout = sys.stderr
     from .. import indicators as IND
     from .. import backtest as B
     IND.SELFTEST = False
