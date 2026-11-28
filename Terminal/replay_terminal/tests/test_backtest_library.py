@@ -278,6 +278,32 @@ def test_a_strategy_that_is_no_longer_offered_keeps_its_runs_and_notes_in_the_li
     _with_client(body)
 
 
+def test_the_overview_shows_each_strategys_newest_run_per_tier_not_its_best(dirs):
+    from Terminal.replay_terminal.backtest import store
+
+    async def body(cl):
+        lib = await (await cl.get("/api/backtest/library")).json()
+        never = next(s for s in lib["strategies"] if s["id"] == "epg_rapid")
+        assert never["recent"] == {"any": None, "dev": None, "full": None, "adhoc": None, "single": None, "last_tried": None}
+        base = {"strategy": "intensity_burst", "settings": {"step_s": 5}, "events": {"kind": "list", "events": [f"{TK}:{DATE}"]}, "workers": 0}
+        older = (await _wait(cl, (await (await cl.post("/api/backtest/jobs", json={**base, "params": {"z": 0.0, "hold_s": 60}})).json())["id"]))["run_hash"]
+        p = store.path(older) / "config.json"                                    # make the first run unmistakably older than the second
+        c = json.loads(p.read_text(encoding="utf-8")); c["created"] -= 3600; p.write_text(json.dumps(c), encoding="utf-8")
+        newer = (await _wait(cl, (await (await cl.post("/api/backtest/jobs", json={**base, "params": {"z": 0.0, "hold_s": 120}})).json())["id"]))["run_hash"]
+        chart = (await (await cl.post("/api/backtest/event", json={**BODY, "params": {"z": 0.0, "hold_s": 90}})).json())["run_hash"]     # parameters of its own: the same config as a saved batch run is that run
+        lib = await (await cl.get("/api/backtest/library")).json()
+        rec = next(s for s in lib["strategies"] if s["id"] == "intensity_burst")["recent"]
+        a = rec["any"]
+        assert a["hash"] == newer and a["hash"] != older, "the newest run, whatever its result"
+        assert a["tier"] == rec[a["tier"]]["tier"] and rec[a["tier"]]["hash"] == newer
+        assert a["changed"] == [["z", 0.0], ["hold_s", 120]] and a["current"] is True and a["kind"] == ""
+        for k in ("n", "n_events", "mean_net_bp", "median_net_bp", "ci_lo", "ci_hi", "win_share", "total_pnl_usd", "mean_stack_bp", "mean_net_cents", "created", "control_p_ge"):
+            assert k in a, k
+        assert rec["single"]["hash"] == chart and rec["any"]["hash"] != chart, "a single-event chart run is kept apart from the batch runs"
+        assert rec["last_tried"] >= a["created"]
+    _with_client(body)
+
+
 def test_the_page_serves_the_library_tab_and_its_script(dirs):
     async def body(cl):
         page = await (await cl.get("/backtest")).text()

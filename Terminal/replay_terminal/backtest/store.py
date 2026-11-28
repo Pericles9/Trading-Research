@@ -118,7 +118,8 @@ def listing() -> list[dict]:
                     "n": sm.get("n", 0), "mean_net_bp": nb.get("mean"), "total_pnl_usd": sm.get("total_pnl_usd"), "params": cfg.get("params"), "label": cfg.get("label"), "control": bool(cfg.get("control")), "sweep": cfg.get("sweep"), "grid": cfg.get("grid"),
                     "single": bool(cfg.get("single")), "n_closed": sm.get("n_closed"), "n_tickers": sm.get("n_tickers"), "median_net_bp": nb.get("median"),
                     "ci_lo": ci.get("lo"), "ci_hi": ci.get("hi"), "ci_clusters": ci.get("n_clusters"), "win_share": wr.get("share"),
-                    "mean_stack_bp": (sm.get("net_stack_bp") or {}).get("mean"), "settings": cfg.get("settings"), "sha": cfg.get("sha")})
+                    "mean_stack_bp": (sm.get("net_stack_bp") or {}).get("mean"), "settings": cfg.get("settings"), "sha": cfg.get("sha"),
+                    "mean_net_cents": (sm.get("net_cents") or {}).get("mean"), "control_p_ge": (sm.get("control") or {}).get("p_ge"), "control_null_mean": (sm.get("control") or {}).get("null_mean")})
     out.sort(key=lambda r: r.get("created") or 0, reverse=True)
     return out
 

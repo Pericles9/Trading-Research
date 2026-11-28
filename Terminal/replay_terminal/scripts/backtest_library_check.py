@@ -1,5 +1,6 @@
 """Browser check of the strategy library and of saving. Files a chart run and a batch run through the API, opens /backtest#library, sets a status, tags, verdict, notes, a log entry, a run note and a star,
-reloads the page and checks that everything came back (and that the chart run is returned from the saved run the second time). WRITES NOTES AND RUNS: point it at a throwaway server (a temporary user/
+reloads the page and checks that everything came back (and that the chart run is returned from the saved run the second time); then the overview (#library): one row per strategy with its
+newest run, the tier picker, the forest plot and the sidebar filters. WRITES NOTES AND RUNS: point it at a throwaway server (a temporary user/
 folder), not at the one you use:
 
     python Terminal/replay_terminal/scripts/backtest_library_check.py [http://127.0.0.1:8765] [png-prefix]
@@ -38,7 +39,7 @@ FILL = r"""
   const sel = main.querySelector('.lctl select'); sel.value = 'testing'; fire(sel, 'change');
   const [tags, verdict] = main.querySelectorAll('.lctl input'); tags.value = 'example, burst'; fire(tags); verdict.value = 'a control, not a candidate'; fire(verdict);
   const notes = main.querySelector('textarea.ln'); notes.value = 'First notes.\nSecond line.'; fire(notes);
-  const add = [...main.querySelectorAll('textarea.ln')][1]; add.value = 'ran it on ABOS'; [...main.querySelectorAll('button')].find(b => b.textContent === 'Add entry').click();
+  const add = [...main.querySelectorAll('textarea.ln')][1]; add.value = 'ran it on ABOS'; [...main.querySelectorAll('button')].find(b => b.textContent === 'Add entry' || b.getAttribute('aria-label') === 'add this to the log (dated)').click();
   const rn = main.querySelector('input.rn'); rn.value = 'my first run'; fire(rn);
   main.querySelector('.star').click();
   await sleep(2500);
@@ -51,12 +52,39 @@ CHECK = r"""
 (async () => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const until = async (f, n = 100) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await sleep(150); } return null; };
-  await until(() => document.querySelector('#libmain h2') && document.querySelector('#libmain table.t:not(.params) tr:nth-child(2)'));
+  await until(() => document.querySelector('#libmain .lctl select') && document.querySelector('#libmain table.t:not(.params) tr:nth-child(2)'));
   const main = document.querySelector('#libmain');
   const [tags, verdict] = main.querySelectorAll('.lctl input');
   return { status: main.querySelector('.lctl select').value, tags: tags.value, verdict: verdict.value, notes: main.querySelector('textarea.ln').value, entries: [...main.querySelectorAll('.entry')].map(e => e.lastChild.textContent),
     runNote: main.querySelector('input.rn').value, starred: !!main.querySelector('.star.on'), side: (document.querySelector('#libside .ls.on') || {}).textContent || '', rows: main.querySelectorAll('table.t:not(.params) tr').length - 1,
     meta: main.querySelector('.meta').textContent.slice(0, 120) };
+})()
+"""
+
+OVERVIEW = r"""
+(async () => {
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const until = async (f, n = 100) => { for (let i = 0; i < n; i++) { const v = f(); if (v) return v; await sleep(150); } return null; };
+  const tbl = await until(() => document.querySelector('#ovTable tr:nth-child(2)') && document.querySelector('#ovTable'));
+  if (!tbl) return { error: 'no overview table' };
+  const lib = await (await fetch('/api/backtest/library')).json();
+  const heads = [...tbl.querySelectorAll('th')].map(t => t.textContent.replace(/ [▼▲]$/, ''));
+  const rowOf = (name) => [...tbl.querySelectorAll('tr')].find(tr => tr.firstChild.textContent.startsWith(name));
+  const cells = (tr) => Object.fromEntries(heads.map((h, i) => [h, tr.children[i].textContent]));
+  const ib = cells(rowOf('Intensity burst'));
+  const first = cells(tbl.querySelectorAll('tr')[1]);                                     // sorted by last tried, newest first: the one strategy that was run is on top
+  const out = { n_rows: tbl.querySelectorAll('tr').length - 1, n_lib: lib.strategies.length, ib, first: first.strategy, plot: !!document.querySelector('#ovPlot.js-plotly-plot'),
+    plotRows: document.querySelector('#ovPlot.js-plotly-plot') ? document.querySelector('#ovPlot').data[0].y.length : 0, never: cells(rowOf('EPG rapid') || tbl.querySelectorAll('tr')[2])['latest run'] };
+  const sel = document.querySelector('#ovTier'); sel.value = 'single'; sel.dispatchEvent(new Event('change'));
+  await sleep(300);
+  out.single = cells(rowOf('Intensity burst'))['latest run'];
+  sel.value = 'any'; sel.dispatchEvent(new Event('change'));
+  const q = document.querySelector('#libside input[type=text]'); q.value = 'intensity'; q.dispatchEvent(new Event('input'));
+  await sleep(300);
+  out.filtered = tbl.querySelectorAll('tr').length - 1; out.filteredHasIb = !!rowOf('Intensity burst');
+  q.value = ''; q.dispatchEvent(new Event('input'));
+  await sleep(300);
+  return out;
 })()
 """
 
@@ -91,6 +119,20 @@ async def main(base, out):
         assert c["entries"] == ["ran it on ABOS"] and c["runNote"] == "my first run" and c["starred"] and "Intensity burst" in c["side"] and c["rows"] == 1, c
         if out:
             await b.screenshot(f"{out}_library.png")
+        await b.goto("about:blank")
+        await b.goto(f"{base}/backtest#library")
+        o = await b.js(OVERVIEW)
+        print("overview:", json.dumps(o, indent=1)[:1600])
+        ib = o.get("ib") or {}
+        assert not o.get("error") and o["n_rows"] == o["n_lib"] and o["first"].startswith("Intensity burst"), o
+        assert ib["latest run"].startswith(seed["run"]) and ib["status"] == "testing" and ib["verdict"] == "a control, not a candidate" and ib["n trades"] and ib["runs"] == "1 + 1 chart", ib
+        assert o["single"].startswith(seed["chart_run"]) and o["never"] == "not run yet" and o["plot"] and o["plotRows"] == 1 and 1 <= o["filtered"] < o["n_rows"] and o["filteredHasIb"], o
+        assert ib["mean net ¢/sh"] not in ("", "–") and ib["net, stack of record bp"] not in ("", "–"), ib
+        if out:
+            await b.screenshot(f"{out}_overview.png")
+        await b.goto("about:blank")
+        await b.goto(f"{base}/backtest#library/intensity_burst")
+        await b.js(CHECK)
         t = await b.js(RUNS_TAB)
         print("runs tab:", t)
         assert t.get("note") == "my first run" and t["star"] and t["listStar"] and t["lib"] is False, t

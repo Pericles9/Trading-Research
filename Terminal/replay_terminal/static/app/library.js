@@ -1,4 +1,5 @@
-// The strategy library (/backtest#library): every strategy, its saved backtest runs, and the user's own notes, status, tags and log. Everything typed here is saved on the server
+// The strategy library (/backtest#library): an overview of every strategy with its newest saved run (one row each, any tier or one tier), and per strategy (#library/<id>) its saved
+// backtest runs and the user's own notes, status, tags and log. Everything typed here is saved on the server
 // (user/strategy_library.json, atomic, with the previous version kept as .bak) as it is typed, and flushed before the page changes or closes: nothing here needs a Save button or a re-run.
 import { icon, button as iconBtn } from './icons.js';
 const $ = (s, el = document) => el.querySelector(s);
@@ -14,7 +15,7 @@ const api = async (u, method = 'GET', body, keep = false) => {
   return t;
 };
 
-let LIST = null, CUR = null, ENV = null;                         // the strategy list, the strategy on show, the page hooks
+let LIST = null, CUR = null, ENV = null, OVERVIEW = null;        // the strategy list, the strategy on show, the page hooks, the overview's redraw while it is on show
 const SAVERS = new Set();
 const filt = { q: '', status: '', onlyRuns: false };
 
@@ -49,6 +50,7 @@ function match(s, q) {
   const hay = [s.id, s.name, s.category, s.doc, s.verdict, ...(s.tags || [])].join(' ').toLowerCase();
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
 }
+const shown = () => LIST.strategies.filter((s) => match(s, filt.q) && (!filt.status || (filt.status === '-' ? !s.status : s.status === filt.status)) && (!filt.onlyRuns || s.n_runs || s.n_single));
 function drawList() {
   const side = ENV.side; side.textContent = '';
   const q = mk('input', { type: 'text', placeholder: 'search: name, tag, category, note…', value: filt.q, spellcheck: false });
@@ -57,10 +59,11 @@ function drawList() {
   const only = mk('label', { className: 'dim small', style: 'display:flex;gap:6px;align-items:center;margin-bottom:4px' }, mk('input', { type: 'checkbox', checked: filt.onlyRuns }), 'only strategies with saved runs');
   q.oninput = () => { filt.q = q.value; drawItems(); }; st.onchange = () => { filt.status = st.value; drawItems(); }; only.firstChild.onchange = () => { filt.onlyRuns = only.firstChild.checked; drawItems(); };
   const box = mk('div', { id: 'lslist' });
-  side.append(q, st, only, box);
+  side.append(mk('a', { href: '#library', className: `lsall${CUR ? '' : ' on'}`, textContent: 'All strategies: latest results' }), q, st, only, box);
   const drawItems = () => {
     box.textContent = '';
-    const rows = LIST.strategies.filter((s) => match(s, filt.q) && (!filt.status || (filt.status === '-' ? !s.status : s.status === filt.status)) && (!filt.onlyRuns || s.n_runs));
+    const rows = shown();
+    if (OVERVIEW) OVERVIEW();
     if (!rows.length) box.append(mk('div', { className: 'dim small', textContent: 'no strategy matches' }));
     let cat = null;
     for (const s of rows.sort((a, b) => (a.category > b.category ? 1 : a.category < b.category ? -1 : a.name.localeCompare(b.name)))) {
@@ -78,20 +81,117 @@ function drawList() {
 }
 
 // ---------------------------------------------------------------- the strategy (right)
+// ---------------------------------------------------------------- the overview (every strategy, one row, its newest saved run)
+const TIERS = [['any', 'any tier'], ['dev', 'dev sample'], ['full', 'full tier'], ['adhoc', 'ad-hoc event list'], ['single', 'single-event chart runs']];
+const ov = { tier: 'any', key: 'last_tried', dir: -1 };
+const day = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+const ciTxt = (r) => (!r || !r.n ? '' : r.ci_lo == null ? 'one ticker' : `[${sg(r.ci_lo, 0)}, ${sg(r.ci_hi, 0)}]`);
+const pct = (v) => (v == null ? '–' : `${(100 * v).toFixed(0)}%`);
+const chg = (r) => (!r ? '' : (r.changed.length ? r.changed.map(([a, b]) => `${a}=${b}`).join(' ') : 'defaults'));
+const ctlTxt = (r) => (!r || r.control_p_ge == null ? '' : `null ${sg(r.control_null_mean)} bp · p ${r.control_p_ge.toFixed(2)}`);
+const kindTxt = (r) => (!r ? '' : [r.kind, r.label].filter(Boolean).join(' · '));
+
+/** The columns: k = sort key, h = header, v(s, r) = the value sorted on, t(s, r) = the text (default: v), node = a custom cell. r is the strategy's newest run of the chosen tier. */
+const OVCOLS = [
+  { k: 'name', h: 'strategy', l: 1, v: (s) => s.name, node: (s) => mk('span', {}, mk('a', { href: `#library/${s.id}`, title: `${s.id}: open its page (every run, notes, log)` }, mk('b', { textContent: s.name })), mk('div', { className: 'dim small', textContent: s.category })) },
+  { k: 'status', h: 'status', l: 1, v: (s) => s.status || '', node: (s) => (s.status ? mk('span', { className: `st ${s.status}`, textContent: s.status }) : mk('span', { className: 'dim', textContent: '–' })) },
+  { k: 'last_tried', h: 'last tried', l: 1, v: (s) => s.recent?.last_tried ?? null, t: (s) => day(s.recent?.last_tried) || 'never', title: 'the newest saved run of any kind, chart runs included' },
+  { k: 'hash', h: 'latest run', l: 1, v: (s, r) => r?.hash ?? null, node: (s, r) => (r ? mk('span', {}, mk('a', { href: `#${r.hash}`, textContent: r.hash, title: 'open this run on the Runs tab' }), ' ', mk('span', { className: `badge ${r.tier}`, textContent: r.tier })) : mk('span', { className: 'dim', textContent: s.n_runs || s.n_single ? 'none of this tier' : 'not run yet' })) },
+  { k: 'n_events', h: 'events', v: (s, r) => r?.n_events ?? null, t: (s, r) => r?.n_events ?? '' },
+  { k: 'n', h: 'n trades', v: (s, r) => r?.n ?? null, t: (s, r) => r?.n ?? '' },
+  { k: 'mean_net_bp', h: 'mean net bp', v: (s, r) => r?.mean_net_bp ?? null, t: (s, r) => (r ? sg(r.mean_net_bp) : ''), cls: (s, r) => cl(r?.mean_net_bp) },
+  { k: 'mean_net_cents', h: 'mean net ¢/sh', v: (s, r) => r?.mean_net_cents ?? null, t: (s, r) => (r ? sg(r.mean_net_cents, 2) : ''), cls: (s, r) => cl(r?.mean_net_cents), title: 'the same mean in cents per share (D19: costs in both units)' },
+  { k: 'ci_lo', h: '95% CI (by ticker)', v: (s, r) => r?.ci_lo ?? null, t: (s, r) => ciTxt(r), title: '95% bootstrap interval of the mean net bp, resampled by ticker (D38)' },
+  { k: 'median_net_bp', h: 'median', v: (s, r) => r?.median_net_bp ?? null, t: (s, r) => (r ? sg(r.median_net_bp) : '') },
+  { k: 'win_share', h: 'win', v: (s, r) => r?.win_share ?? null, t: (s, r) => (r ? pct(r.win_share) : '') },
+  { k: 'mean_stack_bp', h: 'net, stack of record bp', v: (s, r) => r?.mean_stack_bp ?? null, t: (s, r) => (r ? sg(r.mean_stack_bp) : ''), cls: (s, r) => cl(r?.mean_stack_bp), title: 'mean of gross (mid to mid) minus the round-trip cost stack of record (config/phase_10e.json), instead of the engine\'s own fills' },
+  { k: 'total_pnl_usd', h: 'P&L', v: (s, r) => r?.total_pnl_usd ?? null, t: (s, r) => (r ? usd(r.total_pnl_usd) : ''), cls: (s, r) => cl(r?.total_pnl_usd) },
+  { k: 'control', h: 'vs random entry', l: 1, v: (s, r) => r?.control_p_ge ?? null, t: (s, r) => ctlTxt(r), title: 'only for runs made with the random-entry control: the control\'s mean, and p = the share of control replicates at or above the real mean' },
+  { k: 'changed', h: 'parameters changed', l: 1, wrap: 1, v: (s, r) => chg(r) },
+  { k: 'verdict', h: 'verdict', l: 1, wrap: 1, v: (s) => s.verdict || '' },
+  { k: 'kind', h: 'kind', l: 1, v: (s, r) => kindTxt(r), title: 'control = with a random-entry control; grid / sweep = one cell of a parameter grid or sweep; and the run label' },
+  { k: 'created', h: 'run on', l: 1, v: (s, r) => r?.created ?? null, t: (s, r) => when(r?.created) },
+  { k: 'n_runs', h: 'runs', v: (s) => s.n_runs, t: (s) => `${s.n_runs}${s.n_single ? ` + ${s.n_single} chart` : ''}`, title: 'saved runs (+ single-event chart runs)' },
+  { k: 'current', h: 'source', l: 1, v: (s, r) => (r && r.current === false ? 'stale' : ''), t: (s, r) => (r && r.current === false ? 'stale source' : ''), title: 'stale source: the run was made by an earlier version of the strategy file' },
+];
+const recentOf = (s) => (s.recent || {})[ov.tier] || null;
+
 function intro() {
   const m = ENV.main; m.textContent = '';
   const n = LIST.strategies, by = (k) => n.filter((s) => s.status === k).length;
-  m.append(mk('h2', { textContent: 'Strategy library' }),
-    mk('div', { className: 'note', textContent: `${n.length} strategies (${n.filter((s) => s.n_runs).length} with saved runs). Pick one on the left: what it is, every saved backtest of it, and a place for your notes, a status, tags and a dated log. `
-      + 'Backtest results are saved when a run finishes (user/backtests/) and are never re-run to be shown; what you type here is saved as you type (user/strategy_library.json).' }),
+  m.append(mk('h2', { textContent: 'Strategy library: every strategy and its latest saved result' }),
+    mk('div', { className: 'note', textContent: `${n.length} strategies; ${n.filter((s) => s.n_runs).length} have saved batch runs, ${n.filter((s) => !s.n_runs && !s.n_single).length} have never been run. One row per strategy, showing its NEWEST saved run of the tier you pick (newest, never best: picking the best of many tries is selection and its mean is optimistic). `
+      + 'Rows differ in event set and parameters, so the numbers are a record of what was tried, not a ranking. n is closed trades; the interval is the 95% bootstrap interval of the mean resampled by ticker (D38); net bp crosses the spread and does not model depth or queue, so cost is a lower bound (D11). '
+      + 'Click a strategy for every run of it, your notes and its log; click a run hash for its figures. Results are read from user/backtests/ (never re-run to be shown); status, verdict and notes are typed on each strategy\'s page.' }),
     mk('div', { className: 'small dim', style: 'line-height:1.8', textContent: `by status: ${LIST.statuses.map((s) => `${s} ${by(s)}`).join(' · ')} · none ${n.filter((s) => !s.status).length}` }));
   const bad = Object.entries(LIST.errors || {});
   if (bad.length) m.append(mk('div', { className: 'note warn', textContent: `${bad.length} strategy file(s) are not offered: ${bad.map(([k, v]) => `${k} (${String(v).split('\n')[0]})`).join('; ')}` }));
+
+  const tier = mk('select', { id: 'ovTier' }); for (const [v, t] of TIERS) tier.add(new Option(t, v)); tier.value = ov.tier;
+  const cnt = mk('span', { className: 'dim small' });
+  const csv = iconBtn(mk('button', { className: 'p' }), 'download', 'CSV', 'Download this table as CSV (the rows shown, the tier chosen)');
+  m.append(mk('div', { className: 'toolrow', style: 'margin-top:10px' }, mk('label', { className: 'dim small', style: 'display:flex;gap:6px;align-items:center' }, 'latest saved run from', tier), cnt, csv,
+    mk('span', { className: 'dim small', textContent: 'the search, status and "only with runs" filters on the left apply here too · click a header to sort' })));
+  const tbl = mk('table', { className: 't ov', id: 'ovTable' }), wrap = mk('div', { className: 'tw ov' }, tbl), plot = mk('div', { id: 'ovPlot' });
+  m.append(wrap, plot);
+
+  const sorted = () => {
+    const rows = shown(), c = OVCOLS.find((x) => x.k === ov.key) || OVCOLS[0];
+    return rows.map((s) => [s, recentOf(s)]).sort(([a, ra], [b, rb]) => {
+      const x = c.v(a, ra), y = c.v(b, rb);
+      if (x == null || x === '') return (y == null || y === '') ? a.name.localeCompare(b.name) : 1;            // blanks last whichever way it is sorted
+      if (y == null || y === '') return -1;
+      return (typeof x === 'string' || typeof y === 'string' ? String(x).localeCompare(String(y)) : x - y) * ov.dir || a.name.localeCompare(b.name);
+    });
+  };
+  const draw = () => {
+    const rr = sorted();
+    tbl.textContent = '';
+    tbl.append(mk('tr', {}, ...OVCOLS.map((c) => { const th = mk('th', { className: c.l ? 'l' : '', textContent: c.h + (ov.key === c.k ? (ov.dir < 0 ? ' ▼' : ' ▲') : ''), title: c.title || '' }); th.onclick = () => { if (ov.key === c.k) ov.dir = -ov.dir; else { ov.key = c.k; ov.dir = c.l && !['last_tried', 'created'].includes(c.k) ? 1 : -1; } draw(); }; return th; })));
+    for (const [s, r] of rr) {
+      tbl.append(mk('tr', { className: s.offered ? '' : 'gone' }, ...OVCOLS.map((c) => {
+        const td = mk('td', { className: `${c.l ? 'l ' : ''}${c.wrap ? 'wrap ' : ''}${c.cls ? c.cls(s, r) : ''}` });
+        if (c.node) td.append(c.node(s, r)); else { const v = c.t ? c.t(s, r) : c.v(s, r); td.textContent = v ?? ''; }
+        return td;
+      })));
+    }
+    if (!rr.length) tbl.append(mk('tr', {}, mk('td', { className: 'l dim', colSpan: OVCOLS.length, textContent: 'no strategy matches the filters on the left' })));
+    const withRun = rr.filter(([, r]) => r).length;
+    cnt.textContent = `${rr.length} strateg${rr.length === 1 ? 'y' : 'ies'} shown · ${withRun} with a run of this tier`;
+    overviewPlot(plot, rr.filter(([, r]) => r && r.mean_net_bp != null));
+  };
+  tier.onchange = () => { ov.tier = tier.value; draw(); };
+  csv.onclick = () => {
+    const q = (x) => { const t = String(x ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const head = ['id', 'category', ...OVCOLS.map((c) => c.h), 'tier_shown'];
+    const lines = sorted().map(([s, r]) => [s.id, s.category, ...OVCOLS.map((c) => (c.k === 'name' ? s.name : c.k === 'hash' ? (r ? r.hash : '') : c.k === 'status' ? s.status : c.k === 'created' ? (r?.created ? new Date(r.created * 1000).toISOString() : '') : c.k === 'last_tried' ? (s.recent?.last_tried ? new Date(s.recent.last_tried * 1000).toISOString() : '') : (c.t ? c.t(s, r) : c.v(s, r)))), ov.tier].map(q).join(','));
+    const a = mk('a', { href: URL.createObjectURL(new Blob([[head.map(q).join(','), ...lines].join('\n')], { type: 'text/csv' })), download: `strategy_library_latest_${ov.tier}_${new Date().toISOString().slice(0, 10)}.csv` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  OVERVIEW = draw;
+  draw();
+}
+
+/** One row per strategy shown: the newest run's mean net bp with its ticker-clustered 95% interval, n trades and events in the label. Not a ranking: the runs differ in events and parameters. */
+function overviewPlot(div, rows) {
+  if (!rows.length) { Plotly.purge(div); div.textContent = ''; div.style.height = ''; return; }
+  const rr = [...rows].reverse();                                                                   // Plotly draws category rows bottom-up: reverse so the table's order reads top-down
+  const y = rr.map(([s, r]) => `${s.name} · ${r.tier} · n ${r.n} · ${r.n_events} ev`);
+  const tr = { type: 'scatter', mode: 'markers', x: rr.map(([, r]) => r.mean_net_bp), y, marker: { size: 9, color: rr.map(([, r]) => (r.tier === 'full' ? '#c9a04e' : r.tier === 'dev' ? '#6aaec6' : '#a79bd8')) },
+    error_x: { type: 'data', symmetric: false, array: rr.map(([, r]) => (r.ci_hi == null ? 0 : Math.max(0, r.ci_hi - r.mean_net_bp))), arrayminus: rr.map(([, r]) => (r.ci_lo == null ? 0 : Math.max(0, r.mean_net_bp - r.ci_lo))), color: '#8b8f94', thickness: 1.2 },
+    customdata: rr.map(([, r]) => [r.hash, when(r.created), chg(r), r.median_net_bp == null ? '–' : sg(r.median_net_bp)]),
+    hovertemplate: '%{y}<br>mean net %{x:.1f} bp · median %{customdata[3]} bp<br>run %{customdata[0]} · %{customdata[1]}<br>%{customdata[2]}<extra></extra>' };
+  const H = Math.min(900, 140 + 24 * rr.length);
+  div.style.height = `${H}px`;
+  const lo = Math.min(0, ...rr.map(([, r]) => (r.ci_lo ?? r.mean_net_bp))), hi = Math.max(0, ...rr.map(([, r]) => (r.ci_hi ?? r.mean_net_bp))), pad = Math.max(10, 0.08 * (hi - lo));
+  Plotly.react(div, [tr], { height: H, margin: { l: 150, r: 20, t: 46, b: 60 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: '"Source Sans 3", Segoe UI, sans-serif', color: '#cbcdd0', size: 12 },
+    title: { text: `Newest ${TIERS.find((t) => t[0] === ov.tier)[1]} run of each strategy: mean net bp per trade (bars: 95% CI by ticker; n trades and events in each label)<br><span style="font-size:11px;color:#8b8f94">blue = dev sample, orange = full tier, violet = ad-hoc / single event · rows differ in event set and parameters: a record of what was tried, not a ranking</span>`, font: { size: 12 } },
+    xaxis: { title: 'mean net bp per trade (realised; zero line = break-even)', range: [lo - pad, hi + pad], gridcolor: '#2a2c30', zeroline: true, zerolinecolor: '#8b8f94' }, yaxis: { type: 'category', gridcolor: '#2a2c30', automargin: true }, showlegend: false }, { responsive: true, displaylogo: false });
 }
 
 async function showStrategy(sid) {
   await flushAll(); SAVERS.clear();
-  CUR = sid; drawList();
+  CUR = sid; OVERVIEW = null; drawList();
   const m = ENV.main; m.textContent = '';
   let d;
   try { d = await api(`/api/backtest/library/${sid}`); } catch (e) { m.append(mk('div', { className: 'err', textContent: `${sid}: ${e.message}` })); return; }
@@ -231,6 +331,6 @@ function drawPlot(div, rows) {
 export async function show(env) {
   ENV = env;
   try { await loadList(); } catch (e) { env.main.textContent = ''; env.main.append(mk('div', { className: 'err', textContent: `could not load the library: ${e.message}` })); return; }
-  if (env.sid) await showStrategy(env.sid); else { await flushAll(); SAVERS.clear(); CUR = null; drawList(); intro(); }
+  if (env.sid) await showStrategy(env.sid); else { await flushAll(); SAVERS.clear(); CUR = null; OVERVIEW = null; drawList(); intro(); }
 }
 export const leave = () => flushAll();
