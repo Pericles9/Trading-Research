@@ -101,3 +101,11 @@ QJ keeps its stated optimism: at-price volume on any venue, including the TRF, b
 re-implementation (`verify_fills.py` in this folder) matched the simulator on 250 of 250 random dev fills (entry time,
 through-volume, exit volume). Dev read (26 events, nothing chosen): mid 1 s after a TT fill at the bid is about -41 bp vs a half-spread of 32 bp; the
 naive TOUCH rule shows +31 bp. That gap is the adverse selection the premise test exists to measure.
+
+**Amendment 2, 2026-12-08, after the development report (STEPS 3-6 run as registered: no candidate; every one of 252 configs negative on 2020-2021
+under TT + F1, also under F0 and under QJ), written BEFORE any 2022 read of the rule below.** One POST-HOC conditioned rule, read off the 2020-2021
+quintile tables of the chosen config (z2 / L 15 s / xp_s0_300_0) and nothing else: post only when the bid is >= $18.60 (price quintiles 4-5) AND the
+spread is >= 5 ticks (spread quintiles 4-5). Rationale stated before the read: per-share fees are small in bp at high prices, and a wide spread in ticks
+is more half-spread to earn per adverse move. The chosen config is unchanged. It is read once on the 2022 unseen-ticker events under the same
+candidate rule (event-weighted mean > 0, median > 0, per-posting mean > 0, TT + F1). It is labelled post-hoc everywhere it is reported; 14 quintile
+tables were looked at to find it, so a pass here is weaker evidence than a pre-registered pass and would need the selection year before anything else.
