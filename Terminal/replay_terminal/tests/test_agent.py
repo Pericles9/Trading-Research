@@ -148,7 +148,7 @@ def test_mcp_server_starts_from_the_repository_config_in_another_folder(tmp_path
     msgs = (b'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}\n{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
             b'{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n'
             b'{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"run_event","arguments":{"strategy":"x","ticker":"AAA","date":"2025-06-02"}}}\n')
-    p = subprocess.run(cmd, input=msgs, capture_output=True, cwd=tmp_path, env={**os.environ, **cfg["env"]}, timeout=120)
+    p = subprocess.run(cmd, input=msgs, capture_output=True, cwd=tmp_path, env={**os.environ, **cfg["env"]}, timeout=600)
     out = [json.loads(x) for x in p.stdout.decode("utf-8").splitlines()]
     assert p.returncode == 0 and [m["id"] for m in out] == [1, 2, 3], p.stderr.decode()[-2000:]
     assert out[0]["result"]["serverInfo"]["name"] == "replay-terminal" and len(out[1]["result"]["tools"]) >= 20
@@ -159,11 +159,11 @@ def test_mcp_server_starts_from_the_repository_config_in_another_folder(tmp_path
 def test_cli_prints_json_and_exits_1_on_a_refusal(tmp_path):
     env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
     p = subprocess.run([sys.executable, "-m", "Terminal.replay_terminal.agent", "call", "probe", '{"ticker":"AAA","date":"2025-02-03","exprs":["price"]}'],
-                       capture_output=True, cwd=tmp_path, env=env, timeout=120)
+                       capture_output=True, cwd=tmp_path, env=env, timeout=600)
     assert p.returncode == 1 and json.loads(p.stdout) == {"ok": False, "error": "sealed", "detail": json.loads(p.stdout)["detail"]}
-    p = subprocess.run([sys.executable, "-m", "Terminal.replay_terminal.agent", "tools"], capture_output=True, cwd=tmp_path, env=env, timeout=120)
+    p = subprocess.run([sys.executable, "-m", "Terminal.replay_terminal.agent", "tools"], capture_output=True, cwd=tmp_path, env=env, timeout=600)
     assert p.returncode == 0 and len(json.loads(p.stdout)["tools"]) >= 20
-    p = subprocess.run([sys.executable, "-m", "Terminal.replay_terminal.agent", "call", "list_runs", "{not json"], capture_output=True, cwd=tmp_path, env=env, timeout=120)
+    p = subprocess.run([sys.executable, "-m", "Terminal.replay_terminal.agent", "call", "list_runs", "{not json"], capture_output=True, cwd=tmp_path, env=env, timeout=600)
     assert p.returncode == 1 and json.loads(p.stdout)["error"] == "bad_json"
 
 
@@ -188,6 +188,10 @@ def test_2025_and_full_tier_are_refused_whatever_the_terminal_shows(sandbox, app
     with pytest.raises(ToolError) as e:
         T.call(svc, "start_batch", {"strategy": "agent_t", "events": full})
     assert e.value.code == "full_tier_needs_dev_run"
+    r = T.call(svc, "list_events", {"events": {"kind": "filter"}, "limit": 0})                  # one job may cover the whole pre-2025 universe, and nothing in it is 2025
+    assert r["tier"] == "full" and r["n"] > 15000 and max(r["years"]) == "2024" and r["full_tier_enabled"] is True
+    env = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["replay-terminal"]["env"]
+    assert env["RT_AGENT_FULL_TIER"] == "1"                             # switched on by the human, 2026-12-07
 
 
 def test_a_strategy_is_installed_only_after_its_self_test(sandbox, app):

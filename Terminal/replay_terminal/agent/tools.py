@@ -15,7 +15,7 @@ def _d(base: dict, doc: str, **kw) -> dict:
 
 EVENTS = _d(O, "The event set. {kind: 'dev'} = the dev sample v3 (50 events; where all development runs). {kind: 'list', events: ['TICKER:YYYY-MM-DD', ...]} = an explicit list "
                "(up to 50 not in the dev sample = 'adhoc' tier). {kind: 'filter', date_from, date_to, min_momentum, max_momentum, segments, coverage, exclude_eth_dominant, sample, seed} = "
-               "FULL tier (human only). 2025 is always refused (D40).")
+               "FULL tier (any number of pre-2025 events; follow the full-tier protocol in the guide). 2025 is always refused (D40).")
 PARAMS = _d(O, "The strategy's parameters by key (see list_strategies / get_strategy); missing keys take their defaults.")
 SETTINGS = _d(O, "Engine settings overriding the strategy's own: step_s (1-60), signal_lag_ms, order_latency_ms, fill_model (touch | next_print | eff_spread), session (rth | all | pre | post), "
                  "max_stale_ms, eff_window_s. strategy_docs lists them with their defaults.")
@@ -62,8 +62,8 @@ TOOLS = [
               "clock_ms": _d(N, "Replay cut: ms after 04:00 ET of the event day (e.g. 21600000 = 10:00). Omit for the full day. Not saved."),
               "trades_limit": _d(I, "Trades to return (0-500).", default=50)}, ("strategy", "ticker", "date"))),
     ("start_batch", "Run a strategy on an event set (default: the dev sample) as a saved run, in background worker processes. Returns a job; poll job_status. The run hash names the exact "
-                    "configuration, so asking again for the same run returns the saved one. control_reps (10-1000) adds the random-entry control (the negative control). FULL tier is refused "
-                    "unless the human set RT_AGENT_FULL_TIER=1, and also needs a dev run of the same configuration and ack_frozen=true.",
+                    "configuration, so asking again for the same run returns the saved one. control_reps (10-1000) adds the random-entry control (the negative control). FULL tier needs "
+                    "the human's switch RT_AGENT_FULL_TIER=1 (list_events says whether it is on), a dev run of the same configuration and ack_frozen=true; follow the guide's full-tier protocol.",
      _schema({"strategy": STRAT, "params": PARAMS, "settings": SETTINGS, "events": EVENTS, "label": _d(S, "A short label (prefixed '[agent]'); not part of the hash."),
               "control_reps": _d(I, "Random-entry control replicates: 0 = off, 10-1000.", default=0), "workers": _d(I, "Worker processes (0 = in this process; default up to 4)."),
               "ack_frozen": _d(B, "Full tier only: the configuration is frozen and committed.", default=False),

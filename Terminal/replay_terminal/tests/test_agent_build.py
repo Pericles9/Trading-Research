@@ -269,6 +269,14 @@ def test_dataset_fit_and_model_indicator_are_walk_forward_and_ticker_blocked(san
     assert pd.read_parquet(sandbox / "user" / "datasets" / "agent_ds" / "data.parquet")["date"].max() < "2025-01-01"
 
 
+def test_a_dataset_too_big_to_save_is_refused_before_any_event_is_read(sandbox, app):
+    from Terminal.replay_terminal.backtest import events as EV
+    from Terminal.replay_terminal.models import ModelError, _dataset as DS
+    es = EV.resolve({"kind": "filter", "date_to": "2022-12-31"}, app.catalog)
+    with pytest.raises(ModelError, match="step_s of at least"):
+        DS.build({"name": "agent_big", "features": ["price"], "step_s": 5}, es, 0, app=None)      # app=None: reading an event would fail differently
+
+
 # ---------------------------------------------------------------- robustness and charts
 def test_sweep_robustness_and_charts(sandbox, app):
     svc = _svc(app)

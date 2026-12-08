@@ -21,7 +21,7 @@ from ..meta import SEALED_FROM
 
 DEV_PATH = Path(__file__).resolve().parents[3] / "config" / "dev_sample_v3.json"
 MAX_ADHOC = 50
-MAX_EVENTS = 5000
+MAX_EVENTS = 20000                              # one job may cover every in-scope pre-2025 event (15,621 on 2026-12-07); 2020-22 alone is 7,604
 SEGMENTS = ("premarket", "rth", "post", "none")
 
 

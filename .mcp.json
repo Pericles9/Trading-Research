@@ -6,7 +6,8 @@
       "args": ["-m", "Terminal.replay_terminal.agent", "mcp"],
       "env": {
         "PYTHONPATH": "E:/Trading Research",
-        "PYTHONIOENCODING": "utf-8"
+        "PYTHONIOENCODING": "utf-8",
+        "RT_AGENT_FULL_TIER": "1"
       }
     }
   }

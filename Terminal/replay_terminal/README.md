@@ -438,7 +438,7 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
 
 **Enforced for agents:**
 - 2025 is refused whatever the terminal shows.
-- Full-tier runs, sweeps, grids, datasets and charts are refused unless you set `RT_AGENT_FULL_TIER=1` for the process serving the agent. The engine's own dev-run and freeze gates still apply.
+- Full-tier runs, sweeps, grids, datasets and charts need `RT_AGENT_FULL_TIER=1` for the process serving the agent. It is **on** in `.mcp.json` and `run_terminal.bat` (2026-12-07), so agents start them when they judge it necessary; remove the line to switch it off. The engine's own dev-run and freeze gates still apply.
 - An indicator file is installed only after the synthetic self-test and a look-ahead check on a real event.
   - The self-test also moves and removes the event's crossing time, and checks the market panel's membership.
   - The same crossing-time check now runs on every indicator and strategy.

@@ -7,7 +7,8 @@ saved runs (user/backtests/, which the results page and the strategy library rea
 Rules an agent cannot switch off here (they are checked in this file, whatever the terminal's own settings say):
   * 2025 is sealed (D40). Every date, list and filter is checked with show_sealed = False, even when the terminal shows 2025 to its user.
   * Full-tier runs (more than the dev sample / a short list) need, besides the engine's own gate (a dev run of the same configuration and an explicit freeze), the human switch
-    RT_AGENT_FULL_TIER=1 in the environment of the process serving the agent. CLAUDE.md: full-tier runs only after the dev output is REVIEWED and the config frozen and committed.
+    RT_AGENT_FULL_TIER=1 in the environment of the process serving the agent. It is ON in .mcp.json and run_terminal.bat (Cooper, 2026-12-07): the agent judges when a full-tier run is
+    necessary, by the protocol in AGENTS.md section 3.
   * A strategy is written to a staging file first, imported and self-tested there (replay equivalence, long only, ...), and only installed into strategies/ when it passes. A file that already
     exists is replaced only with overwrite=true, and the previous version is kept under user/agent/strategy_backups/.
   * The library's status, verdict, tags and notes are the human's. An agent adds dated log entries (prefixed "[agent]") and run notes, nothing else.
@@ -288,7 +289,8 @@ class _Core:
         return clean({"kind": es["kind"], "tier": es["tier"], "n": len(ev), "n_tickers": len({e["ticker"] for e in ev}), "n_first_seen": sum(1 for e in ev if e["first_seen"]), "years": years,
                       "description": es["description"], "hash": es["hash"], "n_excluded": es["n_excluded"], "excluded": es["excluded"], "events": ev[:lim],
                       "tiers": "dev = every event is in the dev sample v3 (where all development runs); adhoc = an explicit list of up to 50 others (exploration); full = anything bigger or any filter "
-                               "(needs a dev run of the same configuration, a freeze, and the human's RT_AGENT_FULL_TIER=1)"})
+                               "(a run needs a dev run of the same configuration and ack_frozen=true; the human's switch must be on: see full_tier_enabled, and the protocol in the guide)",
+                      "full_tier_enabled": os.environ.get("RT_AGENT_FULL_TIER") == "1"})
 
     def probe(self, ticker: str, date: str, exprs: list, step_s: float = 5.0, session: str = "rth", points: int = 40, sessions_back: int = 1) -> dict:
         """Evaluate expressions on one real event exactly as a strategy would see them (same grid, same signal lag, same causality), and describe them: n, blanks, quantiles, a few points."""

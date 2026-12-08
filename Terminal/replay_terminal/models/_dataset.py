@@ -194,6 +194,11 @@ def build(spec: dict, es: dict, workers: int = 0, progress=None, cancel=None, ap
     spec = clean_spec(spec)
     comps = feature_composites(spec["features"], spec["step_s"])              # validated here, before any work: a bad expression fails at once
     events = es["events"]
+    lo, hi = SESSIONS[spec["session"]]
+    most = int(len(events) * (hi - lo) * 3600.0 / spec["step_s"])                # known before any work: a full-tier build that cannot be saved must not run for hours first
+    if most > MAX_ROWS:
+        raise ModelError(f"{len(events):,} events at step_s={spec['step_s']:g} is up to {most:,} rows, more than the {MAX_ROWS:,} a dataset may hold: use step_s of at least "
+                         f"{int(np.ceil(len(events) * (hi - lo) * 3600.0 / MAX_ROWS))}, a narrower session, or fewer events")
     tasks = [{"spec": spec, "ev": e, "exclude_halts": exclude_halts} for e in events]
     results: list = [None] * len(tasks)
     n_err = 0
