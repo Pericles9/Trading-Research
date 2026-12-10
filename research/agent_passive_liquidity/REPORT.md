@@ -56,3 +56,35 @@ and the price stop (the `_1` exits) makes it worse, because it sells into the sa
 The recorded tape is the market without our order. TT is pessimistic about which fills we get (only through-prints); QJ is optimistic (at-price prints on
 any venue, no cancellations counted). The truth sits between, and both lose under per-share fees; QJ without fees is about zero at best.
 The fee schedule is a retail approximation (maker rebate set to 0).
+
+## 7. Perfect-volatility bound (VOLBOUND.md, Amendment 1): could better volatility information rescue it? No.
+2020-2021 only (201,482 postings, 604 events; 2022 not read). Code: `vol_bound.py`, `vol_bound_an.py`, `vb_stage2.py`. Runs (scratchpad, not committed):
+`pl/runs/vb_2021` (stage 1, 0 errors), `pl/runs/vb_stage2`; report text `pl/vb_2021_report.txt`, `pl/vb_stage2.txt`. Future volatility
+(`fsig`) matched a brute-force recomputation from raw quotes 342 of 342; the oracle bid prices 520 of 520.
+
+**Stage 1, the ceiling (look-ahead on the size of moves, never their sign), TT + F1.** Not killed: 44 of 9,654 eligible ORACLE policies have a
+positive mean. Best: bid 3 x the FUTURE 5-minute volatility below the bid, only when volatility is about to rise (top quintile of future/past
+volatility), 60 s life, hold 900 s: **+64.4 bp per fill, median +51.0, 90% CI [+32.7, +100.0], 420 fills, 157 events; 2020 ex Feb-Apr +64.3,
+2021 +67.0.** The same grid without look-ahead: 0 of 1,476 positive (best -27.1). Random 20% gate: best -43.7 vs -44.0 ungated.
+By ingredient (best mean): oracle bid depth alone +10.0; oracle take-profit alone -27.9; future-volatility LEVEL gate +18.0; future/past
+PERSISTENCE gate -4.7; only depth and persistence together reach +64. The fills are deep flushes bought near their low (future 300 s return of the
+filled postings -268.5 bp; of the gated postings +3.5 vs -8.6 for all). Future volatility includes the rebound after a flush, so scaling the bid
+by it places the bid at the flush's depth: path information carried by "volatility".
+
+**Stage 2, how good must a forecast be.** Same policy, w = 1 reproduces +64.4 exactly.
+
+| variant | accuracy: corr with log future vol / with log future-past ratio | fills / events | mean bp | median | 90% CI |
+|---|---|---|---|---|---|
+| depth blend w 0.75 (gate still perfect) | 0.991 / 1.0 | 922 / 242 | -18.1 | +14.2 | [-51.0, +12.0] |
+| depth blend w 0.5 | 0.964 / 1.0 | 1,500 / 314 | -45.8 | -23.9 | [-70.8, -21.0] |
+| depth blend w 0.25 | 0.918 / 1.0 | 2,282 / 364 | -51.7 | -25.8 | [-79.8, -27.9] |
+| noisy oracle rho 0.95 (3 seeds avg) | 0.93 / 0.81 | 248 / 133 | -17.9 | +18.6 | lower -59.7 |
+| noisy oracle rho 0.9 | 0.87 / 0.68 | 160 / 99 | -26.1 | +2.4 | lower -74.5 |
+| noisy oracle rho 0.8 | 0.75 / 0.52 | 69 / 52 | -92.8 | -31.7 | lower -172.5 |
+| noisy oracle rho 0.718 (= what past volatility already achieves for the level) | 0.66 / 0.42 | 37 / 29 | -138.0 | -54.6 | lower -276.9 |
+
+Read: the ceiling's edge vanishes as soon as the forecast is anything short of exact. With the gate still perfect, a bid depth correlated 0.991
+with the true future volatility is already negative. Past volatility predicts the level at 0.72; persistence (the ratio) is not predicted by past
+volatility at all. These accuracies are lower bounds on what would be needed (the policy is the best of 9,654). **Conclusion: no volatility model,
+of level or of how long volatility stays high, can make long-only passive provision pay here; the bound's profit is the flush depth, which only
+look-ahead supplies.** This closes the volatility route for this strategy; it says nothing about two-sided market making (needs a D5 decision).
