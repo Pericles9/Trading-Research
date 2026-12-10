@@ -41,20 +41,40 @@ class Exits:
       giveback    0 < x <= 1: once in profit, the bid gives back this share of the open profit's peak (1 = all of it)
       max_hold_s  seconds after the fill
       flat_at     'HH:MM' or 'HH:MM:SS' Eastern: flat by then (no entry is made at or after it)
-    The Plan's own `exit` array (a causal signal) is the other exit. With nothing set the position leaves at the end of the session window (`session_end`)."""
+    The Plan's own `exit` array (a causal signal) is the other exit. With nothing set the position leaves at the end of the session window (`session_end`).
+    PASSIVE TAKE-PROFIT (at most one of these): a resting SELL limit, posted when the entry is complete (+ order latency) for the whole position, filled under the `limit_fill` model
+    (engine.py, 'Resting orders'). Every other rule above then acts as its stop: when one fires, the limit is cancelled and whatever it has not sold leaves at the bid (a partial passive
+    fill is blended with that taker sale). A limit at or below the bid when it arrives sells at the bid at once.
+      take_ticks   at the entry price + this many ticks
+      take_bp      at the entry price x (1 + bp / 1e4), rounded up to the tick
+      take_spread  at the entry price + this multiple of the quoted spread at the entry decision (at least one tick)"""
     stop_bp: float | None = None
     target_bp: float | None = None
     trail_bp: float | None = None
     giveback: float | None = None
     max_hold_s: float | None = None
     flat_at: str | None = None
+    take_ticks: float | None = None
+    take_bp: float | None = None
+    take_spread: float | None = None
+
+    @property
+    def take(self):
+        """('ticks' | 'bp' | 'spread', value) of the passive take-profit, or None."""
+        for k in ("ticks", "bp", "spread"):
+            v = getattr(self, f"take_{k}")
+            if v is not None:
+                return k, float(v)
+        return None
 
     def problems(self) -> list[str]:
         out = []
-        for k in ("stop_bp", "target_bp", "trail_bp", "max_hold_s"):
+        for k in ("stop_bp", "target_bp", "trail_bp", "max_hold_s", "take_ticks", "take_bp", "take_spread"):
             v = getattr(self, k)
             if v is not None and not (isinstance(v, (int, float)) and np.isfinite(v) and v > 0):
                 out.append(f"exits.{k} must be a positive number (got {v!r})")
+        if sum(getattr(self, k) is not None for k in ("take_ticks", "take_bp", "take_spread")) > 1:
+            out.append("set at most one of exits.take_ticks / take_bp / take_spread")
         if self.giveback is not None and not (0 < self.giveback <= 1):
             out.append(f"exits.giveback must be in (0, 1] (got {self.giveback!r})")
         if self.flat_at is not None and flat_at_ms(self.flat_at) is None:
@@ -89,12 +109,55 @@ class Size:
         return []
 
 
+LIMIT_REFS = ("bid", "ask", "mid")
+
+
+@dataclass(frozen=True)
+class Limit:
+    """Enter with a RESTING buy limit instead of crossing the spread (engine.py, 'Resting orders'). The price is set from the quote known at the decision (g - signal lag):
+        P = floor_to_tick( ref - ticks x tick - ref x offset_bp / 1e4 ),   tick = $0.01 at or above $1, $0.0001 below
+      ref         'bid' (default) | 'ask' | 'mid'
+      ticks       ticks BELOW ref; negative means above it (ticks=-1 on the bid improves it by one tick)
+      offset_bp   bp below ref: a number, or an array over ctx.g (e.g. 2 * sigma * 1e4 from an indicator); NaN at a point means no order there
+      life_s      the order rests this long after it reaches the market, then is cancelled; it is also cancelled when a halt starts (no auction fills)
+      inside      True (default): never marketable; a price at or above the ask is pulled to one tick below it. False: a price at or above the ask buys at the ask (a taker fill)
+    It fills under Settings.limit_fill ('through' by default: only exchange prints THROUGH the price, and only their volume); a partial fill is a smaller position. While the order
+    rests nothing else is entered; an unfilled order frees the strategy when it is cancelled."""
+    ref: str = "bid"
+    ticks: float = 0.0
+    offset_bp: float | np.ndarray | None = None
+    life_s: float = 60.0
+    inside: bool = True
+
+    def problems(self, n: int) -> list[str]:
+        out = []
+        if self.ref not in LIMIT_REFS:
+            out.append(f"limit.ref must be one of {LIMIT_REFS} (got {self.ref!r})")
+        if not (isinstance(self.ticks, (int, float, np.integer, np.floating)) and np.isfinite(self.ticks)):
+            out.append(f"limit.ticks must be a number (got {self.ticks!r})")
+        if not (isinstance(self.life_s, (int, float)) and np.isfinite(self.life_s) and 0 < self.life_s <= 6 * 3600):
+            out.append(f"limit.life_s must be a positive number of seconds (got {self.life_s!r})")
+        if self.offset_bp is not None and not isinstance(self.offset_bp, (int, float, np.integer, np.floating)):
+            a = np.asarray(self.offset_bp)
+            if a.shape != (n,):
+                out.append(f"limit.offset_bp has shape {a.shape}; it needs a number or one value per decision point ({n})")
+        return out
+
+    def offset_at(self, i: int) -> float:
+        if self.offset_bp is None:
+            return 0.0
+        if isinstance(self.offset_bp, (int, float, np.integer, np.floating)):
+            return float(self.offset_bp)
+        return float(np.asarray(self.offset_bp, dtype=float)[i])
+
+
 @dataclass
 class Plan:
     """What a strategy asks for. enter / exit are arrays over ctx.g (NaN counts as False).
       enter   edge=True (default): enter at the first point of each run of True, while flat. edge=False: at any True point while flat.
       exit    optional causal signal: leave at the first True point after the fill.
-      min_gap_s   seconds that must pass after the last exit fill before the next entry; max_trades  cap per event."""
+      limit   optional Limit: enter with a resting buy limit instead of buying at the ask.
+      min_gap_s   seconds that must pass after the last exit fill (or an unfilled limit's cancel) before the next entry; max_trades  cap per event."""
     enter: np.ndarray
     exits: Exits = field(default_factory=Exits)
     exit: np.ndarray | None = None
@@ -102,9 +165,15 @@ class Plan:
     edge: bool = True
     min_gap_s: float = 0.0
     max_trades: int | None = None
+    limit: Limit | None = None
 
     def validate(self, n: int) -> "Plan":
         out = []
+        if self.limit is not None:
+            if not isinstance(self.limit, Limit):
+                out.append("Plan.limit must be a Limit object or None")
+            else:
+                out += self.limit.problems(n)
         for name in ("enter", "exit"):
             a = getattr(self, name)
             if a is None:

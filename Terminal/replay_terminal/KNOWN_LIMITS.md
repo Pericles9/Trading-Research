@@ -240,7 +240,13 @@ Anything not listed here either works or has not been built yet.
   test, not by opening a 2025 day.
 
 ## Backtests
-- **Fills are at the touch, with no depth, queue or partial fills.** A buy fills at the ask of the last valid quote when the order arrives (after the order latency), a sell at the bid, whatever the displayed size; `size_vs_ask` on each trade says
+- **Resting orders (Plan.limit, Exits.take_*; 2026-12-09) are inferred from a tape that does not contain them.** Our bid absorbing selling, our place in the queue and our own effect on the
+  quotes are not modelled. `limit_fill` brackets the truth: `through` (default) counts only exchange prints through our price and only their volume, so it is pessimistic about which fills we get;
+  `queue` adds at-price volume on any venue beyond the displayed queue ahead of us, never cancelled, so it is optimistic; `touch` is the naive reading and flatters a resting order badly (a control,
+  not a result). The queue ahead of an order BELOW the bid is not in the data (only the best bid's size is), so `queue` starts counting only once the bid reaches the order. A position
+  bought by a resting order is held from its first fill even though later shares fill later. Tapes without exchange ids (2025) cannot tell exchange from off-exchange prints: `through`
+  then counts every venue and the trade says `fill_evidence: all_venues`. Fees (`fees`) are a retail approximation with no maker rebate; they are not a broker's schedule.
+- **Marketable fills are at the touch, with no depth, queue or partial fills.** A buy fills at the ask of the last valid quote when the order arrives (after the order latency), a sell at the bid, whatever the displayed size; `size_vs_ask` on each trade says
   how much of it the order used. Realised costs are therefore a LOWER bound (D11). The stack of record (70.98 bp / 2.512 cents) is shown beside the realised numbers and never mixed with them; on wide-spread names the realised cost is above it.
 - **A stop or trail tighter than the spread fires on the first quote after the fill.** On a $1 stock whose spread is 100+ bp that is the market's tick size, not a bug; the exit then pays the bid it meets (a gap is realised, not capped).
 - **Latency is a parameter, not a network model.** Signal lag and order latency are fixed numbers (default 500 ms each); the decision grid has a one-second floor (stops, targets and trails are still checked on every quote).

@@ -162,7 +162,7 @@ class Jobs:
         st = settings.resolved()
         halts = bool(self.A.settings.get("exclude_halts"))                   # the engine knows the halts only when this is on (indicator_source): it changes the trades, so it is part of the configuration
         dh, deps = strategy_deps(strat)                                      # the versions of the indicators / composites / models it names: an edited indicator is a new configuration
-        chash = store.config_hash(strat.id, strat.source_sha, p, {**asdict(st), "exclude_halts": halts}, ENGINE_VERSION, dh)
+        chash = store.config_hash(strat.id, strat.source_sha, p, {**st.hash_dict(), "exclude_halts": halts}, ENGINE_VERSION, dh)
         ctl = {"reps": int(control_reps), "seed": 0} if control_reps and int(control_reps) > 0 else None
         if ctl and not 10 <= ctl["reps"] <= 1000:
             raise JobError(400, "bad_control", "the random-entry control takes between 10 and 1000 replicates")

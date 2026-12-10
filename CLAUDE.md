@@ -73,6 +73,9 @@
   intended paths are staged. Push after each phase's commits land, after any hard stop is committed,
   and at any other natural checkpoint — a local-only history that only reaches `origin` at the very
   end defeats the audit trail this file already requires everywhere else. Added 2026-09-08.
+- **The Replay Terminal is a research tool, not a product: if it cannot do what a study needs, extend it** (engine, feed, tools; on a branch, with
+  tests against a plain-loop reference and the replay-equivalence self-test) and run the study as a Terminal strategy, rather than answering
+  with a side script that bypasses the harness. A port of earlier research code is cross-checked against that code. Cooper, 2026-12-09 (SOP).
 - Exploratory code: research/phase_{x}/. Promoted code only: src/. Nothing in src/ changes mid-phase.
 - Deterministic, config-driven runs. Every tunable lives in config/phase_{x}.json, committed before the
   run that uses it. Outputs keyed by config hash.

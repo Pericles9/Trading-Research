@@ -84,6 +84,8 @@ to keep.
 | **Every feature is lagged.** The default signal lag is 500 ms and the order latency 500 ms. Lowering them below a realistic pipeline is not a finding. | CLAUDE.md, D5 | No. Report any change you make. |
 | **Ticker-blocked fits.** A model never trains on a ticker that has an event in the period it predicts. | CLAUDE.md splits | Yes: the harness chooses the training rows. |
 | **Cross the spread.** Use the `touch` fill model unless you are measuring sensitivity to it. Costs are a lower bound, because depth and queue are not modelled. | CLAUDE.md, D11 | Default. |
+| **Resting orders are judged under `through`.** A strategy with `Plan(limit=...)` or a take-profit reports `limit_fill: through` as its result and `queue` beside it; `touch` is the naive control and is never the result. Report fill rate (`limit_unfilled` / `limit_posted`) and run with `fees: retail`. | research/agent_passive_liquidity | No. |
+| **If the Terminal cannot do what the research needs, extend the Terminal.** Build the missing capability into the engine, the feed or the tools (on a branch, with tests against a plain-loop reference and the replay-equivalence check), rather than answering the question with a side script that bypasses the harness. The Terminal is a research tool, not a product. | Cooper, 2026-12-09 (SOP) | No. |
 | **Costs in bp and cents.** Report net in both. Each trade carries both, and a separate "stack of record" reading. Dataset labels have `fwd_cross_bp` with `fwd_cross_cents`. | D19 | The numbers are always there. |
 | **Uncertainty clustered by ticker.** Quote the ticker-clustered interval, never a trade-level one, and report n (trades, events, tickers) with every number. | D38, Evidence Standard | Intervals are clustered. |
 | **Newest, not best.** Never report the best of many runs, sweep points or grid cells as the result. Picking the best is selection and its mean is optimistic. Report every configuration you tried; use `walk_forward` for an honest read of choosing. | Methodology | `list_runs` and `library` show newest first. |
@@ -243,6 +245,7 @@ def signals(ctx, p):
   - `ctx.rth()` is the regular session and `ctx.halted()` marks known halts.
   - NaN compares False, so a signal is off wherever it could not be judged.
 - **Exits** are `stop_bp`, `target_bp`, `trail_bp`, `giveback`, `max_hold_s` and `flat_at`, plus an optional causal `exit` array. Exits are first-class: the program budgets exit research at least equal to entry research.
+- **Resting orders.** `Plan(limit=Limit(ref="bid", ticks=0, offset_bp=None, life_s=60))` rests a buy limit instead of buying at the ask (`offset_bp` may be an array, e.g. `2 * ctx.value("agent_mid_vol") * 1e4`); `Exits(take_ticks= | take_bp= | take_spread=)` rests a sell for the whole position once the entry is complete, with every other exit rule acting as its stop. `strategy_docs` has the details; `agent_passive_bid` is a worked example.
 - **`ctx.context['tau_ms']`** may be used only at decision times at or after it. The self-test moves the crossing and removes it, and rejects the file if any earlier trade changes.
 - **Day anchors.** Any session or day anchor (session open, previous close…) must be named in `anchors=(...)` and justified (D5). Burst-relative anchors are the default.
 
@@ -328,8 +331,8 @@ def signals(ctx, p):
 - `{kind: "list", events: ["TICKER:YYYY-MM-DD", ...]}`: an explicit list.
 - `{kind: "filter", date_from, date_to, min_momentum, max_momentum, segments, coverage, exclude_eth_dominant, sample, seed}`: full tier.
 
-**Settings** (`settings`): `step_s` (1-60), `signal_lag_ms`, `order_latency_ms`, `fill_model` (`touch` | `next_print` | `eff_spread`), `session` (`rth` | `all` | `pre` | `post`),
-`max_stale_ms`, `eff_window_s`. Sweeps and grids can vary any of these, or any strategy parameter.
+**Settings** (`settings`): `step_s` (1-60), `signal_lag_ms`, `order_latency_ms`, `fill_model` (`touch` | `next_print` | `eff_spread`; marketable orders), `session` (`rth` | `all` | `pre` | `post`),
+`max_stale_ms`, `eff_window_s`, `limit_fill` (`through` | `queue` | `touch`; resting orders), `fees` (`none` | `retail` | `retail_high`). Sweeps and grids can vary any of these, or any strategy parameter.
 
 ## 10. Errors
 
@@ -380,7 +383,7 @@ A dataset build or fit that fails ends its task with status `error` and the reas
 
 - **Library write race.** Two processes (say, the MCP server and the terminal server) can both write `strategy_library.json` and `composites.json`. Each write is atomic, but two writes
   at the same instant can lose one. This is rare in practice.
-- **Fills.** Fills are at the touch with no depth, queue or partial-fill model (D11). Costs are a lower bound.
+- **Fills.** Marketable fills are at the touch with no depth, queue or partial-fill model (D11); costs are a lower bound. Resting orders (`Plan.limit`, `Exits.take_*`) are inferred from a tape without our order, bracketed by `limit_fill` `through` (conservative) and `queue` (optimistic); see KNOWN_LIMITS.md.
 - **The market panel.**
   - Only archived momentum names are in it, so it is selection-conditioned (§2).
   - Its 1-second bars lag the tape by up to a second.

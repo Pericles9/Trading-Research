@@ -15,7 +15,7 @@ import uuid
 from . import figures, store
 from .engine import Settings
 
-SETTING_KEYS = ("signal_lag_ms", "order_latency_ms", "step_s", "fill_model", "session", "max_stale_ms", "eff_window_s")
+SETTING_KEYS = ("signal_lag_ms", "order_latency_ms", "step_s", "fill_model", "session", "max_stale_ms", "eff_window_s", "limit_fill", "fees")
 
 
 class RobustError(ValueError):

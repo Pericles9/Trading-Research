@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import fields
 
 from . import DIR
-from .engine import FILL_MODELS, SESSIONS, Settings, cost_stack
-from .strategy import Exits, Plan, Size
+from .engine import FEES, FILL_MODELS, LIMIT_FILL_MODELS, SESSIONS, Settings, cost_stack
+from .strategy import Exits, Limit, Plan, Size
 
 GUIDE = [
     ("What a strategy is", [
@@ -34,6 +34,21 @@ GUIDE = [
         "Halts are forced holds, when the engine knows them: that is the terminal's 'skip halts in indicators' setting (on by default; halts are detected from the tape, halts.py). With it off the tape is played as one continuous market, and a batch run says so. No entry is made while a halt is known at decision time. A trigger that falls inside a halt is filled at the first quote after the reopen (the gap is realised), and the trade is flagged `spans_halt`. "
         "One position at a time (entries are skipped while one is open, `min_gap_s` after an exit); `max_trades` caps trades per event. Decisions are acted on only inside the `session` setting (default regular hours); nothing is carried overnight.",
         "In Replay (`clock`) the market is cut at the clock: a trade whose exit has not filled yet is OPEN, marked at the bid, and nothing is drawn or counted past the clock.",
+    ]),
+    ("Resting orders: limit entries and passive take-profits", [
+        "By default every order is MARKETABLE (it crosses the spread). `Plan(limit=Limit(...))` instead RESTS a buy limit: its price is set from the quote known at the decision (`ref` bid / ask / mid, `ticks` below it, "
+        "`offset_bp` below it as a number or an array over the grid, e.g. a volatility-scaled distance), it lives `life_s` seconds (cancelled at a halt), and nothing else is entered while it rests. "
+        "`Exits(take_ticks= / take_bp= / take_spread=)` rests a SELL limit for the whole position once the entry is complete; every other exit rule then acts as its stop (cancel, and sell what is left at the bid).",
+        "The tape is the market WITHOUT our order, so a resting fill is inferred, and HOW is the setting `limit_fill`. `through` (default, conservative): only EXCHANGE prints priced through our price count, only timely prints "
+        "with allowed conditions, only after the order is live, and the position is the volume that printed through us (a 1-share print fills 1 share): an off-exchange print below our bid is an internaliser matching it, not "
+        "a fill. `queue` (optimistic): also at-price volume on any venue beyond the displayed queue that was ahead of us. `touch` (naive control): a fill the moment the bid reaches us or a print trades at our price.",
+        "Read `touch` as the warning it is: on this universe a resting bid looks like +24 bp a second after the fill under `touch` and -21 bp under `through` (research/agent_passive_liquidity/REPORT.md). The fills you can "
+        "prove are the ones the price went through. Report `through` as the result and `queue` beside it; never `touch`. Diagnostics count postings (`limit_posted`) and unfilled ones (`limit_unfilled`): divide to get the fill rate.",
+    ]),
+    ("Fees", [
+        "`fees` (setting): `none` (default, every number before the option existed) or `retail` / `retail_high`: commission per share each side ($0.0035 / $0.005), a $0.003 taker access fee on each taker leg, no maker rebate "
+        "(conservative), the SEC fee on sale value and FINRA TAF per share sold. NET bp / cents / P&L are then AFTER fees and `fees_bp` / `fees_cents` / `fees_usd` say how much; gross and the stack of record never include them. "
+        "Per-share fees are large in bp on low-priced names: read them before trusting a cheap name's net.",
     ]),
     ("What the numbers mean (D19: bp and cents)", [
         "Every trade carries three readings of its money and they are never merged. GROSS is mid to mid, before the spread. NET is what the simulated fills paid (ask in, bid out): the spread is crossed both ways, so it is the realised "
@@ -72,7 +87,8 @@ GUIDE = [
         "All of these are sensitivities on the events kept: they re-run or re-weight what was kept and never ask what a different selection rule would have chosen.",
     ]),
     ("Known limits", [
-        "No depth, queue or partial fills; a fill is at the touch at the order's arrival. Latency is a parameter, not a model of the network. The decision grid has a one-second floor (stops and targets are still per quote). "
+        "MARKETABLE orders: no depth, queue or partial fills; a fill is at the touch at the order's arrival. RESTING orders: the fill is inferred from a tape that does not contain our order (our bid absorbing selling, "
+        "or sitting in the queue, is not modelled), between the conservative `through` and the optimistic `queue` readings. Latency is a parameter, not a model of the network. The decision grid has a one-second floor (stops and targets are still per quote). "
         "No shorting, no portfolio or capital model (a fixed size per trade; the equity curve is a sequence of independent bets). Strategies see only what the indicators expose: the vendor float and the spine's price and "
         "volume columns are not available (D4, D27). Trade signing is not offered anywhere (unreliable).",
     ]),
@@ -88,6 +104,8 @@ SETTINGS_DOC = {
     "eff_window_s": "eff_spread model: the trailing window of prints.",
     "round_trip_bp": "The cost stack of record, bp (None = read from config/phase_10e.json). Only the stack-of-record reading uses it; fills are unaffected.",
     "round_trip_cents": "The cost stack of record, cents per share.",
+    "limit_fill": "Resting orders (Plan.limit, Exits.take_*): through (default: exchange prints through the price, their volume), queue (plus at-price volume beyond the displayed queue, optimistic), touch (naive control).",
+    "fees": "none (default) | retail ($0.0035/sh commission each side, $0.003/sh taker fee, SEC, TAF) | retail_high ($0.005/sh commission). Net is after fees when set.",
 }
 
 PLAN_DOC = {
@@ -98,9 +116,18 @@ PLAN_DOC = {
     "edge": "True (default): enter at the first point of each run of True, while flat. False: at any True point while flat.",
     "min_gap_s": "seconds that must pass after the last exit fill before the next entry.",
     "max_trades": "cap on trades per event (None = no cap).",
+    "limit": "optional Limit (below): enter with a resting buy limit instead of buying at the ask.",
 }
 
-PLAN_DEFAULT = {"enter": "required", "exits": "Exits()", "exit": "None", "size": "Size()", "edge": "True", "min_gap_s": "0", "max_trades": "None"}
+PLAN_DEFAULT = {"enter": "required", "exits": "Exits()", "exit": "None", "size": "Size()", "edge": "True", "min_gap_s": "0", "max_trades": "None", "limit": "None"}
+
+LIMIT_DOC = {
+    "ref": "'bid' (default) | 'ask' | 'mid': the quote known at the decision the price is set from",
+    "ticks": "ticks below ref (negative: above; -1 on the bid improves it by a tick)",
+    "offset_bp": "bp below ref: a number or an array over ctx.g (NaN = no order at that point)",
+    "life_s": "seconds the order rests after reaching the market (cancelled at a halt)",
+    "inside": "True (default): never marketable (capped one tick below the ask). False: a price at or above the ask buys at the ask",
+}
 
 EXITS_DOC = {
     "stop_bp": "the bid falls this many bp below the entry price",
@@ -109,6 +136,9 @@ EXITS_DOC = {
     "giveback": "0 < x <= 1: once in profit, the bid gives back this share of the open profit's peak (1 = all of it)",
     "max_hold_s": "seconds after the fill",
     "flat_at": "'HH:MM' or 'HH:MM:SS' Eastern: flat by then (no entry is made at or after it)",
+    "take_ticks": "passive take-profit: a resting sell limit at the entry price + this many ticks (the other rules become its stops)",
+    "take_bp": "passive take-profit at the entry price x (1 + bp / 1e4), rounded up to the tick",
+    "take_spread": "passive take-profit at the entry price + this multiple of the quoted spread at the entry decision (at least one tick)",
 }
 
 CTX_API = [
@@ -149,9 +179,10 @@ def docs() -> dict:
             "ctx": [{"name": n, "doc": t} for n, t in CTX_API],
             "plan": [{"name": f.name, "doc": PLAN_DOC.get(f.name, ""), "default": PLAN_DEFAULT[f.name]} for f in fields(Plan)],
             "exits": [{"name": f.name, "doc": EXITS_DOC[f.name]} for f in fields(Exits)],
+            "limit": [{"name": f.name, "doc": LIMIT_DOC[f.name], "default": repr(f.default)} for f in fields(Limit)],
             "size": [{"name": f.name, "doc": "dollars per trade (shares = floor(notional / fill price), at least 1)" if f.name == "notional" else "a fixed share count (overrides notional)", "default": repr(f.default)} for f in fields(Size)],
             "settings": [{"name": k, "default": d[k], "doc": SETTINGS_DOC.get(k, "")} for k in d],
-            "fill_models": list(FILL_MODELS), "sessions": list(SESSIONS), "cost_stack": cost_stack(),
+            "fill_models": list(FILL_MODELS), "limit_fill_models": list(LIMIT_FILL_MODELS), "fees": {k: v for k, v in FEES.items()}, "sessions": list(SESSIONS), "cost_stack": cost_stack(),
         },
         "examples": [{"id": "template", "title": "Starting point (what `backtest new` writes)", "category": "Template", "note": "Rename it, edit signals(), save: it is picked up without a restart.", "code": template(), "params": []}] + _example_sources(),
         "errors": errors(),

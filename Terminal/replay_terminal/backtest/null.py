@@ -16,7 +16,7 @@ import zlib
 
 import numpy as np
 
-from .engine import SESSIONS, Market, Settings, _run_trade
+from .engine import SESSIONS, Market, Settings, _enter, _run_trade
 from .strategy import Plan, flat_at_ms
 
 
@@ -42,13 +42,16 @@ def random_entries(plan: Plan, g: np.ndarray, market: Market, st: Settings, k: i
         t_send = gi + lat
         if (flat_ms is not None and t_send >= flat_ms) or t_send >= hi:
             continue
-        f = market.fill(t_send, "buy", st, entry=True)
-        if f is None or f.get("pending"):
+        r = _enter(plan, int(i), gi, market, st, None, flat_ms, hi)  # the strategy's own order type: a resting limit is posted at the random time too
+        if r["status"] != "fill":
+            if plan.limit is not None and r.get("reason") == "limit_unfilled":
+                tries += 1                                     # an unfilled posting is a real outcome of posting at that time, but not a trade
             continue
+        f = r["f"]
         if any(a - gap_ms <= f["t"] <= b + gap_ms for a, b in spans):
             tries += 1
             continue
-        tr = _run_trade(plan, g, int(i), gi, t_send, f, market, st, None, flat_ms, hi)
+        tr = _run_trade(plan, g, int(i), gi, r["t_send"], f, market, st, None, flat_ms, hi)
         tries += 1
         if tr["status"] != "closed":
             continue

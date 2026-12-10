@@ -1200,6 +1200,45 @@ class Bars:
 
 
 # ---------------------------------------------------------------------------------------------------------- source and feed
+FILL_EVIDENCE_COLUMNS = ("xch", "fq", "pts")
+FILL_ALLOWED_CODES = (14, 37, 41)        # ISO, odd lot, trade-through exempt (41 only together with 14): the only conditions a print that fills a resting order may carry
+FILL_TRF_EXCHANGE = 4                    # FINRA TRF / ADF: off-exchange prints, which are not evidence that a displayed order was filled (an internaliser matches a better bid itself)
+
+
+def _fill_evidence(day) -> dict:
+    """Per print, what the engine's resting-order fill models need (engine.py, 'Resting orders'); not part of the indicator column menu.
+      xch  1 an exchange print, 0 an off-exchange (TRF) print, -1 venue unknown (a tape without exchange ids, e.g. 2025)
+      fq   1 when the print can be fill evidence: a timely live execution (halts.timely_trades), no condition outside FILL_ALLOWED_CODES (41 only with 14), no code >= 64
+      pts  the participant (execution) time in ms after the day's 04:00 when the tape carries one, else NaN (from_days adds the axis offset): a print that executed before an
+           order existed cannot have filled it"""
+    from .. import halts as HLT                                        # local: halts imports nothing from here, but keep the import graph flat
+    c = day.trades.cols
+    n = c["ts"].size
+    ex = c.get("exch")
+    if ex is None or not np.asarray(ex).size or not np.any(np.asarray(ex) != 0):
+        xch = np.full(n, -1, np.int64)
+    else:
+        xch = (np.asarray(ex) != FILL_TRF_EXCHANGE).astype(np.int64)
+    if "cond" not in c:
+        return {"xch": xch, "fq": np.ones(n, np.int64), "pts": np.full(n, np.nan)}
+    rth = (int(day.t0400 + 5.5 * 3600e9), int(day.t0400 + 12 * 3600e9))
+    ok = HLT.timely_trades(c, rth)
+    cond = np.asarray(c["cond"]).astype(np.uint64)
+    allowed = np.uint64(sum(1 << b for b in FILL_ALLOWED_CODES))
+    ok &= (cond & ~allowed) == 0
+    ok &= ~(((cond & np.uint64(1 << 41)) != 0) & ((cond & np.uint64(1 << 14)) == 0))
+    for r in getattr(day.trades, "spill", {}) or {}:
+        if 0 <= int(r) < n:
+            ok[int(r)] = False
+    p = c.get("pts")
+    pts = np.full(n, np.nan)
+    if p is not None and np.asarray(p).size == n:
+        p = np.asarray(p, dtype=np.int64)
+        has = p > 0
+        pts[has] = (p[has] - day.t0400) / 1e6
+    return {"xch": xch, "fq": ok.astype(np.int64), "pts": pts}
+
+
 def _drop_inside(d: dict, warp: Warp) -> dict:
     """The rows of a column dict that are NOT inside a halt (the closed interval [start, end])."""
     t = _f64(d["t"])
@@ -1225,7 +1264,7 @@ class Source:
         self.warp = Warp(self.halts[:, 0], self.halts[:, 1]) if len(H) else NO_WARP
         if self.warp.n and drop_rows:
             trades, quotes = _drop_inside(trades, self.warp), _drop_inside(quotes, self.warp)
-        self.tr = _Base(trades["t"], {k: trades[k] for k in ("price", "size")}, TRADE_DERIVED, ("t",) + TRADE_COLUMNS)
+        self.tr = _Base(trades["t"], {k: trades[k] for k in ("price", "size") + FILL_EVIDENCE_COLUMNS if k in trades}, TRADE_DERIVED, ("t",) + TRADE_COLUMNS)
         self.qu = _Base(quotes["t"], {k: quotes[k] for k in ("bid", "ask", "bsz", "asz")}, QUOTE_DERIVED, ("t",) + QUOTE_COLUMNS)
         if self.warp.n:
             self.tr.ta, self.qu.ta = self.warp.A(self.tr.t), self.warp.A(self.qu.t)
@@ -1282,7 +1321,7 @@ class Source:
         """parts: [(Day, axis offset ms of its 04:00)] in axis order. halts: one list of halts.Halt per part (or None): the ones with `.excluded`
         are left out of every calculation (rows inside them are dropped, durations are measured on the active clock, outputs inside them are blank)."""
         e_i, e_f = np.zeros(0, np.int64), np.zeros(0, np.float64)
-        tr = {k: [] for k in ("t", "price", "size")}
+        tr = {k: [] for k in ("t", "price", "size") + FILL_EVIDENCE_COLUMNS}
         qu = {k: [] for k in ("t", "bid", "ask", "bsz", "asz")}
         for day, off in parts:
             if day.trades.n:
@@ -1290,6 +1329,8 @@ class Source:
                 tr["t"].append((c["ts"] - day.t0400) / 1e6 + off)
                 tr["price"].append(c["price"])
                 tr["size"].append(c["size"])
+                for k, v in _fill_evidence(day).items():
+                    tr[k].append(v + off if k == "pts" else v)
             if day.quotes.n:
                 c = day.quotes.cols
                 qu["t"].append((c["ts"] - day.t0400) / 1e6 + off)
@@ -1298,7 +1339,7 @@ class Source:
 
         def cat(lst, empty):
             return lst[0] if len(lst) == 1 else (np.concatenate(lst) if lst else empty)
-        trades = {k: cat(v, e_f if k in ("t", "price") else e_i) for k, v in tr.items()}
+        trades = {k: cat(v, e_f if k in ("t", "price", "pts") else e_i) for k, v in tr.items()}
         quotes = {k: cat(v, e_f if k in ("t", "bid", "ask") else e_i) for k, v in qu.items()}
         rows = []
         for (day, off), hs in zip(parts, halts or [None] * len(parts)):

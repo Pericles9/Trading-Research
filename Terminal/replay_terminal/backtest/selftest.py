@@ -64,7 +64,10 @@ def equivalence(cut: dict, full: dict, clock: float) -> list[str]:
             if d:
                 out.append(f"trade entered at {t['entry_t']:.0f} differs between the cut run and the full run ({d})")
         else:
-            d = _eq(t, ft, ("i", "t_dec", "t_send", "entry_t", "entry_px", "shares"))
+            working = t.get("order") == "limit" and t.get("entry_done_t", 0) is None      # a resting entry still working at the clock: it may fill more later, never less
+            d = _eq(t, ft, ("i", "t_dec", "t_send", "entry_t", "entry_px") + (() if working else ("shares",)))
+            if not d and working and not t["shares"] <= ft["shares"]:
+                d = f"shares: {t['shares']} at the clock but {ft['shares']} in the full run (a working order can only fill more)"
             if d:
                 out.append(f"open trade entered at {t['entry_t']:.0f} differs from the full run ({d})")
             if ft.get("exit_t") is not None and ft["exit_t"] <= clock:
