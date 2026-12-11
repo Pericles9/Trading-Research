@@ -250,3 +250,51 @@ def test_plain_plans_carry_no_resting_fields_and_zero_fees():
     assert r["trades"] and "limit_posted" not in r["diag"]
     for tr in r["trades"]:
         assert "order" not in tr and tr["fees_usd"] == 0.0 and tr["net_bp"] == pytest.approx((tr["exit_px"] / tr["entry_px"] - 1) * 1e4)
+
+
+def test_execution_summary_counts_postings_fills_and_fees():
+    """metrics.execution: the fill rate is filled / posted from the diagnostics, size filled and the passive take share come from the trades, fees only when charged."""
+    import pandas as pd
+    from Terminal.replay_terminal.backtest import metrics
+    tr = pd.DataFrame([
+        {"status": "closed", "order": "limit", "entry_liquidity": "maker", "fill_frac": 1.0, "exit_passive_frac": 1.0, "fees_bp": 10.0, "fees_cents": 0.5, "fees_usd": 5.0},
+        {"status": "closed", "order": "limit", "entry_liquidity": "maker", "fill_frac": 0.4, "exit_passive_frac": 0.25, "fees_bp": 12.0, "fees_cents": 0.6, "fees_usd": 2.4},
+        {"status": "closed", "order": "limit", "entry_liquidity": "taker", "fill_frac": np.nan, "exit_passive_frac": 0.0, "fees_bp": 14.0, "fees_cents": 0.7, "fees_usd": 7.0},
+        {"status": "open", "order": "limit", "entry_liquidity": "maker", "fill_frac": 0.5, "exit_passive_frac": np.nan, "fees_bp": 0.0, "fees_cents": 0.0, "fees_usd": 0.0},
+    ])
+    x = metrics.execution(tr, {"limit_posted": 40, "limit_unfilled": 36})
+    assert x["limit"]["posted"] == 40 and x["limit"]["filled"] == 4 and x["limit"]["fill_rate"] == pytest.approx(0.1)
+    lo, hi = x["limit"]["ci95"]
+    assert lo < 0.1 < hi
+    assert x["limit"]["n_resting_fills"] == 3 and x["limit"]["full_size"] == 1
+    assert x["limit"]["fill_frac"]["mean"] == pytest.approx((1.0 + 0.4 + 0.5) / 3)
+    assert x["limit"]["liquidity"] == {"maker": 3, "taker": 1}
+    assert x["take"] == {"n": 3, "full": 1, "partial": 1, "none": 1, "mean_passive_frac": pytest.approx(1.25 / 3)}
+    assert x["fees"]["n"] == 3 and x["fees"]["fees_bp"]["mean"] == pytest.approx(12.0) and x["fees"]["total_usd"] == pytest.approx(14.4)
+    plain = pd.DataFrame([{"status": "closed", "net_bp": 1.0, "fees_bp": 0.0, "fees_cents": 0.0, "fees_usd": 0.0}])
+    assert metrics.execution(plain, {"candidates": 3}) is None
+
+
+def test_execution_summary_on_a_real_limit_run():
+    """End to end: a resting-entry run's execution block agrees with its own diagnostics and trades."""
+    from Terminal.replay_terminal.backtest import metrics
+    mk, q, t = tape(7)
+    g = np.arange(RTH_OPEN + 60 * SEC, RTH_OPEN + 1.5 * H, 5 * SEC)
+    plan = _limit_plan(g.size, exits=Exits(max_hold_s=90, take_ticks=2))
+    st = Settings.from_dict({"fees": "retail"})
+    trades, diag = simulate(plan, g, mk, st)
+    x = metrics.execution(metrics.to_frame(trades), diag)
+    assert x is not None and x["limit"]["posted"] == diag["limit_posted"]
+    assert x["limit"]["filled"] == diag["limit_posted"] - diag["limit_unfilled"] == len(trades)
+
+
+def test_with_execution_backfills_old_summaries_only():
+    import pandas as pd
+    from Terminal.replay_terminal.backtest import metrics
+    tr = pd.DataFrame([{"status": "closed", "order": "limit", "entry_liquidity": "maker", "fill_frac": 1.0}])
+    old = {"n": 1, "diag": {"limit_posted": 5, "limit_unfilled": 4}}
+    got = metrics.with_execution(old, tr)
+    assert got["execution"]["limit"]["fill_rate"] == pytest.approx(0.2) and "execution" not in old
+    saved = {"n": 1, "execution": {"x": 1}}
+    assert metrics.with_execution(saved, tr) is saved
+    assert metrics.with_execution({"n": 0}, tr) == {"n": 0}

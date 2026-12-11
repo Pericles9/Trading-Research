@@ -97,6 +97,48 @@ def summarize(df: pd.DataFrame, reps: int = 2000, seed: int = 0) -> dict:
     return out
 
 
+def execution(df: pd.DataFrame | None, diag: dict | None) -> dict | None:
+    """How the orders of a run executed, for runs that rest orders or pay fees (None otherwise; plain market-order runs without fees have nothing to show).
+    limit: postings of the resting entry (`limit_posted` counts every posting that reached the market, `limit_unfilled` those that expired or were cancelled
+    with nothing filled), the fill rate with its Wilson interval, how much of the requested size filled, and the maker / taker split.
+    take: closed trades whose take-profit sell was posted, split by how much of the position it sold passively. fees: per-share fees, closed trades."""
+    diag, out = diag or {}, {}
+    has = df is not None and len(df)
+    closed = (df[df["status"] == "closed"] if "status" in df else df) if has else None
+    posted = int(diag.get("limit_posted", 0) or 0)
+    lt = df[df["order"] == "limit"] if has and "order" in df else None
+    if posted or (lt is not None and len(lt)):
+        unfilled = int(diag.get("limit_unfilled", 0) or 0)
+        filled = posted - unfilled
+        lim = {"posted": posted, "filled": filled, "unfilled": unfilled, "fill_rate": filled / posted if posted else None, "ci95": wilson(filled, posted) if posted else None,
+               "n_trades": int(len(lt)) if lt is not None else 0}
+        if lt is not None and len(lt):
+            if "fill_frac" in lt:
+                ff = lt["fill_frac"].dropna().astype(float)
+                lim["fill_frac"] = _dist(ff)
+                lim["full_size"] = int((ff >= 1.0 - 1e-9).sum())
+                lim["n_resting_fills"] = int(len(ff))
+            if "entry_liquidity" in lt:
+                lim["liquidity"] = {str(k): int(v) for k, v in lt["entry_liquidity"].value_counts().items()}
+        out["limit"] = lim
+    if closed is not None and "exit_passive_frac" in closed:
+        x = closed["exit_passive_frac"].dropna().astype(float)
+        if len(x):
+            out["take"] = {"n": int(len(x)), "full": int((x >= 1.0 - 1e-9).sum()), "partial": int(((x > 1e-9) & (x < 1.0 - 1e-9)).sum()), "none": int((x <= 1e-9).sum()),
+                           "mean_passive_frac": float(x.mean())}
+    if closed is not None and "fees_bp" in closed and len(closed) and float(closed["fees_bp"].fillna(0.0).abs().sum()) > 0:
+        out["fees"] = {"fees_bp": _dist(closed["fees_bp"]), "fees_cents": _dist(closed["fees_cents"]) if "fees_cents" in closed else None,
+                       "total_usd": float(closed["fees_usd"].sum()) if "fees_usd" in closed else None, "n": int(len(closed))}
+    return out or None
+
+
+def with_execution(summary: dict, trades: pd.DataFrame) -> dict:
+    """A saved summary with its `execution` block; runs saved before the block existed get it derived from their saved trades and diagnostics (not written back)."""
+    if "execution" in (summary or {}) or not (summary or {}).get("n"):
+        return summary
+    return {**summary, "execution": execution(trades, summary.get("diag"))}
+
+
 def group_stats(closed: pd.DataFrame, by: str, reps: int = 1000, seed: int = 0) -> list[dict]:
     """One row per value of `by` (n trades, n tickers, n events, mean / median net bp with a ticker-clustered interval, the stack-of-record mean, the win rate): the same numbers for every slice,
     so slices compare. A slice with one ticker has no clustered interval (None), never a made-up one."""

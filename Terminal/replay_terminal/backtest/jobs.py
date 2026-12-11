@@ -393,6 +393,7 @@ def build_and_save(run_hash: str, config: dict, events_in: list[dict], results: 
     summ["events"] = {"n": len(events), "n_ok": int(events["ok"].sum()), "n_failed": int((~events["ok"]).sum()), "n_with_trades": int((events["n_trades"] > 0).sum()),
                       "n_first_seen": int(events["first_seen"].sum())}
     summ["diag"] = diag_tot
+    summ["execution"] = metrics.execution(trades, diag_tot)
     summ["splits"] = {}
     if len(closed):
         summ["splits"] = {"year": metrics.group_stats(closed, "year"), "first_seen": metrics.group_stats(closed, "first_seen"), "segment": metrics.group_stats(closed, "segment")}

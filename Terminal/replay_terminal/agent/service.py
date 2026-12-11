@@ -457,7 +457,7 @@ class _Core:
         if cached:
             sv = store.load(pl["run_hash"])
             trades = [{k: v for k, v in row.items()} for row in sv["trades"].to_dict("records")]
-            summ, diag, n_grid, ms = sv["summary"], {}, int(sv["events"].iloc[0]["n_grid"]), float(sv["events"].iloc[0]["compute_ms"])
+            summ, diag, n_grid, ms = metrics.with_execution(sv["summary"], sv["trades"]), {}, int(sv["events"].iloc[0]["n_grid"]), float(sv["events"].iloc[0]["compute_ms"])
         else:
             lay = A.multi.layout(tk, d)
             hi = DAY_MS if clock_ms is None else min(DAY_MS, float(clock_ms))
@@ -467,7 +467,9 @@ class _Core:
             except Exception as e:                                       # noqa: BLE001  (a strategy may raise anything: say where)
                 raise ToolError("strategy_error", _where(e), 422) from None
             trades, diag, n_grid, ms = r["trades"], r["diag"], r["n_grid"], r["compute_ms"]
-            summ = metrics.summarize(metrics.to_frame(trades, {"ticker": tk, "date": d}), reps=500)
+            tf = metrics.to_frame(trades, {"ticker": tk, "date": d})
+            summ = metrics.summarize(tf, reps=500)
+            summ["execution"] = metrics.execution(tf, diag)
             if pl is not None:
                 try:
                     self.jobs.single_save(pl, r, ms / 1000.0)
@@ -551,7 +553,7 @@ class _Core:
         return clean({"n": len(rows), "runs": out, "order": "newest first"})
 
     def get_run(self, run_hash: str, events_limit: int = 60) -> dict:
-        from ..backtest import library as LIB, store
+        from ..backtest import library as LIB, metrics, store
         rh = _need_run(run_hash)
         try:
             r = store.load(rh)
@@ -563,7 +565,7 @@ class _Core:
         cols = [k for k in ("ticker", "date", "ok", "error", "n_trades", "mean_net_bp", "pnl_usd", "first_seen", "momentum_pct") if k in ev.columns]
         lim = max(0, min(int(events_limit or 0), 1000))
         failed = ev[~ev["ok"].astype(bool)] if "ok" in ev.columns else ev.iloc[0:0]
-        return clean({"config": {k: c.get(k) for k in keep if k in c}, "summary": summary_view(r["summary"]), "n_trades": int(len(r["trades"])),
+        return clean({"config": {k: c.get(k) for k in keep if k in c}, "summary": summary_view(metrics.with_execution(r["summary"], r["trades"])), "n_trades": int(len(r["trades"])),
                       "events": ev[cols].to_dict("records")[:lim], "events_shown": min(lim, len(ev)), "failed_events": failed[cols].to_dict("records")[:20],
                       "note": (LIB.load()["runs"].get(rh) or {}).get("note", ""), "results_url": self.results_url(rh),
                       "reading": "n is closed trades; intervals resample by ticker (D38); net bp crosses the spread with no depth or queue model, so costs are a lower bound (D11). "

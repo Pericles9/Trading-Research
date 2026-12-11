@@ -43,7 +43,7 @@ GUIDE = [
         "with allowed conditions, only after the order is live, and the position is the volume that printed through us (a 1-share print fills 1 share): an off-exchange print below our bid is an internaliser matching it, not "
         "a fill. `queue` (optimistic): also at-price volume on any venue beyond the displayed queue that was ahead of us. `touch` (naive control): a fill the moment the bid reaches us or a print trades at our price.",
         "Read `touch` as the warning it is: on this universe a resting bid looks like +24 bp a second after the fill under `touch` and -21 bp under `through` (research/agent_passive_liquidity/REPORT.md). The fills you can "
-        "prove are the ones the price went through. Report `through` as the result and `queue` beside it; never `touch`. Diagnostics count postings (`limit_posted`) and unfilled ones (`limit_unfilled`): divide to get the fill rate.",
+        "prove are the ones the price went through. Report `through` as the result and `queue` beside it; never `touch`. Diagnostics count postings (`limit_posted`) and unfilled ones (`limit_unfilled`); the run summary's `execution` block gives the fill rate ((posted - unfilled) / posted, with its Wilson interval), the share of the requested size filled, the take-profit's passive share and the fees, and the results page shows it as the Execution tiles.",
     ]),
     ("Fees", [
         "`fees` (setting): `none` (default, every number before the option existed) or `retail` / `retail_high`: commission per share each side ($0.0035 / $0.005), a $0.003 taker access fee on each taker leg, no maker rebate "

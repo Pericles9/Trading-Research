@@ -66,7 +66,7 @@ def add_routes(routes, A, run, _json) -> None:
         row = ev.iloc[0]
         diag = {k[5:]: clean(row[k]) for k in ev.columns if k.startswith("diag_") and clean(row[k]) is not None}
         return {"trades": trades, "diag": diag, "n_grid": int(row["n_grid"]), "settings": cfg["settings"], "params": cfg["params"], "clock_ms": None, "compute_ms": float(row["compute_ms"]),
-                "engine": cfg.get("engine"), "meta": {"ticker": tk, "date": date}, "summary": sv["summary"], "strategy": {"id": strat.id, "name": strat.name, "sha": strat.source_sha, "version": strat.version},
+                "engine": cfg.get("engine"), "meta": {"ticker": tk, "date": date}, "summary": metrics.with_execution(sv["summary"], sv["trades"]), "strategy": {"id": strat.id, "name": strat.name, "sha": strat.source_sha, "version": strat.version},
                 "ticker": tk, "date": date, "run_hash": rh, "cached": True}
 
     @routes.post("/api/backtest/event")
@@ -98,7 +98,9 @@ def add_routes(routes, A, run, _json) -> None:
             hi = DAY_MS if clock is None else min(DAY_MS, clock)
             src = A.indicator_source(lay, 0.0, hi, strat.sessions_back, cx)
             r = run_event(src, strat, b.get("params") or {}, settings, context=A.event_context(tk, date), clock_ms=clock, meta={"ticker": tk, "date": date})
-            r["summary"] = metrics.summarize(metrics.to_frame(r["trades"], {"ticker": tk, "date": date}), reps=500)
+            tf = metrics.to_frame(r["trades"], {"ticker": tk, "date": date})
+            r["summary"] = metrics.summarize(tf, reps=500)
+            r["summary"]["execution"] = metrics.execution(tf, r["diag"])
             r["strategy"] = {"id": strat.id, "name": strat.name, "sha": strat.source_sha, "version": strat.version}
             r["ticker"], r["date"] = tk, date
             r["run_hash"], r["cached"] = None, False
@@ -198,7 +200,8 @@ def add_routes(routes, A, run, _json) -> None:
         r = await run(load_run, req.match_info["rh"])
         if r is None:
             return _json({"error": "no such run"}, 404)
-        return _json({"config": r["config"], "summary": r["summary"], "events": r["events"].to_dict("records"), "n_trades": int(len(r["trades"]))})
+        summ = metrics.with_execution(r["summary"], r["trades"])
+        return _json({"config": r["config"], "summary": summ, "events": r["events"].to_dict("records"), "n_trades": int(len(r["trades"]))})
 
     @routes.get("/api/backtest/runs/{rh}/trades")
     async def bt_run_trades(req):

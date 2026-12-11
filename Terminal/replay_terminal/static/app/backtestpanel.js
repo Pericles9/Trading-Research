@@ -342,6 +342,14 @@ export class BacktestPanel extends Panel {
       kv('win rate', w ? `${(100 * w.share).toFixed(0)}% of ${w.n}${w.ci95 ? ` [${(100 * w.ci95[0]).toFixed(0)}–${(100 * w.ci95[1]).toFixed(0)}]` : ''}` : '–'),
       kv('P&L', usd(s.total_pnl_usd), cls(s.total_pnl_usd)), kv('profit factor', pf && pf.value != null ? pf.value.toFixed(2) : '–'), kv('max drawdown', usd(s.max_drawdown_usd), cls(s.max_drawdown_usd)));
     r.append(box);
+    const x = s.execution;
+    if (x) {
+      const pc = (v) => (v == null ? '–' : `${(100 * v).toFixed(1)}%`), parts = [];
+      if (x.limit) parts.push(`resting entry (${j.settings.limit_fill || 'through'} fills): ${x.limit.filled} of ${x.limit.posted} postings filled (${pc(x.limit.fill_rate)})${x.limit.fill_frac && x.limit.fill_frac.n ? `, mean size filled ${pc(x.limit.fill_frac.mean)}` : ''}`);
+      if (x.take) parts.push(`take-profit sold passively: ${pc(x.take.mean_passive_frac)} of the position on average (n ${x.take.n})`);
+      if (x.fees) parts.push(`fees (${j.settings.fees}): ${sgn(-(x.fees.fees_bp || {}).mean)} bp a trade, inside net`);
+      r.append(mk('div', { className: 'small', style: 'padding:2px 2px 4px', textContent: parts.join(' · ') }));
+    }
     r.append(mk('div', { className: 'dim small', textContent: `${j.n_grid.toLocaleString()} decision points; skipped entries: ${Object.entries(j.diag).filter(([k, v]) => k !== 'candidates' && v).map(([k, v]) => `${k.replace(/_/g, ' ')} ${v}`).join(', ') || 'none'} (of ${j.diag.candidates} candidates). Settings: lag ${j.settings.signal_lag_ms} ms, order ${j.settings.order_latency_ms} ms, ${j.settings.fill_model} fills, step ${j.settings.step_s} s.` }));
     if (!j.trades.length) { r.append(mk('div', { className: 'dim small', style: 'padding:6px 2px', textContent: 'No trades: the strategy never entered with these parameters (or every entry was skipped, above).' })); return; }
     const t = mk('table', { className: 'bttable' });

@@ -568,9 +568,57 @@ export class Extras {
     return { t: rp ? Math.min(e.clockMs, tr.exit_t ?? e.clockMs) : (tr.exit_t ?? tr.entry_t), px: tr.mark_px ?? tr.exit_px ?? tr.entry_px, open: true };
   }
   _tradeText(tr, end) {
-    const e = this.e, f = (v, d = 1) => (v == null ? '' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}`), usd = (v) => `${v >= 0 ? '+' : '-'}$${Math.abs(v).toFixed(2)}`;
+    const e = this.e, f = (v, d = 1) => (v == null ? '' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}`), usd = (v) => `${v >= 0 ? '+' : '-'}$${Math.abs(v).toFixed(2)}`, pc = (v) => `${Math.round(100 * v)}%`;
     const bp = end.open ? (end.px / tr.entry_px - 1) * 1e4 : tr.net_bp;
-    return `TRADE ${tr.i}  ${end.open ? 'OPEN (marked at the bid)' : `closed: ${tr.exit_reason}`}\nbought ${e._stamp(tr.entry_t, 3)} ET  ${e._priceLabel(tr.entry_px)} (ask)  ×${tr.shares}\n${end.open ? 'marked' : 'sold  '} ${e._stamp(end.t, 3)} ET  ${e._priceLabel(end.px)}${end.open ? '' : ' (bid)'}\nnet ${f(bp)} bp${end.open ? '' : `  (${f(tr.net_cents)} ¢)  gross ${f(tr.gross_bp)} bp  stack of record ${f(tr.net_stack_bp)} bp`}\nheld ${((end.t - tr.entry_t) / 1000).toFixed(1)} s${end.open ? '' : `   P&L ${usd(tr.pnl_usd)}`}   MFE ${f(tr.mfe_bp, 0)} / MAE ${f(tr.mae_bp, 0)} bp${tr.spans_halt ? '\nspans a trading halt' : ''}`;
+    const lim = tr.order === 'limit', maker = lim && tr.entry_liquidity === 'maker';
+    const how = !lim ? '(ask)' : maker ? `(resting buy, ${tr.limit_fill || 'through'} fills)` : '(limit marketable on arrival: bought at the ask)';
+    let lines = `TRADE ${tr.i}  ${end.open ? 'OPEN (marked at the bid)' : `closed: ${tr.exit_reason}`}
+bought ${e._stamp(tr.entry_t, 3)} ET  ${e._priceLabel(tr.entry_px)} ${how}  ×${tr.shares}`;
+    if (maker) {
+      const done = tr.entry_done_t == null ? 'still working at the clock' : tr.fill_frac >= 1 - 1e-9 ? `full size by ${e._stamp(tr.entry_done_t, 1)}` : `${pc(tr.fill_frac)} of ${tr.shares_req} filled, rest cancelled ${e._stamp(tr.entry_done_t, 1)}`;
+      lines += `
+  posted ${e._stamp(tr.t_send, 1)} at ${e._priceLabel(tr.limit_px)}, live to ${e._stamp(tr.limit_t_end, 1)} · ${done}`;
+    }
+    let sold = end.open ? '' : ' (bid)';
+    if (!end.open && tr.take_px != null && tr.exit_passive_frac != null) {
+      if (tr.exit_passive_frac >= 1 - 1e-9) sold = ' (take-profit, resting sell filled)';
+      else if (tr.exit_passive_frac > 1e-9) sold = ` (blend: ${pc(tr.exit_passive_frac)} at the take-profit ${e._priceLabel(tr.take_px)}, the rest at the bid ${e._priceLabel(tr.exit_taker_px)})`;
+      else sold = ` (bid; the take-profit at ${e._priceLabel(tr.take_px)} never filled)`;
+    }
+    lines += `
+${end.open ? 'marked' : 'sold  '} ${e._stamp(end.t, 3)} ET  ${e._priceLabel(end.px)}${sold}`;
+    lines += `
+net ${f(bp)} bp${end.open ? '' : `  (${f(tr.net_cents)} ¢)  gross ${f(tr.gross_bp)} bp  stack of record ${f(tr.net_stack_bp)} bp`}${!end.open && tr.fees_bp ? `
+fees ${f(-tr.fees_bp)} bp (${f(-tr.fees_cents, 2)} ¢/share), inside net` : ''}`;
+    lines += `
+held ${((end.t - tr.entry_t) / 1000).toFixed(1)} s${end.open ? '' : `   P&L ${usd(tr.pnl_usd)}`}   MFE ${f(tr.mfe_bp, 0)} / MAE ${f(tr.mae_bp, 0)} bp${tr.spans_halt ? '
+spans a trading halt' : ''}`;
+    return lines;
+  }
+  /** The resting orders of a trade as dashed price levels: the buy limit from when it reached the market to when it filled in full or was cancelled, and the
+   * take-profit sell from when it was posted to the exit. Clipped to the Replay clock. Unfilled postings are not trades and are not drawn (the panel counts them). */
+  _drawResting(ctx, tr, end, rp) {
+    const e = this.e, { L } = e, cut = (t) => (rp ? Math.min(t, e.clockMs) : t);
+    const level = (px, t0, t1, col, lbl) => {
+      if (px == null || t0 == null || t1 == null || t1 < t0) return;
+      const y = e._Y(px), xa = Math.max(0, e._X(t0)), xb = Math.min(L.pw, e._X(t1));
+      if (xb < xa || y < 0 || y > L.ph) return;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.25; ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(xa, Math.round(y) + 0.5); ctx.lineTo(Math.max(xb, xa + 3), Math.round(y) + 0.5); ctx.stroke(); ctx.setLineDash([]);
+      if (xb - xa > 40) { ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(lbl, xa + 3, y - 2); }
+    };
+    ctx.save(); ctx.font = e.theme.font;
+    if (tr.order === 'limit' && tr.entry_liquidity === 'maker') {
+      const t1 = cut(tr.entry_done_t ?? tr.limit_t_end);
+      level(tr.limit_px, tr.t_send, t1, '#6aaec6', tr.fill_frac != null && tr.fill_frac < 1 - 1e-9 ? `buy ${Math.round(100 * tr.fill_frac)}%` : 'buy');
+    }
+    if (tr.take_px != null) {
+      const t0 = tr.entry_done_t ?? tr.entry_t;
+      const t1 = cut(end.open ? end.t : (tr.exit_t ?? end.t));
+      const pf = tr.exit_passive_frac;
+      level(tr.take_px, t0, t1, '#3da57f', pf == null ? 'take' : pf >= 1 - 1e-9 ? 'take ✓' : pf > 1e-9 ? `take ${Math.round(100 * pf)}%` : 'take ✗');
+    }
+    ctx.restore();
   }
   drawTrades(ctx) {
     const e = this.e, { L } = e, rp = e.replay && e.clockMs != null;
@@ -586,6 +634,7 @@ export class Extras {
       const bx0 = Math.max(0, x0), bx1 = Math.min(L.pw, Math.max(x1, x0 + 2));
       ctx.fillStyle = rgba(col, foc ? 0.2 : 0.085); ctx.fillRect(bx0, 0, Math.max(1, bx1 - bx0), L.ph);
       this._tbands.push({ x0: bx0, x1: bx1, tr, end });
+      if (tr.order === 'limit' || tr.take_px != null) this._drawResting(ctx, tr, end, rp);
       const ye = e._Y(tr.entry_px), yx = e._Y(end.px);
       ctx.strokeStyle = col; ctx.setLineDash(end.open ? [4, 3] : []); ctx.lineWidth = foc ? 2.5 : 1.5;
       ctx.beginPath(); ctx.moveTo(x0, ye); ctx.lineTo(x1, yx); ctx.stroke(); ctx.setLineDash([]);

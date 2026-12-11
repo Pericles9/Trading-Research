@@ -76,7 +76,7 @@ TOOLS = [
                   "parameters that differ from the defaults, notes.",
      _schema({"strategy": _d(S, "Only this strategy."), "limit": _d(I, "1-200.", default=20), "include_single": _d(B, "Include one-event runs.", default=False)})),
     ("get_run", "One saved run: its configuration, the full summary (distributions of net bp / cents / gross / stack, win rate with its interval, profit factor, by exit reason, drawdown, "
-                "splits by year / first-seen / segment each with n, the random-entry control when run), the per-event table and failed events.",
+                "splits by year / first-seen / segment each with n, the random-entry control when run, and for resting orders or fees an `execution` block: postings, fill rate with its interval, size filled, take-profit passive share, fees), the per-event table and failed events.",
      _schema({"run_hash": RUN, "events_limit": _d(I, "Per-event rows to return (0-1000).", default=60)}, ("run_hash",))),
     ("get_trades", "A saved run's trades, paged and optionally filtered to one ticker / date.",
      _schema({"run_hash": RUN, "offset": _d(I, "", default=0), "limit": _d(I, "1-500.", default=100), "ticker": S, "date": S}, ("run_hash",))),

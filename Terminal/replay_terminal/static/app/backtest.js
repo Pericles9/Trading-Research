@@ -106,6 +106,8 @@ async function openRun(hash) {
     kv('P&L', usd(s.total_pnl_usd), cl(s.total_pnl_usd), `profit factor ${pf && pf.value != null ? pf.value.toFixed(2) : '–'} (n ${pf ? pf.n : 0})`), kv('max drawdown', usd(s.max_drawdown_usd), cl(s.max_drawdown_usd), 'trade-sequence, fixed size'),
     kv('flags', `${hs || 0} span a halt`, '', `${xs || 0} cross a session boundary (A12: report with and without)`));
   main.append(t);
+  const xb = execTiles(s.execution, st);
+  if (xb) main.append(xb);
   const gridBox = mk('div'), cards = mk('div', { id: 'cards' });
   if (c.grid) main.append(gridBox);
   if (c.sweep) main.append(mk('div', { className: 'note', textContent: `This run is one point of a sweep of ${c.sweep.key} over ${c.sweep.values.join(', ')} (this one: ${c.sweep.value}). The sweep card shows every saved point; none is chosen.` }));
@@ -138,6 +140,30 @@ async function openRun(hash) {
     for (const cd of f.cards) renderCard(cards, cd);
     status(`run ${hash}: ${s.n_closed} closed trades · ${f.cards.length} figures`);
   } catch (e) { cards.append(mk('div', { className: 'err', textContent: `figures: ${e.message}` })); status(''); }
+}
+
+/** How the orders executed (summary.execution, backtest/metrics.py execution()): the resting entry's fill rate, how much of the size filled, the take-profit's passive share,
+ * and the fees. Null for a run of plain market orders without fees. */
+function execTiles(x, st) {
+  if (!x) return null;
+  const pct = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : `${(100 * v).toFixed(d)}%`);
+  const t = mk('div', { className: 'tiles' });
+  const L = x.limit, T = x.take, F = x.fees;
+  if (L) {
+    t.append(kv('resting-entry fill rate', pct(L.fill_rate), '', `${L.filled.toLocaleString()} of ${L.posted.toLocaleString()} postings filled${L.ci95 ? ` · Wilson [${pct(L.ci95[0])}–${pct(L.ci95[1])}]` : ''} · ${st.limit_fill || 'through'} fills`));
+    const ff = L.fill_frac;
+    if (ff && ff.n) t.append(kv('size filled', pct(ff.mean, 0), '', `mean share of the requested shares · full size ${L.full_size} of ${L.n_resting_fills} · median ${pct(ff.median, 0)} · p5 ${pct(ff.p5, 0)}`));
+    if (L.liquidity) t.append(kv('entry liquidity', Object.entries(L.liquidity).map(([k, v]) => `${v} ${k}`).join(' · '), '', 'maker = rested and filled by prints; taker = marketable on arrival, bought at the ask'));
+  }
+  if (T) t.append(kv('take-profit sold passively', pct(T.mean_passive_frac, 0), '', `mean share of the position · all ${T.full} · part ${T.partial} · none ${T.none} (n ${T.n}); the rest sold at the bid by the stop rules`));
+  if (F) {
+    const fb = F.fees_bp || {};
+    t.append(kv('fees', `${sg(-fb.mean)} bp`, 'neg', `${st.fees || ''} schedule · median ${sg(-fb.median)} bp · ${F.fees_cents && F.fees_cents.mean != null ? `${(-F.fees_cents.mean).toFixed(2)} ¢/share · ` : ''}total ${usd(-(F.total_usd || 0))} (n ${F.n}); already inside net`));
+  }
+  const box = mk('div');
+  box.append(mk('h3', { className: 'sec', textContent: 'Execution' }), t);
+  if (L) box.append(mk('div', { className: 'note', textContent: `A posting is a resting buy that reached the market; it fills only on the evidence of the ${st.limit_fill || 'through'} model (through: exchange prints priced through the order). Postings that expired or were cancelled at a halt count as unfilled. Judge resting orders under through; queue is the optimistic bound and touch the naive control.` }));
+  return box;
 }
 
 /** The user's own note and star on a run, saved on the server as it is typed (user/strategy_library.json; the same note shows in the strategy library). */
@@ -198,6 +224,10 @@ async function loadTrades() {
     { k: 'gross_bp', h: 'gross bp', f: (v) => sg(v, 0), cls: (r) => cl(r.gross_bp) }, { k: 'net_bp', h: 'net bp', f: (v) => sg(v, 0), cls: (r) => cl(r.net_bp) }, { k: 'net_stack_bp', h: 'stack bp', f: (v) => sg(v, 0), cls: (r) => cl(r.net_stack_bp) },
     { k: 'net_cents', h: 'net ¢', f: (v) => sg(v, 1), cls: (r) => cl(r.net_cents) }, { k: 'pnl_usd', h: 'P&L', f: usd, cls: (r) => cl(r.pnl_usd) },
   ];
+  const pc = (v) => (v == null ? '' : `${Math.round(100 * v)}%`);
+  if (d.trades.some((r) => r.order === 'limit')) cols.splice(4, 0, { k: 'limit_px', h: 'limit', f: (v) => (v == null ? '' : v.toFixed(v < 1 ? 4 : 2)) }, { k: 'fill_frac', h: 'filled', f: (v, r) => (r.order !== 'limit' ? '' : r.fill_evidence === 'marketable' ? 'taker' : pc(v)) });
+  if (d.trades.some((r) => r.exit_passive_frac != null)) cols.splice(cols.findIndex((c) => c.k === 'exit_reason') + 1, 0, { k: 'exit_passive_frac', h: 'passive', f: pc });
+  if (d.trades.some((r) => r.fees_bp)) cols.splice(cols.findIndex((c) => c.k === 'net_bp') + 1, 0, { k: 'fees_bp', h: 'fees bp', f: (v) => (v ? sg(-v, 1) : '') });
   box.append(sortable(d.trades, cols));
   const nav = mk('div', { className: 'small dim', style: 'padding:6px 0;display:flex;gap:8px;align-items:center' });
   const go = (o) => { tradeOff = Math.max(0, o); loadTrades(); };
