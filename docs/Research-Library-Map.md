@@ -2867,3 +2867,7 @@ Passive long-only liquidity provision after the +30% gate: does resting a bid in
 ## research/agent_day2_dormant/ (2026-12-11, agent study, branch agent/day2-dormant)
 
 Long-only T+1 intraday recovery in names that barely traded before T0. `PREREG.md` (frozen rules C1 / C2 / P3 and the pass line, written before 2023 was read), `run_candidate.py` (C1, C2), `run_fresh_noon.py` (P3), `tape.py` (tape access, ask-in / bid-out pricing, year guard), `verify.py` (independent re-implementation). `RESULTS.md`: 2023 read FAILED (-90 bp, n 115); closed, 2024 unread. Side scripts: the Terminal cannot run T+1 sessions yet.
+
+## research/agent_nyse_close/ (2026-12-11, agent study, branch agent/day2-dormant)
+
+Long-only limit-on-close buys under the 15:49:30 bid in NYSE-listed event names, sold in the next opening auction. `PREREG.md` (frozen rule, known weaknesses and pass line, written before 2023 was read), `run_candidate.py`, `tape.py`.
