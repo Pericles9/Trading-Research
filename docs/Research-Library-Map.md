@@ -2870,4 +2870,4 @@ Long-only T+1 intraday recovery in names that barely traded before T0. `PREREG.m
 
 ## research/agent_nyse_close/ (2026-12-11, agent study, branch agent/day2-dormant)
 
-Long-only limit-on-close buys under the 15:49:30 bid in NYSE-listed event names, sold in the next opening auction. `PREREG.md` (frozen rule, known weaknesses and pass line, written before 2023 was read), `run_candidate.py`, `tape.py`.
+Long-only limit-on-close buys under the 15:49:30 bid in NYSE-listed event names, sold in the next opening auction. `PREREG.md` (frozen rule, known weaknesses and pass line, written before 2023 was read), `run_candidate.py`, `tape.py`. `RESULTS.md`: not confirmed (2023 +2 bp, 2024 -52 bp, pooled n 107); closed.
