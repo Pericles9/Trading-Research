@@ -2880,3 +2880,4 @@ Five-agent long-only search of 2020-2022, no survivor. `README.md` (summary and 
 
 Authorised by D42. `config/filing_partition.json` (frozen groups and pass line); `research/filing_partition/`: `PREREG.md` (rules frozen before any return was read), `features.py` (groups dated by filing acceptance time),
 `trades.py` (three long trades, ask in and bid out), `analyse.py` (24 tests with a correction for all of them), `tape.py` (tape access, refuses years not named in `FILING_YEARS` and always 2025).
+**Result: no group passes on 2020-2022 (0 of 24); 2023 and 2024 not read.** `RESULTS.md`, `result_2020_2022.csv`, `chart.py`, `charts/01_net_by_group.{html,png}` (with its `plotly.min.js`).
