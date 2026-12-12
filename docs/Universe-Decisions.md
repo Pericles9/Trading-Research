@@ -1977,3 +1977,17 @@ inputs. For those columns 2023-2024 is not untouched. No earlier study used 8-K 
 No group passed on 2020-2022, so D42's order stopped. This amendment allows the earnings 8-K group, on the trade held
 from near the T0 close to near the T+3 close, to be read unchanged on 2023, then on 2024 only if 2023 is positive. No other
 group or trade is read on those years. Pass line: `research/filing_partition/PREREG.md`, Amendment 1.
+
+### D14 Amendment A2 — Scoped network exception: 2026 availability and size check
+
+**Date:** 2026-12-12 · **Approved by Cooper:** "yes, check the 2026 data availability and size", 2026-12-12, to "Do you
+approve going online to check that 2026 trade, quote and filing data is available and how big it is, without downloading
+the full set yet?"
+
+**Allowed.** Read-only requests to the Massive API (key read from `.secrets/`, never printed) and to SEC EDGAR, for 2026
+dates only: whether trades, quotes and 8-K filings are served and with which fields; event counts on a random sample of
+2026 sessions; row counts and sizes for a small random sample of events.
+
+**Not allowed.** The full pull, any 2025 date (D40), and any price or return after an event's decision time. Sampled tape is
+counted in memory and discarded; only counts, sizes and field names are kept. Downloading 2026 and testing the earnings
+rule on it each need a separate approval. D14 is otherwise unchanged. Consumes no decision number; next free stays D43.
