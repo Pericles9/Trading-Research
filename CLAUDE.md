@@ -230,8 +230,11 @@
     (2026-09-30, chop regime C1) · **D41 chop regime C1's suite is an exploratory, by-eye exception to
     D32 -- turnover (F1 denominator) as a condition and G2 finder input, the dilution flag as a facet,
     beside outcome panels; not a D32 A1 partition test, reopens nothing; C2's check inherits the
-    question** (2026-09-30, chop regime C1).
-  - **Next free number: D42.**
+    question** (2026-09-30, chop regime C1) · **D42 filing and
+    share-count groups may be tested once against net long-only trade returns -- 8 declared groups on 3
+    declared trades in `research/filing_partition/`, 2020-22 then 2023 then 2024; reopens nothing by itself**
+    (2026-12-12, filing partition).
+  - **Next free number: D43.**
 - Repo map: docs/Research-Library-Map.md. Data layout: docs/data/Schema.md (tracked copy of
   record; `data/Schema.md` is a local, untracked mirror — `.gitignore` excludes `/data/` wholly,
   so edit the tracked copy and mirror the change there). Corrected 2026-09-10 — `data/Schema.md`

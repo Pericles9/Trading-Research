@@ -1945,3 +1945,26 @@ Any other use of a fundamental column against an outcome as evidence still goes 
 **Numbering note.** Recorded as D41, appended in the same commit as D40 (register highest D39 on every
 `origin/*` branch before this commit). `CLAUDE.md`'s pointer list is updated in the same commit.
 **Next free number: D42.**
+
+## D42 — Filing and share-count groups may be tested once against net trade returns
+
+**Date:** 2026-12-12 · **Gate:** D32 / D32 Amendment A1 · **Approved by Cooper:** "1", 2026-12-12, in answer to a
+message offering as option 1 "Share count and filing data (my pick). [...] Your D32 rule requires your approval
+before I test it against returns", with the test and pass line to be written before any return is read and 2024 kept
+for the final check.
+
+**Decision.** The study in `research/filing_partition/` may put filing, share-count and short-interest groups known
+at the decision time against net long-only trade returns: 8 declared groups on 3 declared trades, 2020-2022 first,
+then the frozen survivors only on 2023, then 2024.
+
+**Scope.** That study only. It is a pre-registered partition test of the kind D32 Amendment A1 describes. Its result
+does not by itself reopen D24 or D25 or change the universe definition; A1's sentence is applied by Cooper after
+reading it. No financial-statement field is used (Amendment A1 does not authorise the `companyfacts` mapping). D5
+(long only) and D40 (2025 sealed) are unchanged.
+
+**Prior looks, on the record.** Phase 13 already split 2020-2024 on a dilution flag, turnover and reverse splits
+against best and worst excursions over 5-60 minutes (D37 caveat), and S2 used turnover and the dilution flag as model
+inputs. For those columns 2023-2024 is not untouched. No earlier study used 8-K news or measured net returns by group.
+
+**Numbering note.** Recorded as D42, confirmed free by reading this file on every `origin/*` branch (highest D41).
+**Next free number: D43.**

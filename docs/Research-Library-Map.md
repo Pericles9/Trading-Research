@@ -2875,3 +2875,8 @@ Long-only limit-on-close buys under the 15:49:30 bid in NYSE-listed event names,
 ## research/agent_wave1_search/ (2026-12-11, agent study, branch agent/day2-dormant)
 
 Five-agent long-only search of 2020-2022, no survivor. `README.md` (summary and what ended each lead), `BRIEF.md` (the agents' brief), one report per angle (`a_convexity.md`, `b_panel.md`, `c_halts.md`, `d_multiday.md`, `e_ml.md`, `e_ml_v2_PLAN.md`), `extract.py` (shared 2020-2022 inputs).
+
+## Filing partition — filings, share counts and short interest against net trade returns (branch `agent/filing-partition`, 2026-12-12)
+
+Authorised by D42. `config/filing_partition.json` (frozen groups and pass line); `research/filing_partition/`: `PREREG.md` (rules frozen before any return was read), `features.py` (groups dated by filing acceptance time),
+`trades.py` (three long trades, ask in and bid out), `analyse.py` (24 tests with a correction for all of them), `tape.py` (tape access, refuses years not named in `FILING_YEARS` and always 2025).
