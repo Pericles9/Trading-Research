@@ -33,3 +33,28 @@ It stays positive without its top 1% of trades (+64) or top 5 tickers (+43). Loo
 
 ## Reproduce
 `features.py` then `trades.py` then `analyse.py` then `chart.py` (usage in each file). Events list: `../agent_wave1_search/extract.py`.
+
+# Held-out read of the earnings drift trade: positive both years, not confirmed (2026-12-12)
+
+One exception approved by Cooper (D42 A1). Rule and script frozen in `9e78806` before 2023 was priced. Trades: `earnings_drift_trades.csv`. Chart: `charts/02_earnings_drift_by_year.html`.
+
+| Years | n | Mean bp | 95% by week | 95% by ticker | Median | Won |
+|---|---|---|---|---|---|---|
+| 2020-22 (search) | 453 | +173 | -32 to +383 | -2 to +357 | -7 | 49.9% |
+| 2023 | 210 | +135 | -93 to +372 | -56 to +337 | +87 | 54.8% |
+| 2024 | 355 | +134 | -70 to +345 | -18 to +298 | +107 | 54.9% |
+| **2023-24 pooled** | **565** | **+134** | **-14 to +287** | +13 to +266 | +96 | 54.9% |
+
+**Verdict under the frozen rule: not confirmed.** The mean clears +50 bp, but the weekly interval includes zero. `held_out.py` resamples only weeks that had a trade, so its 2020-22 interval differs slightly from the table above.
+
+**Looked at afterwards, same trades only:**
+- 7 of 8 quarters have a positive mean; the last, 2024Q4, is -89 (n 99).
+- Without the best 5 of 93 weeks: +22 bp. Without the top 5 tickers: +70. Without the top 1% of trades: +68. 53% of weeks are positive.
+- Companies that had no such trade in 2020-22: +82, n 376, week interval -86 to +244.
+- Entry price $5 or more +122 (n 380), under $5 +160 (n 185). T0 dollar volume $20M or more +179 (n 392), below that +33 (n 173).
+- Risk: the worst 5% of trades lose 22% or more; the worst lost 40%.
+- 57 trades repriced by separate SQL, including the 15 best and 10 worst: all match. A second run gave identical files.
+- All five years together are +152 bp, week interval +28 to +279, n 1,018. That includes the years the rule was picked on, so it is not a clean test.
+
+**Limits.** Market moves over the hold are not removed (no index data on disk). Displayed ask size has a median of about $4,700, so larger orders would pay more than modelled. One late-December 2024 event was dropped before pricing because its exit falls in 2025 (sealed).
+2023 and 2024 are now spent for this rule.
