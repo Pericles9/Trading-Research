@@ -1968,3 +1968,12 @@ inputs. For those columns 2023-2024 is not untouched. No earlier study used 8-K 
 
 **Numbering note.** Recorded as D42, confirmed free by reading this file on every `origin/*` branch (highest D41).
 **Next free number: D43.**
+
+### D42 Amendment A1 — one held-out read of a group that did not pass
+
+**Date:** 2026-12-12 · **Approved by Cooper:** "yes", 2026-12-12, to "Do you approve reading 2023, and then 2024 if
+2023 is positive, for the earnings trade only?"
+
+No group passed on 2020-2022, so D42's order stopped. This amendment allows the earnings 8-K group, on the trade held
+from near the T0 close to near the T+3 close, to be read unchanged on 2023, then on 2024 only if 2023 is positive. No other
+group or trade is read on those years. Pass line: `research/filing_partition/PREREG.md`, Amendment 1.

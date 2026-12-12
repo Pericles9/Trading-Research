@@ -30,3 +30,10 @@ positive in 2 of 3 years; positive without the top 1% of trades and without the 
 **If nothing passes,** the line closes. The complement of each group and near misses are reported, not retuned.
 
 **Not a Terminal strategy yet.** The Terminal is flat by the T0 close and two of these trades hold to T+3. This is an event study; a survivor would be built into the Terminal before anyone relies on it.
+
+## Amendment 1 (2026-12-12): one exception, written before 2023 was read
+No cell passed on 2020-2022, so the rules above stop here. Cooper approved one exception ("yes", 2026-12-12): read `earnings` x `drift` only, unchanged, on 2023, and on 2024 only if 2023 is positive.
+- Script: `held_out.py`. It prices no other event and no other trade. On 2020-2022 it returns the recorded +172.9 bp, n 453.
+- Eligible before pricing: 213 events in 2023, 358 in 2024 (earnings 8-K and $1M traded).
+- 2023 mean of 0 or less: ends it, 2024 is not read. Otherwise confirmed only if 2023-24 pooled has mean >= +50 bp and a 95% week interval above 0.
+- This is a near miss picked from 24 tests, so a held-out failure is the expected outcome. Nothing is retuned whichever way it goes.
