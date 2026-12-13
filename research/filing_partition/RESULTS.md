@@ -58,3 +58,11 @@ One exception approved by Cooper (D42 A1). Rule and script frozen in `9e78806` b
 
 **Limits.** Market moves over the hold are not removed (no index data on disk). Displayed ask size has a median of about $4,700, so larger orders would pay more than modelled. One late-December 2024 event was dropped before pricing because its exit falls in 2025 (sealed).
 2023 and 2024 are now spent for this rule.
+
+# Can the rule be tested on new events? 2026 availability check (2026-12-12/13)
+Authorised by D14 Amendment A2. No return was read and no tape was downloaded. Scripts: `count_2026.py` (counts in `count_2026.csv`), `power_next_test.py`.
+- **Trades and quotes: refused (HTTP 403) on the current Massive plan** on all 5 dates tried, 2026-01-14 to 2026-12-10. The vendor's documentation lists quotes only from Stocks Advanced up (all history, back to 2003). Whether 2026 tape carries condition codes could not be checked.
+- Open on the current plan: daily bars, minute bars, ticker reference, splits. SEC filings with acceptance times: open.
+- **Events, from 60 random sessions of 232 (n 1,939 events, 101 earnings events with at least $1M traded on the day):** about 7,200 in the year (s.e. 208), of which about 406 earnings (s.e. 73). The $1M screen uses the full day, not the amount by the decision.
+- Size: the 565 trades of 2023-24 take 8.0 GB (mean 14.1 MB). T0 trade counts average 134,050 in the 2026 sample against 97,637 then, so about 8 GB for 2026.
+- **Odds that a fresh test clears zero, if the true edge is +134 bp:** 2026 alone 32%. With 2015-19 added, at an assumed 150 trades a year, 71%. Pooling 2026 with 2023-24 gives 70%, but would also pass 17% of the time with no edge at all, because 2023-24 is already known to be positive.

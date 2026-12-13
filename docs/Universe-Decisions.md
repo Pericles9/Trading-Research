@@ -1991,3 +1991,7 @@ dates only: whether trades, quotes and 8-K filings are served and with which fie
 **Not allowed.** The full pull, any 2025 date (D40), and any price or return after an event's decision time. Sampled tape is
 counted in memory and discarded; only counts, sizes and field names are kept. Downloading 2026 and testing the earnings
 rule on it each need a separate approval. D14 is otherwise unchanged. Consumes no decision number; next free stays D43.
+
+**As run (2026-12-13).** Requests went to the Massive API and SEC EDGAR as allowed, and also to Massive's public pricing and
+documentation pages, which the list above did not name, to learn which plan serves quotes. No tape was served (HTTP 403).
+Result: `research/filing_partition/RESULTS.md`, last section.
