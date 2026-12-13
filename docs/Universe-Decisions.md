@@ -1995,3 +1995,13 @@ rule on it each need a separate approval. D14 is otherwise unchanged. Consumes n
 **As run (2026-12-13).** Requests went to the Massive API and SEC EDGAR as allowed, and also to Massive's public pricing and
 documentation pages, which the list above did not name, to learn which plan serves quotes. No tape was served (HTTP 403).
 Result: `research/filing_partition/RESULTS.md`, last section.
+
+### D14 Amendment A3 and D42 Amendment A2 — one read of 2026 for the earnings rule, from minute bars
+
+**Date:** 2026-12-13 · **Approved by Cooper:** "yes", 2026-12-13, to "Do you approve downloading the 2026 minute bars and SEC
+filings for the earnings events, and running the unchanged earnings rule on them once?"
+
+**Network (D14).** Massive API and SEC EDGAR, 2026 dates only: daily bars, ticker reference, 8-K filing lists and minute bars for
+the earnings events. Raw minute bars are kept in `data/raw/earnings_2026/`. No tick data, no 2025 date (D40).
+**Outcome read (D32/D42).** The earnings 8-K group on the T0 close to T+3 close trade, unchanged, once. No other group or trade.
+Line: `research/filing_partition/PREREG.md`, Amendment 2. Clearing it reopens nothing by itself. Consumes no decision number.

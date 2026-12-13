@@ -37,3 +37,12 @@ No cell passed on 2020-2022, so the rules above stop here. Cooper approved one e
 - Eligible before pricing: 213 events in 2023, 358 in 2024 (earnings 8-K and $1M traded).
 - 2023 mean of 0 or less: ends it, 2024 is not read. Otherwise confirmed only if 2023-24 pooled has mean >= +50 bp and a 95% week interval above 0.
 - This is a near miss picked from 24 tests, so a held-out failure is the expected outcome. Nothing is retuned whichever way it goes.
+
+## Amendment 2 (2026-12-13): one read of 2026 from minute bars, written before any 2026 price was fetched
+Cooper approved ("yes", 2026-12-13) downloading 2026 minute bars and SEC filings for the earnings events and running the unchanged rule once. Quotes are refused on the current plan, so `forward_2026.py` prices from minute bars.
+- **Events:** T0 from 2026-01-05 to 2026-12-08 (T-1 and T+3 both inside 2026). Day's high at least +30% over the prior close, the archive's volume floor and denominator guards, common stock or ADR, 8-K item 2.02 accepted between the T-1 close and 5 min before the decision, at least $1M traded by the decision.
+- **Trade:** last price at C0 - 10 min to last price at T+3 close - 10 min, **less a flat 95 bp** for spread and fees. No print in the 5 min before entry: skipped. None in the 5 min before exit: the next print that day, else the last one.
+- **Validated first on the 1,018 trades already read,** with bars built from our own tape: correlation 0.997 with the exact result; 2023-24 gives +130 bp against +134 exact.
+- **Line:** mean of +50 bp or more on all priced trades clears the free screen, and a paid month for exact quotes and 2015-19 is then worth proposing. Below +50 bp the line closes. If the true edge were zero, 2026 would still clear this 29% of the time, so clearing it is **not** confirmation.
+- Reported beside it, deciding nothing: week and ticker intervals, quarters, without the best 5 weeks, without moves beyond 1.8x (D4 A12).
+- 2026 is then spent for this rule. Nothing is retuned whichever way it goes.
