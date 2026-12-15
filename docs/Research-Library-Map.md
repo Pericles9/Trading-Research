@@ -2882,3 +2882,6 @@ Authorised by D42. `config/filing_partition.json` (frozen groups and pass line);
 `trades.py` (three long trades, ask in and bid out), `analyse.py` (24 tests with a correction for all of them), `tape.py` (tape access, refuses years not named in `FILING_YEARS` and always 2025).
 **Result: no group passes on 2020-2022 (0 of 24); 2023 and 2024 not read.** `RESULTS.md`, `result_2020_2022.csv`, `chart.py`, `charts/01_net_by_group.{html,png}` (with its `plotly.min.js`).
 **Earnings 8-K drift, held-out read (D42 A1): +134 bp on 2023-24, n 565, weekly interval -14 to +287; not confirmed, not refuted.** `held_out.py`, `earnings_drift_trades.csv`, `count_2026.py`, `count_2026.csv` and `power_next_test.py`, `forward_2026.py`, `events_2026.csv`, `earnings_2026_trades.csv` (one 2026 read, D42 A2: -59 bp, line closes), `minute_bar_check.py` (2026 availability check, D14 A2), `chart_earnings.py`, `charts/02_earnings_drift_by_year.{html,png}`.
+
+## HF bracket bound — 1-2 min long scalps with a resting take-profit (2026-12-15)
+`research/hf_bracket_bound/`: `bracket_bound.py` (generous ceiling on the `hf_cross60` model's 2022 predictions), `RESULTS.md` (negative at every take-profit and model quantile; the best moments move 2.5 bp in 60 s against 20-30 bp of costs).
