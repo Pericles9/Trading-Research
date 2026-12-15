@@ -58,3 +58,21 @@ v1's top 5%, split by price, spread, volatility and time of day, was negative be
 
 Out-of-sample rank correlation 0.31 (2021, trained on 2020) and 0.47 (2022, trained on 2020-21), against v1's 0.19 and 0.28. **Gate: fails** (no interval above 0),
 but the top 0.2% is now within a few bp of break-even after every cost, and the fold with more training years is much stronger. No strategy run; 2023-24 not read.
+
+---
+# v3: every 2020-22 event, half-year folds — first positive buckets, gate missed narrowly
+Plan v3 in `PLAN.md` (commit `13b95da`). Model `agent_scalp_all`; dataset `scalp_all_2022` (hash `746a24eb7c3d`, 7,604 events, 41 failed, 4,915,950 rows, step 36 s). Script `devgate3.py`.
+Out-of-sample rank correlation by half: 0.41 (2020H2), 0.35, 0.33 (2021), 0.47, 0.50 (2022). Net = after spread and retail fees; interval = 95% over tickers.
+
+| Year | Bucket | Rows | Events / tickers | Predicted | **Net** [interval] | Gross | +2% hit |
+|---|---|---|---|---|---|---|---|
+| 2021 | top 1% | 5,113 | 692 / 370 | +13 | **-13** [-22, -4] | +1 | 34% |
+| 2021 | top 0.2% | 1,023 | 328 / 211 | +48 | **+23** [-1, +42] | +38 | 53% |
+| 2021 | predicted > 25 | 1,055 | 337 / 216 | +48 | **+23** [+4, +43] | +39 | 53% |
+| 2022 | top 1% | 3,594 | 317 / 223 | -1 | **-6** [-12, -1] | +2 | 14% |
+| 2022 | top 0.2% | 719 | 185 / 134 | +22 | **+9** [-7, +28] | +24 | 38% |
+| 2022 | predicted > 25 | 199 | 96 / 79 | +51 | **+38** [-3, +77] | +55 | 64% |
+
+**Gate: fails narrowly** (predicted > 25 clears 0 in 2021, not in 2022: lower bound -3). Third attempt on these years, bucket one of seven: discount accordingly.
+First-seen tickers: predicted > 25 is +32 bp in 2021 (n 140) and -18 in 2022 (n 35). Next (not a held-out read): the strategy in the engine on 2021-22, to see whether
+the label's take-profit fills survive `through` fills, latency and one position at a time.
