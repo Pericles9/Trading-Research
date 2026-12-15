@@ -36,3 +36,25 @@ Read:
   about break-even (-21 and 0 bp). Fees then make it negative. A fee-aware target cannot fix that: the gross is not positive in any bucket.
 - The same shape holds for the +1% and +3% takes and the 60 s horizon (columns in `devgate.py`'s output): the take level moves the hit rate, not the mean.
 - First-seen tickers are no better (top 1%: -125 bp in 2021, -64 in 2022).
+
+---
+# v2: net-of-fees target, 3,000 events, panel features — near break-even, gate still fails
+Plan v2 in `PLAN.md` (commit `30f2591`). Model `agent_scalp_net`; dataset `scalp_net_2022` (hash `70076f542ded`, 3,000 events, 14 failed, 4,658,160 rows). Script `devgate2.py`.
+The label is already net of retail fees. Second attempt on the same development years.
+
+v1's top 5%, split by price, spread, volatility and time of day, was negative before fees in every slice but one (2021 names over $20: +26 bp net, 842 rows, 24 tickers;
+2022: -26), which is why v2 changed the target, the data and the information rather than adding a filter.
+
+| Year | Bucket | Rows | Events / tickers | Predicted | **Net** [ticker interval] | Gross | +2% hit |
+|---|---|---|---|---|---|---|---|
+| 2021 | all | 507,936 | 704 / 454 | -69 | **-73** [-77, -69] | -53 | 9% |
+| 2021 | top 1% | 5,080 | 334 / 235 | +21 | **-20** [-30, -11] | -8 | 24% |
+| 2021 | top 0.2% | 1,016 | 159 / 124 | +44 | **-4** [-28, +16] | +8 | 34% |
+| 2021 | predicted > 25 | 1,437 | 189 / 140 | +39 | **-11** [-30, +5] | +1 | 31% |
+| 2022 | all | 355,721 | 699 / 445 | -90 | **-93** [-99, -86] | -61 | 9% |
+| 2022 | top 1% | 3,558 | 245 / 189 | +3 | **-17** [-33, -6] | -5 | 16% |
+| 2022 | top 0.2% | 712 | 136 / 116 | +22 | **-7** [-57, +29] | +12 | 38% |
+| 2022 | predicted > 25 | 215 | 71 / 63 | +39 | **+19** [-56, +68] | +39 | 55% |
+
+Out-of-sample rank correlation 0.31 (2021, trained on 2020) and 0.47 (2022, trained on 2020-21), against v1's 0.19 and 0.28. **Gate: fails** (no interval above 0),
+but the top 0.2% is now within a few bp of break-even after every cost, and the fold with more training years is much stronger. No strategy run; 2023-24 not read.
