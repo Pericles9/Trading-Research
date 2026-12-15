@@ -1,0 +1,38 @@
+# Volatile-moment scalp model: the model ranks, but its best picks still lose (2026-12-15)
+
+Plan: `PLAN.md` (commit `322023b`, written before any label was read). Script: `devgate.py`. Model `agent_scalp_take`, fit `b15a05df3107` on dataset `scalp_take_2022`
+(hash `956513b63a5d`: 1,000 events of 2020-2022, seed 11, 4 failed; 4,661,280 rows; its 38 shared features match `hf_micro_2022` exactly on every row).
+Target: the 2-minute, +2% take-profit trade, bought at the ask 500 ms after the decision, take filled only when the bid reaches it, else sold at the 120 s bid. Fees: retail.
+
+**Walk-forward fit (ticker-blocked, 5-day embargo).** 2021 predicted by a fit on 2020 (427,800 rows); 2022 by a fit on 2020-21 (834,376 rows). 2023 and 2024 folds are
+trained on 2020-22 only and have no test rows: no label after 2022 was read.
+
+| Test year | OOS rows | Spearman | Pearson | Label mean by prediction quintile, bp (before fees) |
+|---|---|---|---|---|
+| 2021 | 694,452 | 0.19 | 0.21 | -101 / -56 / -40 / -30 / -29 |
+| 2022 | 559,607 | 0.28 | 0.34 | -158 / -71 / -47 / -32 / -21 |
+
+**Dev gate (gated rows: +30% on the day, 09:36-15:45, price >= $1).** Net = label - retail fees; interval = 95% bootstrap over tickers.
+
+| Year | Bucket | Rows | Events / tickers | Predicted | Label (gross of fees) | Fees | **Net** [interval] | +2% hit |
+|---|---|---|---|---|---|---|---|---|
+| 2021 | all | 474,385 | 226 / 183 | -45 | -55 | 19 | **-74** [-81, -68] | 10% |
+| 2021 | top 5% | 23,720 | 154 / 129 | +50 | -46 | 28 | **-75** [-85, -64] | 23% |
+| 2021 | top 1% | 4,744 | 105 / 91 | +98 | -45 | 30 | **-74** [-102, -47] | 32% |
+| 2021 | top 0.2% | 949 | 49 / 44 | +139 | -21 | 31 | **-52** [-104, +7] | 40% |
+| 2021 | predicted net of fees > 0 | 21,431 | 159 / 132 | +49 | -40 | 19 | **-60** [-72, -48] | 24% |
+| 2022 | all | 351,570 | 234 / 205 | -62 | -66 | 34 | **-100** [-112, -90] | 8% |
+| 2022 | top 5% | 17,579 | 158 / 139 | +3 | -20 | 23 | **-43** [-55, -34] | 11% |
+| 2022 | top 1% | 3,516 | 122 / 107 | +23 | -21 | 37 | **-58** [-80, -39] | 27% |
+| 2022 | top 0.2% | 704 | 62 / 56 | +50 | 0 | 41 | **-40** [-74, -10] | 35% |
+| 2022 | predicted net of fees > 0 | 1,110 | 62 / 57 | +30 | -37 | 13 | **-51** [-94, -8] | 28% |
+
+**The gate fails** (it needed one bucket with its whole interval above 0 in each year; none is above 0 in either). As the plan says, no strategy was run and no 2023 or 2024 read was spent.
+
+Read:
+- The model learns something real: rank correlations of 0.19 and 0.28 out of sample, quintiles in order in both years. It is not random entry.
+- It is badly over-optimistic at the top: where it predicts +98 bp, the trade made -45.
+- Its best moments do hit +2% within two minutes often (35-40% for the top 0.2%). The other 60-65% lose about 110 bp (2022) to 170 bp (2021) on average, so even before fees the best bucket is
+  about break-even (-21 and 0 bp). Fees then make it negative. A fee-aware target cannot fix that: the gross is not positive in any bucket.
+- The same shape holds for the +1% and +3% takes and the 60 s horizon (columns in `devgate.py`'s output): the take level moves the hit rate, not the mean.
+- First-seen tickers are no better (top 1%: -125 bp in 2021, -64 in 2022).
