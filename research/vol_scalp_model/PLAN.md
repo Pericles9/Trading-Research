@@ -1,0 +1,33 @@
+# Volatile-moment long scalp: a model for 1-2 minute take-profit entries (plan, written 2026-12-15, before any result)
+
+**Ask (Cooper, 2026-12-15):** a quant-grade model that picks long entries in the volatile moments of these events, held 1-2 minutes, taking a quick profit of a few percent.
+**Prior record:** `../hf_bracket_bound/RESULTS.md` (hf_cross60, a 60 s crossing-return regressor, negative even as a ceiling with a take-profit). This plan differs in its
+target: the model learns the take-profit trade itself, not the 60 s return.
+
+## What is built (Terminal, branch `agent/vol-scalp-model`)
+- Label `fwd_take_bp` (`Terminal/replay_terminal/models/_dataset.py`): buy at the ask 500 ms after the decision (the engine's order latency); +take if the BID reaches
+  ask x (1 + take) within h, else bid at the horizon over the entry ask. Spread included, fees not. Tested against a plain loop over raw quotes.
+- Model option `predict_through` (`models/base.py`, `models/_fit.py`): folds after the dataset's end, trained on it, no test rows, so 2023-24 are predicted without their labels being read.
+
+## Data and slices
+- Dataset `scalp_take_2022`: the same events as `hf_micro_2022` (filter 2020-01-01..2022-12-31, sample 1000, seed 11), RTH, step 5 s, lag 500 ms; the 38 hf_micro features plus
+  5 volatility/position-in-range features. Labels: fwd_take_bp at h = 60 / 120 s, take = 100 / 200 / 300 bp; fwd_cross_bp 60 / 120; fwd_max / fwd_min 120.
+- **Development:** 2020-2022 only. Year folds: 2021 and 2022 are each predicted by a fit on earlier years of other tickers. Model and threshold choices use these OOS predictions only.
+- **Held-out reads, each once, with one frozen configuration:** 2023 (first read; full-tier batch of 2023 events), then 2024 only if 2023 passes.
+  Both years have been read before by unrelated frozen rules (wave 1, flush reversal); neither has been read by this line or by hf_cross60.
+
+## Model (fixed before any label is read)
+`agent_scalp_take` (`Terminal/replay_terminal/models/agent_scalp_take.py`): target **fwd_take_bp_120_t200** (2-minute time stop, +2% take, the middle of the ask). Gradient-boosted trees
+(HistGradientBoostingRegressor, depth-limited, min 500 rows a leaf), trained on gated rows only (rth_gap >= 30%, 09:36-15:45, price >= $1), every 3rd row, target winsorised
+at 1/99%. Year folds, 5-day embargo, ticker-blocked by the harness, predict_through 2024-12-31. The other five take labels are read only as a sensitivity on the 2021-22 OOS
+rows, never to pick the target. Retail fee per share for this trade: $0.0035 x 2 commission + $0.003 taker on entry + $0.003 taker on a time-stop exit (none on a take fill) + TAF/SEC.
+
+## Strategy (to be frozen before the 2023 read)
+Enter long at the ask when the model's predicted take-trade return, minus the retail fee for that price, exceeds a threshold chosen on the 2021-22 OOS rows; exit by a resting
+take-profit (judged `limit_fill: through`, `queue` beside it), a time stop at h, and the session flat. Retail fees. Long only. 500 ms signal lag, 500 ms order latency.
+
+## Criteria
+- **Dev gate (2021-22 OOS, before any engine run):** the top prediction bucket's mean label minus fees must be > 0 with a ticker-clustered 95% interval above 0 in each of 2021 and 2022
+  separately. If not, stop and report: no strategy is run.
+- **2023 read passes** if mean net bp > 0 and the ticker-clustered interval excludes 0, on at least 30 tickers. Anything else is a failure, reported as it is.
+- Every number with n (trades, events, tickers); first-seen slice beside the pooled one. A pass reopens nothing (D24/D25): it is reported to Cooper.

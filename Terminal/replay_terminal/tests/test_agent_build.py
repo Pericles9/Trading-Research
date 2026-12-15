@@ -299,3 +299,87 @@ def test_sweep_robustness_and_charts(sandbox, app):
     assert c["file"].endswith(".html") and (sandbox / "user" / "agent" / "charts").is_dir()
     pl = _call(svc, "plot", view="dist", x="agent_rate", events={"kind": "list", "events": [f"{TK}:{DATE}"]}, step_s=30)
     assert pl["n"] > 0 and pl["file"].endswith(".html") and pl["caption"]
+
+
+def test_the_take_profit_label_matches_a_plain_loop_over_the_quotes(app):
+    """fwd_take_bp: buy at the ask at g + delay; +take if the bid reaches ask * (1 + take) in (e, e + h], else bid at e + h over the entry ask. Checked row by row
+    against a plain loop over the raw valid quotes, on a real event (one with no halt, so active time is clock time)."""
+    from Terminal.replay_terminal.indicators._feed import DAY_MS, H
+    from Terminal.replay_terminal.models import _dataset as DS
+    spec = DS.clean_spec({"name": "agent_take", "features": ["spread_bps"], "step_s": 20,
+                          "labels": [{"kind": "fwd_take_bp", "horizon_s": 60, "take_bp": 100}, {"kind": "fwd_take_bp", "horizon_s": 120, "take_bp": 300, "entry_delay_ms": 0}]})
+    assert [lb["col"] for lb in spec["labels"]] == ["fwd_take_bp_60_t100", "fwd_take_bp_120_t300"] and spec["labels"][0]["entry_delay_ms"] == 500.0
+    with pytest.raises(Exception):
+        DS.clean_spec({"name": "agent_take", "features": ["spread_bps"], "labels": [{"kind": "fwd_take_bp", "horizon_s": 60}]})
+    lay = app.multi.layout(TK, DATE)
+    src = app.indicator_source(lay, 0.0, DAY_MS, 1, ())
+    rows = DS.event_rows(spec, src, app.event_context(TK, DATE), {"ticker": TK, "date": DATE})
+    q = src.feed(None, 0.0, None, app.event_context(TK, DATE)).quotes
+    t, bid, ask = np.asarray(q.t), np.asarray(q.col("bid"), float), np.asarray(q.col("ask"), float)
+    ok = (bid > 0) & (bid <= ask)
+    t, bid, ask = t[ok], bid[ok], ask[ok]
+    n_checked = 0
+    for lb in spec["labels"]:
+        h, take, dly = lb["horizon_s"] * 1000.0, lb["take_bp"], lb["entry_delay_ms"]
+        for g, v in zip(rows["t_ms"], rows[lb["col"]]):
+            e = g + dly
+            if np.floor((e + h) / (16 * H)) != np.floor(g / (16 * H)):
+                assert np.isnan(v)
+                continue
+            i = np.searchsorted(t, e, "right") - 1
+            j = np.searchsorted(t, e + h, "right") - 1
+            if i < 0:
+                assert np.isnan(v)
+                continue
+            a0 = ask[i]
+            w = bid[i + 1: j + 1]
+            want = take if w.size and w.max() >= a0 * (1 + take / 1e4) else (bid[j] / a0 - 1) * 1e4
+            assert v == pytest.approx(want, abs=1e-9), (lb["col"], g, v, want)
+            n_checked += 1
+    assert n_checked > 500
+
+
+THROUGH = '''"""Ridge on a dataset that ends in 2022, predicting through 2023 (agent test)."""
+from .base import model
+
+
+@model(id="agent_through", name="Agent through", dataset="agent_short", target="fwd_mid_bp_60", folds="year", embargo_days=5, min_train_rows=20,
+       predict_through="2023-12-31")
+def fit(X, y, info):
+    """Ridge."""
+    from sklearn.linear_model import Ridge
+    return Ridge(alpha=1.0).fit(X, y)
+'''
+
+
+def test_predict_through_adds_folds_past_the_dataset_that_read_no_later_label(sandbox, app):
+    """A dataset of 2021-2022 rows and predict_through 2023-12-31: the 2023 fold is trained on the dataset's rows (before 2023 minus the embargo, tickers with no 2023 event),
+    has no test rows and no out-of-sample metrics, and is the fold that predicts a 2023 event."""
+    import pandas as pd
+    from Terminal.replay_terminal import models as MD
+    from Terminal.replay_terminal.models import _dataset as DS
+    svc = _svc(app)
+    cat = app.catalog.df[app.catalog.df.in_scope.astype(bool)]
+    t23 = set(cat[(cat.date >= "2023-01-01") & (cat.date <= "2023-12-31")].ticker)
+    pool = cat[(cat.date >= "2021-01-01") & (cat.date <= "2022-12-31")][["ticker", "date"]].drop_duplicates().head(40)
+    rng = np.random.default_rng(0)
+    rows = pd.DataFrame([{"ticker": r.ticker, "date": r.date, "t_ms": 6 * 3600e3 + 5e3 * k, "x0": rng.normal(), "fwd_mid_bp_60": rng.normal()}
+                         for r in pool.itertuples() for k in range(10)])
+    rows["year"] = rows.date.str[:4].astype(int)
+    d = DS.DIR / "agent_short"
+    d.mkdir(parents=True)
+    rows.to_parquet(d / "data.parquet", index=False)
+    (d / "meta.json").write_text(json.dumps({"name": "agent_short", "hash": "synthetic000", "version": 1, "tier": "adhoc",
+                                             "spec": {"name": "agent_short", "features": ["spread_bps"], "labels": [], "step_s": 5.0, "lag_ms": 500.0, "session": "rth"},
+                                             "features": [{"col": "x0", "expr": "spread_bps"}], "labels": [{"kind": "fwd_mid_bp", "horizon_s": 60.0, "col": "fwd_mid_bp_60"}]}))
+    _call(svc, "write_model", model="agent_through", source=THROUGH)
+    f = _call(svc, "fit_model", model="agent_through", wait_s=600)
+    assert f["status"] == "done", f
+    man = MD.current("agent_through")
+    by = {x["key"]: x for x in man["folds"]}
+    assert set(by) == {"2021", "2022", "2023"} and man["predict_through"] == "2023-12-31"
+    f23 = by["2023"]
+    assert f23["trained"] and f23["n_test"] == 0 and "oos" not in f23 and f23["train_max_date"] < f23["train_cut"] <= "2023-01-01"
+    assert not set(f23["train_tickers"]) & t23
+    tk23 = sorted(t23)[0]                                                    # a 2023 event's ticker: blocked from the 2023 fold's training rows, so that fold predicts it
+    assert MD.fold_for(man, "2023-06-01", tk23)["key"] == "2023" and MD.fold_for(man, "2024-06-01", tk23) is None

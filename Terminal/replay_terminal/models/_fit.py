@@ -107,9 +107,11 @@ def fit(m, catalog_df, progress=None, cancel=None) -> dict:
     tick = df["ticker"].astype(str).to_numpy()
     tms = df["t_ms"].to_numpy(dtype=np.float64)
     cat = catalog_df[catalog_df.in_scope.astype(bool)][["ticker", "date"]].dropna()
-    pers = periods(m.folds, str(dates.min()), str(dates.max()))
+    last = max(str(dates.max()), m.predict_through or "")                      # predict_through: folds past the dataset's end, trained on it, with no test rows
+    pers = periods(m.folds, str(dates.min()), last)
     fit_hash = hashlib.sha1(json.dumps({"model": m.id, "sha": m.source_sha, "dataset": meta["hash"], "cols": cols, "target": m.target, "folds": m.folds, "embargo": m.embargo_days,
-                                        "min": m.min_train_rows, "max": m.max_train_rows, "nan": m.allow_nan, "task": m.task}, sort_keys=True).encode()).hexdigest()[:12]
+                                        "min": m.min_train_rows, "max": m.max_train_rows, "nan": m.allow_nan, "task": m.task}
+                                       | ({"through": m.predict_through} if m.predict_through else {}), sort_keys=True).encode()).hexdigest()[:12]
     out_dir = ART / m.id / fit_hash
     out_dir.mkdir(parents=True, exist_ok=True)
     folds, oos_y, oos_p, oos_fold = [], [], [], []
@@ -155,7 +157,7 @@ def fit(m, catalog_df, progress=None, cancel=None) -> dict:
     spread = [f["oos"].get("spearman") for f in folds if f.get("oos") and f["oos"].get("spearman") is not None]
     man = {"model": m.id, "name": m.name, "fit_hash": fit_hash, "sha": m.source_sha, "file": m._file, "dataset": m.dataset, "dataset_hash": meta["hash"], "dataset_tier": meta.get("tier"),
            "features": exprs, "columns": cols, "step_s": meta["spec"]["step_s"], "lag_ms": meta["spec"]["lag_ms"], "target": m.target, "task": m.task, "folds_kind": m.folds,
-           "embargo_days": m.embargo_days, "allow_nan": m.allow_nan, "folds": folds, "oos": pooled,
+           "embargo_days": m.embargo_days, "allow_nan": m.allow_nan, "predict_through": m.predict_through, "folds": folds, "oos": pooled,
            "oos_spearman_by_fold": {"n_folds": len(spread), "min": min(spread) if spread else None, "median": float(np.median(spread)) if spread else None, "max": max(spread) if spread else None},
            "n_rows": int(len(df)), "created": time.time(), "elapsed_s": time.time() - t0,
            "reading": "Each fold predicts only its own test period, trained on earlier dates (minus the embargo) of tickers absent from that period. Pooled OOS metrics mix periods; "

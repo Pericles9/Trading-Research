@@ -7,7 +7,8 @@
     python -m Terminal.replay_terminal.agent mcp                             serve the tools over MCP (stdio); see .mcp.json
 
 stdout is the JSON result: {"ok": true, "result": ...} or {"ok": false, "error": CODE, "detail": ...} (exit code 1). Progress and anything the data layer prints go to stderr.
-A batch started from the CLI runs in this process, so `call start_batch` waits for it to finish (progress on stderr) and prints the finished job: a background job would die with the process."""
+A batch started from the CLI runs in this process, so `call start_batch` waits for it to finish (progress on stderr) and prints the finished job: a background job would die with the process.
+So do `call build_dataset` and `call fit_model`: they wait for their task (progress on stderr)."""
 from __future__ import annotations
 
 import argparse
@@ -59,6 +60,13 @@ def main(argv=None) -> int:
             while True:
                 out = svc.job_status(jid, 5.0)
                 print(f"[{time.strftime('%H:%M:%S')}] job {jid}: {out['status']} {out['n_done']}/{out['n_total']} events, {out['n_trades']} trades", file=sys.stderr, flush=True)
+                if out["status"] not in ("queued", "running"):
+                    break
+        elif a.tool in ("build_dataset", "fit_model") and out.get("status") in ("queued", "running"):
+            tid = out["id"]
+            while True:
+                out = svc.task_status(tid, 30.0)
+                print(f"[{time.strftime('%H:%M:%S')}] task {tid}: {out['status']} {out['n_done']}/{out['n_total']} {out.get('message') or ''}", file=sys.stderr, flush=True)
                 if out["status"] not in ("queued", "running"):
                     break
     except ToolError as e:

@@ -2885,3 +2885,8 @@ Authorised by D42. `config/filing_partition.json` (frozen groups and pass line);
 
 ## HF bracket bound — 1-2 min long scalps with a resting take-profit (2026-12-15)
 `research/hf_bracket_bound/`: `bracket_bound.py` (generous ceiling on the `hf_cross60` model's 2022 predictions), `RESULTS.md` (negative at every take-profit and model quantile; the best moments move 2.5 bp in 60 s against 20-30 bp of costs).
+
+## Volatile-moment scalp model — a model for 1-2 min take-profit long entries (2026-12-15, in progress)
+`research/vol_scalp_model/`: `PLAN.md` (written before any result: target, slices, criteria). Terminal additions on `agent/vol-scalp-model`: the `fwd_take_bp` dataset label
+(`Terminal/replay_terminal/models/_dataset.py`), the model option `predict_through` (`models/base.py`, `models/_fit.py`: folds past the dataset's end with no test rows),
+and `call build_dataset` / `call fit_model` waiting for their task in the CLI (`agent/__main__.py`); tests in `tests/test_agent_build.py`.
