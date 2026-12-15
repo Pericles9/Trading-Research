@@ -68,3 +68,12 @@ Authorised by D14 Amendment A2. No return was read and no tape was downloaded. S
 - **Odds that a fresh test clears zero, if the true edge is +134 bp:** 2026 alone 32%. With 2015-19 added, at an assumed 150 trades a year, 71%. Pooling 2026 with 2023-24 gives 70%, but would also pass 17% of the time with no edge at all, because 2023-24 is already known to be positive.
 
 **Minute bars as a free stand-in for quotes** (`minute_bar_check.py`, the 1,018 trades already read, no new event): last-print returns track the exact net result with correlation 0.997. They are too high by 84 bp on average, by year 64 to 96 bp, so a 2026 read from minute bars has to deduct about 95 bp. Stake view, 2023-24: 9 positions open at once at the median, 36 at most; total gain 7.6 stakes in two years; worst run of losses 1.6 stakes.
+
+# 2026, one read from minute bars: the line closes (2026-12-15)
+Rules: `PREREG.md` Amendment 2. Script: `forward_2026.py` (events `events_2026.csv`, trades `earnings_2026_trades.csv`, raw bars `data/raw/earnings_2026/`, 16 MB).
+- 472 earnings events; 15 thin, 457 priced (442 normal, 13 late exit, 2 stale exit) on 398 tickers.
+- **Mean -59 bp after the flat 95 bp, week interval -218 to +93, ticker interval -204 to +94. Median -179 bp, 42% won. Line +50 bp: not cleared.** Before the 95 bp: +36.
+- By quarter: -37 (n 123), +193 (n 124), -162 (n 113), -289 (n 97). Without the best 5 weeks -175. Without the top 1% of trades -130. Without moves beyond 1.8x -59 (n 454). The worst 5% lose 21.6% or more.
+- Checks: the pricing function reproduces the exact 2023-24 result from our own tape (+130 vs +134, correlation 0.997); 25 random 2026 trades repriced straight from the raw files, 0 mismatches.
+- Chart: `charts/02_earnings_drift_by_year.html`, now with 2026.
+**The earnings drift line closes.** 2026 is spent for this rule.
