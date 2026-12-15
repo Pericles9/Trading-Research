@@ -307,8 +307,9 @@ def test_the_take_profit_label_matches_a_plain_loop_over_the_quotes(app):
     from Terminal.replay_terminal.indicators._feed import DAY_MS, H
     from Terminal.replay_terminal.models import _dataset as DS
     spec = DS.clean_spec({"name": "agent_take", "features": ["spread_bps"], "step_s": 20,
-                          "labels": [{"kind": "fwd_take_bp", "horizon_s": 60, "take_bp": 100}, {"kind": "fwd_take_bp", "horizon_s": 120, "take_bp": 300, "entry_delay_ms": 0}]})
-    assert [lb["col"] for lb in spec["labels"]] == ["fwd_take_bp_60_t100", "fwd_take_bp_120_t300"] and spec["labels"][0]["entry_delay_ms"] == 500.0
+                          "labels": [{"kind": "fwd_take_bp", "horizon_s": 60, "take_bp": 100}, {"kind": "fwd_take_bp", "horizon_s": 120, "take_bp": 300, "entry_delay_ms": 0},
+                                     {"kind": "fwd_take_bp", "horizon_s": 60, "take_bp": 100, "fees": "retail"}]})
+    assert [lb["col"] for lb in spec["labels"]] == ["fwd_take_bp_60_t100", "fwd_take_bp_120_t300", "fwd_take_bp_60_t100_retail"] and spec["labels"][0]["entry_delay_ms"] == 500.0
     with pytest.raises(Exception):
         DS.clean_spec({"name": "agent_take", "features": ["spread_bps"], "labels": [{"kind": "fwd_take_bp", "horizon_s": 60}]})
     lay = app.multi.layout(TK, DATE)
@@ -333,7 +334,11 @@ def test_the_take_profit_label_matches_a_plain_loop_over_the_quotes(app):
                 continue
             a0 = ask[i]
             w = bid[i + 1: j + 1]
-            want = take if w.size and w.max() >= a0 * (1 + take / 1e4) else (bid[j] / a0 - 1) * 1e4
+            hit = w.size and w.max() >= a0 * (1 + take / 1e4)
+            want = take if hit else (bid[j] / a0 - 1) * 1e4
+            if lb["fees"] == "retail":                                           # $0.0035 x 2 commission, $0.003 taker entry (+ exit unless the take filled), TAF, SEC on the sale
+                px = a0 * (1 + take / 1e4) if hit else bid[j]
+                want -= (0.007 + 0.003 + (0 if hit else 0.003) + 0.000166 + 27.8e-6 * px) / a0 * 1e4
             assert v == pytest.approx(want, abs=1e-9), (lb["col"], g, v, want)
             n_checked += 1
     assert n_checked > 500

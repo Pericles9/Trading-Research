@@ -12,7 +12,8 @@ or before g - lag_ms (the signal lag), through the composite-indicator machinery
   fwd_trade_bp    (last print at g + h) / (last print at g) - 1
   fwd_take_bp     a long with a resting take-profit and a time stop (needs take_bp; entry_delay_ms defaults to the engine's order latency): bought at the ask at
                   e = g + entry_delay_ms; if the BID reaches ask * (1 + take_bp) in (e, e + h] the label is +take_bp (the bid crossing the limit, stricter than the
-                  mid or a print touching it), otherwise (bid at e + h) / (ask at e) - 1. Fees are not in it. Column fwd_take_bp_<h>_t<take>.
+                  mid or a print touching it), otherwise (bid at e + h) / (ask at e) - 1. fees=retail|retail_high subtracts the engine's per-share fees (taker on entry and on a
+                  time-stop exit, none on the passive take), in bp of the entry ask. Column fwd_take_bp_<h>_t<take>[_<fees>].
 Mids and quotes are the last VALID quote (0 < bid <= ask). A label whose horizon leaves the session is blank. Labels are targets, never features: they read the future by design.
 The window of fwd_max / fwd_min is active time (a halt does not count toward h)."""
 from __future__ import annotations
@@ -77,8 +78,11 @@ def clean_spec(spec: dict) -> dict:
                 raise ModelError("fwd_take_bp needs take_bp (a number of bp) and optionally entry_delay_ms") from None
             if not 1.0 <= take <= 10_000.0 or not 0.0 <= delay <= 60_000.0:
                 raise ModelError("take_bp must be between 1 and 10000 and entry_delay_ms between 0 and 60000")
-            extra = {"take_bp": take, "entry_delay_ms": delay}
-            col = f"{col}_t{take:g}".replace(".", "p")
+            fees = lb.get("fees", "none")
+            if fees not in ("none", "retail", "retail_high"):
+                raise ModelError("fwd_take_bp fees must be none, retail or retail_high (the engine's schedules)")
+            extra = {"take_bp": take, "entry_delay_ms": delay, "fees": fees}
+            col = f"{col}_t{take:g}".replace(".", "p") + ("" if fees == "none" else f"_{fees}")
         out_l.append({"kind": lb["kind"], "horizon_s": h, "col": col, **extra})
     if len({x["col"] for x in out_l}) != len(out_l):
         raise ModelError("two labels are the same")
@@ -140,7 +144,13 @@ def event_rows(spec: dict, src, context: dict, ev: dict) -> dict:
                 bad = bad | (np.floor(geh / (16 * H)) != np.floor(g / (16 * H)))
                 ask_e = q.last("ask", ge, where="valid")
                 hit = q.max("bid", geh, window_ms=h, where="valid") >= ask_e * (1.0 + lb["take_bp"] / 1e4)
-                v = np.where(hit, lb["take_bp"], (q.last("bid", geh, where="valid") / ask_e - 1.0) * 1e4)
+                exit_px = np.where(hit, ask_e * (1.0 + lb["take_bp"] / 1e4), q.last("bid", geh, where="valid"))
+                v = np.where(hit, lb["take_bp"], (exit_px / ask_e - 1.0) * 1e4)
+                if lb.get("fees", "none") != "none":                        # the engine's schedule per share: commission both sides, taker on entry and on a
+                    from ..backtest.engine import FEES                          # time-stop exit (the take is passive), TAF and SEC on the sale
+                    f = FEES[lb["fees"]]
+                    per_sh = 2 * f["comm"] + f["take"] + np.where(hit, 0.0, f["take"]) + f["taf"] + f["sec"] * exit_px
+                    v = v - per_sh / ask_e * 1e4
                 v[~np.isfinite(ask_e)] = np.nan
             elif k == "fwd_cross_bp":
                 ask0 = q.last("ask", g, where="valid")

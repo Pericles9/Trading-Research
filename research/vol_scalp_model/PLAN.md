@@ -31,3 +31,13 @@ take-profit (judged `limit_fill: through`, `queue` beside it), a time stop at h,
   separately. If not, stop and report: no strategy is run.
 - **2023 read passes** if mean net bp > 0 and the ticker-clustered interval excludes 0, on at least 30 tickers. Anything else is a failure, reported as it is.
 - Every number with n (trades, events, tickers); first-seen slice beside the pooled one. A pass reopens nothing (D24/D25): it is reported to Cooper.
+
+---
+# Plan v2 (2026-12-15, written after v1 failed its gate; before any v2 label is read)
+v1 (`RESULTS.md`) ranked entries but its top picks were negative even before fees, in every price, spread, volatility and time slice of its top 5% (`explore` breakdown in
+RESULTS.md v2 section). v2 changes three things at once and is the second attempt on the same development years (read its gate with that in mind):
+1. **Target net of fees:** `fwd_take_bp_120_t200_retail` (the label minus the engine's retail per-share fees), so the model stops preferring cheap names.
+2. **More events:** 3,000 events of 2020-2022 (filter sample 3000, seed 12), step 15 s (fewer, less overlapping rows per event), RTH, lag 500 ms.
+3. **Cross-name information:** the 43 v1 features plus 7 market-panel features (`agent_attention.share/mult/rank/n`, `agent_attention_flow.gain/gain_rank/tpm_accel`).
+   Panel features are conditional on the archive's selection (A13).
+Model `agent_scalp_net`: same learner, gating and folds as v1, predict_through 2024-12-31. **Gate and held-out reads: unchanged from v1.**
