@@ -41,3 +41,10 @@ RESULTS.md v2 section). v2 changes three things at once and is the second attemp
 3. **Cross-name information:** the 43 v1 features plus 7 market-panel features (`agent_attention.share/mult/rank/n`, `agent_attention_flow.gain/gain_rank/tpm_accel`).
    Panel features are conditional on the archive's selection (A13).
 Model `agent_scalp_net`: same learner, gating and folds as v1, predict_through 2024-12-31. **Gate and held-out reads: unchanged from v1.**
+
+---
+# Plan v3 (written after v2's gate, before any v3 label is read)
+v2's fold with two training years beat the fold with one (rank correlation 0.47 vs 0.31), so v3 changes only the amount of training data. It is the third attempt on these years.
+- Dataset `scalp_all_2022`: **every** in-scope event of 2020-2022 (no sample), same 50 features and labels as v2, RTH, lag 500 ms, step 36 s (the smallest the 5M-row cap allows for 7,604 events).
+- Model `agent_scalp_all`: v2's learner on **all** gated rows (not every 3rd), **half-year folds** (each half predicted by a fit on everything before it, ticker-blocked), predict_through 2024-12-31.
+- Gate: v1's, read on the 2021 and 2022 halves pooled per year. Held-out reads unchanged.
