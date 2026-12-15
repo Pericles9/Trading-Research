@@ -48,3 +48,10 @@ v2's fold with two training years beat the fold with one (rank correlation 0.47 
 - Dataset `scalp_all_2022`: **every** in-scope event of 2020-2022 (no sample), same 50 features and labels as v2, RTH, lag 500 ms, step 36 s (the smallest the 5M-row cap allows for 7,604 events).
 - Model `agent_scalp_all`: v2's learner on **all** gated rows (not every 3rd), **half-year folds** (each half predicted by a fit on everything before it, ticker-blocked), predict_through 2024-12-31.
 - Gate: v1's, read on the 2021 and 2022 halves pooled per year. Held-out reads unchanged.
+
+---
+# Engine check of v3 (written before the run)
+Strategy `agent_scalp_model` (commit with this file), pred_min 25, +2% resting take (`limit_fill: through`, `queue` beside it), 120 s time stop, retail fees, step 5 s.
+Full-tier batch on every in-scope event 2020-07-01..2022-12-31 (development years; each event predicted by the half-year fold trained before it). Not a held-out read.
+Reads as **supportive** if mean net bp > 0 with the ticker-clustered interval above 0; anything else says the label's edge does not survive the engine's fills.
+The dev-sample run it requires (c4ac7fa38862) also traded 2023-24 dev events; only its 2020-22 split was printed (3 trades).
