@@ -591,8 +591,7 @@ ${end.open ? 'marked' : 'sold  '} ${e._stamp(end.t, 3)} ET  ${e._priceLabel(end.
 net ${f(bp)} bp${end.open ? '' : `  (${f(tr.net_cents)} ¢)  gross ${f(tr.gross_bp)} bp  stack of record ${f(tr.net_stack_bp)} bp`}${!end.open && tr.fees_bp ? `
 fees ${f(-tr.fees_bp)} bp (${f(-tr.fees_cents, 2)} ¢/share), inside net` : ''}`;
     lines += `
-held ${((end.t - tr.entry_t) / 1000).toFixed(1)} s${end.open ? '' : `   P&L ${usd(tr.pnl_usd)}`}   MFE ${f(tr.mfe_bp, 0)} / MAE ${f(tr.mae_bp, 0)} bp${tr.spans_halt ? '
-spans a trading halt' : ''}`;
+held ${((end.t - tr.entry_t) / 1000).toFixed(1)} s${end.open ? '' : `   P&L ${usd(tr.pnl_usd)}`}   MFE ${f(tr.mfe_bp, 0)} / MAE ${f(tr.mae_bp, 0)} bp${tr.spans_halt ? '\nspans a trading halt' : ''}`;
     return lines;
   }
   /** The resting orders of a trade as dashed price levels: the buy limit from when it reached the market to when it filled in full or was cancelled, and the
