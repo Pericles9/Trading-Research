@@ -2782,3 +2782,4 @@ null, across-time and bootstrap stability, per view), `t4_runup.py` (run-up clas
 `t5_atlas.py` (atlas data, descriptors, type share by date), `charts.py` (six charts; `atlas.html` is a
 page on the inlined plotly.js), `build_report.py`. Outputs in `results/shape_atlas/s1/` (`artifacts/`,
 `charts/`, `REPORT.md`, copied to `results/reports/shape_atlas_s1_report.md`).
+Session isolation (one git worktree per Claude Code session, 2026-12-16): `tools/session_worktree.py` (`new` / `list` / `remove` for worktrees under `.claude/worktrees/` with `.venv` and the Terminal's `cache/` and `user/` linked as junctions, `status` and `guard` as the hook entry points), `.claude/settings.json` (the SessionStart and PreToolUse hooks that call them), the rule in `CLAUDE.md` (Code & repo layout), `tests/test_session_worktree.py` (a throwaway-repo test of the worktree, the junction-safe removal and the guard modes).
