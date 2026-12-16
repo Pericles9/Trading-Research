@@ -1,0 +1,61 @@
+{
+  "phase": "databento_mbo_regimes",
+  "written": "2026-12-16",
+  "authority": "Cooper, 2026-12-16: have another swarm do the studies again considering different regimes and other conditions. Delegated decisions that bound it: results/databento_mbo/decisions_2026-12-16.md (D-E carve-out: descriptive, measurement-only; D-F: 2024 spent).",
+  "status": "pre-registration; committed before any regime outcome is read",
+  "scope_rules": [
+    "Measurement only: no fitting, no scorer, no strategy, no Terminal or _mbo.py change (new code goes under research/databento_mbo/regimes/).",
+    "Slices: 2020-2022 = develop, 2023 = check. 2024 is a seen slice and is NOT read; 2025 is sealed (D40).",
+    "Every interval is clustered by ticker (D38); every read is repeated on first-seen tickers and the n is shown; first-seen cells with fewer than 20 tickers are sign-check only.",
+    "Long-only context (D5): book sides are measured on both sides but nothing short is specified or implied.",
+    "No trade signing: no CVD / OFI / buy-sell flow feature; fill_b / fill_a are not used as signed pressure.",
+    "Nasdaq book only (7-44% of SIP prints): stated next to every headline."
+  ],
+  "inputs_reused_not_modified": {
+    "resting_orders": "research/databento_mbo/resting_orders/ (replay.py per-order replay, q1.py, q3.py, stats.py) and its on-disk artifacts under results/databento_mbo/resting_orders/artifacts/",
+    "level_crossings": "research/databento_mbo/level_crossings/ (lc_lib.py, lc_analysis.py) and its on-disk artifacts under results/databento_mbo/level_crossings/artifacts/",
+    "events": "results/databento_mbo/artifacts/sample_ranked_351c968555.parquet, pre-2025, in_prefix, not over_ticker_cap (5,301 ranked; each study used its own subset, keep each study's own event list so numbers reconcile to the committed reports)",
+    "note": "Regime labels are joined to the existing per-order / per-snapshot / per-contact artifacts wherever they carry a time and a price; recompute from raw MBO only where an artifact lacks what a label needs, one event at a time with a resumable cache, at most 2 worker processes."
+  },
+  "statistics": {
+    "S1": "resting_orders Q1: pull hazard per 10 s, young (< 10 s old) vs aged (>= 1 h), at distance < 0.5 sigma-minutes (contrast in percentage points)",
+    "S2": "resting_orders Q1: approaching-minus-flat pull contrast for LARGE orders within 0.5 sigma-minutes (percentage points); standardised as in the committed report section 5.2",
+    "S3": "resting_orders Q3: partial coefficient of bid-side aged near-band depth on the 60 s forward return (bp per SD), same specification as report section 5.4c (winsorized primary, raw reported)",
+    "S4": "level_crossings: stall share, heavy minus empty (H1 relative to last-minute traded dollars), contact to resolution, as in report section 0",
+    "S5": "level_crossings: P(reach a level within 600 s) at 1-2 volatility units, ask size in the way high minus low tercile (report section B-path), WITH the two controls the panel found missing: the same contrast matched on last-minute traded dollars, and the same contrast in absolute dollars",
+    "S6": "level_crossings: retest rate after a held break, heavy minus empty"
+  },
+  "regime_axes": {
+    "R1_session_phase": {"levels": ["pre 04:00-09:30", "open 09:30-10:00", "mid 10:00-15:00", "late 15:00-16:00"], "kind": "ordinal", "source": "tape clock", "note": "tests the premarket 'pull on approach' dissent from the panel"},
+    "R2_time_since_tau": {"levels": ["< 5 min", "5-30 min", "30-120 min", ">= 120 min"], "kind": "ordinal", "source": "tau = first tick-derived +30% crossing (results/attention_excursion/b1, t2_tau; used only at times >= tau)", "note": "burst-relative anchor (D5): phase of the move itself; rows before tau or without a stored tau form their own 'n/a' group and are excluded from the test"},
+    "R3_price_bucket": {"levels": ["< $2", "$2-5", "$5-10", "$10-20", ">= $20"], "kind": "ordinal", "source": "consolidated mid at the decision time"},
+    "R4_momentum_bucket": {"levels": ["30-50", "50-100", "100+"], "kind": "ordinal", "source": "mom_b in the ranked sample (momentum_pct is the permitted selection variable under D4)"},
+    "R5_year": {"levels": ["2020", "2021", "2022", "2023"], "kind": "nominal", "source": "event date", "note": "market-regime proxy: Covid crash and rebound, the 2021 retail boom, the 2022 bear market, 2023; 2024 not read"},
+    "R6_market_attention": {"levels": ["low", "mid", "high tercile"], "kind": "ordinal", "source": "number of other momentum names in the market panel at the decision time, terciles pooled over develop events; from feed.market only through the Terminal feed helpers (causal; conditional on the archive's selection, A13)"},
+    "R7_venue": {"levels": ["XNAS primary", "other primary"], "kind": "nominal", "source": "venue column of the ranked sample", "note": "where the Nasdaq-only book should be most and least representative"},
+    "R8a_spread_regime": {"levels": ["low", "mid", "high tercile"], "kind": "ordinal", "source": "time-weighted spread over the prior 60 s, terciles within name-day"},
+    "R8b_volatility_regime": {"levels": ["low", "mid", "high tercile"], "kind": "ordinal", "source": "trailing 1-minute realised mid volatility, terciles within name-day (the study's own estimator and lag)"},
+    "R9_halt_context": {"levels": ["no halt that day", "halt day, not within 5 min of a reopen", "within 5 min after a reopen"], "kind": "nominal", "source": "halts as detected by the Terminal's halt logic (ticks only; codeless fallback on 2025, not relevant here)"},
+    "R10a_first_seen": {"levels": ["first-seen ticker", "repeat ticker"], "kind": "nominal", "source": "first_seen in the ranked sample"},
+    "R10b_eth_dominant": {"levels": ["not ETH-dominant", "ETH-dominant t0"], "kind": "nominal", "source": "flag_eth_dominant_t0 on the canonical view"}
+  },
+  "family": {
+    "declared_tests": 72,
+    "definition": "6 statistics x 12 axes = 72 heterogeneity tests (does the statistic vary across the levels of the axis?). The per-level estimates (about 38 levels per statistic) are reported descriptively with n and ticker-clustered intervals and are NOT tested individually.",
+    "test": "ordinal axes: Spearman rank trend of the statistic across the ordered levels with a ticker-cluster bootstrap CI; nominal axes: the difference between the two extreme levels, with the extremes CHOSEN on 2020-22 and TESTED on 2023, ticker-cluster bootstrap CI",
+    "multiplicity": "Benjamini-Hochberg over the 72 tests at q = 0.10 on 2020-22; the family size is fixed at 72 and no test is added after an outcome is read (any extra axis or statistic is a new, separately logged family)",
+    "replication_rule": "A heterogeneity finding counts as replicated only if (a) it passes BH q < 0.10 on 2020-22, (b) the direction of the trend or extreme contrast is the same in 2023 and its ticker-clustered 95% CI excludes zero there, and (c) the sign holds on first-seen tickers. Anything else is reported as 'not replicated' with its numbers.",
+    "effect_size_reporting": "Each replicated finding is reported beside the cost floor (71 bp / 2.5 cents round-trip stack of record; median quoted spread about 50 bp) and beside the control that discriminated (cross-day derangement placebo; matched-traded-dollars control for S5)."
+  },
+  "controls": [
+    "negative: cross-day derangement placebo (state paired with a different day of the same ticker) run through the same regime split",
+    "positive: aged-order pull hazard falls with age in every phase; fills occur at the touch",
+    "null sweep: vary the 'heavy' / 'large' threshold across its declared range inside each regime and show whether the regime finding moves monotonically",
+    "blindness: regime labels permuted across events (ticker-block permutation) to give the null distribution of the heterogeneity statistic"
+  ],
+  "outputs": {
+    "code": "research/databento_mbo/regimes/",
+    "results": "results/databento_mbo/regimes/ (artifacts, charts, REPORT.md) and a copy results/reports/databento_mbo_regimes_report.md",
+    "charts": "Plotly standalone HTML, one per file, n per bucket, distributions or intervals not just centres, no smoothing, log axes where multiplicative"
+  }
+}
