@@ -93,3 +93,8 @@ blank book feature are dropped from the second model (181,122 vs 193,864 in 2021
 weaker than v3 trained on 7,604 (v3: predicted > 25 nets +23 and +38): on this problem the amount of training data matters more than these book features.
 Not tried: signed fill flow from the book (exchange-reported side; held back pending Cooper, given the standing note on trade signing), deeper queue dynamics,
 and the book as a filter on v3's own picks.
+
+---
+# Engine check of v3: stopped, not read
+The full-tier batch (criterion in `PLAN.md`) was stopped by Claude Code for low system memory at 2,310 of 5,401 events (1,380 trades). No result was read. The work
+stopped on 2026-12-15 at Cooper's request; `README.md` lists everything built and what is open.

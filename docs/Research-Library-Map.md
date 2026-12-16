@@ -2887,6 +2887,7 @@ Authorised by D42. `config/filing_partition.json` (frozen groups and pass line);
 `research/hf_bracket_bound/`: `bracket_bound.py` (generous ceiling on the `hf_cross60` model's 2022 predictions), `RESULTS.md` (negative at every take-profit and model quantile; the best moments move 2.5 bp in 60 s against 20-30 bp of costs).
 
 ## Volatile-moment scalp model — a model for 1-2 min take-profit long entries (2026-12-15)
+**Start at `research/vol_scalp_model/README.md`** (summary of v1-v4, Terminal additions, open items). Also `volbound.py`, `volbound2.py`, `explore1.py`, `devgate2-4.py`, `mbo_events_2020_2022.txt`. ML (gradient-boosted trees) throughout; best lead v3 (+23 / +38 bp on the label, engine check stopped unread); MBO book features added nothing (v4).
 `research/vol_scalp_model/`: `PLAN.md` (written before any result: target, slices, criteria), `devgate.py`, `RESULTS.md` (**the model ranks — Spearman 0.19 / 0.28 out of sample — but no bucket nets above 0 after spread and fees in 2021 or 2022; the dev gate fails, no strategy run, 2023-24 not read**). Terminal additions on `agent/vol-scalp-model`: the `fwd_take_bp` dataset label
 (`Terminal/replay_terminal/models/_dataset.py`), the model option `predict_through` (`models/base.py`, `models/_fit.py`: folds past the dataset's end with no test rows),
 and `call build_dataset` / `call fit_model` waiting for their task in the CLI (`agent/__main__.py`); tests in `tests/test_agent_build.py`.
