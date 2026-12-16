@@ -15,6 +15,8 @@ import { newForm, renderConditions, specFromForm, formText, ensureRegimeStyle } 
 const DEFAULTS = {
   mode: 'dots', barSeconds: 60, yMode: 'price', log: false, quotes: true, volume: true, spread: false, qageLine: false, autoY: true,
   dotSize: 2, quoteWidth: 1, rawPerPx: 50, spreadUnit: 'bps',
+  mbo: false,                  // Nasdaq MBO layer (engine/mbo.js): heat map + best round-lot lines + prints; only draws on event-days with a purchased MBO file
+  mboHeat: true, mboLines: true, mboTrades: false, mboProfile: true, mboSide: true, mboAgg: 'peak', mboScale: 0,   // the MBO layout opens charts with mboTrades on (layouts.js)
   indicators: [],              // [{key, id, params, lagMs, color}] plug-ins from indicators/ (server computes them from data up to the clock)
   hideCodes: [],               // print filter: condition codes whose prints are hidden
   regimes: [],                 // [{key, name, color, on, lagMs, step_s, form}] stretches of the day where conditions on indicators hold, shaded on the chart (see regimeui.js)
@@ -36,6 +38,11 @@ export class ChartPanel extends Panel {
       { key: 'dotSize', label: 'Dot size (px)', type: 'number', min: 1, max: 6, default: 2 },
       { key: 'quoteWidth', label: 'Bid/ask line width', type: 'number', min: 1, max: 4, default: 1 },
       { key: 'rawPerPx', label: 'Max dots per pixel column', type: 'number', min: 5, max: 400, default: 50 },
+      { key: 'mboHeat', label: 'MBO heat map (resting size by price)', type: 'bool', default: true }, { key: 'mboLines', label: 'MBO best round-lot bid / ask lines', type: 'bool', default: true },
+      { key: 'mboTrades', label: 'MBO Nasdaq prints (bubbles, exchange aggressor side)', type: 'bool', default: false }, { key: 'mboProfile', label: 'MBO book depth profile (right edge) and hover readout', type: 'bool', default: true },
+      { key: 'mboSide', label: 'MBO heat tinted by side (bid green / ask red)', type: 'bool', default: true },
+      { key: 'mboAgg', label: 'MBO heat per column', type: 'select', options: [['peak', 'peak size (flashes show)'], ['mean', 'time-weighted mean']], default: 'peak' },
+      { key: 'mboScale', label: 'MBO heat colour scale (top of ramp)', type: 'select', options: [[0, 'auto (99.5th percentile)'], [1000, '1,000 sh'], [5000, '5,000 sh'], [20000, '20,000 sh'], [100000, '100,000 sh']], default: 0 },
       { key: 'spreadUnit', label: 'Spread pane unit', type: 'select', options: [['bps', 'bps of mid'], ['cents', 'cents']], default: 'bps' },
       { key: 'buyColor', label: 'Buy (at/above ask)', type: 'color', default: COLOR_DEFAULTS.buyColor }, { key: 'sellColor', label: 'Sell (at/below bid)', type: 'color', default: COLOR_DEFAULTS.sellColor },
       { key: 'upColor', label: 'Up candle / whisker', type: 'color', default: COLOR_DEFAULTS.upColor }, { key: 'downColor', label: 'Down candle / whisker', type: 'color', default: COLOR_DEFAULTS.downColor },
@@ -66,6 +73,13 @@ export class ChartPanel extends Panel {
     tools.appendChild(mk(icon('maximize', '', 'Fit'), 'fit the data', () => this.engine.fitData())); tools.appendChild(mk(icon('clock', '', 'Session'), 'whole 04:00-20:00 session', () => this.engine.fitSession()));
     this.allBtn = mk(icon('all-days', '', 'All days'), 'show every session we have for this name (up to T-3 .. T+3; nights and weekends are skipped)', () => this.engine.fitAll()); tools.appendChild(this.allBtn);
     tools.appendChild(mk(icon('png', '', 'PNG'), 'save the chart as PNG', () => { const a = document.createElement('a'); a.href = this.engine.toPNG(); a.download = `${this.cur?.ticker || 'chart'}_${this.cur?.date || ''}.png`; a.click(); }));
+    // MBO switch, top-right corner of the chart's toolbar: a binary slider; greyed out (and says why) on event-days with no MBO file
+    const sw = this.mboSw = document.createElement('label'); sw.className = 'mbo-switch';
+    const cb = this.mboCb = Object.assign(document.createElement('input'), { type: 'checkbox' });
+    cb.onchange = () => this.setSetting('mbo', cb.checked);
+    const trk = document.createElement('span'); trk.className = 'mbo-track';
+    const txt = document.createElement('span'); txt.className = 'mbo-txt'; txt.textContent = 'MBO';
+    sw.append(cb, trk, txt); tools.appendChild(sw);
     this.banners = document.createElement('div'); this.banners.className = 'pbanners';
     this.hostWrap = document.createElement('div'); this.hostWrap.className = 'chostwrap';
     this.host = document.createElement('div'); this.host.className = 'chost'; this.hostWrap.appendChild(this.host);
@@ -133,7 +147,8 @@ export class ChartPanel extends Panel {
     e.theme = { ...DEFAULT_THEME, ...engineTheme(), buy: s.buyColor || T.buy || COLOR_DEFAULTS.buyColor, sell: s.sellColor || T.sell || COLOR_DEFAULTS.sellColor,
       up: s.upColor || T.buy || COLOR_DEFAULTS.upColor, down: s.downColor || T.sell || COLOR_DEFAULTS.downColor, bid: s.bidColor || T.buy || COLOR_DEFAULTS.bidColor,
       ask: s.askColor || T.sell || COLOR_DEFAULTS.askColor, dotSize: s.dotSize, quoteWidth: s.quoteWidth };
-    e.setConfig({ mode: s.mode, barSeconds: s.barSeconds, yMode: s.yMode, log: s.log, quotes: s.quotes, volume: s.volume, spread: s.spread, qageLine: s.qageLine, spreadUnit: s.spreadUnit, rawPerPx: s.rawPerPx, autoY: s.autoY, cx: (s.hideCodes || []).join(',') });
+    e.setConfig({ mode: s.mode, barSeconds: s.barSeconds, yMode: s.yMode, log: s.log, quotes: s.quotes, volume: s.volume, spread: s.spread, qageLine: s.qageLine, spreadUnit: s.spreadUnit, rawPerPx: s.rawPerPx, autoY: s.autoY, cx: (s.hideCodes || []).join(','), mbo: this._mboOn(), mboHeat: s.mboHeat !== false, mboLines: s.mboLines !== false, mboTrades: !!s.mboTrades, mboProfile: s.mboProfile !== false, mboSide: s.mboSide !== false, mboAgg: s.mboAgg === 'mean' ? 'mean' : 'peak', mboScale: +s.mboScale || 0 });
+    this._syncMbo();
     this.filtBtn.textContent = (s.hideCodes || []).length ? `Filter (${s.hideCodes.length}) ▾` : 'Filter ▾';
     this.filtBtn.classList.toggle('on', (s.hideCodes || []).length > 0);
     this._applyIndicators();
@@ -143,6 +158,17 @@ export class ChartPanel extends Panel {
     e.invalidate();
   }
   onSetting() { this.applyAll(); }
+  /** MBO is drawn only when switched on AND this event-day has a purchased file (the day's /api/day says so). */
+  _mboAvail() { const m = this.engine && this.engine.meta; return !!(m && m.mbo && m.mbo.available); }
+  _mboOn() { return !!this.state.mbo && this._mboAvail(); }
+  _syncMbo() {
+    if (!this.mboCb) return;
+    const av = this._mboAvail(), m = this.engine.meta && this.engine.meta.mbo;
+    this.mboCb.checked = !!this.state.mbo; this.mboCb.disabled = !av; this.mboSw.classList.toggle('na', !av); this.mboSw.classList.toggle('on', av && !!this.state.mbo);
+    this.mboSw.title = !this.engine.meta ? 'Nasdaq order-by-order (MBO) book layer' : av
+      ? `Nasdaq MBO layer: Nasdaq's own displayed book (heat of resting size, best round-lot bid / ask, Nasdaq prints), rebuilt from the order-by-order feed (${m.records.toLocaleString()} messages). Not the consolidated market. Options in the gear menu.`
+      : 'No Nasdaq MBO was bought for this event-day (the Events panel can filter to days that have it)';
+  }
   serialize() { this.state.autoY = this.engine ? this.engine.cfg.autoY : this.state.autoY; return { ...this.state }; }
 
   // ------------------------------------------------------------------ indicators
@@ -561,6 +587,7 @@ export class ChartPanel extends Panel {
     this.engine.startMs = startFor(date);                                  // 'start at end of yesterday': set before the day so the axis and default view begin there
     await this.engine.setDay(meta);
     if (tok !== this._tok) return;
+    this.engine.setConfig({ mbo: this._mboOn() }); this._syncMbo();          // this day's meta says whether it has MBO
     this._applyBt();
     this._loadAnns();
     const d = meta.data_ms || [0, meta.day_ms];

@@ -93,6 +93,7 @@ export class CalendarStrip {
     for (const i of vis) {
       const d = this.days[i], x = X(this.dm[i] + DAY / 2) - bw / 2; let y = bottom;
       for (const [col, n] of this.segments(d)) { if (!n) continue; const hh = n / mx * (bottom - top - 4); ctx.fillStyle = col; ctx.fillRect(x, y - hh, bw, hh); y -= hh; }
+      if (d.n_mbo) { ctx.fillStyle = '#e8c15a'; ctx.fillRect(x, 0, bw, C ? 3 : 4); }                    // gold cap: this day has a purchased Nasdaq MBO event-day
       this.hit.push({ x, w: bw, i });
       if (d.d === sel) { ctx.strokeStyle = '#eef0f3'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 1, y - 1, bw + 2, bottom - y + 2); ctx.lineWidth = 1; }
     }
@@ -112,7 +113,7 @@ export class CalendarStrip {
     const d = this.mx != null ? this.dayAt(this.mx) : null;
     if (!d) { this.tip.style.display = 'none'; return; }
     const seg = Object.entries(d.seg).map(([k, v]) => `${k} ${v}`).join(' · ');
-    this.tip.textContent = `${d.d} ${WEEKDAYS[new Date(dayMs(d.d)).getUTCDay()]}\n${d.n_in} in scope${d.n_out ? ` · ${d.n_out} out of scope` : ''}\n${seg}`;
+    this.tip.textContent = `${d.d} ${WEEKDAYS[new Date(dayMs(d.d)).getUTCDay()]}\n${d.n_in} in scope${d.n_out ? ` · ${d.n_out} out of scope` : ''}${d.n_mbo ? ` · ${d.n_mbo} with MBO` : ''}\n${seg}`;
     this.tip.style.display = 'block';
     const r = this.cv.getBoundingClientRect(), pr = this.tip.offsetParent ? this.tip.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
     this.tip.style.left = Math.min(r.left - pr.left + this.mx + 12, r.left - pr.left + this.cv.clientWidth - 170) + 'px';

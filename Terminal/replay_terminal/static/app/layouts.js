@@ -1,13 +1,28 @@
 // Layouts: dockview's own JSON (panel positions, tabs, splits, floating groups, each panel's saved settings and link) plus
 // the link-group contexts and the replay mode. Saved on the server under user/layouts/, one can be the default;
 // export/import are plain JSON files. Two built-in starting layouts are built in code.
-import { App, bus, j } from './store.js';
+import { App, bus, j, setCtx } from './store.js';
 
-export const PANEL_LABELS = { chart: 'Chart', transport: 'Clock', events: 'Events', scanner: 'Scanner', grid: 'Grid', overlay: 'Overlay', leaderboard: 'Leaderboard', activity: 'Activity', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals', bookmarks: 'Bookmarks', backtest: 'Backtest' };
+export const PANEL_LABELS = { mbolist: 'MBO events', l2: 'L2 book', chart: 'Chart', transport: 'Clock', events: 'Events', scanner: 'Scanner', grid: 'Grid', overlay: 'Overlay', leaderboard: 'Leaderboard', activity: 'Activity', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals', bookmarks: 'Bookmarks', backtest: 'Backtest' };
 let seq = 0;
 export const nextId = (type) => `${type}-${Date.now().toString(36)}${(seq++).toString(36)}`;
 
 export const BUILTINS = {
+  'MBO': (api) => {                                          // every purchased MBO event-day in a list, the chart with the MBO layer on, the clock, and the quote / tape
+    const list = api.addPanel({ id: nextId('mbolist'), component: 'mbolist', title: 'MBO events', params: { link: 'A' } });
+    const chart = api.addPanel({ id: nextId('chart'), component: 'chart', title: 'Chart', params: { link: 'A', mbo: true, mboTrades: true }, position: { referencePanel: list, direction: 'right' }, initialWidth: 1000 });
+    const clock = api.addPanel({ id: nextId('transport'), component: 'transport', title: 'Clock', params: { link: 'A' }, position: { referencePanel: chart, direction: 'below' }, initialHeight: 190 });
+    const quote = api.addPanel({ id: nextId('quote'), component: 'quote', title: 'Quote', params: { link: 'A' }, position: { referencePanel: chart, direction: 'right' }, initialWidth: 300 });
+    const tape = api.addPanel({ id: nextId('tape'), component: 'tape', title: 'Tape', params: { link: 'A' }, position: { referencePanel: quote, direction: 'below' } });
+    for (const [p, size] of [[list, { width: 400 }], [clock, { height: 190 }], [quote, { width: 300, height: 270 }]]) { try { p.api.setSize(size); } catch (e) { /* sizes are a nicety */ } }
+    const l2 = api.addPanel({ id: nextId('l2'), component: 'l2', title: 'L2 book', params: { link: 'A' }, position: { referencePanel: tape, direction: 'within' } });   // the book as price levels, a tab beside the tape
+    l2.api.setActive();
+    j('/api/mbo/events').then((r) => {                       // open the newest visible MBO day, so the layout is never empty
+      const ev = (r.events || []).filter((x) => x.in_scope !== false).sort((a, b) => (a.date < b.date ? 1 : -1))[0] || (r.events || [])[0];
+      const ch = [...App.panels.values()].find((x) => x.type === 'chart');
+      if (ev && ch) setCtx(ch, { ticker: ev.ticker, date: ev.date });
+    }).catch(() => {});
+  },
   'Single event': (api) => {
     const chart = api.addPanel({ id: nextId('chart'), component: 'chart', title: 'Chart', params: { link: 'A' } });
     api.addPanel({ id: nextId('events'), component: 'events', title: 'Events', params: { link: 'A' }, position: { referencePanel: chart, direction: 'left' }, initialWidth: 330 });

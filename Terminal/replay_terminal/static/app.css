@@ -194,3 +194,43 @@ button .ic { font-size: 1.05em; } .trow button .ic, #daybar .ic, #viewMode .ic, 
 button.libLink { border-color: var(--accent-line); color: var(--text-hi); } button.libLink:hover { border-color: var(--accent); }
 button.libLink { display: inline-flex; align-items: center; gap: .35em; } button.libLink .ic { width: 16px; height: 16px; } button.libLink .ic.after { margin-left: 0; }
 header#top button.libLink { margin-left: 4px; height: 25px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }   /* the same 25 px as the icon-only buttons beside it: the bar stays 36 px */
+
+/* MBO switch: binary slider at the top-right corner of a chart's toolbar (chartpanel.js). Off = grey track, on = accent; greyed when the event-day has no MBO. */
+.ctools .mbo-switch { margin-left:auto; display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; padding:1px 4px; }
+.ctools .mbo-switch input { position:absolute; opacity:0; width:0; height:0; }
+.ctools .mbo-switch .mbo-track { position:relative; width:30px; height:16px; border-radius:8px; background:#3a3d42; border:1px solid #4a4e54; transition:background .12s; flex:none; }
+.ctools .mbo-switch .mbo-track::after { content:''; position:absolute; top:1px; left:1px; width:12px; height:12px; border-radius:50%; background:#c4c7cc; transition:transform .12s; }
+.ctools .mbo-switch input:checked + .mbo-track { background:var(--accent); border-color:var(--accent); }
+.ctools .mbo-switch input:checked + .mbo-track::after { transform:translateX(14px); background:#eef0f3; }
+.ctools .mbo-switch .mbo-txt { font-weight:600; letter-spacing:.04em; color:var(--text-hi, #d1d3d7); }
+.ctools .mbo-switch input:focus-visible + .mbo-track { outline:2px solid var(--accent); outline-offset:2px; }
+.ctools .mbo-switch.na { cursor:not-allowed; opacity:.4; }
+
+/* L2 book (static/app/l2panel.js): the Nasdaq L3 book summed per price level. Asks stack upward from the spread row, bids downward; the bar behind a row is its depth. */
+.l2box { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; gap:4px; padding:6px 8px 5px; width:100%; max-width:560px; align-self:center; }   /* a ladder wider than this only spreads the price away from its size */
+.l2top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.l2time { font:600 12px var(--mono); color:var(--text-hi); white-space:nowrap; } .l2touch { font-family:var(--mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.l2meter { display:flex; height:7px; background:#222528; border-radius:3px; overflow:hidden; flex:none; }
+.l2meter i { display:block; height:100%; transition:width .12s linear; } .l2meter .mb { background:var(--buy); } .l2meter .ma { background:var(--sell); }
+.l2mtxt { display:flex; justify-content:space-between; gap:8px; font-family:var(--mono); white-space:nowrap; } .l2mtxt .bid { color:var(--buy); } .l2mtxt .ask { color:var(--sell); }
+.l2ladder { flex:1; min-height:0; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:3px; background:#111214; overflow:hidden; }
+.l2side { flex:1 1 0; min-height:0; display:flex; overflow-x:hidden; overflow-y:auto; scrollbar-gutter:stable; } .l2asks { flex-direction:column-reverse; } .l2bids { flex-direction:column; }
+.l2row { flex:none; display:grid; grid-template-columns:1.2fr; grid-auto-columns:1fr; grid-auto-flow:column; align-items:center; height:19px; padding:0 4px; font:12px var(--ui); font-variant-numeric:tabular-nums; }
+.l2row > span { padding:0 5px; text-align:right; white-space:nowrap; overflow:hidden; } .l2row > span:first-child { text-align:left; font:600 12px var(--mono); }
+.l2hd { height:21px; background:#1b1d20; color:var(--dim); font-weight:600; border-bottom:1px solid var(--line); letter-spacing:.01em; } .l2hd > span:first-child { font:600 12px var(--ui); }
+.l2row[data-side=ask] { background-image:linear-gradient(to right, rgba(217,100,95,.24) var(--w,0%), transparent var(--w,0%)); } .l2row[data-side=ask] > span:first-child { color:var(--sell); }
+.l2row[data-side=bid] { background-image:linear-gradient(to right, rgba(61,165,127,.24) var(--w,0%), transparent var(--w,0%)); } .l2row[data-side=bid] > span:first-child { color:var(--buy); }
+.l2side .l2row:first-child > span:nth-child(2) { color:var(--text-hi); font-weight:600; }                      /* the touch */
+.l2row:hover { box-shadow:inset 0 0 0 1px var(--line2); }
+.l2row.odd > span:not(:first-child) { color:var(--dim); } .l2row.empty > span { color:#5d6166; } .l2row.empty { background-image:none; }
+.l2row.lastpx { box-shadow:inset 2px 0 0 var(--amber); }
+.l2ladder.no-orders .l2row > :nth-child(3), .l2ladder.no-cum .l2row > :nth-child(4) { display:none; }
+.l2spread { flex:none; display:flex; justify-content:space-between; align-items:center; gap:10px; height:25px; padding:0 9px; background:#1b1d20; border-top:1px solid var(--line2); border-bottom:1px solid var(--line2); font:11.5px var(--mono); color:var(--text); white-space:nowrap; }
+.l2last.buy { color:var(--buy); } .l2last.sell { color:var(--sell); } .l2last.none { color:var(--dim); }
+.l2foot { flex:none; line-height:1.35; color:var(--dim); } .l2foot > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .l2foot b { font-weight:600; } .l2foot > div:first-child b { color:var(--buy); } .l2foot > div:last-child b { color:var(--sell); }
+.l2note { position:absolute; inset:0; display:none; align-items:center; justify-content:center; padding:24px; text-align:center; pointer-events:none; }
+.l2box.empty .l2note { display:flex; } .l2box.empty > :not(.l2note) { visibility:hidden; }
+@keyframes l2up { from { background-color:rgba(91,143,208,.5); } to { background-color:transparent; } }
+@keyframes l2down { from { background-color:rgba(201,160,78,.45); } to { background-color:transparent; } }
+.l2row.up { animation:l2up .7s ease-out; } .l2row.down { animation:l2down .7s ease-out; }
+@media (prefers-reduced-motion: reduce) { .l2row.up, .l2row.down { animation:none; } .l2meter i { transition:none; } }

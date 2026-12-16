@@ -4,6 +4,8 @@ import { icon, svg, label } from './icons.js';
 import { ChartPanel } from './chartpanel.js';
 import { TransportPanel, jumpMarker, setReplayMode, stepBy } from './transportpanel.js';
 import { EventsPanel } from './eventspanel.js';
+import { MboListPanel } from './mbolistpanel.js';
+import { L2Panel } from './l2panel.js';
 import { TimelinePanel } from './timelinepanel.js';
 import { ScannerPanel, jumpAlert } from './scannerpanel.js';
 import { GridPanel } from './gridpanel.js';
@@ -20,7 +22,7 @@ import { BUILTINS, PANEL_LABELS, apply, applyBuiltin, capture, nextId, server } 
 import { App, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
 
 const $ = (s) => document.querySelector(s);
-const TYPES = { chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals, bookmarks: BookmarksPanel, backtest: BacktestPanel };
+const TYPES = { mbolist: MboListPanel, l2: L2Panel, chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals, bookmarks: BookmarksPanel, backtest: BacktestPanel };
 const dv = window['dockview-core'];
 let api = null, layoutName = null;
 
@@ -36,6 +38,8 @@ bus.on('ctx', ({ ctx }) => { if (ctx && ctx.date && ctx.ticker) { try { history.
 
 // ------------------------------------------------------------------ layouts
 async function startupLayout() {
+  const want = new URLSearchParams(location.search).get('layout');                    // /?layout=MBO opens a built-in layout by name
+  if (want && BUILTINS[want]) { layoutName = null; applyBuiltin(api, want); return; }
   const lst = await server.list().catch(() => ({ names: [], default: null }));
   if (lst.default) { try { const d = await server.get(lst.default); layoutName = lst.default; apply(api, d); return; } catch (e) { console.error('default layout failed', e); } }
   layoutName = null; applyBuiltin(api, 'Single event');

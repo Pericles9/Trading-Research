@@ -10,9 +10,10 @@ export function ageClass(ageMs, qa = { warnS: 1, badS: 10 }) {
   return s < qa.warnS ? { color: COL.fresh, word: 'fresh' } : s < qa.badS ? { color: COL.aging, word: 'aging' } : { color: COL.stale, word: 'stale' };
 }
 
-/** Polls /api/state at the clock, at most ~10 Hz, never with two requests in flight; the latest clock always wins. */
+/** Polls /api/state at the clock, at most ~10 Hz, never with two requests in flight; the latest clock always wins.
+ *  `fetcher(key, signal)` (optional) replaces the /api/state request: it resolves to what `onState` takes, or null to skip this round (the L2 panel's feed). */
 export class StatePoller {
-  constructor(getKey, onState) { this.getKey = getKey; this.onState = onState; this.busy = false; this.dirty = false; this.last = 0; this.timer = null; this.ctrl = null; }
+  constructor(getKey, onState, fetcher) { this.getKey = getKey; this.onState = onState; this.fetcher = fetcher || null; this.busy = false; this.dirty = false; this.last = 0; this.timer = null; this.ctrl = null; }
   poke(immediate = false) {
     if (this.timer) { this.dirty = true; return; }
     const wait = immediate ? 0 : Math.max(0, 100 - (performance.now() - this.last));
@@ -25,8 +26,11 @@ export class StatePoller {
     if (this.ctrl) this.ctrl.abort();
     this.ctrl = new AbortController();
     try {
-      const r = await fetch(`/api/state?ticker=${key.ticker}&date=${key.date}&clock=${key.clock}&n=${key.n || 40}`, { signal: this.ctrl.signal });
-      if (r.ok) this.onState(await r.json(), key);
+      if (this.fetcher) { const d = await this.fetcher(key, this.ctrl.signal); if (d != null) this.onState(d, key); }
+      else {
+        const r = await fetch(`/api/state?ticker=${key.ticker}&date=${key.date}&clock=${key.clock}&n=${key.n || 40}`, { signal: this.ctrl.signal });
+        if (r.ok) this.onState(await r.json(), key);
+      }
     } catch (e) { if (e.name !== 'AbortError') console.error(e); }
     this.busy = false;
     if (this.dirty) { this.dirty = false; this.poke(); }

@@ -10,6 +10,7 @@
 import { DAY_START_MS, fmtClock, fmtNum, fmtPrice, linearTicks, logTicks, timeTicks, toEpochNs } from './format.js';
 import { LodSource } from './data.js';
 import { Extras } from './extras.js';
+import { MboLayer } from './mbo.js';
 
 export const DEFAULT_THEME = {
   bg: '#111213', grid: '#222528', axis: '#35383d', text: '#9a9ea3', textStrong: '#d1d3d7',
@@ -57,6 +58,7 @@ export class ChartEngine {
     this.clockMs = null; this.replay = false; this.follow = true; this.clockQuote = null; this._hoverQ = null; this._hoverQAt = 0;
     this.frameTimes = []; this.staleFrames = 0; this.staleWidthSum = 0; this.framesDrawn = 0; this.drawn = { n: 0, mode: '-' };
     this.x = new Extras(this);                                  // indicators + annotations (extras.js)
+    this.mbo = new MboLayer(this);                              // Nasdaq MBO top of book, off unless cfg.mbo and the day has it (mbo.js)
     this._dirty = true; this._fetchTimer = null; this._lastStatus = 0; this._w = 0; this._h = 0; this._dpr = 1;
     this._bind();
     this._ro = new ResizeObserver(() => { this._resize(); this.invalidate(); this._scheduleFetch(0); });
@@ -66,7 +68,7 @@ export class ChartEngine {
     this._raf = requestAnimationFrame(loop);
   }
 
-  destroy() { cancelAnimationFrame(this._raf); this._ro.disconnect(); for (const s of [this.trades, this.bars, this.quotes]) s.abort(); }
+  destroy() { cancelAnimationFrame(this._raf); this._ro.disconnect(); for (const s of [this.trades, this.bars, this.quotes]) s.abort(); this.mbo.abort(); }
   invalidate() { this._dirty = true; }
 
   // ------------------------------------------------------------------ data / day
@@ -92,6 +94,7 @@ export class ChartEngine {
     this.prior = meta.prior_close && meta.prior_close.price != null ? meta.prior_close.price : null;
     this.markers = meta.markers || [];
     for (const s of [this.trades, this.bars, this.quotes]) s.reset();
+    this.mbo.reset();
     this.x.reset(); this.x.setAnnotations([]);
     this.hover = null; this.tip.style.display = 'none';
     this.fitData(false);
@@ -136,6 +139,7 @@ export class ChartEngine {
     const modeChanged = patch.mode && patch.mode !== this.cfg.mode;
     const barsChanged = patch.barSeconds && patch.barSeconds !== this.cfg.barSeconds;
     const cxChanged = 'cx' in patch && (patch.cx || '') !== (this.cfg.cx || '');
+    const oldSide = this.cfg.mboSide, oldScale = this.cfg.mboScale;
     Object.assign(this.cfg, patch);
     if ('yMode' in patch || 'log' in patch) this.cfg.autoY = true;
     if (this.meta && (modeChanged || barsChanged)) {
@@ -147,7 +151,9 @@ export class ChartEngine {
       this._fetchCoarse().then(() => { this.invalidate(); this._scheduleFetch(0); });
     }
     this.invalidate();
-    if ('quotes' in patch || 'spread' in patch || 'qageLine' in patch) this._scheduleFetch(0);
+    if (patch.mbo === false) this.mbo.reset();                                          // switched off: free the held picture
+    if (('mboSide' in patch && patch.mboSide !== oldSide) || ('mboScale' in patch && patch.mboScale !== oldScale)) this.mbo.recolor();                  // colours only: repaint the held picture, no request
+    if ('quotes' in patch || 'spread' in patch || 'qageLine' in patch || 'mbo' in patch || 'mboHeat' in patch || 'mboLines' in patch || 'mboTrades' in patch || 'mboProfile' in patch || 'mboAgg' in patch) this._scheduleFetch(0);
   }
 
   setView(x0, x1) {
@@ -166,7 +172,7 @@ export class ChartEngine {
    *  the latest view change, so the final view is always served. */
   _scheduleFetch(delay = 60) {
     if (this._fetchTimer) return;
-    this._fetchTimer = setTimeout(() => { this._fetchTimer = null; this._ensureData(); this.x.refetch(); }, delay);
+    this._fetchTimer = setTimeout(() => { this._fetchTimer = null; this._ensureData(); this.x.refetch(); this.mbo.refetch(); }, delay);
   }
 
   _active() { return this.cfg.mode === 'dots' ? [this.trades] : [this.bars]; }
@@ -216,7 +222,7 @@ export class ChartEngine {
     if (on === this.replay) return;
     this.replay = on;
     for (const x of [this.trades, this.bars, this.quotes]) x.reset();           // buffers from the other mode must never be reused
-    this.x.reset();
+    this.x.reset(); this.mbo.reset();
     this.cfg.autoY = true; this.hover = null; this.tip.style.display = 'none';
     this.invalidate();
     if (this.meta) this._fetchCoarse().then(() => { this.invalidate(); this._scheduleFetch(0); });
@@ -407,7 +413,9 @@ export class ChartEngine {
     this._drawShading(ctx);
     this._drawGrid(ctx);
     let drawn = 0, mode = '-';
+    if (this.cfg.mbo) this.mbo.drawHeat(ctx);                   // Bookmap-style heat sits behind the quotes and the trades
     if (this.cfg.quotes) this._drawQuotes(ctx);
+    if (this.cfg.mbo) this.mbo.draw(ctx);
     if (this.cfg.mode === 'dots') { const r = this._drawTrades(ctx); drawn = r.n; mode = r.mode; }
     else { const r = this._drawBars(ctx); drawn = r.n; mode = r.mode; }
     if (this.cfg.spread) this._drawSpread(ctx);
@@ -849,6 +857,7 @@ export class ChartEngine {
       if ((mk.kind === 'gap' || mk.kind === 'halt') && ms >= mk.t_ms && ms <= mk.t_end_ms) { html = `${mk.label}\n${fmtClock(mk.t_ms, 3)} → ${fmtClock(mk.t_end_ms, 3)}\n${mk.detail}`; }
     }
     const ah = this.x.hover(m); if (ah) html = ah;
+    const mh = this.cfg.mbo ? this.mbo.hover(m) : null; if (mh) html = html ? html + '\n\n' + mh : mh;          // Nasdaq book at the cursor (exact size and orders, the print under it)
     if (html) {
       this.tip.textContent = html; this.tip.style.display = 'block';
       const tw = this.tip.offsetWidth, th = this.tip.offsetHeight;
@@ -883,7 +892,7 @@ export class ChartEngine {
         v.x0 = drag.x0 - dx * span / this.L.pw; v.x1 = v.x0 + span; this._clampView();
         if (!this.cfg.autoY || Math.abs(dy) > 6 && e.altKey) { this.cfg.autoY = false; const k = dy / this.L.ph * (drag.y1 - drag.y0); v.y0 = drag.y0 + k; v.y1 = drag.y1 + k; }
         this._scheduleFetch(); this.tip.style.display = 'none';
-      } else this._updateHover();
+      } else { this._updateHover(); this.mbo.pointer(); }
       this.invalidate();
     });
     ov.addEventListener('pointerup', (e) => {
@@ -891,7 +900,7 @@ export class ChartEngine {
       const was = drag; drag = null; ov.style.cursor = this.x.tool ? 'cell' : 'crosshair';
       if (was && !was.moved && this.x.tool) { const r = ov.getBoundingClientRect(); this.x.click({ x: e.clientX - r.left, y: e.clientY - r.top }); }
     });
-    ov.addEventListener('pointerleave', () => { this.mouse = null; this.hover = null; this.tip.style.display = 'none'; this.invalidate(); });
+    ov.addEventListener('pointerleave', () => { this.mouse = null; this.hover = null; this.tip.style.display = 'none'; this.mbo.pointer(); this.invalidate(); });
     ov.addEventListener('dblclick', () => this.fitData());
   }
 

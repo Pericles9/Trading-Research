@@ -16,7 +16,7 @@ DuckDB): `python -m Terminal.replay_terminal.scripts.build_events_catalog`.
 
 ## The workspace (Stage 3)
 Everything is a dockable panel: drag a tab to split, tab or resize; the ⧉ button floats a panel or docks it back. Panel types
-(Panels ▾): **Chart**, **Clock** (transport and scrub bar), **Events**, **Scanner**, **Timeline**, **Quote**, **Tape**, **Fundamentals**. You can
+(Panels ▾): **Chart**, **Clock** (transport and scrub bar), **Events**, **Scanner**, **Timeline**, **Quote**, **Tape**, **Fundamentals**, **MBO events** and **L2 book** (for the purchased Nasdaq MBO days). You can
 have several of each.
 - **Link groups.** The coloured dot in a panel's title bar is its link group (A-D, or unlinked). Panels in the same group
   share one ticker and date: click an event row, a timeline bar or type a ticker, and every panel in the group follows.
@@ -56,6 +56,12 @@ have several of each.
   filing form. In Replay the list plays back with the clock: an event is not listed until the clock reaches its crossing, and the total is not shown.
 - **Fundamentals:** shares outstanding with the reverse-split caveat, short interest with its settlement date, last filing
   and acceptance time, financials. Caveats are printed on the card.
+- **L2 book:** the Nasdaq order-by-order (L3) book summed per price level at the clock: asks above the spread (best ask next to it), bids below, each level's
+  shares, order count and running total from the touch, a depth bar behind every row, the spread in bp, the last Nasdaq print, and a bid / ask balance meter.
+  The server applies every message with ts <= the clock and none after (`/api/mbo/ladder`). Levels under 100 shares (odd lots) are dimmed: they cannot set the NBBO.
+  Changed levels flash briefly when the clock moves in small steps (blue = size added, amber = removed; a seek flashes nothing). ⚙: levels per side (fit the panel, or
+  5-50), priced levels only or every tick, bars by size (log / linear) or running total, the orders and total columns, flashing. It is Nasdaq's displayed book only, not the
+  consolidated market; a day with no bought MBO file shows an empty state. The built-in *MBO* layout carries it as a tab beside the Tape.
 - **⚙ settings** on a panel (chart: dot size, line width, colours, dots per pixel column, spread unit; events: scope and
   session; timeline: colouring; tape: rows) save with the layout.
 - **Layouts ▾:** two built-ins (*Single event*, *Market day*), save by name, load, ★ default (loaded at startup), delete,

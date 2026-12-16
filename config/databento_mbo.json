@@ -1,0 +1,26 @@
+{
+  "phase": "databento_mbo",
+  "step": "1_sample_draw",
+  "decision_note": "Cooper, 2026-12-15: precedents set aside for this work; 2025 events are IN the purchase sample but stay sealed from strategies (terminal seal unchanged).",
+  "seed": 20261215,
+  "eligibility": "in_scope AND trades_ingested AND quotes_ingested; event day only is purchased, so coverage_class is not required",
+  "strata": {
+    "year": [2020, 2021, 2022, 2023, 2024, 2025],
+    "activity": "event-day trade count tercile (global terciles over eligible events); count = event_minute_bars_v2 n_trades at session_offset 0 where present, else parquet footer row count (event_day_only folders; metadata only)",
+    "momentum_bucket": [[30, 50], [50, 100], [100, null]],
+    "venue": "primary_exchange == XNAS vs other (ticker_reference_snapshot.parquet)"
+  },
+  "allocation": "ordered sampling: within each stratum a seeded random order k=1..n_s; priority key=(k-u_s)/sqrt(n_s), u_s seeded uniform; any prefix of the global key order is a stratified sample with allocation ~ sqrt(n_s) (over-weights rare cells vs proportional)",
+  "dev_sample_pinned": "config/dev_sample_v3.json (50 events) get key -1 and come first",
+  "heavy_tail": "event-day trade count >= p99 of eligible events: flagged heavy_tail and keyed after every other event (cost unknown until quoted)",
+  "ticker_cap": 3,
+  "ticker_cap_rule": "walking the key order, a ticker's 4th+ event is flagged over_ticker_cap and excluded from the ranked prefix (keeps ticker-blocked splits possible)",
+  "first_seen": "ticker has no earlier event in the full catalog (all years)",
+  "inputs": {
+    "catalog": "Terminal/replay_terminal/cache/events_catalog.parquet",
+    "reference": "results/phase_1b/artifacts/ticker_reference_snapshot.parquet",
+    "minute_bars": "data/duckdb/main.duckdb :: event_minute_bars_v2 (read only)",
+    "folders": "data/filtered (listdir + parquet footer only; no tick rows read)"
+  },
+  "output_dir": "results/databento_mbo/artifacts"
+}

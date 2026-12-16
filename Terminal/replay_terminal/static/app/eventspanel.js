@@ -16,7 +16,7 @@ const SESS = { premarket: 'pre', rth: 'rth', post: 'post' };
 export const fmtVol = (v) => (v == null ? '–' : v >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}K` : String(Math.round(v)));
 
 export class EventsPanel extends Panel {
-  constructor(type = 'events', label = 'Events') { super(type, label); this.state = { ...this.state, filter: '', inScopeOnly: true, session: 'all', sortKey: 'momentum_pct', sortDir: -1 }; this.rows = []; this.moves = {}; this._tok = 0; }
+  constructor(type = 'events', label = 'Events') { super(type, label); this.state = { ...this.state, filter: '', inScopeOnly: true, session: 'all', mboOnly: false, sortKey: 'momentum_pct', sortDir: -1 }; this.rows = []; this.moves = {}; this._tok = 0; }
   settingsSchema() {
     return [{ key: 'inScopeOnly', label: 'In-scope events only', type: 'bool', default: true },
       { key: 'session', label: 'Crossing session', type: 'select', options: [['all', 'all'], ['premarket', 'premarket'], ['rth', 'regular hours'], ['post', 'after hours']], default: 'all' }];
@@ -30,7 +30,9 @@ export class EventsPanel extends Panel {
     this.prog = document.createElement('span'); this.prog.className = 'dim small';
     const addAll = Object.assign(document.createElement('button'), { title: 'add every listed name to the watchlist used by the Grid, Overlay, Leaderboard and Activity panels (in Replay: only those that have crossed)' }); addAll.append(withIcon('plus', 'all'));
     addAll.onclick = () => { Watch.add(this._date, this.visibleRows().map((r) => r.ticker)); };
-    tools.append(this.dateLabel, this.filterInput, addAll, this.count, this.prog);
+    this.mboBtn = Object.assign(document.createElement('button'), { textContent: 'MBO only', title: 'show only events whose Nasdaq order-by-order (MBO) day was bought; turn the MBO layer on in a chart to draw it' });
+    this.mboBtn.onclick = () => { this.state.mboOnly = !this.state.mboOnly; this.saveState(); this.render(); };
+    tools.append(this.dateLabel, this.filterInput, this.mboBtn, addAll, this.count, this.prog);
     this.tableWrap = document.createElement('div'); this.tableWrap.className = 'etable';
     this.body.append(tools, this.tableWrap);
     this.offClock = App.clock.on((kind) => {
@@ -128,14 +130,14 @@ export class EventsPanel extends Panel {
 
   visibleRows() {
     const s = this.state, f = s.filter.trim().toUpperCase();
-    let rows = this.rows.filter((r) => (!s.inScopeOnly || r.in_scope) && (!f || r.ticker.includes(f)) && (s.session === 'all' || r.tau_session_segment === s.session));
+    let rows = this.rows.filter((r) => (!s.inScopeOnly || r.in_scope) && (!f || r.ticker.includes(f)) && (s.session === 'all' || r.tau_session_segment === s.session) && (!s.mboOnly || r.has_mbo));
     if (App.replay) rows = rows.filter((r) => this._crossed(r));             // Replay: an event that has not crossed yet is not listed at all
     const key = this.sortKeyNow(), dir = s.sortDir;
     const mvs = new Map(); const mv = (r) => { if (!mvs.has(r.ticker)) mvs.set(r.ticker, this.moveOf(r) || {}); return mvs.get(r.ticker); };
     const val = (r) => {
       switch (key) {
         case 'cross_ms': return r.tau_ms; case 'seg': return r.tau_session_segment || ''; case 'move_pct': return mv(r).pct; case 'price': return mv(r).price; case 'vol': return mv(r).vol;
-        case 'shares': return r.shs_shares_outstanding; case 'form': return r.flg_last_form || ''; case 'flags': return (r.spl_reverse_split_365d ? 2 : 0) + (r.flag_eth_dominant_t0 ? 1 : 0);
+        case 'shares': return r.shs_shares_outstanding; case 'form': return r.flg_last_form || ''; case 'flags': return (r.has_mbo ? 4 : 0) + (r.spl_reverse_split_365d ? 2 : 0) + (r.flag_eth_dominant_t0 ? 1 : 0);
         default: return r[key];
       }
     };
@@ -148,6 +150,9 @@ export class EventsPanel extends Panel {
     this._lastRender = performance.now();
     const rows = this.visibleRows(), cur = (ctxOf(this) || {}).ticker, s = this.state, sk = this.sortKeyNow();
     this.count.textContent = App.replay ? `${rows.length} crossed so far` : `${rows.length} of ${this.rows.length}`;   // Replay never reveals the total
+    const nMbo = this.rows.reduce((n, r) => n + (r.has_mbo ? 1 : 0), 0);                       // a purchase fact, not a market fact: safe to show in Replay
+    this.mboBtn.textContent = s.mboOnly ? `MBO only (${nMbo})` : `MBO only`; this.mboBtn.classList.toggle('on', !!s.mboOnly);
+    this.mboBtn.title = `show only events whose Nasdaq order-by-order (MBO) day was bought; ${nMbo} of this date's ${this.rows.length} have it`;
     const head = COLS.map(([k, t]) => `<th data-k="${k}">${t}${sk === k ? (s.sortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('');
     const body = rows.map((r) => {
       const mv = this.moveOf(r), pct = mv && mv.pct != null ? `${mv.pct >= 0 ? '+' : ''}${mv.pct.toFixed(1)}%` : '–';
@@ -155,11 +160,12 @@ export class EventsPanel extends Panel {
       const rp = App.replay, crossed = r.tau_ms != null && (!rp || r.tau_ms <= App.clock.t);
       const cross = r.tau_ms == null ? '–' : crossed ? fmtClock(r.tau_ms, 0) : 'not yet';
       const det = crossed && r.tau_price != null ? r.tau_price.toFixed(2) : '–', lab = rp ? '·' : `+${Math.round(r.momentum_pct)}%`;
-      const flags = [r.spl_reverse_split_365d ? 'RS' : '', r.flag_eth_dominant_t0 ? 'ETH' : '', r.in_scope ? '' : 'out', r.quotes_ingested ? '' : 'noQ'].filter(Boolean).join(' ');
+      const flags = [r.has_mbo ? 'MBO' : '', r.spl_reverse_split_365d ? 'RS' : '', r.flag_eth_dominant_t0 ? 'ETH' : '', r.in_scope ? '' : 'out', r.quotes_ingested ? '' : 'noQ'].filter(Boolean).join(' ');
       return `<tr data-t="${r.ticker}" class="${r.ticker === cur ? 'sel' : ''}${r.in_scope ? '' : ' out'}"><td><b>${r.ticker}</b><span class="addw" title="add to the watchlist (Grid / Overlay / Leaderboard / Activity)">${svg('plus')}</span></td><td>${lab}</td><td>${cross}</td><td>${SESS[r.tau_session_segment] || '–'}</td>
         <td>${det}</td><td>${mv && mv.price != null ? mv.price.toFixed(2) : '–'}</td><td class="${mv && mv.pct != null ? (mv.pct >= 0 ? 'pos' : 'neg') : ''}">${pct}</td><td>${mv ? fmtVol(mv.vol) : '–'}</td><td>${r.shs_shares_outstanding ? fmtNum(r.shs_shares_outstanding, 0) : '–'}</td><td>${r.flg_last_form || '–'}</td><td class="dim">${flags}</td></tr>`;
     }).join('');
-    const empty = !rows.length && App.replay ? '<div class="dim pad">No event has crossed yet at this clock.</div>' : '';
+    const empty = !rows.length && App.replay ? '<div class="dim pad">No event has crossed yet at this clock.</div>'
+      : !rows.length && s.mboOnly ? '<div class="dim pad">No event on this date has a purchased MBO day. Turn "MBO only" off, or pick a date from the calendar marked MBO.</div>' : '';
     const st = this.tableWrap.scrollTop;
     this.tableWrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${empty}`;
     this.tableWrap.scrollTop = st;

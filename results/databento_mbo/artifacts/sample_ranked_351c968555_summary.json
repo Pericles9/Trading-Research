@@ -1,0 +1,92 @@
+{
+ "config_hash": "351c968555",
+ "n_eligible": 20805,
+ "n_strata": 107,
+ "activity_cuts_trades_per_event_day": {
+  "tercile1": 8989.333333333332,
+  "tercile2": 63471.66666666666,
+  "p99_heavy_tail": 947558.7599999997
+ },
+ "n_heavy_tail": 209,
+ "n_over_ticker_cap": 13743,
+ "n_dev_pinned": 51,
+ "eligible_by_year": {
+  "2020": 3441,
+  "2021": 1937,
+  "2022": 2236,
+  "2023": 2974,
+  "2024": 5043,
+  "2025": 5174
+ },
+ "n_src_counts": {
+  "minute_bars": 15631,
+  "parquet_footer": 5174
+ },
+ "sum_event_day_trades_all": 2159632290,
+ "prefix_examples": {
+  "200": {
+   "events": 200,
+   "tickers": 183,
+   "by_year": {
+    "2020": 37,
+    "2021": 21,
+    "2022": 32,
+    "2023": 36,
+    "2024": 46,
+    "2025": 28
+   },
+   "share_xnas": 0.815,
+   "first_seen_share": 0.155,
+   "total_event_day_trades": 17696395,
+   "median_event_day_trades": 28712.0
+  },
+  "500": {
+   "events": 500,
+   "tickers": 421,
+   "by_year": {
+    "2020": 93,
+    "2021": 60,
+    "2022": 71,
+    "2023": 83,
+    "2024": 105,
+    "2025": 88
+   },
+   "share_xnas": 0.77,
+   "first_seen_share": 0.172,
+   "total_event_day_trades": 45361426,
+   "median_event_day_trades": 27653.5
+  },
+  "1000": {
+   "events": 1000,
+   "tickers": 734,
+   "by_year": {
+    "2020": 184,
+    "2021": 122,
+    "2022": 142,
+    "2023": 160,
+    "2024": 204,
+    "2025": 188
+   },
+   "share_xnas": 0.765,
+   "first_seen_share": 0.168,
+   "total_event_day_trades": 94239234,
+   "median_event_day_trades": 28223.5
+  },
+  "2000": {
+   "events": 2000,
+   "tickers": 1248,
+   "by_year": {
+    "2020": 372,
+    "2021": 248,
+    "2022": 272,
+    "2023": 305,
+    "2024": 405,
+    "2025": 398
+   },
+   "share_xnas": 0.776,
+   "first_seen_share": 0.173,
+   "total_event_day_trades": 190588005,
+   "median_event_day_trades": 30369.5
+  }
+ }
+}

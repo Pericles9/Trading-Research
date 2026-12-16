@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import zlib
 import threading
+import time
 from collections import OrderedDict
 from pathlib import Path
 
@@ -28,6 +30,7 @@ from . import userdata as UD
 from . import iconset
 from . import plotting as PL
 from .meta import Catalog, SEALED_FROM, session_start, conditions_dictionary, markers_for, prior_close_for, rth_bounds, session_window
+from .mbo_store import MboStore
 
 STATIC = C.APP_DIR / "static"
 VENDOR = C.APP_DIR / "vendor"
@@ -66,6 +69,7 @@ class App:
         self.cond_names = conditions_dictionary()
         self.minute_bars = dayinfo.MinuteBars()
         self.tracks = TrackBuilder(self.store.folders)
+        self.mbo = MboStore()                                   # purchased Nasdaq MBO event-days (data/databento_mbo); a chart layer, display only
         self._fcache: OrderedDict = OrderedDict()              # (ticker, date, codes) -> (source Day, filtered Day); print filters, 2 kept
         self._flock = threading.Lock()
         self._isrc: OrderedDict = OrderedDict()                # indicator Sources (see indicator_source)
@@ -230,16 +234,21 @@ def make_app() -> web.Application:
     @routes.get("/api/calendar")
     async def calendar(req):
         scope_all = q(req, "scope", default="in") == "all"
-        return _json({"days": A.catalog.calendar(A.settings["show_sealed_2025"], in_scope_only=not scope_all),
-                      "show_sealed_2025": A.settings["show_sealed_2025"]})
+        days = A.catalog.calendar(A.settings["show_sealed_2025"], in_scope_only=not scope_all)
+        nm = A.mbo.n_by_date()                                  # days with a purchased Nasdaq MBO event-day (2025 only appears when the sealed setting shows it)
+        for d in days:
+            d["n_mbo"] = nm.get(d["d"], 0)
+        return _json({"days": days, "show_sealed_2025": A.settings["show_sealed_2025"]})
 
     @routes.get("/api/events")
     async def events(req):
         date = q(req, "date")
         if A.sealed_blocked(date):
             return _json({"error": "sealed"}, 403)
-        return _json({"date": date, **session_start(date), "events": A.catalog.events(date, A.settings["show_sealed_2025"],
-                                                               in_scope_only=q(req, "in_scope", default="0") == "1")})
+        evs = A.catalog.events(date, A.settings["show_sealed_2025"], in_scope_only=q(req, "in_scope", default="0") == "1")
+        for r in evs:                                           # events with a purchased Nasdaq MBO day (the Events panel's "MBO only" filter)
+            r["has_mbo"] = A.mbo.has(r["ticker"], date)
+        return _json({"date": date, **session_start(date), "events": evs, "n_mbo": sum(1 for r in evs if r["has_mbo"])})
 
     @routes.get("/api/day")
     async def day_meta(req):
@@ -270,7 +279,119 @@ def make_app() -> web.Application:
                     "rth_ms": None if rb is None else [(rb[0] - day.t0400) / 1e6, (rb[1] - day.t0400) / 1e6],
                     "day_ms": (day.t2000 - day.t0400) / 1e6, "trades": day.meta.get("trades"), "quotes": day.meta.get("quotes"),
                     "prior_close": prior, "markers": mk, "sessions": sessions, "axis_ms": [lay.lo, lay.hi],
-                    "event": A.catalog.event(tk, date), "sealed_day": date >= SEALED_FROM, "start": session_start(date)}
+                    "event": A.catalog.event(tk, date), "sealed_day": date >= SEALED_FROM, "start": session_start(date),
+                    "mbo": A.mbo.info(tk, date)}
+        return _json(await run(work))
+
+    @routes.get("/api/mbo")
+    async def mbo(req):
+        """Nasdaq MBO top of book for one event-day (mbo_store.py): rows of {t ms, bid, ask, rbid, rask (round-lot), bsz, asz} in [t0, t1],
+        clipped at `clock` before anything else. The sealed-year check is day_args' (the same as every other data route)."""
+        tk, date = day_args(req)
+
+        def work():
+            h, a = A.mbo.view(tk, date, q(req, "t0", float, 0.0), q(req, "t1", float, DAY_MS), q(req, "clock", float),
+                              q(req, "nbins", int, 2048), q(req, "raw_budget", int, 120_000))
+            h["req"] = q(req, "seq", int)
+            return lod.pack(h, a)
+        return web.Response(body=await run(work), content_type="application/octet-stream")
+
+    def gz(res) -> web.Response:
+        """A packed MBO body (body, ms spent computing it), gzip level 1 when it is big enough to matter (the dense heat raster is mostly runs of equal bytes:
+        3.8 MB -> tens of kB); the browser inflates it natively. `Server-Timing` says what the server spent, so a slow answer can be told from a slow machine."""
+        body, ms = res
+        t = time.perf_counter()
+        hd = {}
+        if len(body) >= 4096:
+            co = zlib.compressobj(1, zlib.DEFLATED, 31)
+            body = co.compress(body) + co.flush(); hd["Content-Encoding"] = "gzip"
+        hd["Server-Timing"] = f"calc;dur={ms:.1f}, gzip;dur={(time.perf_counter() - t) * 1000:.1f}"
+        return web.Response(body=body, content_type="application/octet-stream", headers=hd)
+
+    @routes.get("/api/mbo/heat")
+    async def mbo_heat(req):
+        """The Bookmap-style layer at full resolution: a dense byte raster out[row, col] = 2 * q + side (q = log-quantised resting size, side 1 = ask) of Nasdaq
+        resting size for [t0, t1] ms x [p0, p1] price, columns on the fixed 1-2-5 ladder at most `px_ms` wide, rows one tick or `rows_px`-many (mbo_store.MboStore.heat).
+        `agg` = peak | mean. Pass `bin_ns`, `h`, `p0`, `ny` to extend a picture already held on its own grid. Clipped at `clock` before aggregation."""
+        tk, date = day_args(req)
+
+        def work():
+            t_start = time.perf_counter()
+            p0, p1 = q(req, "p0", float), q(req, "p1", float)
+            if p0 is None or p1 is None or not (p1 > p0 > 0):
+                raise web.HTTPBadRequest(text="p0 < p1, both > 0, required")
+            hh, ny = q(req, "h", float), q(req, "ny", int)
+            if (hh is None) != (ny is None):
+                raise web.HTTPBadRequest(text="h and ny go together")
+            if hh is not None and not (hh > 0 and 1 <= ny <= 4000):
+                raise web.HTTPBadRequest(text="h > 0 and 1 <= ny <= 4000")
+            agg = q(req, "agg", default="peak")
+            if agg not in ("peak", "mean"):
+                raise web.HTTPBadRequest(text="agg is peak or mean")
+            h, a = A.mbo.heat(tk, date, q(req, "t0", float, 0.0), q(req, "t1", float, DAY_MS), p0, p1, q(req, "clock", float),
+                              px_ms=q(req, "px_ms", float), rows_px=q(req, "rows_px", int), bin_ns=q(req, "bin_ns", int), h=hh, ny=ny, agg=agg)
+            h["req"] = q(req, "seq", int)
+            return lod.pack(h, a), (time.perf_counter() - t_start) * 1000
+        return gz(await run(work))
+
+    @routes.get("/api/mbo/trades")
+    async def mbo_trades(req):
+        """Nasdaq prints (MBO action T) with the exchange-reported aggressor side, raw up to `budget`, else summed per (bin_ns, row_h, side); clipped at `clock` first."""
+        tk, date = day_args(req)
+
+        def work():
+            t_start = time.perf_counter()
+            h, a = A.mbo.trades(tk, date, q(req, "t0", float, 0.0), q(req, "t1", float, DAY_MS), q(req, "clock", float), min(q(req, "budget", int, 4000), 50000),
+                                q(req, "bin_ns", int), q(req, "row_h", float))
+            h["req"] = q(req, "seq", int)
+            return lod.pack(h, a), (time.perf_counter() - t_start) * 1000
+        return gz(await run(work))
+
+    @routes.get("/api/mbo/book")
+    async def mbo_book(req):
+        """Nasdaq book at time `t` ms (clipped at `clock`): per price level in [p0, p1] the resting size and order count on each side."""
+        tk, date = day_args(req)
+
+        def work():
+            t_start = time.perf_counter()
+            p0, p1 = q(req, "p0", float, 0.0), q(req, "p1", float, 1e9)
+            h, a = A.mbo.book(tk, date, q(req, "t", float, 0.0), p0, p1, q(req, "clock", float))
+            h["req"] = q(req, "seq", int)
+            return lod.pack(h, a), (time.perf_counter() - t_start) * 1000
+        return gz(await run(work))
+
+    @routes.get("/api/mbo/ladder")
+    async def mbo_ladder(req):
+        """The L2 panel's feed: the Nasdaq L3 book summed per price level at time `t` ms (clipped at `clock` first), the `depth` best levels of each side
+        nearest the touch first, with whole-book totals, the best round-lot prices and the last Nasdaq print (mbo_store.MboStore.ladder)."""
+        tk, date = day_args(req)
+
+        def work():
+            t_start = time.perf_counter()
+            h, a = A.mbo.ladder(tk, date, q(req, "t", float, 0.0), q(req, "depth", int, 15), q(req, "clock", float))
+            h["req"] = q(req, "seq", int)
+            return lod.pack(h, a), (time.perf_counter() - t_start) * 1000
+        return gz(await run(work))
+
+    @routes.get("/api/mbo/events")
+    async def mbo_events(req):
+        """Every purchased Nasdaq MBO event-day (all dates), joined to the event catalog. 2025 rows only when the sealed setting shows them."""
+        def work():
+            show = bool(A.settings.get("show_sealed_2025"))
+            cat = A.catalog.visible(show)
+            ev = {(r.ticker, r.date): r for r in cat.itertuples(index=False)}
+            out, hidden = [], 0
+            for r in A.mbo.rows():
+                if A.sealed_blocked(r["date"]):
+                    hidden += 1
+                    continue
+                e = ev.get((r["ticker"], r["date"]))
+                num = lambda x: None if x is None or x != x else float(x)
+                out.append({**r, "year": int(r["date"][:4]), "momentum_pct": None if e is None else num(e.momentum_pct),
+                            "seg": None if e is None else e.tau_session_segment, "in_scope": None if e is None else bool(e.in_scope),
+                            "quotes": None if e is None else bool(e.quotes_ingested)})
+            return {"events": out, "n": len(out), "n_hidden_sealed": hidden, "total_cost_usd": round(sum(x["cost_usd"] or 0 for x in out), 4),
+                    "total_records": int(sum(x["records"] for x in out))}
         return _json(await run(work))
 
     @routes.get("/api/halts")
