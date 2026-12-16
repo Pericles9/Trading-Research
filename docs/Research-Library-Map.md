@@ -2890,3 +2890,5 @@ Authorised by D42. `config/filing_partition.json` (frozen groups and pass line);
 `research/vol_scalp_model/`: `PLAN.md` (written before any result: target, slices, criteria), `devgate.py`, `RESULTS.md` (**the model ranks — Spearman 0.19 / 0.28 out of sample — but no bucket nets above 0 after spread and fees in 2021 or 2022; the dev gate fails, no strategy run, 2023-24 not read**). Terminal additions on `agent/vol-scalp-model`: the `fwd_take_bp` dataset label
 (`Terminal/replay_terminal/models/_dataset.py`), the model option `predict_through` (`models/base.py`, `models/_fit.py`: folds past the dataset's end with no test rows),
 and `call build_dataset` / `call fit_model` waiting for their task in the CLI (`agent/__main__.py`); tests in `tests/test_agent_build.py`.
+MBO in the model (plan v4): `feed.mbo` (`Terminal/replay_terminal/indicators/_mbo.py`, Databento XNAS.ITCH per-order book replayed into one row per second, cut like trades and quotes;
+cache `cache/mbo/feed/`), indicator `agent_mbo` (14 unsigned Nasdaq-book outputs), tests `tests/test_mbo_feed.py` (best bid / ask equal to `mbo_store.py`'s independent rebuild).

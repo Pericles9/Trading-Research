@@ -82,6 +82,8 @@ def synthetic(slots=SLOTS, seed=11, rows=True, one_row=False, halts=False) -> So
     src.context = dict(CONTEXT)
     from ._market import SyntheticProvider
     src.market = SyntheticProvider(slots, rows=rows)                         # feed.market: fake other names joining before and after the clocks
+    from ._mbo import SyntheticProvider as MboProvider
+    src.mbo = MboProvider(slots)                                             # feed.mbo: a fake Nasdaq book, one row per second with messages
     return src
 
 
@@ -228,7 +230,7 @@ def check(ind: Indicator, full: bool = True) -> tuple[list[str], dict]:
         fails += _profile_checks(ind)
     if full and not fails:
         fails += _context_checks(ind, fine)
-    info["reads"] = (["ticks"] + (["market"] if getattr(src.market, "touched", False) else []) + (["model"] if getattr(src, "models_touched", False) else []))
+    info["reads"] = (["ticks"] + (["market"] if getattr(src.market, "touched", False) else []) + (["mbo"] if getattr(getattr(src, "mbo", None), "touched", False) else []) + (["model"] if getattr(src, "models_touched", False) else []))
     info["ms"] = (time.perf_counter() - t_start) * 1000.0
     return fails, info
 

@@ -55,3 +55,17 @@ Strategy `agent_scalp_model` (commit with this file), pred_min 25, +2% resting t
 Full-tier batch on every in-scope event 2020-07-01..2022-12-31 (development years; each event predicted by the half-year fold trained before it). Not a held-out read.
 Reads as **supportive** if mean net bp > 0 with the ticker-clustered interval above 0; anything else says the label's edge does not survive the engine's fills.
 The dev-sample run it requires (c4ac7fa38862) also traded 2023-24 dev events; only its 2020-22 split was printed (3 trades).
+
+---
+# Plan v4: add the Nasdaq order book (MBO) (written before any v4 label is read)
+Data: Databento XNAS.ITCH MBO for the sampled events (`config/databento_mbo.json`; 778 bought event days in 2020-2022, 625 in 2023-2024). NASDAQ ONLY.
+Terminal: `feed.mbo` (`Terminal/replay_terminal/indicators/_mbo.py`: the book replayed per order in receive order, one row per second with messages, stamped at the
+second's end, cut like trades and quotes; best bid / ask agree with `mbo_store.py`'s independent rebuild on every checked second) and indicator `agent_mbo`
+(14 unsigned outputs: band and queue imbalances, wall change, cancel / add intensity, order size, message rate, Nasdaq vs consolidated mid).
+- Dataset `scalp_mbo_2022`: the 778 MBO events of 2020-2022 (explicit list), step 15 s, v3's 50 features + the 14 MBO outputs, v3's labels.
+- Two models, same learner as v3 (all gated rows, half-year folds, predict_through 2024-12-31), same target: **`agent_scalp_mbo0`** (v3's 50 features only)
+  and **`agent_scalp_mbo`** (all 64). The difference between them on the same events is what the book adds.
+- Read (2021-2022 halves): out-of-sample rank correlation of each, and v1's gate for each. MBO "helps" only if it lifts both the correlation and the top bucket's net
+  in both years. Held-out: the 2023 MBO events, once, for a configuration frozen after this read.
+- The MBO sample was drawn by strata that use the whole event day (activity tercile, momentum bucket): which events are in it is hindsight; what is computed
+  inside each event is not.

@@ -1391,6 +1391,7 @@ class Feed:
         self.bid, self.ask, self.bsz, self.asz = (self.quotes.col(k) for k in ("bid", "ask", "bsz", "asz"))
         self._src = src
         self._market = None
+        self._mbo = None
         self._models: dict = {}
 
     @property
@@ -1401,6 +1402,27 @@ class Feed:
             prov = getattr(self._src, "market", None)
             self._market = Market(prov, self.sessions.tolist(), self.as_of_ms, self.lag_ms, getattr(prov, "own_ticker", None))
         return self._market
+
+    @property
+    def mbo(self):
+        """The Nasdaq order book (Databento MBO), one row per second that had messages, stamped at the second's end, cut at the same clock and lag as the
+        trades (see _mbo.py for the columns and what NASDAQ ONLY means). Empty on a day the archive did not buy."""
+        if self._mbo is None:
+            from . import _mbo as MB
+            src = self._src
+            base = getattr(src, "_mbo_base", None)
+            if base is None:
+                prov = getattr(src, "mbo", None)
+                rows = prov.rows() if prov is not None else {"t": np.zeros(0), **{c: np.zeros(0) for c in MB.COLS}}
+                if src.warp.n:
+                    rows = _drop_inside(rows, src.warp)
+                base = _Base(rows["t"], {c: rows[c] for c in MB.COLS}, {}, ("t",) + MB.COLS)
+                if src.warp.n:
+                    base.ta = src.warp.A(base.t)
+                src._mbo_base = base
+            k = base.n if self.as_of_ms is None else int(np.searchsorted(base.t, self.as_of_ms, "right"))
+            self._mbo = Stream(base, k, self.lag_ms, src.slots, self.as_of_ms, self.warp)
+        return self._mbo
 
     def model(self, model_id: str):
         """A fitted model (models/), chosen for this event's date and ticker so that it was trained only on earlier dates and other tickers; see models/__init__.py."""
