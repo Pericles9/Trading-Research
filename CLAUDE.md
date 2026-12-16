@@ -233,8 +233,11 @@
     question** (2026-09-30, chop regime C1) · **D42 filing and
     share-count groups may be tested once against net long-only trade returns -- 8 declared groups on 3
     declared trades in `research/filing_partition/`, 2020-22 then 2023 then 2024; reopens nothing by itself**
-    (2026-12-12, filing partition).
-  - **Next free number: D43.**
+    (2026-12-12, filing partition) · **D43 the Nasdaq-book level line closes as a trading line and the
+    per-order feed stays offline -- aged bid depth is a descriptive control only, "pulled on approach" is
+    dropped, 2024 is spent; measurement-only regime and cost/risk studies are carved out; reopens nothing**
+    (2026-12-16, MBO studies).
+  - **Next free number: D44.**
 - Repo map: docs/Research-Library-Map.md. Data layout: docs/data/Schema.md (tracked copy of
   record; `data/Schema.md` is a local, untracked mirror — `.gitignore` excludes `/data/` wholly,
   so edit the tracked copy and mirror the change there). Corrected 2026-09-10 — `data/Schema.md`

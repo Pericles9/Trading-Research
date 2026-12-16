@@ -2005,3 +2005,45 @@ filings for the earnings events, and running the unchanged earnings rule on them
 the earnings events. Raw minute bars are kept in `data/raw/earnings_2026/`. No tick data, no 2025 date (D40).
 **Outcome read (D32/D42).** The earnings 8-K group on the T0 close to T+3 close trade, unchanged, once. No other group or trade.
 Line: `research/filing_partition/PREREG.md`, Amendment 2. Clearing it reopens nothing by itself. Consumes no decision number.
+
+## D43 — The Nasdaq-book level line closes as a trading line; the per-order feed stays offline
+
+**Date:** 2026-12-16 · **Approved by Cooper:** "i agree with the terminal, record", 2026-12-16, in answer to the delegated
+panel's report (`results/databento_mbo/decisions_2026-12-16.md`). Read as agreement with the Terminal-engineering seat's
+positions, which are also the panel's outcome on D-A to D-F; the note's carve-out on D-E is part of what was agreed.
+Delegation that produced the panel: "let a swarm decide the decisions", 2026-12-16.
+
+**Decision.**
+- **D-A** The per-order age and band structure stays offline in `research/databento_mbo/resting_orders/replay.py`; `feed.mbo` is not
+  extended for it. If a pre-registered test later needs it, the route is a separate stream (`feed.mbo_age`, own module, own cache
+  namespace, own VERSION), never another `_mbo.py` version bump.
+- **D-B** The bid-side aged near-band depth association (about -2 to -8 bp per SD) is a descriptive control variable only. It is not
+  a filter or a tie-breaker in any strategy.
+- **D-C** "Large resting orders are pulled as price approaches" is dropped as a design assumption (resting-order report section 5.2:
+  large orders near the mid are pulled less than other orders in every approach state).
+- **D-D** Reach probability (ask size in the way of a level) does not drive exit or target design for now: an exit-only test needs a
+  long entry with positive gross expectancy, and none exists.
+- **D-E** The level-based line closes as a trading line. Carve-out, measurement only: `config/regimes.json` (the two studies redone
+  across 12 regime axes, family of 72 tests) and `config/book_cost_risk.json` (three non-directional cost and risk studies). No
+  fitting, no strategy, no Terminal change from either.
+- **D-F** 2024 is spent for these questions and is a seen slice; it is not read again here. 2025 stays sealed.
+
+**Scope.** This reopens nothing. D5 (long only), D24 and D25 (the long thesis closed at both ends), D26 (the within-session timing
+line closed) and D40 (2025 sealed) are unchanged. A hypothesis that comes out of the carve-out studies needs its own pre-registered,
+controlled test and, for anything touching D24 or D25, a numbered Cooper decision. The panel's observation that the strategy did worse
+than random entry (p_ge 0.995) is recorded and not acted on: D5 bans the short side.
+
+**Measured premises.** Dev-sample round-number strategy: n=98 trades, 27 tickers, mean net -107 bp, ticker-clustered 95% CI
+[-136, -83], random-entry control p_ge 0.995; with the book term off n=105, -103 bp. The one effect that replicated in all three
+slices is below the cost floor (about 50 bp median spread, 71 bp stack of record). Details, votes and dissent:
+`results/databento_mbo/decisions_2026-12-16.md`.
+
+**Prior looks, on the record.** Both MBO studies read 2024 once, from the same ranked sample. The dev sample was read by three
+strategy runs on this line, an earlier ML scalp line (the Nasdaq book added nothing) and earlier agent legs.
+
+**Retraction Sweep.** The withdrawn premise (D-C) is cited nowhere as a design assumption outside the studies that tested it; table in
+the decision note. Nothing to correct.
+
+**Numbering note.** Recorded as D43, confirmed free by reading this file on every `origin/*` branch (highest D42).
+`CLAUDE.md`'s pointer list is updated in the same commit.
+**Next free number: D44.**
