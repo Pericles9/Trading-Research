@@ -76,3 +76,20 @@ Out-of-sample rank correlation by half: 0.41 (2020H2), 0.35, 0.33 (2021), 0.47, 
 **Gate: fails narrowly** (predicted > 25 clears 0 in 2021, not in 2022: lower bound -3). Third attempt on these years, bucket one of seven: discount accordingly.
 First-seen tickers: predicted > 25 is +32 bp in 2021 (n 140) and -18 in 2022 (n 35). Next (not a held-out read): the strategy in the engine on 2021-22, to see whether
 the label's take-profit fills survive `through` fills, latency and one position at a time.
+
+---
+# v4: the Nasdaq order book (MBO) adds nothing measurable to the scalp model
+Plan v4 in `PLAN.md` (commit `4a3d8aa`). Dataset `scalp_mbo_2022` (hash `60f8569a7392`): the 1,328 MBO event days of 2020-2022 bought by 2026-12-15 ~19:30
+(`mbo_events_2020_2022.txt`; the purchase was still running), 8 failed on their own trade tape (not MBO), 2,059,200 rows, step 15 s. Script `devgate4.py`.
+Same events, same learner and folds; `agent_scalp_mbo0` = v3's 50 features, `agent_scalp_mbo` = those + 14 Nasdaq-book features (`agent_mbo`). Net after spread and retail fees.
+
+| | Rank correlation 2021 / 2022 | 2021 predicted > 25: net [interval], rows / tickers | 2022 predicted > 25 | 2021 top 0.2% | 2022 top 0.2% |
+|---|---|---|---|---|---|
+| without the book | 0.31 / 0.38 | -18 [-40, +8], 751 / 98 | +34 [-34, +92], 97 / 39 | -8 [-42, +30] | -21 [-70, +24] |
+| with the book | 0.27 / 0.34 | -16 [-36, +5], 754 / 90 | +14 [-89, +83], 85 / 29 | -7 [-35, +24] | -26 [-78, +17] |
+
+Read: adding the book lowers the out-of-sample rank correlation in every half-year fold (e.g. 2022H2 0.47 -> 0.42) and does not improve any top bucket. Rows with a
+blank book feature are dropped from the second model (181,122 vs 193,864 in 2021), a small difference in rows, not in events. Both models, trained on 1,328 events, are
+weaker than v3 trained on 7,604 (v3: predicted > 25 nets +23 and +38): on this problem the amount of training data matters more than these book features.
+Not tried: signed fill flow from the book (exchange-reported side; held back pending Cooper, given the standing note on trade signing), deeper queue dynamics,
+and the book as a filter on v3's own picks.
