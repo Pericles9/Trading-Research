@@ -53,7 +53,9 @@ def _read_raw(path: Path):
     import pyarrow as pa
     import pyarrow.csv as pc
     with pa.OSFile(str(path)) as f, pa.CompressedInputStream(f, "zstd") as s:
-        t = pc.read_csv(s, convert_options=pc.ConvertOptions(include_columns=["ts_recv", "action", "side", "price", "size", "order_id", "sequence"]))
+        t = pc.read_csv(s, convert_options=pc.ConvertOptions(include_columns=["ts_recv", "action", "side", "price", "size", "order_id", "sequence"],
+                                                             column_types={"ts_recv": pa.int64(), "price": pa.int64(), "size": pa.float64(),
+                                                                           "order_id": pa.uint64(), "sequence": pa.int64()}))
     return {k: t.column(k).to_numpy(zero_copy_only=False) for k in t.column_names}
 
 
@@ -63,7 +65,7 @@ def _kernel():
     from numba.typed import Dict
 
     @njit(cache=True)
-    def run(sec, act, side, pidx, px, size, oid, nidx, out):
+    def run(sec, act, side, pidx, px, size, oid, nidx, tick, out):
         """Replay messages (already in receive order) into a per-order book; write one row per second that had messages. Returns rows written."""
         db = np.zeros(nidx, np.float64)
         da = np.zeros(nidx, np.float64)
@@ -103,13 +105,13 @@ def _kernel():
                         fl[1] += size[i] * px[i]
                 elif a == 4 and oid[i] in orders:               # fill: informational, the size leaves the book through the cancel that follows it
                     k = orders[oid[i]]
-                    v = min(o_sz[k], float(size[i])) * o_idx[k] * 1e-4
+                    v = min(o_sz[k], float(size[i])) * o_idx[k] * tick
                     if o_side[k] > 0: fl[4] += v
                     else: fl[5] += v
                 elif (a == 2 or a == 3) and oid[i] in orders:
                     k = orders[oid[i]]
                     j = o_idx[k]
-                    pj = j * 1e-4
+                    pj = j * tick
                     if a == 3:                               # modify: remove all, re-add at the new price / size
                         rem = o_sz[k]
                     else:
@@ -142,8 +144,8 @@ def _kernel():
             while bb >= 0 and db[bb] <= 1e-9: bb -= 1
             while ba < nidx and da[ba] <= 1e-9: ba += 1
             out[r, 0] = s
-            out[r, 1] = bb * 1e-4 if bb >= 0 else np.nan
-            out[r, 2] = ba * 1e-4 if ba < nidx else np.nan
+            out[r, 1] = bb * tick if bb >= 0 else np.nan
+            out[r, 2] = ba * tick if ba < nidx else np.nan
             out[r, 3] = db[bb] if bb >= 0 else 0.0
             out[r, 4] = da[ba] if ba < nidx else 0.0
             out[r, 5] = cb[bb] if bb >= 0 else 0
@@ -157,7 +159,7 @@ def _kernel():
                 lo5 = mid * 0.95
                 while j >= 0 and j >= lo5:
                     if db[j] > 0:
-                        v = db[j] * j * 1e-4
+                        v = db[j] * j * tick
                         d5 += v
                         if j >= mid * 0.98:
                             d2 += v; n2 += cb[j]
@@ -169,7 +171,7 @@ def _kernel():
                 hi5 = mid * 1.05
                 while j < nidx and j <= hi5:
                     if da[j] > 0:
-                        v = da[j] * j * 1e-4
+                        v = da[j] * j * tick
                         d5 += v
                         if j <= mid * 1.02:
                             d2 += v; n2 += ca[j]
@@ -209,18 +211,23 @@ def build_day(ticker: str, date: str) -> dict | None:
     side = np.array([1 if s == "B" else (-1 if s == "A" else 0) for s in d["side"][o]], dtype=np.int8)
     price = d["price"][o].astype(np.int64)
     ok = (price > 0) & (price < 10**13)                                        # 9223372036854775807 = no price (clear)
-    pidx = np.where(ok, price // _PX, -1).astype(np.int64)
-    adds = pidx[(act == 1) & ok]
-    if adds.size:                                                              # stray far-off orders ($8,888 placeholders): never within 5% of the mid; left out
-        cap = int(10 * np.median(adds)) + 2
-        pidx = np.where(pidx > cap, -1, pidx)
+    unit = _PX                                                                 # book levels of $0.0001; whole cents when that grid would not fit (high-priced names)
+    for _ in range(2):
+        pidx = np.where(ok, price // unit, -1).astype(np.int64)
+        adds = pidx[(act == 1) & ok]
+        if adds.size:                                                          # stray far-off orders ($8,888 placeholders): never within 5% of the mid; left out
+            cap = int(10 * np.median(adds)) + 2
+            pidx = np.where(pidx > cap, -1, pidx)
+        if pidx.max(initial=0) + 2 <= 20_000_000:
+            break
+        unit = 10_000_000
     px = np.where(ok, price / 1e9, 0.0)
     nidx = int(max(pidx.max() + 2 if pidx.size else 2, 2))           # orders with pidx -1 (no price, or stray) are skipped, and so are their later messages
     if nidx > 20_000_000:
         raise ValueError(f"{ticker} {date}: price index {nidx} too large for the dense book")
     sec = np.ceil(ms / 1000.0).astype(np.int64)
     out = np.zeros((max(int(np.unique(sec).size), 1), 1 + len(COLS)), np.float64)
-    r = _RUN(sec, act, side, pidx, px, d["size"][o].astype(np.float64), d["order_id"][o].astype(np.int64), nidx, out)
+    r = _RUN(sec, act, side, pidx, px, d["size"][o].astype(np.float64), d["order_id"][o].astype(np.int64), nidx, unit / 1e9, out)
     out = out[:r]
     rows = {"t": out[:, 0] * 1000.0, **{c: out[:, 1 + j] for j, c in enumerate(COLS)}}
     CACHE.mkdir(parents=True, exist_ok=True)
