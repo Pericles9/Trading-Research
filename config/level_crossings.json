@@ -1,0 +1,231 @@
+{
+  "phase": "databento_mbo_level_crossings",
+  "written": "2026-12-15, before any outcome was computed",
+  "owner_note": "Measurement study (Cooper, 2026-12-15): how price moves through price levels that hold a lot of resting orders. Fits nothing on the data being described; long-only strategy context (D5): no short variant is built, bid-side levels crossed downward are described only.",
+  "questions": {
+    "A": "Which definition of a heavy level separates outcomes? Variants side by side, none preferred after seeing outcomes.",
+    "B": "Anatomy of an approach and crossing in event time (approach, contact, resolution, post-break), ask levels crossed upward (long-relevant) and bid levels crossed downward (description only).",
+    "C": "What explains break vs reject? Pre-named conditioning only.",
+    "D": "Do the controls (matched empty-level arrivals, time-shifted placebo, positive control, threshold sweep, shuffled book) agree with a real level effect?"
+  },
+  "data": {
+    "mbo_track": "Terminal/replay_terminal/mbo_store.py MboStore.track (verified rebuild; ts_event clock). Level state = ev_t/ev_key/ev_sz/ev_n; Nasdaq prints = tr_t/tr_px/tr_sz (price and size only: the aggressor field is never read).",
+    "tape": "Terminal DayStore + indicators.make_feed(day, None, 500): the Terminal's consolidated quotes and prints, same print filter as every strategy. Consolidated quote mid / best ask / best bid = the price path.",
+    "clock": "ms after 04:00 ET of the event day (the Terminal axis)",
+    "sealed": "2025 never read. Slices below name exact years.",
+    "mbo_scope": "Nasdaq book only (7-44% of SIP prints, median ~26%): stated next to every headline."
+  },
+  "slices": {
+    "seed": 20261215,
+    "S1_develop": {
+      "years": [
+        2020,
+        2021,
+        2022
+      ],
+      "dev_sample_events": "all dev_v3 events with MBO in these years",
+      "extra_random": 150,
+      "note": "outcome-adjacent reads of 2020-22 by the scalp model v1-v4 line exist (labels on these events); this study's outcomes are different quantities, disclosed in the report"
+    },
+    "S2_check": {
+      "years": [
+        2023
+      ],
+      "dev_sample_events": "all dev_v3 events with MBO in 2023",
+      "extra_random": 100
+    },
+    "S3_final": {
+      "years": [
+        2024
+      ],
+      "dev_sample_events": "all dev_v3 events with MBO in 2024",
+      "extra_random": 100,
+      "rule": "not read by any run, chart or notebook until the analysis code and this config are frozen; then read once"
+    },
+    "extra_random_rule": "seeded random draw (numpy default_rng(seed)) from results/databento_mbo/artifacts/sample_ranked_351c968555.parquet rows with the raw file on disk, in_prefix, not over_ticker_cap, not heavy_tail, not dev_v3; draw is taken before any outcome",
+    "stage_order": "dev 2020-22 first (small), then the extra 2020-22, then 2023, then 2024 once; widen only if the dev read shows the question is alive (a measurable heaviness gradient in at least one outcome)"
+  },
+  "frame": {
+    "designation_clock_s": 60,
+    "phases": {
+      "pre": [
+        "07:00",
+        "09:25"
+      ],
+      "rth": [
+        "09:35",
+        "15:30"
+      ]
+    },
+    "latency_s": 0.5,
+    "latency_sensitivity_s": [
+      0.0,
+      2.0
+    ],
+    "reference_price": "consolidated mid of the last valid quote at or before g - latency",
+    "band_u": [
+      0.5,
+      3.0
+    ],
+    "band_note": "ask levels P with m*(1 + 0.5u) <= P <= m*(1 + 3u); bid levels mirrored below. A level must also sit at least one tick above the consolidated ask (below the bid) at designation.",
+    "sampled_per_designation": {
+      "peaks": 2,
+      "random": 4
+    },
+    "peaks_rule": "the two occupied Nasdaq levels with the most resting $ in the band, as of g - latency",
+    "random_rule": "four uniformly random price-grid points in the band (tick 0.01 from $1, 0.0001 below), seeded per name-day; occupied or empty",
+    "arrival_window_s": 600,
+    "dependence": "samples overlap in time; n is reported as samples AND distinct (name-day, level, contact-time) contacts; every interval is a ticker-clustered bootstrap"
+  },
+  "volatility_unit": {
+    "estimator": "sigma_1s = sqrt(mean squared 1-second log change of the consolidated mid over the 300 s up to g - latency), seconds with no quote change count as zero returns; needs >= 120 seconds of valid mid",
+    "u": "sigma_1s * sqrt(60)  (a fraction of price: one volatility unit = typical 60 s move)",
+    "floor": "u >= 3 ticks / price",
+    "reuse": "u fixed at designation; used unchanged in the outcome thresholds of that sample"
+  },
+  "contact_and_outcomes": {
+    "contact": "first 1-second lattice time g + k s (k = 1..600) at which the last valid consolidated quote has best ask >= P (ask side) / best bid <= P (bid side)",
+    "resolution_window_s": 300,
+    "break_x_u": 0.5,
+    "break_rule": "first quote after contact with signed log mid >= L_contact + 0.5u (signed: up for ask levels, down for bid levels)",
+    "hold_s": 10,
+    "hold_rule": "BREAK_HELD if the signed log mid 10 s after the break time is still >= L_contact + 0.25u; else BREAK_FAILED",
+    "reject_y_u": 0.5,
+    "reject_rule": "first quote after contact with signed log mid <= L_contact - 0.5u, before any break",
+    "stall": "neither within 300 s of contact",
+    "classes": [
+      "BREAK_HELD",
+      "BREAK_FAILED",
+      "REJECT",
+      "STALL"
+    ],
+    "post_break": {
+      "follow_through_h_s": [
+        10,
+        60,
+        300
+      ],
+      "follow_through_unit": "(signed log mid(t_break + h) - L_contact) / u, also in bp",
+      "retest": "signed log mid <= L_contact at any time in (t_break + hold, t_break + 70 s]",
+      "air_pocket": "Nasdaq ask $ in (P, P*exp(u)] at t_break - latency, over the trailing 60 s traded $",
+      "next_heavy": "first Nasdaq ask level above P with $ >= 1.0 x trailing 60 s traded $ (distance in u; NaN = none within 4u)"
+    },
+    "forward_cross_return": {
+      "entry": "buy at the consolidated best ask at t_contact + 1.0 s (0.5 s signal lag + 0.5 s order latency, the Terminal defaults)",
+      "exit": "sell at the best bid at entry time + h",
+      "h_s": [
+        10,
+        60,
+        300
+      ],
+      "units": "bp and cents; ask side only (long-only); never computed for the bid side"
+    },
+    "halts": "any halt known in [g, contact + 310 s] drops the sample from the primary read (counted)",
+    "revision_note": "Revised 2026-12-15 after a debugging look at ONE dev event (POLA 2021-01-25) and before any outcome table: level-relative break/reject thresholds fired on the contact quote in wide-spread names (half spread > 0.5u), so thresholds are a first-passage race from the contact mid. Contact definition unchanged.",
+    "hold_x_u": 0.25,
+    "spread_filter": "primary read keeps contacts whose consolidated spread at contact is <= 1.0 u (wider: price has not 'arrived' in any useful sense); n excluded reported",
+    "null_note": "an empty level is the natural null: a +/-0.5u first-passage race from the contact mid",
+    "lattice_note": "Contact and every first-passage test are sampled on a 1 s lattice anchored at the designation time (removes ms NBBO flicker; found on the same single-event debugging look, before any outcome table). The same rule applies to every sample, so the matched control stays comparable."
+  },
+  "heaviness": {
+    "state_time": "contact time minus latency (primary); designation time minus latency (secondary)",
+    "H1": {
+      "def": "resting $ at exactly P / consolidated traded $ in the 60 s before the state time",
+      "bins": [
+        0,
+        0.1,
+        0.5,
+        1.0,
+        2.0,
+        5.0
+      ],
+      "label_empty": "no resting size at P",
+      "primary_threshold": 1.0,
+      "sweep": [
+        0.25,
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        8.0
+      ]
+    },
+    "H1pm": "same with the resting size of P and its two neighbouring ticks",
+    "H2": {
+      "def": "resting $ at P / Nasdaq ask $ within 2% above the consolidated mid",
+      "bins": [
+        0,
+        0.02,
+        0.05,
+        0.1,
+        0.2,
+        0.4
+      ]
+    },
+    "H2b": "the same with the 1% depth",
+    "H3": {
+      "def": "causal expanding percentile: share of earlier-that-day, random-frame, occupied ask levels with less $ than P's (needs >= 50 earlier)",
+      "bins": [
+        0,
+        0.5,
+        0.75,
+        0.9,
+        0.97
+      ]
+    },
+    "H4": {
+      "def": "order count at P: 1, 2, 3-5, 6+; mean order $ = resting $ / count"
+    },
+    "H5": {
+      "def": "round price: P is a multiple of the smallest STEPS rung >= 3% of P (indicators/_mbo.py STEPS)"
+    },
+    "H6": {
+      "def": "above the running consolidated mid high of the day as of the state time (anchor named per D5: the day high, used only as a stratifier of a measurement, never as an entry anchor)"
+    },
+    "primary": "H1 at threshold 1.0, chosen here before outcomes; every other definition and the whole threshold sweep are reported"
+  },
+  "conditioning_C": [
+    "log1p(H1)",
+    "order count >= 3",
+    "round price flag",
+    "above-day-high flag",
+    "approach speed = log(mid(state)/mid(state-30 s)) / u",
+    "trade intensity ratio = prints in last 10 s / (prints in last 300 s / 30)",
+    "bid support = Nasdaq bid $ within 1% below mid / 60 s traded $ (log1p)",
+    "depth beyond = ask $ in (P, P e^u] / 60 s traded $ (log1p)",
+    "phase (pre, open 09:30-10:00, mid)",
+    "price bucket (<1, 1-3, 3-10, 10-50, >=50)",
+    "design distance d/u at designation"
+  ],
+  "age": "not available: the per-order store of the sibling study has no tested release at the time of writing; wall age is skipped and said so in the report",
+  "exclusions": {
+    "qdev": "|Nasdaq mid - consolidated mid| > 100 bp at the state time, or no Nasdaq quote either side: excluded and counted",
+    "inverted": "Nasdaq best ask above P at the state time (the level sits below the Nasdaq touch): excluded and counted",
+    "no_quotes": "consolidated quote invalid at the state time: excluded and counted",
+    "vol": "u undefined (< 120 valid seconds): excluded and counted"
+  },
+  "controls": {
+    "negative_matched": "arrivals at levels with no resting size at the state time ('empty'), stratified by phase x price bucket x design-distance bin (0.5-1u, 1-2u, 2-3u); compared with heavy arrivals as a within-stratum difference averaged over strata with weights = heavy count, ticker-clustered",
+    "placebo_time_shift": "each arrival's heaviness is taken from the same price level 900 s earlier (needs state at t_c - 900 - latency); the gradient should vanish",
+    "positive": "(a) rank correlation between H1 and Nasdaq print volume executed at exactly P in [t_c, t_c + 60 s] must be positive; (b) time to break lengthens with H1. Failure of (a) means the alignment or data is suspect: reported as a flag, not tuned away",
+    "null_parameter_sweep": "heavy threshold on H1 across the declared sweep; break rate, fwd cross return and dwell reported at every point; monotone or not",
+    "blindness": "H1 labels permuted across samples within strata (phase x price bucket x distance bin), 500 permutations; observed gradient vs permutation distribution",
+    "random_entry": "random-contact baseline: forward cross return from contacts at empty levels (the same machinery) is the zero point"
+  },
+  "uncertainty": {
+    "cluster": "ticker",
+    "bootstrap_reps": 1000,
+    "seed": 20261215,
+    "repeat_on_first_seen": true
+  },
+  "costs_reminder": "stack of record ~71 bp / 2.5 cents round trip (config/phase_10e.json); forward cross returns already cross the quoted spread both ways",
+  "outputs": {
+    "code": "research/databento_mbo/level_crossings/",
+    "artifacts": "results/databento_mbo/level_crossings/artifacts/",
+    "charts": "results/databento_mbo/level_crossings/charts/",
+    "report": "results/databento_mbo/level_crossings/REPORT.md",
+    "report_copy": "results/reports/databento_mbo_level_crossings_report.md",
+    "cache": "results/databento_mbo/level_crossings/artifacts/event_rows/"
+  },
+  "version": 1
+}

@@ -1,0 +1,69 @@
+{
+  "phase": "databento_mbo/resting_orders",
+  "written": "2026-12-15",
+  "status": "PRE-SPECIFICATION. Written before any outcome column (fate, forward return) was read. Changes after the first outcome read are logged in REPORT.md section 'Deviations', never silent.",
+  "scope_note": "Coordinator, 2026-12-15: a second fork owns path dynamics through heavy levels (research/databento_mbo/level_crossings/). This study keeps Q1 (fate / persistence / pull-on-approach) and Q3 (information in resting size and age structure away from the touch). Arrival bookkeeping is limited to what Q1 needs (was an order pulled before price came within k bp of it).",
+  "questions": {
+    "Q1": "What predicts how long a resting order survives and HOW it leaves (filled / cancelled / replaced), as a function of age, size (shares, $, relative to trailing traded $ and to own-side depth within 2%), distance from the consolidated mid (bp and in units of trailing realised volatility), distance from its own side's Nasdaq touch, queue position, round-price flag, phase of day? Does the cancel hazard of LARGE orders rise as the price approaches (pull on approach)?",
+    "Q3": "Does the resting-size / age structure of the Nasdaq book at distance d (vol-normalised bands) predict the consolidated mid's forward return and forward max/min excursion over 10 / 60 / 300 s, beyond touch imbalance and trailing 60 s return?"
+  },
+  "pre_specified_outcomes": {
+    "Q1_primary": "Per-10-s-window cancel hazard (order fully removed by a cancel with no fill, no replace) of an alive order, by (a) age bin, (b) relative size bin, (c) vol-normalised distance bin, (d) round flag. Reported as weighted rate with ticker-clustered 95% interval and n (rows, orders, event-days, tickers).",
+    "Q1_pull_on_approach": "Large order := remaining $ >= 5000 AND remaining $ / traded $ over the last 60 s >= 0.25. Hazard of a large order by vol-normalised distance bin and by approach state (mid moved closer to the order's price over the last 30 s vs moved away vs flat). Compared with (i) non-large orders in the same distance bin and phase, (ii) the same large orders with a time-shifted placebo mid (shift 1800 s, circular within the day).",
+    "Q1_fate_at_arrival": "Order-level: for large orders that were ever within K_ARRIVE = 25 bp of the consolidated mid (price arrived), the share that left (cancel / fill / replace) BEFORE arrival vs after. Bookkeeping only, no path dynamics.",
+    "Q3_primary": "For each snapshot (every 10 s, 04:00-16:00 ET of the event day, features as of u; entry anchor mid at u+1 s = 0.5 s signal lag + 0.5 s order latency): y = 10^4 * ln(mid(u+1+h)/mid(u+1)) for h in {10,60,300}; also max and min excursion of the mid within the window. Features per side (ask, bid) and per distance band: log1p(resting $ / traded $ last 60 s); share of band $ older than 60 s; $-weighted mean log age. Baselines: touch imbalance within 1% (Nasdaq $, bid minus ask over sum), best-level queue imbalance (shares), trailing 60 s mid return (bp), log sigma, log spread. Statistic: partial coefficient of one feature at a time, with the baselines in the regression, ticker-clustered bootstrap; plus Spearman rank correlation, cluster bootstrap; plus quintile-bin means of y with clustered interval. Every (feature, band, side, horizon) cell is reported, none selected."
+  },
+  "controls": {
+    "negative": [
+      "Q1: placebo proximity (mid taken from 1800 s later, circular within the event day) -> hazard-vs-distance curve should flatten.",
+      "Q3: time-shifted placebo: features of snapshot i paired with the outcome of snapshot i+180 (30 min, circular within the event day) -> partial coefficients should be ~0."
+    ],
+    "positive": [
+      "Q1: fills only at the touch: share of fill-exits with own-touch distance 0 ticks should be ~1 (book mechanics).",
+      "Q1: cancel hazard should differ by distance from the touch (monotone shape expected from the literature on order cancellation vs depth).",
+      "Q3: trailing log sigma must predict |forward return| (volatility clustering); if it does not at this n, the design cannot detect an effect of that size."
+    ]
+  },
+  "parameters": {
+    "snapshot_step_s": 10,
+    "session_window_et": ["04:00", "16:00"],
+    "first_snapshot_after_open_s": 300,
+    "phases_et": {"premarket": ["04:00", "09:30"], "open": ["09:30", "10:00"], "mid": ["10:00", "15:00"], "late": ["15:00", "16:00"]},
+    "headline_phase": "open + mid + late (regular session); premarket reported separately",
+    "signal_lag_ms": 500,
+    "order_latency_ms": 500,
+    "horizons_s": [10, 60, 300],
+    "sigma": "stdev of 1 s log changes of the consolidated mid (valid quotes: 0 < bid <= ask) over the 300 s ending at the second containing u; needs >= 60 finite changes; bp per sqrt(second)",
+    "vol_distance": "distance_bp / (sigma_bp_per_sqrt_s * sqrt(60)); i.e. units of the typical 60 s move",
+    "vol_bands": [0.5, 1, 2, 4, 8],
+    "traded_dollar_window_s": 60,
+    "aged_threshold_s": 60,
+    "row_candidates": "alive orders with |distance| <= 500 bp of the consolidated mid and remaining $ >= 50",
+    "row_sampling_per_side_per_snapshot": {"top_by_dollars": 10, "random_among_rest_target": 10, "weights": "inverse inclusion probability, used in every Q1 statistic"},
+    "round_price": "rn_ladder: exact multiple of the smallest rung of [0.01,0.05,0.10,0.50,1,5,10,25] that is >= 3% of the consolidated mid (same ladder as the parent's agent_mbo_levels v4); rn_whole: exact whole dollar",
+    "qdev_gate_bp": 100,
+    "qdev_gate_note": "Snapshots where the Nasdaq mid is farther than 100 bp from the consolidated mid are kept in Q1 (an order is an order) but excluded from Q3 band features' primary read; counts of excluded rows reported",
+    "large_order_usd": 5000,
+    "large_order_rel_flow": 0.25,
+    "k_arrive_bp": 25,
+    "placebo_shift_s": 1800,
+    "bootstrap": {"unit": "ticker", "reps": 1000, "seed": 20261215},
+    "workers_max": 2
+  },
+  "slices": {
+    "stage1_dev": "dev sample v3 events of 2020-2022 only (25 events). 2023 and 2024 dev events are NOT read in stage 1.",
+    "stage2_develop": "ranked-prefix events of 2020-2022: all rows of results/databento_mbo/artifacts/sample_ranked_351c968555.parquet with year in 2020-2022, raw file present at plan time, over_ticker_cap False, heavy_tail False, ordered by key (dev first), first 300. Frozen list written to results/databento_mbo/resting_orders/artifacts/event_list.json with its sha256 before the build.",
+    "stage3_check": "same rule, year 2023, first 120. Used once to check what stage 2 found; no parameter changed on it.",
+    "stage4_final": "same rule, year 2024, first 120. Read ONCE after the analysis code and this config are frozen. 2025 is sealed (D40) and never read.",
+    "prior_reads_of_these_files": "The scalp-v4 plan (research on agent_scalp_mbo, dataset scalp_mbo_2022) used MBO-covered 2020-2022 events for forward-label models with 14 agent_mbo features; it did not read order age, per-order fate or band structure. No plan read 2023-2024 MBO files for outcomes (per notes available at writing). Declared here so the 2020-2022 slice is not mistaken for virgin."
+  },
+  "provenance_caveats": [
+    "Nasdaq book only (7-44% of SIP prints, median ~26%).",
+    "MBO Confirmed as delivered, pilot-reconciled only; Nasdaq round-lot book sits outside the NBBO at 0-25% of checkpoints on some days.",
+    "ts_recv ordering with sequence tiebreak (as in indicators/_mbo.py); a replace is seen as cancel + add (M messages are absent on the days checked), so a replaced order's age restarts and the link is lost.",
+    "Events are the spine's selected momentum days (selected on a >=30% RTH move): every result is conditional on that selection (A13)."
+  ],
+  "code": "research/databento_mbo/resting_orders/",
+  "outputs": "results/databento_mbo/resting_orders/",
+  "cache": "Terminal/replay_terminal/cache/mbo_orders/ (own folder, own VERSION; the parent's cache/mbo/feed is untouched)"
+}
