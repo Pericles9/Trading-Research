@@ -2,7 +2,7 @@
 
 Written 2026-12-15. Source: Databento Historical API, dataset `XNAS.ITCH`, schema `mbo` (Nasdaq's own order-by-order feed).
 Bought with free credits ($125 balance at signup). **Provenance: new vendor, Confirmed as delivered; not reconciled to the
-Massive tape beyond the pilot checks below. Display / measurement only: no strategy reads it.**
+Massive tape beyond the pilot checks below. The Terminal viewer is display only (sealed-2025 gate unchanged). Since 2026-12-15 a separate line of work feeds the same files to indicators and models as `feed.mbo` (`indicators/_mbo.py`, commits 4a3d8aa, dad9285, b7f687c); that use is governed by its own plans, not by this note.**
 
 ## What it is, and is not
 - **Nasdaq's book only.** Not consolidated: the other venues' orders are not in it. Nasdaq-routed prints were 7-44% of SIP prints
@@ -64,8 +64,8 @@ Driver `research/databento_mbo/run_purchase.py` (wraps `buy.buy_one`; ranked ord
   6,786 manifest rows ($54.21, 866.2M records, 24.66 GB; 6,785 distinct files, see the LYRA note). Per run, by year (n / $): 2020 1,504 / 10.40,
   2021 644 / 6.35, 2022 741 / 5.96, 2023 908 / 6.27, 2024 1,294 / 10.40, 2025 1,675 / 14.66. By event-day trade-count tercile: low 2,190 ($1.99),
   mid 2,570 ($13.42), high 2,006 ($38.62).
-- **Not bought: 268 events over the $0.05 cap** (quotes $0.0501-$1.149, median $0.071, total about $25.29 if all bought; includes all 24
-  heavy-tail events, $5.78), and **4 events whose symbol XNAS.ITCH could not resolve that day** (422 `symbology_invalid_request`, no data, $0).
+- **Not bought in this run: 268 events over the $0.05 cap** (quotes $0.0501-$1.149, median $0.071, total $25.29; includes all 24
+  heavy-tail events, $5.78; bought afterwards, next section), and **4 events whose symbol XNAS.ITCH could not resolve that day** (422 `symbology_invalid_request`, no data, $0).
   Each is a `skipped_*` row in `manifest.jsonl` (the Terminal inventory reads only `status == bought`). Nothing affordable under the cap is left.
 - **Checks (all 6,786 bought rows, no failures):** file exists, non-empty, size equals the manifest; row count equals the quoted record count;
   the Terminal's own `build_track` gives 0 unknown order ids and 0 negative sizes; sha256 recomputed on a random 150, all match.
@@ -74,4 +74,14 @@ Driver `research/databento_mbo/run_purchase.py` (wraps `buy.buy_one`; ranked ord
 - Defects of the run, small: LYRA 2022-04-11 appears twice in the ranked file (ranks 48 and 49) and was bought twice in a race ($0.0021 wasted; two
   manifest rows, identical sha, one file); one in-flight download (VEON 2022-03-04) was interrupted when the first sequential driver was replaced by
   the parallel one, and was bought again afterwards (it may have been billed twice, at most its own quote).
-- No 2025 event is read by any strategy; the Terminal's seal is unchanged.
+- The Terminal viewer's sealed-2025 gate is unchanged.
+
+**2026-12-16 over-cap run (Cooper: "buy the over cap events"; limits $30 for the run, $1.25 per event).** Same driver with `--retry-over-cap --per-event-cap 1.25
+--budget 30 --batch 300` (state file `results/databento_mbo/artifacts/run_2026-12-16_state.json`); the free dry quote came first ($25.2891 for 268 events).
+- **Bought all 268 for $25.2891** (404.1M records, 11.07 GB; largest $1.1491), equal to the dry quote and to the re-quote on every event. By year (n / $):
+  2020 54 / 4.67, 2021 38 / 3.88, 2022 20 / 1.60, 2023 17 / 1.45, 2024 58 / 5.56, 2025 81 / 8.12. Includes all 24 heavy-tail events.
+- **Checks, all 268, no failures:** exists / non-empty / size equals the manifest, row count equals the quote, sha256 recorded, and `build_track` gives
+  0 unknown order ids and 0 negative sizes (verification took 31 minutes).
+- **Cumulative after both runs and the pilot (from `manifest.jsonl`):** 7,054 `bought` rows, 7,053 distinct files (LYRA 2022-04-11 twice), **$79.50**,
+  1,270.2M records, 35.73 GB. 4 symbol-unresolved events remain unbought ($0). The whole ranked prefix (ranks 1-7062) is now bought except those 4.
+  The heavy tail is in, so the sample is no longer missing the most active event-days.

@@ -80,10 +80,17 @@ def verify(rows_new):
 
 
 def main():
+    global PER_EVENT_CAP, RUN_BUDGET, BATCH, STATE
     ap = argparse.ArgumentParser()
     ap.add_argument("--quote-only", action="store_true")
     ap.add_argument("--max-batches", type=int, default=1000)
+    ap.add_argument("--per-event-cap", type=float, default=PER_EVENT_CAP)
+    ap.add_argument("--budget", type=float, default=RUN_BUDGET, help="spend limit for THIS run (counted from the state file's t0)")
+    ap.add_argument("--batch", type=int, default=BATCH)
+    ap.add_argument("--state", default=str(STATE), help="state file holding this run's t0; a new run uses a new file")
+    ap.add_argument("--retry-over-cap", action="store_true", help="treat earlier skipped_over_event_cap rows as unbought (use with a higher --per-event-cap)")
     a = ap.parse_args()
+    PER_EVENT_CAP, RUN_BUDGET, BATCH, STATE = a.per_event_cap, a.budget, a.batch, Path(a.state)
 
     st = json.load(open(STATE)) if STATE.exists() else {}
     if "t0" not in st:
@@ -95,7 +102,8 @@ def main():
     rk = rk[rk["in_prefix"]].sort_values("rank")
     for b in range(a.max_batches):
         rows = manifest_rows()
-        done = {(r["ticker"], r["date"]) for r in rows}
+        done = {(r["ticker"], r["date"]) for r in rows if not (a.retry_over_cap and r.get("status") == "skipped_over_event_cap")}
+        done |= {(r["ticker"], r["date"]) for r in rows if r.get("status") == "bought"}
         spent = run_spent(rows, t0)
         if spent >= RUN_BUDGET:
             log("STOP: run budget reached", spent); return
