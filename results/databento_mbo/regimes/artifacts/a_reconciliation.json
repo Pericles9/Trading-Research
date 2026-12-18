@@ -1,0 +1,394 @@
+[
+ {
+  "item": "S1 cells age x dist (q1_stage2): max abs rate diff in pp over 42 cells (rows and tickers equal in all)",
+  "target": 0.0,
+  "got": 9.43689570931383e-14,
+  "tol": 0.005,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S1 pooled contrast young - aged at dist [0,0.5), q1_stage2 (pp)",
+  "target": 37.9248321463323,
+  "got": 37.92483214633231,
+  "tol": 0.005,
+  "ok": true,
+  "note": "n young 133748 aged 2849; tickers 257/219; CI 35.53 to 40.27"
+ },
+ {
+  "item": "S1 cells age x dist (q1_stage3): max abs rate diff in pp over 42 cells (rows and tickers equal in all)",
+  "target": 0.0,
+  "got": 4.440892098500626e-14,
+  "tol": 0.005,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S1 pooled contrast young - aged at dist [0,0.5), q1_stage3 (pp)",
+  "target": 33.67272818286426,
+  "got": 33.672728182864276,
+  "tol": 0.005,
+  "ok": true,
+  "note": "n young 40687 aged 1386; tickers 111/98; CI 31.12 to 36.04"
+ },
+ {
+  "item": "S2 all-distance standardised approaching-flat (q1_stage2) pp",
+  "target": 0.95,
+  "got": 0.9546524866991992,
+  "tol": 0.01,
+  "ok": true,
+  "note": "n 291654 (target 291654) CI 0.64 to 1.28 (target 0.64 to 1.28) tickers min 254 (target 254)"
+ },
+ {
+  "item": "S2 all-distance n rows (q1_stage2)",
+  "target": 291654,
+  "got": 291654,
+  "tol": 0.5,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S2 all-distance CI lo (q1_stage2)",
+  "target": 0.64,
+  "got": 0.638554237218714,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S2 all-distance CI hi (q1_stage2)",
+  "target": 1.28,
+  "got": 1.2760126121037831,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S2 all-distance standardised approaching-flat (q1_stage3) pp",
+  "target": 0.62,
+  "got": 0.6168087072978331,
+  "tol": 0.01,
+  "ok": true,
+  "note": "n 70701 (target 70701) CI 0.16 to 1.20 (target 0.16 to 1.2) tickers min 103 (target 103)"
+ },
+ {
+  "item": "S2 all-distance n rows (q1_stage3)",
+  "target": 70701,
+  "got": 70701,
+  "tol": 0.5,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S2 all-distance CI lo (q1_stage3)",
+  "target": 0.16,
+  "got": 0.1623334180543974,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S2 all-distance CI hi (q1_stage3)",
+  "target": 1.2,
+  "got": 1.197190215123396,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S2 cell large, dist [0,0.5), approaching, 2020-22 pull % ",
+  "target": 5.5,
+  "got": 5.5,
+  "tol": 0.05,
+  "ok": true,
+  "note": "rows 648 (target 648) tickers 170 (target 170)"
+ },
+ {
+  "item": "S2 cell large, dist [0,0.5), flat, 2020-22 pull % ",
+  "target": 4.3,
+  "got": 4.3,
+  "tol": 0.05,
+  "ok": true,
+  "note": "rows 4875 (target 4875) tickers 212 (target 212)"
+ },
+ {
+  "item": "S2 cell large, dist [0,0.5), receding, 2020-22 pull % ",
+  "target": 18.7,
+  "got": 18.7,
+  "tol": 0.05,
+  "ok": true,
+  "note": "rows 536 (target 536) tickers 159 (target 159)"
+ },
+ {
+  "item": "S3 bid<0.5 aged raw slice 0 coef",
+  "target": -7.31,
+  "got": -7.310347010214001,
+  "tol": 0.02,
+  "ok": true,
+  "note": "n 282253 (target 282253) tickers 254 (target 254) my CI(B=2000) -10.68 to -4.60"
+ },
+ {
+  "item": "S3 n snapshots raw slice 0",
+  "target": 282253,
+  "got": 282253,
+  "tol": 0,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 tickers raw slice 0",
+  "target": 254,
+  "got": 254,
+  "tol": 0,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 my-bootstrap CI lo raw slice 0",
+  "target": -10.44,
+  "got": -10.679237605580541,
+  "tol": 0.3,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 my-bootstrap CI hi raw slice 0",
+  "target": -4.52,
+  "got": -4.597122222633045,
+  "tol": 0.3,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 bid<0.5 aged win slice 0 coef",
+  "target": -4.29,
+  "got": -4.2930516819941635,
+  "tol": 0.02,
+  "ok": true,
+  "note": "n 282253 (target 282253) tickers 254 (target 254) my CI(B=2000) -5.23 to -3.41"
+ },
+ {
+  "item": "S3 n snapshots win slice 0",
+  "target": 282253,
+  "got": 282253,
+  "tol": 0,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 tickers win slice 0",
+  "target": 254,
+  "got": 254,
+  "tol": 0,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 my-bootstrap CI lo win slice 0",
+  "target": -5.1,
+  "got": -5.228492099238029,
+  "tol": 0.3,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 my-bootstrap CI hi win slice 0",
+  "target": -3.39,
+  "got": -3.411178897210004,
+  "tol": 0.3,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 q3._fit raw slice 0 coef",
+  "target": -7.31,
+  "got": -7.310347010213945,
+  "tol": 0.02,
+  "ok": true,
+  "note": "n 282253 tickers 254"
+ },
+ {
+  "item": "S3 q3._fit CI lo raw slice 0",
+  "target": -10.44,
+  "got": -10.439805367674088,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 q3._fit CI hi raw slice 0",
+  "target": -4.52,
+  "got": -4.520170594024318,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 q3._fit win slice 0 coef",
+  "target": -4.29,
+  "got": -4.293051681994141,
+  "tol": 0.02,
+  "ok": true,
+  "note": "n 282253 tickers 254"
+ },
+ {
+  "item": "S3 q3._fit CI lo win slice 0",
+  "target": -5.1,
+  "got": -5.098635849187761,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 q3._fit CI hi win slice 0",
+  "target": -3.39,
+  "got": -3.3923151429905536,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 bid<0.5 aged raw slice 1 coef",
+  "target": -4.61,
+  "got": -4.608613053615241,
+  "tol": 0.02,
+  "ok": true,
+  "note": "n 76733 (target 76733) tickers 110 (target 110) my CI(B=2000) -6.32 to -3.04"
+ },
+ {
+  "item": "S3 n snapshots raw slice 1",
+  "target": 76733,
+  "got": 76733,
+  "tol": 0,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 tickers raw slice 1",
+  "target": 110,
+  "got": 110,
+  "tol": 0,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 my-bootstrap CI lo raw slice 1",
+  "target": -6.25,
+  "got": -6.318265482344765,
+  "tol": 0.3,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 my-bootstrap CI hi raw slice 1",
+  "target": -2.8,
+  "got": -3.0360540581572337,
+  "tol": 0.3,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 bid<0.5 aged win slice 1 coef",
+  "target": -4.13,
+  "got": -4.133074518363034,
+  "tol": 0.02,
+  "ok": true,
+  "note": "n 76733 (target 76733) tickers 110 (target 110) my CI(B=2000) -5.58 to -2.80"
+ },
+ {
+  "item": "S3 n snapshots win slice 1",
+  "target": 76733,
+  "got": 76733,
+  "tol": 0,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 tickers win slice 1",
+  "target": 110,
+  "got": 110,
+  "tol": 0,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 my-bootstrap CI lo win slice 1",
+  "target": -5.58,
+  "got": -5.581217222882321,
+  "tol": 0.3,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 my-bootstrap CI hi win slice 1",
+  "target": -2.54,
+  "got": -2.7968136020257077,
+  "tol": 0.3,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 q3._fit raw slice 1 coef",
+  "target": -4.61,
+  "got": -4.608613053615177,
+  "tol": 0.02,
+  "ok": true,
+  "note": "n 76733 tickers 110"
+ },
+ {
+  "item": "S3 q3._fit CI lo raw slice 1",
+  "target": -6.25,
+  "got": -6.247610088160295,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 q3._fit CI hi raw slice 1",
+  "target": -2.8,
+  "got": -2.799340957696111,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 q3._fit win slice 1 coef",
+  "target": -4.13,
+  "got": -4.13307451836299,
+  "tol": 0.02,
+  "ok": true,
+  "note": "n 76733 tickers 110"
+ },
+ {
+  "item": "S3 q3._fit CI lo win slice 1",
+  "target": -5.58,
+  "got": -5.582363396320315,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "S3 q3._fit CI hi win slice 1",
+  "target": -2.54,
+  "got": -2.536933753999852,
+  "tol": 0.05,
+  "ok": true,
+  "note": ""
+ },
+ {
+  "item": "first fill at own touch share, slice 0",
+  "target": 0.9965,
+  "got": 0.9963435742700262,
+  "tol": 0.0035,
+  "ok": true,
+  "note": "orders with a fill 2173434 (committed range 99.6-99.7%)"
+ },
+ {
+  "item": "first fill at own touch share, slice 1",
+  "target": 0.9965,
+  "got": 0.9970994263199837,
+  "tol": 0.0035,
+  "ok": true,
+  "note": "orders with a fill 606087 (committed range 99.6-99.7%)"
+ }
+]

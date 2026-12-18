@@ -1,0 +1,297 @@
+{
+ "label_version": 1,
+ "attention_cuts": [
+  25.0,
+  47.0
+ ],
+ "attention_cut_info": {
+  "n_points": 308880,
+  "n_event_days": 429,
+  "share_low": 0.33506863506863505,
+  "share_mid": 0.339546102046102,
+  "share_high": 0.32538526288526287,
+  "min": 6.0,
+  "median": 32.0,
+  "max": 397.0
+ },
+ "min_hist": 60,
+ "hist_step_s": 10,
+ "regimes_json_sha256": "82ef0c70f9ddb4e74989a85b7fc7836c5dbbdf8c8a077c1d19a9d67a0f387599",
+ "ranked_dup_attr_disagreements": 1,
+ "event_list_sha256_resting_orders": "795237de1a320a9c362d9cd059e6e04865952d3856aba6d48e9658f2dc033e1b",
+ "failed_event_days": [
+  {
+   "ticker": "RWT",
+   "date": "2020-04-07",
+   "err": "ArrowTypeError('Unable to merge: Field size has incompatible types: double vs int64')"
+  },
+  {
+   "ticker": "AMC",
+   "date": "2020-11-09",
+   "err": "ArrowTypeError('Unable to merge: Field size has incompatible types: double vs int64')"
+  },
+  {
+   "ticker": "SNDL",
+   "date": "2021-11-12",
+   "err": "ArrowTypeError('Unable to merge: Field size has incompatible types: double vs int64')"
+  }
+ ],
+ "sigma_match_vs_study_S": {
+  "n_event_days": 417,
+  "n_both": 1623262,
+  "n_study_only": 0,
+  "n_mine_only": 0,
+  "max_abs_diff_bp": 0.0
+ },
+ "source_missing": {
+  "resting_orders": [
+   "SNDL_2021-11-12"
+  ],
+  "level_crossings": [
+   "AMC_2020-11-09",
+   "RWT_2020-04-07",
+   "SNDL_2021-11-12"
+  ]
+ },
+ "resting_orders_snapshot": {
+  "rows": 1793638,
+  "events": 418,
+  "keys": [
+   "ticker",
+   "date",
+   "snap"
+  ]
+ },
+ "level_crossings_row": {
+  "rows": 1019954,
+  "events": 284,
+  "contact_rows": 444508,
+  "keys": [
+   "ticker",
+   "date",
+   "g",
+   "side",
+   "P"
+  ]
+ },
+ "n_event_days": {
+  "union": 636,
+  "with_ctx": 633,
+  "halt_days": 127,
+  "no_tau": 10
+ },
+ "thin_levels_develop_lt20_tickers": [
+  [
+   "resting_orders_snapshot",
+   "r10b_eth_dominant",
+   "ETH-dominant t0"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_g",
+   "inside a halt"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_c",
+   "inside a halt"
+  ],
+  [
+   "level_crossings_row",
+   "r4_momentum",
+   "100+"
+  ],
+  [
+   "level_crossings_row",
+   "r10b_eth_dominant",
+   "ETH-dominant t0"
+  ]
+ ],
+ "thin_levels_develop_first_seen_lt20_tickers": [
+  [
+   "resting_orders_snapshot",
+   "r3_price",
+   ">=20"
+  ],
+  [
+   "resting_orders_snapshot",
+   "r3_price",
+   "<2"
+  ],
+  [
+   "resting_orders_snapshot",
+   "r4_momentum",
+   "50-100"
+  ],
+  [
+   "resting_orders_snapshot",
+   "r4_momentum",
+   "100+"
+  ],
+  [
+   "resting_orders_snapshot",
+   "r5_year",
+   "2021"
+  ],
+  [
+   "resting_orders_snapshot",
+   "r9_halt",
+   "inside a halt"
+  ],
+  [
+   "resting_orders_snapshot",
+   "r10a_first_seen",
+   "repeat ticker"
+  ],
+  [
+   "resting_orders_snapshot",
+   "r10b_eth_dominant",
+   "ETH-dominant t0"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_g",
+   ">=20"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_g",
+   "<2"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_g",
+   "2-5"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_g",
+   "5-10"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_g",
+   "10-20"
+  ],
+  [
+   "level_crossings_row",
+   "r6_attention_g",
+   "mid"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_g",
+   "inside a halt"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_g",
+   "within 5 min after a reopen"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_g",
+   "earlier halt, not within 5 min of a reopen"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_dayflag_g",
+   "halt day, not within 5 min of a reopen"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_dayflag_g",
+   "within 5 min after a reopen"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_c",
+   ">=20"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_c",
+   "<2"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_c",
+   "2-5"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_c",
+   "5-10"
+  ],
+  [
+   "level_crossings_row",
+   "r3_price_c",
+   "10-20"
+  ],
+  [
+   "level_crossings_row",
+   "r6_attention_c",
+   "mid"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_c",
+   "within 5 min after a reopen"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_c",
+   "earlier halt, not within 5 min of a reopen"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_c",
+   "inside a halt"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_dayflag_c",
+   "halt day, not within 5 min of a reopen"
+  ],
+  [
+   "level_crossings_row",
+   "r9_halt_dayflag_c",
+   "within 5 min after a reopen"
+  ],
+  [
+   "level_crossings_row",
+   "r4_momentum",
+   "50-100"
+  ],
+  [
+   "level_crossings_row",
+   "r4_momentum",
+   "100+"
+  ],
+  [
+   "level_crossings_row",
+   "r5_year",
+   "2021"
+  ],
+  [
+   "level_crossings_row",
+   "r5_year",
+   "2022"
+  ],
+  [
+   "level_crossings_row",
+   "r7_venue",
+   "other primary"
+  ],
+  [
+   "level_crossings_row",
+   "r10a_first_seen",
+   "repeat ticker"
+  ],
+  [
+   "level_crossings_row",
+   "r10b_eth_dominant",
+   "ETH-dominant t0"
+  ]
+ ]
+}
