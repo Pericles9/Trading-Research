@@ -49,7 +49,7 @@ Six headline statistics from the two committed studies were recomputed inside th
 
 ## Options for Cooper (not verdicts; the agents' fuller lists are in `REPORT_A.md` section 13 and `REPORT_B.md` section 11)
 1. Leave the regime line here: the finding is that the six statistics are regime-stable at the level this archive can resolve, apart from the venue-dependence of the stall result and the reach gradient's size-relative-to-flow dependence.
-2. The reach gradient's flow-relative dependence is the one regime-robust pattern (34 of 35 levels matched). If any use is wanted, it needs its own pre-registered controlled test; nothing here reopens D24 or D25.
+2. The reach gradient's flow-relative dependence is the one regime-robust pattern (34 of 35 levels matched; the levels come from 12 axes cutting the same rows, so this is not 35 independent replications - added 2026-12-18, `decisions_2026-12-18.md`). If any use is wanted, it needs its own pre-registered controlled test; nothing here reopens D24 or D25.
 3. Whether to run the report's all-distance S2 and premarket-inclusive runs for R2, R3, R8 and R9 as separately labelled families (resting-order agent's suggestion).
 4. R5 (year): leave as not satisfiable by the letter, or define a 2023-vs-develop contrast as a new logged test (level-crossings agent's suggestion).
 5. Build more repeat-ticker event-days (needs new MBO builds) if a clean same-ticker placebo is wanted.
