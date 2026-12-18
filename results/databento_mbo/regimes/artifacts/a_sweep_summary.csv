@@ -1,0 +1,23 @@
+axis,sweep,n_thresholds,baseline_trend_rho,trend_rho_by_threshold,share_thresholds_same_sign_as_baseline,median_level_spearman_estimate_vs_threshold,n_levels
+R1_session_phase,usd,5,-0.4,0.20; -0.40; -0.40; -0.80; -0.40,0.8,0.3,4
+R1_session_phase,rel,4,-0.4,-0.40; -0.40; -0.80; -0.80,1.0,0.7999999999999999,4
+R2_time_since_tau,usd,5,-0.5,-0.50; -1.00; -0.50; -0.50; -0.50,1.0,0.3,3
+R2_time_since_tau,rel,4,-0.5,-1.00; -0.50; -0.50; -1.00,1.0,0.0,3
+R3_price_bucket,usd,5,0.2,0.30; 0.10; 0.20; 0.10; 0.30,1.0,0.3,5
+R3_price_bucket,rel,4,0.2,0.50; 0.20; 0.50; 0.40,1.0,0.0,5
+R4_momentum_bucket,usd,5,0.5,0.50; 0.50; 0.50; -0.50; -1.00,0.6,0.49999999999999994,3
+R4_momentum_bucket,rel,4,0.5,1.00; 0.50; 0.50; -0.50,0.75,-0.19999999999999998,3
+R6_market_attention,usd,5,-1.0,-1.00; -1.00; -1.00; -1.00; -1.00,1.0,0.39999999999999997,3
+R6_market_attention,rel,4,-1.0,-1.00; -1.00; -0.50; -0.50,1.0,0.7999999999999999,3
+R8a_spread_regime,usd,5,1.0,1.00; 1.00; 1.00; -1.00; -1.00,0.6,-0.29999999999999993,2
+R8a_spread_regime,rel,4,1.0,1.00; 1.00; 1.00; -1.00,0.75,0.30000000000000004,2
+R8b_volatility_regime,usd,5,1.0,1.00; 1.00; 1.00; 1.00; 1.00,1.0,0.39999999999999997,3
+R8b_volatility_regime,rel,4,1.0,1.00; 1.00; -0.50; 1.00,0.75,0.7999999999999999,3
+R5_year,usd,5,3.955433328288276,"-1.04; 0.82; 3.96; 2.70; 3.15  (extreme-pair difference in pp, not rho)",0.8,,2
+R5_year,rel,4,3.955433328288276,"2.18; 3.96; 4.74; 9.95  (extreme-pair difference in pp, not rho)",1.0,,2
+R7_venue,usd,5,3.8662249537151268,"6.28; 4.43; 3.87; 5.40; 2.34  (extreme-pair difference in pp, not rho)",1.0,,2
+R7_venue,rel,4,3.8662249537151268,"5.09; 3.87; 9.96; 6.73  (extreme-pair difference in pp, not rho)",1.0,,2
+R9_halt_context,usd,5,0.9728947173350941,"1.28; 2.33; 0.97; 1.36; 6.32  (extreme-pair difference in pp, not rho)",1.0,,2
+R9_halt_context,rel,4,0.9728947173350941,"-3.05; 0.97; 1.22; 1.89  (extreme-pair difference in pp, not rho)",0.75,,2
+R10a_first_seen,usd,5,6.46332201450617,"1.13; 5.57; 6.46; 4.47; 0.65  (extreme-pair difference in pp, not rho)",1.0,,2
+R10a_first_seen,rel,4,6.46332201450617,"7.11; 6.46; 7.22; 4.83  (extreme-pair difference in pp, not rho)",1.0,,2
