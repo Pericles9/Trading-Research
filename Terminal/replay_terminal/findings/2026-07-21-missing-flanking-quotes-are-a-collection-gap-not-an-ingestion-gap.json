@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-21-missing-flanking-quotes-are-a-collection-gap-not-an-ingestion-gap",
+ "date": "2026-07-21",
+ "title": "The missing flanking quotes were never collected; none sits on disk unloaded",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Whether the 386 pre-2025 events with incomplete quotes are an ingestion problem (data on disk but not in the table) or a collection problem (Phase 4).",
+ "data": "A census of every folder under the filtered store (24,723 event folders); a three-way match of disk, database and event table; the 386-event quotes cohort; the collector's log (113,871 lines).",
+ "found": "Folders by presence: 23,003 with trades and quotes, 1,606 trades only, 114 with neither (exactly the 114 folders with no resolvable date), 0 quotes only. Not one of the in-scope, matched events has readable quotes on disk that are missing from the table (0 events), so the gap is on the collection side. The 1,606 trades-only folders sit 83.5% outside the raw event table (1,341 are orphan folders with no event row), 8.8% in scope and pre-2025, and the rest in 2025 or out of scope. The 386 cohort is 142 events with no quotes file at all plus 244 with a partial one; the collector log shows an explicit whole-window failure for exactly those 142 and some trace for all 386. Labelled by missing-session shape first (the calendar-flag label is only an annotation): 217 early-gap (56.2%), 150 both sides (38.9%), 19 late-gap (4.9%), 0 unclassified; 195 of the 217 early-gap events (89.9%, against 80.5% on the trades side) have a first-seen quotes session after the expected T-3 session. The one-minor-version calendar drift was corrected in the environment this phase, with identical sessions before and after.",
+ "not_tried": "Re-collecting the 386 events' quotes; testing the collector-bug hypothesis the register carries (no causal claim was made).",
+ "evidence": [
+  "results/phase_4/REPORT.md",
+  "results/reports/phase_4_report.md",
+  "results/phase_4/artifacts/census_summary.json",
+  "results/phase_4/artifacts/reconciliation_summary.json",
+  "results/phase_4/artifacts/classification_summary.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "coverage",
+  "quotes"
+ ],
+ "author": "agent",
+ "created": 1797724424.8135688,
+ "updated": 1797724424.8135688,
+ "updates": []
+}

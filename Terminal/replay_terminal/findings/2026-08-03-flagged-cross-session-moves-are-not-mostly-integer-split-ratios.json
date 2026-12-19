@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-03-flagged-cross-session-moves-are-not-mostly-integer-split-ratios",
+ "date": "2026-08-03",
+ "title": "Flagged cross-session moves are not mostly clean split ratios: the share on integer ratios is at or below chance, except a local excess at 2x",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Whether the cross-session magnitude flag (a move of at least 1.8x either way between session closes) mostly catches corporate actions, using the share of flagged ratios near integers (Phase 9).",
+ "data": "62,961 event and session-pair ratios; 1,484 events (9.41% of 15,763) flagged on at least one pair.",
+ "found": "Flagged share by session pair: T-1 to T0 5.66% (890 of 15,729; it spans the momentum event itself), T0 to T+1 1.59% (251), T0 to T+2 2.86% (450), T0 to T+3 3.96% (623). The share of flagged ratios within 3% of k or 1/k for k from 2 to 20 is 23.8%, 22.7%, 24.2% and 23.0% by pair against 24.7-28.4% expected by chance (a 3% band is the same log width for every k, and the bands touch at k=17, so k above 16 is not informative): observed share at or below chance for every pair (0.80x to 0.96x). Against a local background only k=2 stands out (298 observed against 210 expected, 1.42x; 203 at 2x and 95 at 1/2x); k=9 and 12 are 2.05x and 2.41x on small counts, and k=15 and 16 are 3.5x and 3.8x on 6 and 8 events. The largest moves (ASTI 181.5x, SINT 166x and 99.5x, XPON 95.7x, IVP 104x) exceed the configured range of 20 and count as outside the band. The flag is a magnitude screen only and does not classify corporate actions. Using the flags changes headline numbers sharply: pooled day-one-close to next-close mean simple return +3.73% untrimmed against -1.53% flag-excluded (median -0.0278 against -0.0284), and the flip occurs in 10 of 12 headline cells; the flagged set alone has mean +329.6% on 249 events. Flagged share is near uniform across participation quintiles (at most 1.30x the pooled share).",
+ "not_tried": "Matching flagged events to a splits and reverse-splits reference to see how many are true corporate actions.",
+ "evidence": [
+  "results/phase_9/REPORT.md",
+  "results/reports/phase_9_report.md",
+  "results/phase_9/artifacts/t1_ca_detector.json",
+  "results/phase_9/artifacts/t2_cross_session_sensitivity.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "data-quality",
+  "cross-session"
+ ],
+ "author": "agent",
+ "created": 1797724424.8215046,
+ "updated": 1797724424.8215046,
+ "updates": []
+}

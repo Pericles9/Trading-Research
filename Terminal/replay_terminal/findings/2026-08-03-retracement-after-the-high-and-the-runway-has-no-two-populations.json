@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-03-retracement-after-the-high-and-the-runway-has-no-two-populations",
+ "date": "2026-08-03",
+ "title": "Where the day closes relative to its high and the prior close, and how long the run to the high lasts: one decaying population, no short and long runway groups",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "How far each event gives back of its extended-day move at each close through T+3 (retracement), and whether the time from detection to the day high (runway) splits into a short and a long group (Phase 9).",
+ "data": "Detection universe of 15,369 events; the horizon ceiling is T+3, nothing extrapolates past it; retracement excursion is (high minus price)/(high minus prior regular close).",
+ "found": "Median retracement excursion (0 is still at the high, 1 is back to the prior close, above 1 is below it): 0.450 at the day-one close, 0.561 at T+1, 0.597 at T+2, 0.620 at T+3, with ticker-clustered 95% intervals about 2.4 points wide (for example [0.4387, 0.4623] at day one). The share of events closing below the prior-close anchor rises from 5.03% (day one) to 10.75%, 14.72% and 18.25% at T+3; against the detection price it is 60.99%, 63.52%, 64.14% and 64.47%. Premarket detections retrace more (0.615 at the day-one close, 0.756 at T+3) than regular-hours ones (0.381 and 0.553). Era medians are close (0.428 and 0.462 at day one). Runway (minutes from detection to the day high): median 30, mean 112.96, 13.10% (2,013 events) sit exactly at zero, 19.92% within one minute and 59.32% within an hour. The apparent two modes (about 1.1 and about 276 minutes) came from log-scale binning: per-minute density falls through the bulk from 342.65 events per minute in the first 20 minutes with small ripples (the largest interior peak is 13.55 per minute at 320-340 minutes, 25 times below the first bin), and the shallow KDE trough (about 1.8 minutes, only 1.19x deep) separates 3,062 short from 12,307 long. The chart's own stated failure appearance, a single smooth decay from zero with no trough, is what appears. Short and long groups overlap on anchor-knowable variables (price at detection overlap 0.977, detection minute 0.832), but premarket detections fall 88.4% in the long group against 76.8% for regular hours. Runway is not knowable at decision time and was never used as a markout bucket.",
+ "not_tried": "Retracement beyond T+3 (the bar cache has offsets from -3 to +3 only); per-ticker retracement; conditioning retracement on event features known at detection.",
+ "evidence": [
+  "results/phase_9/REPORT.md",
+  "results/reports/phase_9_report.md",
+  "results/phase_9/artifacts/t3_retracement_summary.json",
+  "results/phase_9/artifacts/t6_runway_split.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "retracement",
+  "runway",
+  "detection"
+ ],
+ "author": "agent",
+ "created": 1797724424.8225048,
+ "updated": 1797724424.8225048,
+ "updates": []
+}

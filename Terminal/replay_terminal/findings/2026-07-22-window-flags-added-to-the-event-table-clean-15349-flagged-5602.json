@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-22-window-flags-added-to-the-event-table-clean-15349-flagged-5602",
+ "date": "2026-07-22",
+ "title": "The event table now carries per-event window flags: 15,349 clean and 5,602 flagged, and the 2025 events are flagged by construction",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Deriving a per-event full-window flag for every in-scope event on both trades and quotes, and adding it to the canonical event view without changing anything else (Phase 5).",
+ "data": "All 20,951 in-scope events; one pass over the 4.95 billion-row trades table; a cached quotes-session result reused after its calendar, offsets and population were checked.",
+ "found": "Pre-2025: 287 flagged on trades, 386 on quotes, 414 on either, 15,349 clean; 2025: 5,188 flagged on trades (100.00%) and 5,187 on quotes (99.98%), so 5,602 flagged in all. The 2025 share tripped the phase's own limit (set expecting a small 2025 minority); Cooper ruled it structural, not a defect, because the earlier coverage phase had already measured it, and rescoped the limit to pre-2025 (1.82% trades, 2.45% quotes against 5%). The 37 known 2025 events with no quotes file were all found flagged. The view rebuild added six columns (trades_full_window, clean_window, two gap labels, two bitmaps) and left every existing column byte-identical across 3,103 sampled rows, and rebuilding twice gave identical results. Pre-2025 clean and flagged events have closely overlapping momentum distributions (n 15,349 against 414), so flagging does not visibly select on momentum size.",
+ "not_tried": "A formal test of whether flagged pre-2025 events differ in outcomes (the later survivorship rule says flagged events count as outcomes wherever outcome frequencies are reported).",
+ "evidence": [
+  "results/phase_5/REPORT.md",
+  "results/reports/phase_5_report.md",
+  "results/phase_5/artifacts/reconciliation_summary.json",
+  "results/phase_5/artifacts/t5_mutation_safety.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "coverage",
+  "event-table"
+ ],
+ "author": "agent",
+ "created": 1797724424.814504,
+ "updated": 1797724424.814504,
+ "updates": []
+}

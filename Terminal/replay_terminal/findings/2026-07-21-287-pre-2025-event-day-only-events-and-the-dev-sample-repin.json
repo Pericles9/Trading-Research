@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-21-287-pre-2025-event-day-only-events-and-the-dev-sample-repin",
+ "date": "2026-07-21",
+ "title": "What the 287 pre-2025 events with missing neighbouring sessions look like, and why the 50-event development sample had to be redrawn",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "Why 287 pre-2025 events (trades) and 386 (quotes) lack a full seven-session window, and whether the pinned development sample (version 2) met the full-window rule (Phase 3).",
+ "data": "The 287-event trades cohort and 386-event quotes cohort within the 15,763 pre-2025 events; development sample v2 (50 events, seed 42); a calendar-library pin check (1,539 sessions).",
+ "found": "Of the 287: 215 miss only sessions before the event (74.9%), 26 only after (9.1%), 11 both sides (3.8%), 35 were labelled calendar residue (12.2%), 0 unclassified; three bitmap patterns cover 226 of 287 (79%). Weak, within-archive hints only: 173 of the 215 early-gap events have a ticker whose first archive trade falls after the expected T-3 session (consistent with a late listing), and 3 of the 26 late-gap events have the event day as the ticker's last-seen date (consistent with a delisting); neither is proof. 259 events are in both the trades and quotes cohorts, 28 trades-only, 127 quotes-only. Of the 35 'calendar residue' events, 14 are the known unhealed residual and 21 had the calendar repair succeed but still miss a different session, so the label was coarser than the cause. The development sample failed its own rule: 15 of 50 were event-day-only (14 from 2025 plus one 2021 event). Version 3 (full window on trades and quotes, same seed and method) was drawn from a pool of 15,349, and shares 0 of 50 events with version 2 even though the pool shrank only 18% (the same seed does not line up row indices across differently filtered pools). The installed calendar libraries were one minor version behind the pin; generating the sessions under both gave identical 1,539 of 1,539 sessions, so the drift was harmless.",
+ "not_tried": "Looking up each early-gap event's real listing date externally; re-collecting the missing flanking sessions.",
+ "evidence": [
+  "results/phase_3/REPORT.md",
+  "results/reports/phase_3_report.md",
+  "results/phase_3/artifacts/classification_summary.json",
+  "results/phase_3/artifacts/dev_sample_v3_vs_v2.json",
+  "config/dev_sample_v3.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "coverage",
+  "dev-sample"
+ ],
+ "author": "agent",
+ "created": 1797724424.8125005,
+ "updated": 1797724424.8125005,
+ "updates": []
+}

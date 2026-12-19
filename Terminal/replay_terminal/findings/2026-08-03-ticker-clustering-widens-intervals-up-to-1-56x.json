@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-03-ticker-clustering-widens-intervals-up-to-1-56x",
+ "date": "2026-08-03",
+ "title": "Ticker clustering barely widens markout intervals (1.0-1.15x) but widens retracement intervals 1.4-1.6x",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "How much repeat tickers matter for uncertainty on pooled medians (Phase 9), before the ticker-clustered-interval rule for later work.",
+ "data": "15,763 events across 2,576 tickers: median 3 events per ticker, mean 6.12, max 57 (MTC 57, WORX 46, VVPR and BAOS 38); 81.0% of events sit in tickers with five or more events and 58.9% in tickers with ten or more. Ticker-block bootstrap (resampling tickers, 2,000 reps, seed 42) against an event-level iid bootstrap.",
+ "found": "Across 21 statistics the block-to-naive interval width ratio has median 1.07 (range 0.91-1.56; the three below 1.0 are Monte Carlo noise at 2,000 reps). Markout medians pay 1.00-1.15x; retracement-excursion medians pay 1.43-1.56x. The median of per-ticker medians is closer to zero than the pooled median in every markout row, and 55-63% of tickers have a negative median in each row: for the pooled day-one-close to next-close markout the median is -0.0278 [-0.0302, -0.0258] with 2,561 tickers and 62.2% of them negative. The block interval for the detection-anchored markout at detection+5 is [-0.0281, -0.0224] pooled, and premarket detections are widest ([-0.0513, -0.0329]). Because a few names appear dozens of times, pooled event counts overstate independent evidence, which is why later studies cluster by ticker and repeat reads on first-seen tickers.",
+ "not_tried": "Clustering by day or by week as well as by ticker; a mixed-effects model.",
+ "evidence": [
+  "results/phase_9/REPORT.md",
+  "results/reports/phase_9_report.md",
+  "results/phase_9/artifacts/t5_clustered_inference.json",
+  "CLAUDE.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "method",
+  "uncertainty",
+  "clustering"
+ ],
+ "author": "agent",
+ "created": 1797724424.8235085,
+ "updated": 1797724424.8235085,
+ "updates": []
+}

@@ -1,0 +1,30 @@
+{
+ "id": "2026-07-24-retro-sweep-of-banned-spine-column-reads-26-hits",
+ "date": "2026-07-24",
+ "title": "A sweep of earlier code for reads of the banned spine columns found 26, resolved with no code changes; the denominator guard's blind spot is unmeasured",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "Whether earlier phases' code and the shared source read any now-banned spine column in a computation (Phase 7), and the final pin of the data surfaces for analysis.",
+ "data": "61 files that reference the event table across src and the approved phases' research folders (the unapproved earlier-build folders excluded).",
+ "found": "26 hits in total: 5 computations, 18 universe-selection uses, 3 display only. The 18 selection hits are all one formula, flag_bad_denominator (previous close under a floor, or momentum at or above a cap), which a later amendment placed inside the exception granted to the momentum column as a guard on its denominator. The 5 computations (a momentum recompute in Phase 2 and event-volume reads from pre-ingestion scan files in Phase 1) were grandfathered as audits of the selection mechanism and the ban was extended to pre-ingestion files; 15 older local re-derivations of the flag were left as they are and the rule is prospective. The fit inputs of the bivariate outlier flag are momentum and the tick-derived day-one trade count, not banned columns. Also in this phase: the extended-hours flag was verified at 736 of 20,951 (all 736 inside the 15,763 universe), with a declining shoulder from share 0.55 rather than a mass at the 0.5 threshold, and three surfaces were pinned in a manifest (event-table view definition hash and event-key hash, development sample join 56 of 56, bar cache 30,309,950 rows with 0 duplicate keys).",
+ "not_tried": "Measuring how often the denominator guard lets a bad event through compared with a tick-derived prior-session close (opened as an unscheduled register item).",
+ "evidence": [
+  "results/phase_7/REPORT.md",
+  "results/reports/phase_7_report.md",
+  "results/phase_7/artifacts/d4_retro_sweep.json",
+  "results/phase_7/artifacts/analysis_ready_manifest_v1.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "spine",
+  "flags",
+  "method"
+ ],
+ "author": "agent",
+ "created": 1797724424.8185015,
+ "updated": 1797724424.8185015,
+ "updates": []
+}

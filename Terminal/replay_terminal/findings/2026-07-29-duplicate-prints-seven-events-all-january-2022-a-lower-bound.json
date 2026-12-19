@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-29-duplicate-prints-seven-events-all-january-2022-a-lower-bound",
+ "date": "2026-07-29",
+ "title": "Seven events carry genuine duplicate prints, all from January 2022; that is a lower bound",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "Whether the trades table holds exact-duplicate rows (Phase 6b, with a dev-tier check in Phase 6c).",
+ "data": "One pass over the 4.95 billion-row trades table with an approximate distinct counter, then an exact recheck on the 9 events it flagged.",
+ "found": "The exact distinct count was computationally infeasible (it spilled 350 GB in 2.5 hours and was killed before the disk filled; nothing was partially committed), so the pass used an approximate counter with roughly a 2% noise floor. It flagged 9 events above 5%; the exact recheck confirmed 7 as real exact duplicates on event, timestamp, price, size and sequence number (SCWO 2022-01-06 19.6%, SCWO 2022-01-07 19.1%, CETY 12.0%/11.6%/6.7%, NUKK 9.5%/8.5%) and 2 (SMTK, SOWG) as small-count artifacts of the approximate counter. All seven are January 2022. Duplicates inflate volume and trade counts for those events and leave a price path unchanged. The earlier development-tier check (56 events, 9.6 million rows) found a loose key collides on 0.599% of rows, but every collision had a different sequence number, and with the strict key true duplication is 0.0% (0 of 56 events over 0.1%). Disposition: flagged, not dropped; a later phase confirmed the flagship result moves by less than 0.0002 with them removed.",
+ "not_tried": "Duplication below the approximate counter's noise floor was not audited (each audit is another full scan); the root cause and a full-population dedup remain open.",
+ "evidence": [
+  "results/phase_6b/REPORT.md",
+  "results/phase_6c/REPORT.md",
+  "results/reports/phase_6b_report.md",
+  "results/phase_6b/artifacts/a63a_dup_recheck.json",
+  "results/phase_6c/artifacts/t3_dev_duplicate_print_check.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "data-quality",
+  "duplicates"
+ ],
+ "author": "agent",
+ "created": 1797724424.8165019,
+ "updated": 1797724424.8165019,
+ "updates": []
+}

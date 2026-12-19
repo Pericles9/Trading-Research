@@ -1,0 +1,30 @@
+{
+ "id": "2026-07-20-2025-pull-is-event-day-only-and-the-high-momentum-folder-was-gone",
+ "date": "2026-07-20",
+ "title": "The 2025 pull covers the event day and almost nothing around it, and the folder that should have held its surrounding sessions was already gone",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Whether the 2025 events can be used like 2020-24: how complete their T-3 to T+3 window is, how good their momentum numbers are, and what the high_momentum folder (the 2025 gap-fill) still holds (Phase 2).",
+ "data": "5,188 in-scope 2025 events (5,911 raw, 723 out of scope: warrants 475, funds 177, preferreds 22 and a few others); filtered trades and quotes; a data-root check; one collection-list file.",
+ "found": "Coverage by session offset (share of the 5,188 events with any trades): T-3 3.62%, T-2 0.73%, T-1 0.69%, T=0 100.00%, T+1 0.46%, T+2 0.46%, T+3 4.01% (quotes are similar, with T=0 at 99.29%). Not one of the 5,188 has the full window (0 of 5,188), against 98.2% of pre-2025 events. The 518 events healed by an earlier repair phase do better at the edges (36-40%) because that repair touched them. All 5,848 2025 events with any trades carry the null pattern of a 2026-07-11 migration that kept only price, timestamp and size, and 5,352 of them (91.5%) are fully so. The high_momentum folder was absent from the data root entirely: its contents had been migrated into the filtered store the day before the 2026-07-12 hardware move (5,902 of 5,949 date-ticker pairs migrated; 47 kept back, whose fate is untraced). The one collection-list file in the trade-data folder (4,359 rows) is dated entirely in 2024 and matches the pre-2025 events, with none of the 2025 ones, so it is unrelated. Stored momentum against momentum recomputed from high and previous close disagreed on 1,385 of 5,188 events (26.7%, median gap 0.10 percentage points, concentrated in low-priced names; the cause was not verified). Disposition at the time: keep 2025 in the table, flag it as event-day-only, leave re-collection open. 2025 stays out of the analysis universe (see the analysis-universe entry).",
+ "not_tried": "Re-collecting the 2025 flanking sessions with the full fields; tracing the 47 kept-back events; reading the two unread folders in the trade-data store (enhanced and rebuild_validation_sample), which sit under the do-not-touch rule.",
+ "evidence": [
+  "results/phase_2/REPORT.md",
+  "results/reports/phase_2_report.md",
+  "results/phase_2/artifacts/window_coverage_summary.json",
+  "results/phase_2/artifacts/coverage_class_summary.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "2025",
+  "coverage",
+  "data-quality"
+ ],
+ "author": "agent",
+ "created": 1797724424.811501,
+ "updated": 1797724424.811501,
+ "updates": []
+}

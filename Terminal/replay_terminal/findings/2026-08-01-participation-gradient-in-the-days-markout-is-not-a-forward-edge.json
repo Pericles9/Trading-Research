@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-01-participation-gradient-in-the-days-markout-is-not-a-forward-edge",
+ "date": "2026-08-01",
+ "title": "The pre-open participation gradient in the day's markout is not a forward edge: it nearly vanishes the next day",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "The first forward-return grid (Phase 8): median markouts from tradeable anchors by how much of the usual volume had traded by the anchor (participation quintile), and the contamination test that asks whether the gradient survives when no event-day move is in the return.",
+ "data": "15,763 events (15,530 clean for the flagship); signed log markouts; regular open to the day-one close in the flagship; the contamination test uses the day-one close to the next close (about 3,100 events per quintile pooled).",
+ "found": "Flagship (open to day-one close), median log markout by participation quintile, Q1 (low) to Q5 (high): 2020-21 +0.194, +0.191, +0.160, +0.065, -0.100 (n 976, 1,228, 1,183, 1,086, 827); 2022-24 +0.208, +0.197, +0.167, +0.097, -0.041 (n 2,040, 1,851, 1,963, 2,060, 2,316); the gradient appears across anchors and horizons in the heatmap, and moving the pooled median by removing the 8 possible row-cap events or the 7 duplicate-print events changes it by under 0.0002. The contamination test (day-one close to next close) by the same quintiles pooled runs -0.030, -0.026, -0.023, -0.024, -0.038: a Q1 minus Q5 spread of 0.008 against about 0.25 in the flagship. The report's pre-registered reading-rule row matched 'flat or non-monotonic at this horizon': the open-anchored gradient is consistent with selection arithmetic, so the headline is not established as a forward edge (the report states the matched row and does not characterise it further). The later phase added ticker-clustered intervals on the same next-day medians: Q5 at -0.0378 [-0.0424, -0.0327] against Q3 at -0.0233 [-0.0278, -0.0183], so a small next-day participation effect (about 1.5 points between Q3 and Q5) is not ruled out. The pooled next-day median itself is -0.0278 with a ticker-clustered interval of [-0.0302, -0.0258], excluding zero.",
+ "not_tried": "A forward test of participation at a decision time with no same-day move (for example participation as of 09:00 against the next session's move) on years not yet read; the participation form was fixed at the time and other forms were not compared.",
+ "evidence": [
+  "results/phase_8/REPORT.md",
+  "results/reports/phase_8_report.md",
+  "results/phase_9/REPORT.md",
+  "results/reports/phase_9_report.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "markout",
+  "participation",
+  "contamination"
+ ],
+ "author": "agent",
+ "created": 1797724424.8195028,
+ "updated": 1797724424.8195028,
+ "updates": []
+}

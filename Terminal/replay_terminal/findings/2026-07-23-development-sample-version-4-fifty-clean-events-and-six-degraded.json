@@ -1,0 +1,27 @@
+{
+ "id": "2026-07-23-development-sample-version-4-fifty-clean-events-and-six-degraded",
+ "date": "2026-07-23",
+ "title": "Development sample version 4: 50 clean events drawn by momentum decile plus 6 deliberately degraded events kept separate",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "Rebuilding the 50-event development sample on the new window flags, and recording the analysis-universe rule (Phase 5a).",
+ "data": "Frame of 15,763 pre-2025 events (15,349 clean, 414 flagged); seed 42; the version-3 sampling function replicated verbatim.",
+ "found": "Primary draw: 5 events from each of 10 momentum deciles of the clean frame (smallest decile pool 1,531), reproducible byte for byte. Sidecar: 6 flagged events, one for each of the six most frequent missing-session patterns of 54 distinct patterns (SLXN, APLD, ACET, RBC, NUKK, PSIX); never pooled with the primary draw. Materialised as 9,545,832 primary and 92,529 sidecar trade rows, 7,142,293 primary and 107,057 sidecar quote rows; 3 of the 6 sidecar events have no quotes by design. A median effective-spread query over the 50 primary events took 17.1 s. The primary draw tracks the frame closely on momentum (cumulative-distribution chart, no visible departure). The version was pinned for the rest of the programme.",
+ "not_tried": "Nothing; this was infrastructure, not a result.",
+ "evidence": [
+  "results/phase_5a/REPORT.md",
+  "results/reports/phase_5a_report.md",
+  "results/phase_5a/artifacts/t3_primary_draw_summary.json",
+  "results/phase_5a/artifacts/t4_sidecar_draw_summary.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "dev-sample"
+ ],
+ "author": "agent",
+ "created": 1797724424.8155026,
+ "updated": 1797724424.8155026,
+ "updates": []
+}

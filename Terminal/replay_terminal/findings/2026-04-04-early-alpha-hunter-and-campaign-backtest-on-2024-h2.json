@@ -1,0 +1,31 @@
+{
+ "id": "2026-04-04-early-alpha-hunter-and-campaign-backtest-on-2024-h2",
+ "date": "2026-04-04",
+ "title": "The earliest model and backtest (alpha hunter, campaign): a filter helped on one five-month test, the full campaign did not, and key checks are absent",
+ "kind": "strategy_run",
+ "status": "inconclusive",
+ "looked_at": "Whether a gradient-boosted model of forward Hawkes intensity could tell runners from traps (alpha hunter), and whether regime filtering plus adaptive stops beat trading every event (campaign backtest).",
+ "data": "2,816 fused events; temporal 80/20 split, test set 523 events from 2024-07-15 to 2024-12-31; XGBoost on 36 features; target is the integral of forward Hawkes intensity for 15 minutes after the flip, not a price return; simulation window 09:45 to 10:30 ET, $100,000, 2% position.",
+ "found": "The model's test R-squared is 0.6235 against 0.2629 on training (test above train, unexplained in the write-up) with early stopping selecting iteration 27. The top five importance features are all Hawkes intensity summaries. Predicted-contagion separation between super-runners (+10% and up, 10.5%) and traps (under -2%, 49.7%) is Cohen's d 0.550, but that compares the model's own predicted intensity, not realised returns. In the bake-off on the 523 test events: baseline trade-everything 523 trades, win rate 26.6%, total PnL -$21,529, profit factor 0.70, Sharpe -1.79; filtered 131 trades, 29.8%, +$4,263, profit factor 1.21, Sharpe 0.94; full campaign 51 trades, 35.3%, -$1,425, profit factor 0.87, Sharpe -1.49. So the filter improved average trade quality (+$73.71 per trade) and the strategy layer on top gave back $60.49 per trade. The report lists no fee or spread assumption, uses one test window with no ticker-clustered interval and no controls, and uses inputs the later rules question (a feature named volume and a gap rank from the scanner-context table, which was built from event-table and daily columns; signed order-flow features; source files with D: paths). I did not trace whether its volume feature is the event table's or tick-derived. The later programme found no positive day-scale or intraday markout after costs in the same universe.",
+ "not_tried": "A rerun on tick-only inputs, with costs and ticker-clustered intervals, on years not yet read; 2024 is spent for any rule family it informed.",
+ "evidence": [
+  "research/phase_4_campaign/Campaign_Report.md",
+  "research/phase_3_alpha_hunter/Alpha_Audit.md",
+  "research/phase_3_alpha_hunter/GOLDEN_FEATURES.md",
+  "research/Phase 4 — Campaign.md",
+  "CLAUDE.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "legacy",
+  "ml",
+  "backtest",
+  "2024"
+ ],
+ "author": "agent",
+ "created": 1797724424.824642,
+ "updated": 1797724424.824642,
+ "updates": []
+}

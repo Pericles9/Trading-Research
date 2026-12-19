@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-24-pooled-pass-rate-hid-a-cohort-composition-artifact",
+ "date": "2026-07-24",
+ "title": "A pooled pass-rate failed only because a deliberately degraded group was pooled in: the clean cohort passed at 92.0%",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Re-scoring the spine-price basis check (the earlier stop at 87.27% against a 90% bar) separately by cohort, then classifying the seven events that still disagreed (Phase 6c).",
+ "data": "The 56-event development sample (50 clean primary, 6 degraded sidecar); an independent price-free comparison of day-one tick volume against the spine's stored event volume.",
+ "found": "Pooled agreement 87.27% (48 of 55) failed the bar, but the primary cohort passes at 92.0% (46 of 50) and the sidecar, drawn because its events are degraded, fails at 40.0% (2 of 5, one undefined). Of the seven disagreeing events, five fit the fixed rules (three are near the band edge at 3-6% difference, two have genuine coverage gaps) and two (SCLX and VEEE) fit neither. The volume check settled the two: tick volume exceeded the spine's by 35.1x and 13.8x, and a coverage gap can only cause a deficit, so thinness is falsified. A control that passed the price check (AMC) had a price factor of 5.24 and a volume factor of 10.06, so the spine adjusts price and volume on inconsistent bases within the same row. This led to the rule that every spine price and volume column is excluded from computation (see the spine-columns entry). SCLX and VEEE stay unexplained; the matter was closed by severance (stop reading those columns), not by explanation.",
+ "not_tried": "A full-population characterisation of the spine's adjustment bases (superseded as unnecessary once the columns were never read).",
+ "evidence": [
+  "results/phase_6c/REPORT.md",
+  "results/reports/phase_6c_report.md",
+  "results/phase_6c/artifacts/closure.json",
+  "results/phase_6c/artifacts/t1_stratified_criteria.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "spine",
+  "method"
+ ],
+ "author": "agent",
+ "created": 1797724424.8175004,
+ "updated": 1797724424.8175004,
+ "updates": []
+}
