@@ -1,0 +1,26 @@
+{
+ "id": "2026-09-27-shape-atlas-s1-path-types-after-the-crossing",
+ "date": "2026-09-27",
+ "title": "Shape atlas S1: a hindsight-by-design atlas of the kinds of price path momentum events make after the crossing",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "What kinds of path do events make (descriptive atlas; exploratory, hindsight used by design, nothing is a tested result).",
+ "data": "15,519 events with tau, one tick pass of 904 s, post-tau views at N=50, 100 and 200 buckets plus run-up and whole-day views.",
+ "found": "The atlas was built and reported coverage: post-tau views available for 15,515 events (4 not available); run-up view 14,409 (4,361 thin). It carries F1-layer columns (shares outstanding, reverse split, short interest, turnover, filing flags) per path type as full distributions, under an exploratory exception to the fundamentals gate (D39). The report describes pictures and does not interpret them; the six path types are used by the classifier below.",
+ "not_tried": "A tested (pre-registered) relationship between path type and any pre-t0 observable.",
+ "evidence": [
+  "results/shape_atlas/s1/REPORT.md",
+  "config/shape_atlas_s1.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "shape-atlas",
+  "exploratory"
+ ],
+ "author": "agent",
+ "created": 1797715630.9101875,
+ "updated": 1797715630.9101875,
+ "updates": []
+}

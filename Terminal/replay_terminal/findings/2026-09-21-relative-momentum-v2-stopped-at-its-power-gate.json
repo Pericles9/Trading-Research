@@ -1,0 +1,25 @@
+{
+ "id": "2026-09-21-relative-momentum-v2-stopped-at-its-power-gate",
+ "date": "2026-09-21",
+ "title": "Relative momentum v2 stopped at its calibration gate: too few contested trades, and the illiquidity-filter explanation of v0's damage is refuted",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether an absolute price floor and then a cross-sectional rank rescue the relative-momentum entry (v2; v0 and v1 reports exist but were not read for this backfill).",
+ "data": "The relative-momentum candidate population; gate 6 is the declared readable floor of 20 trades.",
+ "found": "With the price filter on, the contested cell projects to 9 trades against the floor of 20, so v2 stopped before the evaluation pass; with the filter off it projects 47 and is readable. Gates 5b and 5c passed. Two results came out of the stop: the pathology the floor was built to catch is nearly absent (4 of 47 contested winners), and the illiquidity-filter explanation of v0's damage is refuted outright (T3).",
+ "not_tried": "Running policies on the price-filter-off arm; a larger population for the contested cell.",
+ "evidence": [
+  "results/relative_momentum/v2/REPORT.md",
+  "results/relative_momentum/v0/REPORT.md",
+  "results/relative_momentum/v1/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "relative-momentum"
+ ],
+ "author": "agent",
+ "created": 1797715620.1098416,
+ "updated": 1797715620.1098416,
+ "updates": []
+}

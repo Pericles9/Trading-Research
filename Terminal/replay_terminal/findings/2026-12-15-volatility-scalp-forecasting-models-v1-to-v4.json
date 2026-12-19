@@ -1,0 +1,25 @@
+{
+ "id": "2026-12-15-volatility-scalp-forecasting-models-v1-to-v4",
+ "date": "2026-12-15",
+ "title": "Tree-based models of a 1-2 minute few-percent take-profit long: a lead on the training label that was never checked in the engine",
+ "kind": "strategy_run",
+ "status": "inconclusive",
+ "looked_at": "Cooper's request for 1-2 minute long scalps targeting a few percent in volatile moments, modelled with gradient-boosted trees (this was later clarified: Cooper meant a financial forecasting model, not machine learning).",
+ "data": "2020-22 development; 2021 and 2022 test years; the full-tier engine check was stopped for low memory at 2,310 of 5,401 events and never read; 2023-24 not read.",
+ "found": "Versions 1 to 3 (more data, then a net-of-fees target) moved the out-of-sample rank correlation from 0.19 to 0.50. Version 3's predictions above +25 bp netted +23 bp in 2021 (interval +4 to +43) and +38 bp in 2022 (interval -3 to +77) on the label, and its own gate was narrowly missed on the third attempt on the same years. Version 4, adding Nasdaq order-book features, did not help.",
+ "not_tried": "The engine check on all events; reading 2023; a financial forecasting model of the exact trade instead of a tree; the exchange-reported fill side as a feature (held back by the trade-signing rule).",
+ "evidence": [
+  "research/vol_scalp_model/README.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "scalp",
+  "ml",
+  "mbo"
+ ],
+ "author": "agent",
+ "created": 1797715630.9131894,
+ "updated": 1797715630.9131894,
+ "updates": []
+}

@@ -1,0 +1,27 @@
+{
+ "id": "2026-12-13-filing-and-share-count-groups-against-net-long-returns",
+ "date": "2026-12-13",
+ "title": "Filing and share-count groups against net long returns: 0 of 24 tests pass; the earnings-8-K drift was not confirmed and read negative on 2026",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether filing, share-count and short-interest groups known at decision time split net long-trade returns (decision D42), plus one held-out read of the earnings 8-K near miss.",
+ "data": "8 declared groups on 3 declared trades; 2020-22 first, then 2023, then 2024; plus 2026 minute bars less 95 bp for the earnings rule.",
+ "found": "0 of 24 tests passed on 2020-22. The near miss, an earnings 8-K (item 2.02) bought near the T0 close and sold near the T+3 close, read +134 bp on 2023-24 (n 565, 95% interval by week -14 to +287), not confirmed under the frozen line, and +22 bp without its best five weeks. A later one-time read on 2026 minute bars, unchanged, was -59 bp (n 457, median -179 bp). The Massive plan in use then refused 2026 trades and quotes (quotes need Stocks Advanced); about 406 earnings trades exist in 2026.",
+ "not_tried": "Variants of the earnings rule on years not yet read (2023-24 and 2026 are spent for this exact rule); adding 2015-19 events would raise the power of any 2026-style check to about 71%.",
+ "evidence": [
+  "research/filing_partition/RESULTS.md",
+  "research/filing_partition/PREREG.md",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "filings",
+  "earnings",
+  "long-only"
+ ],
+ "author": "agent",
+ "created": 1797715630.9131894,
+ "updated": 1797715630.9131894,
+ "updates": []
+}

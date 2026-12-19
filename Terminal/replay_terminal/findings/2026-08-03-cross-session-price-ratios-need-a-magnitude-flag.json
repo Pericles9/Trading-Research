@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-03-cross-session-price-ratios-need-a-magnitude-flag",
+ "date": "2026-08-03",
+ "title": "Tick prices also change basis between sessions, so cross-session returns must be reported with and without flagged events",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Whether being tick-derived makes a price ratio across a session boundary safe (decision D4 second amendment, from Phase 9).",
+ "data": "Phase 8 and 9 markouts from the T0 close to the T+1 and T+3 closes.",
+ "found": "Raw tick prices are stored as collected, so a corporate action between sessions changes the basis exactly as on the spine. On the pooled T0-close to T+1-close markout the median barely moves (-0.0278 to -0.0284) but the mean simple return flips sign, +3.73% to -1.53%, in 10 of 12 headline cells. Rule: any cross-session ratio carries a magnitude flag (absolute log ratio at least ln 1.8; it is a magnitude screen, not a corporate-action classifier) and is reported with and without the flagged set; denominators count too. The flag table is the untracked artifact results/phase_9/artifacts/t1_cross_session_flags.parquet.",
+ "not_tried": "A true corporate-action classifier (splits and reverse splits from a reference source) in place of the magnitude flag.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/phase_9/",
+  "results/reports/phase_9_report.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-quality",
+  "markout"
+ ],
+ "author": "agent",
+ "created": 1797715620.0998418,
+ "updated": 1797715620.0998418,
+ "updates": []
+}

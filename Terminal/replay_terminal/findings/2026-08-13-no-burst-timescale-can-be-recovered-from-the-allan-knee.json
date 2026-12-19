@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-13-no-burst-timescale-can-be-recovered-from-the-allan-knee",
+ "date": "2026-08-13",
+ "title": "The Allan-curve knee cannot recover a burst timescale, so no timescale anchors the later phases",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether the knee of the log-log Allan curve measures a cluster timescale (Phase 10b, decisions D11 to D13).",
+ "data": "Controls with injected scales, 500 draws per control, plus the version-3 knees (128 s regular hours, 16 s premarket).",
+ "found": "The knee's 95% interval spans only 0-1 rungs, yet the injected scale falls inside it on 0 of 4 controls. Bias is +0.97 to +1.61 rungs on single-scale controls and -2.91 rungs on the coarse transition of a two-scale control; it depends on the unknowable separation between scales. The true scale behind the 128 s knee could sit anywhere from about 50 s to 1,000 s, and the 16 s one from about 6 s to 120 s: too wide to anchor a trading horizon. The knee does show a transition exists, not where. Downstream phases (13, 14, 16, 17) re-anchored to detection time, clock time or price-path events.",
+ "not_tried": "Estimators that fit the curve's curvature instead of two straight lines; independent timescale methods.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/phase_10b/amendment_2/artifacts/t2_bias_consistency.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "bursts",
+  "timing",
+  "allan"
+ ],
+ "author": "agent",
+ "created": 1797715620.1038415,
+ "updated": 1797715620.1038415,
+ "updates": []
+}

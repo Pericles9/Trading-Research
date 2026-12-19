@@ -1,0 +1,25 @@
+{
+ "id": "2026-09-02-short-side-read-adverse-tail-exceeds-capture",
+ "date": "2026-09-02",
+ "title": "A sign-reversed read of the same artifacts: the short side's adverse tail exceeds its median capture at every latency",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether reading the existing long artifacts with the sign reversed hints at a short or fade edge (programme close-out section 2.2); long-only is the standing surface, so this was a read of existing artifacts, not a strategy.",
+ "data": "Phase 8 and Phase 10e artifacts, entries within 14 minutes of the anchor, horizon 30 minutes.",
+ "found": "Median capture against median adverse excursion: ratio 0.90 at latency 0 (350.6 against 391.2 bp), 0.73 at latency 5 (249.5 against 342.5), 0.57 at horizon 60 and latency 5. The tail: 73.6% of entries breach 2x the round trip, 48.8% breach 5x, 26.6% breach 10x; worst +31,905 bp; at T+3 the 99th percentile is +10,857 bp and the worst +44,768 bp, and the six worst events carry no cross-session flag (not a corporate-action artifact). The universe is selected on a completed 30%+ move, so shorting it bets against the property it was selected for: selection and risk are the same phenomenon.",
+ "not_tried": "A late-entry multi-day short: capture T+1 to T+3 is 244 bp less 71 bp = 173 bp before borrow, with unbounded upside risk and Reg SHO live; no tail read exists at that entry point (the tail read closed the near-anchor version, so it should come first). Short work is outside the standing long-only surface until Cooper changes it.",
+ "evidence": [
+  "results/programme_closeout/REPORT.md",
+  "results/phase_10e/"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "short-side",
+  "tail-risk"
+ ],
+ "author": "agent",
+ "created": 1797715620.1068418,
+ "updated": 1797715620.1068418,
+ "updates": []
+}

@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-27-threshold-from-trough-selection-is-unstable",
+ "date": "2026-08-27",
+ "title": "Choosing a sub-burst threshold from a trough of the interval histogram is unstable: the histogram is richly multimodal, not bimodal",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether each event has a privileged boundary (a trough in its locally-normalised log-interval histogram) separating sub-bursts (decisions D20 and D21, Phase 10c and 10d).",
+ "data": "2,308 frames, locally-normalised log-interval histograms.",
+ "found": "99.8% of frames with a boundary hold three or more peaks (median 8); the two-peak case the method assumes occurred in 4 of 2,308. Candidate troughs form a smooth gradient (median location rises 35x from 4.449 ms to 153.887 ms with void falling 0.893 to 0.488, winner-runner-up gap 0.0511), so any pick is a cut on a continuum. The pick is unstable across frames sharing 87.5% of their data: it moves more than 0.5 decades between 27.3% of adjacent frames and more than a decade for 17.5%; it is biased fine (26.53% of candidates reach 100 ms against 6.73% of winners) and partly an artifact of the window (log-log slope about 0.48). Cooper's visual review against the tape rejected the decomposition. The log-interval representation itself was not closed.",
+ "not_tried": "Other uses of the log-interval representation that do not require choosing a boundary.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/d9_lineage_closeout/REPORT.md",
+  "results/phase_10d/"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "bursts",
+  "timing"
+ ],
+ "author": "agent",
+ "created": 1797715620.104842,
+ "updated": 1797715620.104842,
+ "updates": []
+}

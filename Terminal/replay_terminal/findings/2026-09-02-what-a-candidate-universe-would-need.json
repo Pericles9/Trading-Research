@@ -1,0 +1,24 @@
+{
+ "id": "2026-09-02-what-a-candidate-universe-would-need",
+ "date": "2026-09-02",
+ "title": "Five criteria a replacement universe must meet, each generalising a failure this programme already paid for",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "The programme close-out's question of what to do next if the momentum archive is replaced (close-out section 6.2).",
+ "data": "The close-out of thirteen phases, 25 decisions and 31 phase reports; archive of 20,951 in-scope events.",
+ "found": "(1) The population is reproducible from a written rule (the q=0.05 screen was only recovered by fitting). (2) Rejected candidates are retained, not only survivors (otherwise selection look-ahead is unmeasurable). (3) The round-trip cost is small relative to the move traded (70.98 bp here). (4) The tape resolves the timescales the strategy trades (resolution floor s >= 2.26/lambda). (5) The selection criterion is not adversarial to the trade direction: selecting on the session high puts every event at or near its extreme by construction, which no downstream method can repair. Criteria 1 to 4 are fixable by better data collection; 5 is a property of the selection rule and was the cheapest to check and was checked last. The programme-level 'is it a different universe, not a better method' read is Cooper's of 2026-08-31.",
+ "not_tried": "A universe built on a different selection (for example the scanner's real-time panel names or a volume-and-news-based screen) with these five criteria written down before collection.",
+ "evidence": [
+  "results/programme_closeout/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "universe",
+  "selection"
+ ],
+ "author": "agent",
+ "created": 1797715620.1078415,
+ "updated": 1797715620.1078415,
+ "updates": []
+}

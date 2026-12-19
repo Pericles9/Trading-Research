@@ -1,0 +1,25 @@
+{
+ "id": "2026-09-09-within-session-timing-structure-is-envelope-and-order-fragmentation",
+ "date": "2026-09-09",
+ "title": "Within-session timing structure is the session envelope and order fragmentation: nothing above 10 ms survived four controls",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether the rate channel or the trade-interval channel carries timing structure beyond the session envelope (decision D26).",
+ "data": "The identity-collapsed tape of the cohort, four controls (rate-matched surrogate, positive control built from envelope structure only, and others).",
+ "found": "Rate channel: the apparent 30 s crossover scaled as about 2.6 times the surrogate bandwidth and a positive control built from envelope structure alone reproduced it (89.2 s against the real tape's 86.9 s). Interval channel: the cross-channel divergence crosses zero at a 10 ms collapse tolerance simultaneously at 1 s, 8 s and 64 s (gaps +0.008, -0.003, -0.005), so 10 ms is a measured boundary of the reporting process. Sub-millisecond structure is not events: runs are sequence-contiguous (0.933; 0.987 at 0.1 ms against 0.000 under permutation), price-monotone (0.868 against 0.450), single-venue and enriched 7-15x in condition code 14 (intermarket sweep): one order, many prints. Retracted: the Allan clustering premise, the 30 s crossover, version 3's 128 s knee, and the sub-burst objects as events.",
+ "not_tried": "Cross-name timing (the market-panel indicators in the Terminal) rather than within-name rate shape.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/scale_field/"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "timing",
+  "bursts"
+ ],
+ "author": "agent",
+ "created": 1797715620.1058419,
+ "updated": 1797715620.1058419,
+ "updates": []
+}

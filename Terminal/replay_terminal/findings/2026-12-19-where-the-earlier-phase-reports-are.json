@@ -1,0 +1,25 @@
+{
+ "id": "2026-12-19-where-the-earlier-phase-reports-are",
+ "date": "2026-12-19",
+ "title": "Where the earlier phase reports live (not summarised in this library)",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "A pointer for the phases that were not backfilled (phases 1 to 9 and the signal-forge, alpha-hunter and campaign builds).",
+ "data": "results/reports/ holds a copy of each phase report; each phase folder under results/ is the source of truth.",
+ "found": "The decision register and the programme close-out summarise the thirteen phases; results/reports/phase_*_report.md are the full reports. This backfill drew on the register, the close-out and the study reports named in each entry; it did not re-read every phase report, so numbers appear only where the register or a report gave them.",
+ "not_tried": "A phase-by-phase pass adding an entry for each of phases 2 to 9 (signal forge, alpha hunter, campaign, burst measurements, retracement), checked against the reports.",
+ "evidence": [
+  "results/reports/",
+  "results/programme_closeout/REPORT.md",
+  "docs/Research-Library-Map.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "index"
+ ],
+ "author": "agent",
+ "created": 1797715630.9141896,
+ "updated": 1797715630.9141896,
+ "updates": []
+}

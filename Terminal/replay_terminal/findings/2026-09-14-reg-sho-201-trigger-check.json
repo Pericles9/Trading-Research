@@ -1,0 +1,26 @@
+{
+ "id": "2026-09-14-reg-sho-201-trigger-check",
+ "date": "2026-09-14",
+ "title": "Reg SHO Rule 201 (the short-sale circuit breaker) triggers on a small share of events",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Whether and when the 10%-decline short-sale restriction would have triggered on each development event (decision D36); a measurement only, not short-side work.",
+ "data": "Development-sample events, prior close taken from ticks (never the spine).",
+ "found": "The register records 3 of 55 development events triggering a 10% or larger intraday decline from the prior close. This only measured the rule; it started no short-side work and the long-only surface is unchanged.",
+ "not_tried": "Locate and borrow availability (never available in this checkout) and the full-universe trigger rate.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/reg_sho_201/REPORT.md",
+  "docs/data/reg_sho_201_reference.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "short-side",
+  "halts"
+ ],
+ "author": "agent",
+ "created": 1797715620.1018417,
+ "updated": 1797715620.1018417,
+ "updates": []
+}

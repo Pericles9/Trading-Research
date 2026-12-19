@@ -1,0 +1,27 @@
+{
+ "id": "2026-09-13-halt-parameters-and-condition-codes-research",
+ "date": "2026-09-13",
+ "title": "Halt (LULD) parameters were verified against Nasdaq policy, but the condition codes that matter could not be resolved",
+ "kind": "data",
+ "status": "inconclusive",
+ "looked_at": "Phase 12's halt detection: the limit-up/limit-down band parameters (decision D34) and the trade/quote condition-indicator code dictionary (D35), each under a one-time live-research authorisation.",
+ "data": "Phase 12 config; live research on Nasdaq's LULD policy; about 12 search and fetch attempts on the code dictionary.",
+ "found": "LULD verification caught two defects: a backwards doubling-boundary direction (the $3.00 price itself doubles, it is not excluded), and a regime gap before Nasdaq Amendment 18 that affected one development event. For the code dictionary, 3 codes were resolved (odd lot, average price, and intermarket sweep, which was already known from the timing work) but the two that matter for halt route 2, quote indicators 3 and 7, could not be, so route 2 still identifies nothing and the Phase 12 stage A gate result is unchanged. The offline rule stands for everything else.",
+ "not_tried": "An authoritative condition-code dictionary from the data vendor or exchange specification; halt detection from a halt feed instead of codes.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "docs/data/luld_plan_reference.md",
+  "docs/data/condition_indicator_code_reference.md",
+  "results/phase_12/"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "halts",
+  "data"
+ ],
+ "author": "agent",
+ "created": 1797715620.1018417,
+ "updated": 1797715620.1018417,
+ "updates": []
+}

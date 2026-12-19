@@ -1,0 +1,26 @@
+{
+ "id": "2026-09-30-chop-regime-c1-measures-and-tuning-suite",
+ "date": "2026-09-30",
+ "title": "Chop-regime filter C1: the measures, the tuning suite and a chart wall were built and left in Cooper's hands",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Measures of chop for a regime filter and an interactive suite to tune them by eye (decisions D40 and D41 were taken at its start).",
+ "data": "Development slice only, 7,525 events (an embedded sample of 3,319, 44.1%); regular hours, premarket and after-hours segments.",
+ "found": "The suite and the 600-event chart wall were built; no hard stop fired on the re-run. The first T5 run stopped on a mis-specified whole-pipeline null (a shuffle keeps the window's sum, so every shuffled path is a bridge carrying the window's own net move; the literal shuffle's efficiency-ratio statistic was 0.841 on the midpoint and 0.404 on VWAP), fixed by Amendment 1. The efficiency-ratio measure's positive control passes 24 of 24 rung-bases when read per rung (Amendment 2). LOG rows that fired: sample fraction 0.44, no valid scale-free rung above 40% of moment-minutes in some segments (after hours 46.1%, premarket 6.2%, regular 1.1%), 31 development events without quotes. Also from this design: 2025 is sealed for the book as a whole (read once, after every component is frozen; D40) and turnover and the dilution flag may sit beside outcome panels as an exploratory exception (D41). The report records no verdict on the filter.",
+ "not_tried": "A pre-registered test of a chosen chop filter as a regime gate on a strategy.",
+ "evidence": [
+  "results/chop_regime/c1/REPORT.md",
+  "config/chop_regime_c1.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "chop-regime",
+  "exploratory"
+ ],
+ "author": "agent",
+ "created": 1797715630.91219,
+ "updated": 1797715630.91219,
+ "updates": []
+}

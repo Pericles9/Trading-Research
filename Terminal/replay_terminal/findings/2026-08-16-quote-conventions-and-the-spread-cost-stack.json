@@ -1,0 +1,27 @@
+{
+ "id": "2026-08-16-quote-conventions-and-the-spread-cost-stack",
+ "date": "2026-08-16",
+ "title": "How quotes and spreads are measured, and why basis-point spreads shrink on event day while the cent spread does not",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Quote and spread conventions for all cost work (decisions D15 to D19, Phase 11), and the round-trip cost stack.",
+ "data": "Phase 11 stage A on the development sample, then all 15,369 detection-universe events in stage B.",
+ "found": "Reference mid is the contemporaneous consolidated best quote at zero offset on the SIP-timestamp basis (a +100 microsecond peak was only 0.0003 above zero offset, far below the 7-rung between-segment instability, so choosing it would fit noise). Crossed, null, one-sided or zero-size quotes are excluded; locked quotes are kept; no event is dropped for quote quality (the dirtiest dev event had 12.8% unusable time; it is carried as a covariate). The decision cell is regular hours; premarket median quoted spread was 760.3 bp. Spreads are always reported in both basis points and cents because the regular-hours median spread fell from 165.0 to 127.6 to 83.9 bp across T-3, T-1 and T=0 while the same cells in cents went 3.64, 3.43, 3.79: the bp drop is the price (implied about $2.21 rising to $4.52) growing, not the spread tightening. Phase 11 measured the round-trip cost stack at 70.98 bp (2.512 cents), fixed with respect to horizon.",
+ "not_tried": "Depth and queue position are not modelled (costs are a lower bound).",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/phase_11/artifacts/t7_cost_vs_capture.json",
+  "results/reports/phase_11_report.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "cost",
+  "spread",
+  "quotes"
+ ],
+ "author": "agent",
+ "created": 1797715620.100842,
+ "updated": 1797715620.100842,
+ "updates": []
+}
