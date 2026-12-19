@@ -378,6 +378,40 @@ def add_routes(routes, A, run, _json) -> None:
             return _json({"error": "no such run"}, 404)
         return await _lib_call(req, LIB.set_run, rh, b.get("note"), b.get("star"))
 
+    # ------------------------------------------------------------------ the findings library (backtest/findings.py): tracked files, one per finding; the page's "Findings" tab
+    async def _find_call(fn, *a, **k):
+        from . import findings as FND
+        try:
+            return _json(await run(lambda: fn(*a, **k)))
+        except FND.FindingError as e:
+            return _json({"error": str(e)}, 404 if str(e).startswith("no finding") else 400)
+
+    @routes.get("/api/findings")
+    async def bt_findings(req):
+        from . import findings as FND
+        q = req.query
+        rows = await run(lambda: [FND.row(d, 400) for d in FND.search(q.get("q", ""), q.get("status", ""), q.get("tag", ""), int(q.get("limit", 500) or 500))])
+        return _json({"findings": rows, "n": len(rows), "statuses": list(FND.STATUSES), "kinds": list(FND.KINDS)})
+
+    @routes.get("/api/findings/{fid}")
+    async def bt_finding(req):
+        from . import findings as FND
+        return await _find_call(FND.get, req.match_info["fid"])
+
+    @routes.post("/api/findings")
+    async def bt_finding_new(req):
+        from . import findings as FND
+        b = await body_json(req)
+        return await _find_call(FND.record, title=b.get("title"), looked_at=b.get("looked_at"), found=b.get("found"), status=b.get("status"), kind=b.get("kind") or "study",
+                                data=b.get("data") or "", not_tried=b.get("not_tried") or "", evidence=b.get("evidence"), strategies=b.get("strategies"), tags=b.get("tags"), author="human")
+
+    @routes.post("/api/findings/{fid}/updates")
+    async def bt_finding_update(req):
+        from . import findings as FND
+        b = await body_json(req)
+        return await _find_call(FND.amend, req.match_info["fid"], text=b.get("text"), status=b.get("status") or None, evidence=b.get("evidence"), not_tried=b.get("not_tried") or "",
+                                author="human")
+
     @routes.get("/backtest")
     async def bt_page(req):
         return web.FileResponse(STATIC / "backtest.html")

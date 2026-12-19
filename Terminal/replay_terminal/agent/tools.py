@@ -85,6 +85,25 @@ TOOLS = [
     ("record_note", "Record what you tried and what you saw: a dated log entry on a strategy (prefixed '[agent]') and/or a note appended to one saved run. Status, verdict, tags and the "
                     "free notes are the human's and cannot be set here.",
      _schema({"strategy": STRAT, "entry": _d(S, "The log line."), "run_hash": RUN, "run_note": _d(S, "A note for that run (appended, never replacing the human's).")}, ("strategy",))),
+    ("findings", "The findings library: every finding and observation recorded so far (what was looked at, on which data and period, what was found with n, its status, what has NOT been tried, "
+                 "the evidence paths). READ IT BEFORE STARTING anything: it may have been looked at, and its 'not tried' lists are where new approaches come from. Nothing in it is closed: "
+                 "'not_supported_here' means the tested approach did not work on that data, not that the question is shut. With id, returns one finding in full with its dated updates; otherwise "
+                 "a newest-first list, filtered by words (query), status or tag.",
+     _schema({"id": _d(S, "One finding's id (YYYY-MM-DD-slug): returns it in full."), "query": _d(S, "Words that must all appear in the finding (title, data, found, not tried, tags, updates)."),
+              "status": _d(S, "", enum=["supported", "not_supported_here", "inconclusive", "observation", "superseded"]), "tag": S, "limit": _d(I, "1-500.", default=50)})),
+    ("record_finding", "Keep the findings library current: call it as you learn, not at the end (after every run, read, check or surprise). Without id it CREATES a finding (title, looked_at, "
+                       "found with n and the interval, status; plus data, not_tried, evidence paths, strategies, tags). With id it AMENDS that finding: note (what changed or was learned) is "
+                       "required, status optionally changes, evidence and not_tried are added to; history is kept and nothing is deleted. Plain words; codes (D43, E3, P1) only in parentheses "
+                       "after what they mean. Findings are tracked files in Terminal/replay_terminal/findings/: commit the new ones by named path.",
+     _schema({"id": _d(S, "Amend this finding (YYYY-MM-DD-slug). Omit to create a new one."), "title": _d(S, "A plain sentence saying what the finding is (create)."),
+              "kind": _d(S, "", enum=["study", "observation", "strategy_run", "panel", "data", "other"], default="study"),
+              "looked_at": _d(S, "What was looked at and why (create)."), "data": _d(S, "Which data and period, with the counts (create)."),
+              "found": _d(S, "What was found, with n and the ticker-clustered interval where there is one (create)."),
+              "status": _d(S, "supported | not_supported_here | inconclusive | observation | superseded. Required to create; on an amendment it changes the status.",
+                           enum=["supported", "not_supported_here", "inconclusive", "observation", "superseded"]),
+              "not_tried": _d(S, "What has not been tried (create), or more to add to that list (amend)."),
+              "evidence": _d(A, "Repo paths, run hashes ('run:<hash>'), chart files.", items=S), "strategies": _d(A, "Strategy ids this concerns.", items=S), "tags": _d(A, "Short tags.", items=S),
+              "note": _d(S, "Amend only: what changed or was learned.")})),
 
     # ---------------------------------------------------------------- building indicators and composites
     ("indicator_docs", "The indicator contract, generated from the code: compute(feed, grid, p), every Feed / Stream helper (windows, EMAs, kernels, scans, bars, lattices), the market panel "

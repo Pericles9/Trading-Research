@@ -28,6 +28,32 @@
 - metadata/, market-hours/, symbol-properties/, nautilus_catalog/: Inferred/Unknown → same quarantine as above.
 - src/data/ files vendored from D:\Trading Research\src\data\ — uncommitted/untracked working-tree state on that drive (no clean commit hash applies), mtimes 2026-03-14 to 2026-07-13. Provenance in file headers.
 
+## Findings, not closed doors (Cooper, 2026-12-19)
+- **The numbered-decision system is retired. Nothing is closed.** No new `D`-numbers are created ("Next free number: D44"
+  below is frozen and stays only so `tools/verify_claude_md_indices.py` keeps passing). Cooper: closing a line because one
+  approach failed is foolish when a new approach could work; keep every finding and observation in one line of record instead.
+- **Read every old "closed", "closes", "declined", "reopens" or "needs a numbered Cooper decision" in `docs/Universe-Decisions.md`,
+  in this file's index, in a `results/**/decisions_*.md` note or in a report as: "this approach did not work on this data, here is
+  the evidence" - not as a prohibition.** That includes D13, D21-D26, D32 A1, D37 and D43. The entries stay as the history of
+  what was tried; do not edit them to match this paragraph.
+- **A new approach to a question that earlier work found nothing on needs no decision.** It needs: (1) a short written statement,
+  in the plan or config committed before any outcome is read, of what is different from the earlier attempt and which earlier
+  findings it cites; (2) the same research-integrity guards as any study (below). Then run it.
+- **Where findings and observations go: the Replay Terminal's findings library** (`Terminal/replay_terminal/findings/`, one tracked file per
+  finding; agent tools `findings` to read and `record_finding` to create or amend; the Backtest page's Findings tab). Plain words, dated.
+  Each finding: what was looked at, on which data and period, what was found with n and the interval, a status (supported /
+  not_supported_here / inconclusive / observation / superseded), what has not been tried, and the paths to the evidence. **Read it
+  (`findings`) before starting any study and keep it current as you go (`record_finding` after every run, read, check or surprise),
+  not at the end.** New finding files are committed by named path like any other file. The Terminal is the place for this work: run
+  studies as Terminal strategies, indicators and datasets, and record them there. `docs/Findings-Log.md` is only a pointer.
+- **What does NOT change (these are guards against fooling ourselves and standing instructions, not closed doors):** pre-register
+  before reading outcomes; the sealed-2025 rule (read once, after every component is frozen) and "2024 is spent" as a statement
+  of what has been read; ticker-clustered uncertainty and the replication rule; never best-of-many; no trade signing; the data
+  quarantine and D4; offline; never write to D:; long-only (D5) stays Cooper's stated surface until Cooper changes it. If a
+  study seems to need one of these lifted, say so in plain words and ask - do not work around it.
+- **How to talk about it:** in messages to Cooper, never cite a bare decision number or study code; say what it was (see the
+  memory note on spelling out references).
+
 ## Standing methodology
 - **On an archive that retains only selected records, sensitivity analyses are runnable and
   counterfactual re-selection analyses are not.** A *sensitivity* question — how much would the

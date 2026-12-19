@@ -1,0 +1,29 @@
+{
+ "id": "2026-12-17-nasdaq-book-exit-cost-thinning-alarm-and-0925-book",
+ "date": "2026-12-17",
+ "title": "Nasdaq book vs exit cost, a thinning alarm, and the 09:25 premarket book: nothing beyond what spread and volatility already say",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "(E1) whether the near-bid book predicts half-spread or price walk at exit beyond the spread; (E2) whether a thinning / cancel-wave alarm predicts adverse moves in the next minute; (E3) whether the 09:25 book predicts the open's range or cost. Fourteen pre-registered tests, develop 2020-22 then check 2023.",
+ "data": "2020-23 event-days with Nasdaq book files; E3's registered lists gave only 43 valid 2023 event-days (floor 100), so an enlarged sample of 348 was also read as a labelled deviation.",
+ "found": "E1: five of six tests fail the study's own criterion (book terms add R-squared 0.0001-0.0007 for half-spread). E2: the alarm alone is at chance (AUC 0.4955-0.5032); the apparent lift comes from the comparator scoring below chance. E3: registered lists too small to pass; the enlarged 5-minute-range result (p=0.0045) did not replicate on 2023 (+0.050, interval includes zero). Pooled: 8 of 14 pass at the bootstrap floor, but only E1's 20k-share-walk test and E2's two comparator-driven tests stand by the studies' own criteria.",
+ "not_tried": "A comparator not mechanically tied to the outcome for E2; a cancel-rate burst detector; an exit-cost model on raw bid depth within 2% plus a consolidated-depth term; a fresh replication of the 5-minute-range result with 09:25 volatility in the baseline.",
+ "evidence": [
+  "results/databento_mbo/book_cost_risk/REPORT_E1.md",
+  "results/databento_mbo/book_cost_risk/REPORT_E2.md",
+  "results/databento_mbo/book_cost_risk/REPORT_E3.md",
+  "results/databento_mbo/book_cost_risk/POOLED_BH.md",
+  "config/book_cost_risk.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "nasdaq-book",
+  "cost",
+  "risk"
+ ],
+ "author": "agent",
+ "created": 1797712157.5667102,
+ "updated": 1797712157.5667102,
+ "updates": []
+}

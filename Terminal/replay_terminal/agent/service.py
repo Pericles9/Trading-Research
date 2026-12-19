@@ -617,6 +617,36 @@ class _Core:
             raise ToolError("library_refused", str(e)) from None
         return clean(out)
 
+    def findings(self, id: str = "", query: str = "", status: str = "", tag: str = "", limit: int = 50) -> dict:
+        """The findings library (tracked files in findings/): one finding in full, or a newest-first list. Nothing in it is closed."""
+        from ..backtest import findings as F
+        try:
+            if id:
+                return clean({"finding": F.get(str(id)), "reading": F_READING})
+            rows = [F.row(d) for d in F.search(query, status, tag, limit)]
+        except F.FindingError as e:
+            raise ToolError("findings_refused", str(e)) from None
+        return clean({"n": len(rows), "n_total": len(F.all_findings()), "findings": rows, "reading": F_READING})
+
+    def record_finding(self, id: str = "", title: str = "", kind: str = "study", looked_at: str = "", data: str = "", found: str = "", status: str = "", not_tried: str = "",
+                       evidence=None, strategies=None, tags=None, note: str = "") -> dict:
+        """Create a finding (no id) or amend one (id + note). Findings are plain, tracked, append-only files; the agent cannot delete one."""
+        from ..backtest import findings as F
+        try:
+            if id:
+                d = F.amend(str(id), text=note, status=status or None, evidence=evidence, not_tried=not_tried, author="agent")
+                return clean({"amended": d["id"], "status": d["status"], "n_updates": len(d["updates"]), "path": f"Terminal/replay_terminal/findings/{d['id']}.json"})
+            d = F.record(title=title, looked_at=looked_at, found=found, status=status, kind=kind, data=data, not_tried=not_tried, evidence=evidence, strategies=strategies, tags=tags,
+                         author="agent")
+        except F.FindingError as e:
+            raise ToolError("findings_refused", str(e)) from None
+        return clean({"created": d["id"], "status": d["status"], "path": f"Terminal/replay_terminal/findings/{d['id']}.json",
+                      "next": "a new tracked file: commit it by named path; amend it with record_finding(id=..., note=...) as more is learned"})
+
+
+F_READING = ("newest first, never best first. status 'not_supported_here' means the tested approach did not show an effect that survives costs and controls on that data and period; "
+             "it says nothing about other approaches, data or years. 'not_tried' is the list of open doors. Nothing here is closed.")
+
 
 def _where(e: Exception) -> str:
     import traceback

@@ -238,7 +238,14 @@ async function loadTrades() {
 }
 
 $('#find').addEventListener('input', drawList);
-const setTab = (lib) => { $('#wrap').classList.toggle('lib', lib); $('#tabLib').classList.toggle('on', lib); $('#tabRuns').classList.toggle('on', !lib); };
+const setTab = (lib, finds = false) => { $('#wrap').classList.toggle('lib', lib); $('#tabLib').classList.toggle('on', lib && !finds); $('#tabFind').classList.toggle('on', finds); $('#tabRuns').classList.toggle('on', !lib); };
+let FINDMOD = null;
+async function showFindings(fid) {
+  setTab(true, true);
+  try { FINDMOD = FINDMOD || await import('/static/app/findingspanel.js'); } catch (e) { status(`could not load the findings: ${e.message}`, true); return; }
+  status('');
+  await FINDMOD.show({ side: $('#libside'), main: $('#libmain'), fid });
+}
 async function showLibrary(sid) {
   setTab(true);
   try { LIBMOD = LIBMOD || await import('/static/app/library.js'); } catch (e) { status(`could not load the library: ${e.message}`, true); return; }
@@ -248,6 +255,7 @@ async function showLibrary(sid) {
 const fromHash = () => {
   const h = location.hash.replace('#', '');
   if (h === 'library' || h.startsWith('library/')) { showLibrary(h.split('/')[1] || null); return; }
+  if (h === 'findings' || h.startsWith('findings/')) { if (LIBMOD) LIBMOD.leave(); showFindings(h.split('/')[1] || null); return; }
   if (LIBMOD) LIBMOD.leave();
   setTab(false);
   if (/^[0-9a-f]{6,32}$/.test(h)) { LASTRUN = h; openRun(h); }

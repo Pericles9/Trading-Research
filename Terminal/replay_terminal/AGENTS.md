@@ -93,7 +93,8 @@ to keep.
 | **Sensitivity yes, counterfactual re-selection no.** Asking "how much would the result move if this input were wrong?" is fine. Asking "which events would a different selection rule have picked?" needs discarded data the archive does not have. | CLAUDE.md methodology | No. |
 | **The human's files are the human's.** Agents replace only files and composites an agent wrote (`user/agent/authored.json`). | Governance | Yes: `human_file` (the human can allow it with `RT_AGENT_EDIT_HUMAN=1`). |
 | **The human decides.** Status, verdict, tags and free notes in the library are the human's. You add dated log entries and run notes. | Program governance | Yes: `record_note` only writes those. |
-| **A backtest here does not reopen D24 / D25.** The long thesis is closed at both ends on the measured record. A positive backtest is something to report, not a reversal. | D24, D25 | No. |
+| **Nothing is closed (Cooper, 2026-12-19).** An earlier "closed" (D24, D25, D26, D43 and the others) means the approach tried did not work on that data, with the evidence on record. A new approach to the same question needs no decision: state in the plan what is different from the earlier attempt, cite the earlier findings (`findings`), pre-register, and run it. A positive backtest is reported with its controls like any other. | `CLAUDE.md` "Findings, not closed doors" | No. |
+| **Keep the findings library current.** `findings` before you start, `record_finding` as you learn: after every run, read, check or surprise, not at the end. Plain words; a code goes in parentheses after what it means. | Cooper, 2026-12-19 | No. |
 
 ### Full-tier protocol
 
@@ -117,7 +118,7 @@ options for the human.
 ## 4. Workflow
 
 1. **`guide`** (this file), then **`indicator_docs`** and **`strategy_docs`**: the contracts, the feed and ctx APIs, the settings and their defaults.
-2. **`library`**: what has already been tried. Every strategy, its status, and its newest run. Do not rebuild something that is there; read its log (`get_strategy`).
+2. **`findings`** and **`library`**: what has already been looked at and tried. `findings` is the record of every study and observation, including what has not been tried yet (that list is where new approaches come from); `library` is every strategy with its status and newest run. Do not rebuild something that is there; read its log (`get_strategy`).
 3. **`list_indicators`** (with a `query`) and **`list_events`** (`{kind: "dev"}`): the building blocks and the events. If an expression of existing indicators says what you mean, `save_composite` it instead of writing Python.
 4. **Build an indicator** if you need a new calculation:
    - `indicator_template` (kind `basic`, `market` or `lattice`), edit `compute`, then `write_indicator`.
@@ -139,7 +140,7 @@ options for the human.
     - **`robustness`** on the run (resampled by ticker, skipped trades, slippage, leave-out).
     - **`start_sweep`** on the parameter you chose, and on `signal_lag_ms`.
     - **`start_grid`**, then **`grid_status`** and **`walk_forward`**, if you are choosing among settings.
-11. **`record_note`**: one log line per thing you tried (what changed, the run hash, what it showed, with n), and a note on the run.
+11. **`record_note`** and **`record_finding`**: one log line per thing you tried (what changed, the run hash, what it showed, with n), a note on the run, and a finding (or an amendment to the one you are working on) for anything learned. Do this as you go, not at the end.
 12. Report to the human every configuration you ran, with run hashes and `results_url`s, and the chart files. Do not report only the last or the best.
 
 **Changing anything changes the run hash.** A strategy's run hash covers its source and the version of every indicator, composite and model id it names, including what those depend on and the fit of a model. So editing an indicator re-runs, rather than re-uses, every strategy that names it.
@@ -323,6 +324,8 @@ def signals(ctx, p):
 | `event_chart` | One event: price and mid, a run's trades, one panel per expression. | `ticker`, `date`, `exprs`, `run_hash`, `session`, `step_s`, `name` |
 | `library` | Every strategy with the human's status / verdict / tags, run counts, last tried, newest run. | — |
 | `record_note` | A dated `[agent]` log entry on a strategy, and / or a note appended to a run. | `strategy`, `entry`, `run_hash`, `run_note` |
+| `findings` | The findings library: what was looked at, on which data, what was found, what has NOT been tried. One finding in full (`id`) or a newest-first list. Read it before starting. | `id`, `query`, `status`, `tag`, `limit` |
+| `record_finding` | Create a finding, or amend one (`id` + `note`): status, evidence and not-tried are added to, history is kept, nothing is deleted. Tracked files in `findings/`; commit new ones by named path. | `id`, `title`, `kind`, `looked_at`, `data`, `found`, `status`, `not_tried`, `evidence`, `strategies`, `tags`, `note` |
 
 `tools` (CLI) or `GET /api/agent/tools` (HTTP) prints every tool's full JSON Schema. MCP clients get the schemas from `tools/list`.
 
@@ -365,6 +368,7 @@ A dataset build or fit that fails ends its task with status `error` and the reas
     - `*_backups/`: the previous version of any file replaced;
     - `charts/`: chart files.
   - `Terminal/replay_terminal/user/strategy_library.json` (log entries and run notes only).
+  - `Terminal/replay_terminal/findings/<date>-<slug>.json` (`record_finding`): the findings library, **tracked in git**, one file per finding so sessions never edit the same file. A new finding appears as an untracked file until committed; an amendment changes that file.
   - `Terminal/replay_terminal/cache/market/` (the panels, deletable).
   
   Market data is read-only.
