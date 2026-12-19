@@ -73,6 +73,17 @@
   intended paths are staged. Push after each phase's commits land, after any hard stop is committed,
   and at any other natural checkpoint — a local-only history that only reaches `origin` at the very
   end defeats the audit trail this file already requires everywhere else. Added 2026-09-08.
+- **Session isolation: a session that edits or commits works in its own git worktree (Cooper, 2026-12-16).** Sessions share one checkout, and in practice that meant
+  a peer switching the branch under another, committing another session's files inside its own commit, and a large staged set sitting in the one shared index.
+  A session whose task will edit files or commit starts with `.venv/Scripts/python.exe tools/session_worktree.py new <topic> [--base <ref>]` (topic = a short slug of
+  the task; base defaults to `master`, so pass the branch you are continuing), then calls `EnterWorktree` with the printed path. **This paragraph is the project
+  instruction that tool requires.** Read-only sessions (questions, reading results) may stay in the main checkout. Never switch branches in the main checkout, and
+  never stage or commit there while another session may be using it. `tools/session_worktree.py list` shows every worktree and whether it is dirty. To finish:
+  commit explicit paths, push / merge per the rules above, then `tools/session_worktree.py remove <topic>` (refuses uncommitted or unmerged work). **Never delete a
+  worktree directory by hand**: `.venv` and the Terminal's `cache/` and `user/` are junctions to the main checkout's, and a recursive delete can follow them.
+  `.claude/settings.json` hooks print this state at session start and remind on edits or git writes in the main checkout (`CLAUDE_SESSION_GUARD=block` makes that a block;
+  `off` silences it). Known costs: the first numba run of a module in a new worktree recompiles (about 3 minutes for the MBO tests), and the replay-terminal MCP
+  server (`.mcp.json` pins `PYTHONPATH` to the main checkout) runs the main checkout's code, not the worktree's. Tests: `tests/test_session_worktree.py`. Added 2026-12-16.
 - **The Replay Terminal is a research tool, not a product: if it cannot do what a study needs, extend it** (engine, feed, tools; on a branch, with
   tests against a plain-loop reference and the replay-equivalence self-test) and run the study as a Terminal strategy, rather than answering
   with a side script that bypasses the harness. A port of earlier research code is cross-checked against that code. Cooper, 2026-12-09 (SOP).
