@@ -1,0 +1,906 @@
+[
+ {
+  "ticker": "BGM",
+  "date": "2024-12-02",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "AISP",
+  "date": "2024-03-13",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 2.1
+ },
+ {
+  "ticker": "IPW",
+  "date": "2024-01-08",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "KSCP",
+  "date": "2024-10-21",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 2.2
+ },
+ {
+  "ticker": "LICN",
+  "date": "2024-12-12",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 1.4
+ },
+ {
+  "ticker": "JAGX",
+  "date": "2024-04-16",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 4.5
+ },
+ {
+  "ticker": "PDEX",
+  "date": "2024-11-01",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.8
+ },
+ {
+  "ticker": "OLB",
+  "date": "2024-05-02",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "SWVL",
+  "date": "2024-01-05",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 1.1
+ },
+ {
+  "ticker": "WKSP",
+  "date": "2024-04-30",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "ISPO",
+  "date": "2024-08-16",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.6
+ },
+ {
+  "ticker": "KAVL",
+  "date": "2024-06-14",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 13.0
+ },
+ {
+  "ticker": "OBLG",
+  "date": "2024-06-26",
+  "year": 2024,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "BW",
+  "date": "2024-07-01",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.2
+ },
+ {
+  "ticker": "RDHL",
+  "date": "2024-01-24",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.1
+ },
+ {
+  "ticker": "ATGL",
+  "date": "2024-09-25",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.1
+ },
+ {
+  "ticker": "NTRP",
+  "date": "2024-12-20",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "INSG",
+  "date": "2024-01-24",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "WGS",
+  "date": "2024-04-30",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 14.3
+ },
+ {
+  "ticker": "PRZO",
+  "date": "2024-04-10",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "MLGO",
+  "date": "2024-12-31",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 7.6
+ },
+ {
+  "ticker": "ATGL",
+  "date": "2024-05-07",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "AVNW",
+  "date": "2024-10-07",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.5
+ },
+ {
+  "ticker": "SEED",
+  "date": "2024-05-09",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "BGLC",
+  "date": "2024-06-04",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "WORX",
+  "date": "2024-05-24",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.9
+ },
+ {
+  "ticker": "LIDR",
+  "date": "2024-05-10",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 18.8
+ },
+ {
+  "ticker": "SCLX",
+  "date": "2024-05-20",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "SERV",
+  "date": "2024-07-25",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 10.1
+ },
+ {
+  "ticker": "PCT",
+  "date": "2024-09-11",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 8.6
+ },
+ {
+  "ticker": "VKTX",
+  "date": "2024-07-25",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 15.5
+ },
+ {
+  "ticker": "AERT",
+  "date": "2024-09-10",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.2
+ },
+ {
+  "ticker": "IOBT",
+  "date": "2024-09-17",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "MGNI",
+  "date": "2024-05-16",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 11.3
+ },
+ {
+  "ticker": "STI",
+  "date": "2024-03-18",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 9.5
+ },
+ {
+  "ticker": "QXO",
+  "date": "2024-07-24",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.8
+ },
+ {
+  "ticker": "HOLO",
+  "date": "2024-07-23",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.4
+ },
+ {
+  "ticker": "MLGO",
+  "date": "2024-08-20",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.5
+ },
+ {
+  "ticker": "CYN",
+  "date": "2024-01-24",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.4
+ },
+ {
+  "ticker": "HNST",
+  "date": "2024-11-13",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.9
+ },
+ {
+  "ticker": "INDP",
+  "date": "2024-10-22",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.0
+ },
+ {
+  "ticker": "MIGI",
+  "date": "2024-08-12",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.6
+ },
+ {
+  "ticker": "BGM",
+  "date": "2024-11-29",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.2
+ },
+ {
+  "ticker": "SURG",
+  "date": "2024-11-21",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.0
+ },
+ {
+  "ticker": "CTNT",
+  "date": "2024-03-14",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "JTAI",
+  "date": "2024-12-10",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.0
+ },
+ {
+  "ticker": "LAES",
+  "date": "2024-12-26",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 18.1
+ },
+ {
+  "ticker": "BNTC",
+  "date": "2024-02-21",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "MEI",
+  "date": "2024-12-05",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.0
+ },
+ {
+  "ticker": "JYD",
+  "date": "2024-10-02",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "GOTU",
+  "date": "2024-09-26",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.7
+ },
+ {
+  "ticker": "ELAB",
+  "date": "2024-10-25",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.4
+ },
+ {
+  "ticker": "MIGI",
+  "date": "2024-04-22",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "GRI",
+  "date": "2024-07-23",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.2
+ },
+ {
+  "ticker": "LGCB",
+  "date": "2024-06-12",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "CHR",
+  "date": "2024-03-14",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "AGX",
+  "date": "2024-09-06",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.7
+ },
+ {
+  "ticker": "KRRO",
+  "date": "2024-02-05",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "ISSC",
+  "date": "2024-05-24",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "SOUN",
+  "date": "2024-02-26",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 19.0
+ },
+ {
+  "ticker": "FCUV",
+  "date": "2024-12-27",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "YI",
+  "date": "2024-09-30",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "TSHA",
+  "date": "2024-11-12",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.4
+ },
+ {
+  "ticker": "BTMD",
+  "date": "2024-02-12",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "ACRS",
+  "date": "2024-01-16",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.6
+ },
+ {
+  "ticker": "MOB",
+  "date": "2024-12-02",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.8
+ },
+ {
+  "ticker": "CIFR",
+  "date": "2024-03-06",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.7
+ },
+ {
+  "ticker": "UNFI",
+  "date": "2024-10-01",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.9
+ },
+ {
+  "ticker": "KNSA",
+  "date": "2024-07-23",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.0
+ },
+ {
+  "ticker": "ARQQ",
+  "date": "2024-11-22",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.4
+ },
+ {
+  "ticker": "GAME",
+  "date": "2024-01-23",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "WVE",
+  "date": "2024-10-16",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 14.2
+ },
+ {
+  "ticker": "SNAL",
+  "date": "2024-02-27",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "AKBA",
+  "date": "2024-03-15",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.8
+ },
+ {
+  "ticker": "TVGN",
+  "date": "2024-10-18",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 14.7
+ },
+ {
+  "ticker": "CDNA",
+  "date": "2024-05-10",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 6.4
+ },
+ {
+  "ticker": "ZENV",
+  "date": "2024-05-20",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "GMM",
+  "date": "2024-04-30",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.6
+ },
+ {
+  "ticker": "JFBR",
+  "date": "2024-06-06",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "AKRO",
+  "date": "2024-03-04",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 13.0
+ },
+ {
+  "ticker": "BTOG",
+  "date": "2024-01-30",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "PAVM",
+  "date": "2024-03-27",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "STFS",
+  "date": "2024-10-17",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.1
+ },
+ {
+  "ticker": "NIVF",
+  "date": "2024-04-26",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.6
+ },
+ {
+  "ticker": "JANX",
+  "date": "2024-02-27",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 12.4
+ },
+ {
+  "ticker": "MPW",
+  "date": "2024-04-15",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 7.5
+ },
+ {
+  "ticker": "WGS",
+  "date": "2024-10-29",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.4
+ },
+ {
+  "ticker": "FGL",
+  "date": "2024-10-30",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.4
+ },
+ {
+  "ticker": "CASI",
+  "date": "2024-06-27",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.2
+ },
+ {
+  "ticker": "ORKT",
+  "date": "2024-12-16",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.8
+ },
+ {
+  "ticker": "RSI",
+  "date": "2024-05-02",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.6
+ },
+ {
+  "ticker": "FVRR",
+  "date": "2024-10-30",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.8
+ },
+ {
+  "ticker": "AIP",
+  "date": "2024-05-03",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.8
+ },
+ {
+  "ticker": "AHCO",
+  "date": "2024-02-27",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.6
+ },
+ {
+  "ticker": "QURE",
+  "date": "2024-07-09",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 18.5
+ },
+ {
+  "ticker": "ORKT",
+  "date": "2024-11-05",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.0
+ },
+ {
+  "ticker": "REAL",
+  "date": "2024-12-09",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 12.8
+ },
+ {
+  "ticker": "PRLD",
+  "date": "2024-12-20",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.4
+ },
+ {
+  "ticker": "EDIT",
+  "date": "2024-02-28",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 8.8
+ },
+ {
+  "ticker": "TALK",
+  "date": "2024-09-17",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.2
+ },
+ {
+  "ticker": "FYBR",
+  "date": "2024-09-04",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 10.9
+ },
+ {
+  "ticker": "ANL",
+  "date": "2024-11-08",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "VRDN",
+  "date": "2024-12-16",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 8.2
+ },
+ {
+  "ticker": "HEPS",
+  "date": "2024-10-18",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 9.6
+ },
+ {
+  "ticker": "MXCT",
+  "date": "2024-05-08",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.9
+ },
+ {
+  "ticker": "CGEM",
+  "date": "2024-04-26",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.7
+ },
+ {
+  "ticker": "NEOV",
+  "date": "2024-04-10",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "CCRN",
+  "date": "2024-12-04",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.7
+ },
+ {
+  "ticker": "MGX",
+  "date": "2024-12-09",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 10.6
+ },
+ {
+  "ticker": "ATNI",
+  "date": "2024-02-23",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.0
+ },
+ {
+  "ticker": "RBBN",
+  "date": "2024-04-24",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.6
+ },
+ {
+  "ticker": "NXTC",
+  "date": "2024-03-21",
+  "year": 2024,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.2
+ },
+ {
+  "ticker": "TLPH",
+  "date": "2024-10-17",
+  "year": 2024,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ }
+]

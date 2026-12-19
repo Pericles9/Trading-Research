@@ -1,0 +1,6 @@
+table,outcome,bin,rate,lo,hi,n_rows,n_orders,n_events,n_tickers
+rem_usd_over_flow60,y_mod,"[0.0, 0.05)",0.0,0.0,0.0,6633,2269,6,6
+rem_usd_over_flow60,y_mod,"[0.05, 0.25)",0.0,0.0,0.0,2385,571,8,8
+rem_usd_over_flow60,y_mod,"[0.25, 1.0)",0.0,0.0,0.0,1039,217,8,8
+rem_usd_over_flow60,y_mod,"[1.0, 4.0)",0.0,0.0,0.0,625,110,8,8
+rem_usd_over_flow60,y_mod,"[4.0, inf)",0.0,0.0,0.0,6055,113,10,10

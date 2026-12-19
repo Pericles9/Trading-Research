@@ -1,0 +1,3 @@
+table,outcome,bin,rate,lo,hi,n_rows,n_orders,n_events,n_tickers
+round_whole,y_mod,other,0.0,0.0,0.0,217630,43339,12,12
+round_whole,y_mod,whole$,0.0,0.0,0.0,18327,2617,11,11

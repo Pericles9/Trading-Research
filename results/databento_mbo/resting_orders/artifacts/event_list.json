@@ -1,0 +1,4542 @@
+{
+ "frozen": "2026-12-15",
+ "n_files_on_disk_at_freeze": 6785,
+ "pool_rows": 5110,
+ "stage2": [
+  {
+   "ticker": "BILL",
+   "date": "2021-02-05",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "CBRL",
+   "date": "2020-03-24",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "BBGI",
+   "date": "2020-11-03",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "EQ",
+   "date": "2020-01-24",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ENSC",
+   "date": "2021-07-30",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "INM",
+   "date": "2022-09-06",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ILAG",
+   "date": "2022-10-14",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "HYMC",
+   "date": "2022-03-28",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "MATX",
+   "date": "2020-07-10",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "MARA",
+   "date": "2020-07-28",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "MSGM",
+   "date": "2022-12-30",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "RIGL",
+   "date": "2020-07-13",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "PENN",
+   "date": "2020-03-24",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "POWW",
+   "date": "2021-01-13",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "POLA",
+   "date": "2021-01-25",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "OPAD",
+   "date": "2022-08-12",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "STKS",
+   "date": "2021-03-23",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "VEON",
+   "date": "2022-03-04",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "SOS",
+   "date": "2021-01-06",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "YQ",
+   "date": "2022-06-08",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ANEB",
+   "date": "2022-06-22",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "DGLY",
+   "date": "2020-11-02",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ITRM",
+   "date": "2020-10-20",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "LYRA",
+   "date": "2022-04-11",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "LYRA",
+   "date": "2022-04-11",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "SYBX",
+   "date": "2020-12-14",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "SOL",
+   "date": "2020-09-18",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.0023125362314815713
+  },
+  {
+   "ticker": "SMMT",
+   "date": "2022-12-06",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.0039133645410135654
+  },
+  {
+   "ticker": "METC",
+   "date": "2020-03-13",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.00430761910929061
+  },
+  {
+   "ticker": "FEDU",
+   "date": "2022-04-12",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.004395161762895894
+  },
+  {
+   "ticker": "MESO",
+   "date": "2020-08-14",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.008084606920683232
+  },
+  {
+   "ticker": "DTSS",
+   "date": "2021-01-14",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.009316318649827748
+  },
+  {
+   "ticker": "PALI",
+   "date": "2022-10-04",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.010180759373505778
+  },
+  {
+   "ticker": "BCAB",
+   "date": "2022-08-11",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.010365226456016084
+  },
+  {
+   "ticker": "DOCS",
+   "date": "2021-08-11",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.012668344664806583
+  },
+  {
+   "ticker": "UONE",
+   "date": "2021-07-08",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.015094634865397765
+  },
+  {
+   "ticker": "MDRR",
+   "date": "2021-06-09",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.015196628663285564
+  },
+  {
+   "ticker": "MSGM",
+   "date": "2022-03-18",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.018314461520103853
+  },
+  {
+   "ticker": "MTR",
+   "date": "2020-03-20",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.022416499417321312
+  },
+  {
+   "ticker": "ESEA",
+   "date": "2020-04-20",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.024018608606328977
+  },
+  {
+   "ticker": "CHNR",
+   "date": "2020-03-13",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.024219070966541283
+  },
+  {
+   "ticker": "PRTH",
+   "date": "2021-09-17",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.024220574552170818
+  },
+  {
+   "ticker": "UONE",
+   "date": "2020-06-15",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.027625433010897347
+  },
+  {
+   "ticker": "STIM",
+   "date": "2020-07-15",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.029002933167630626
+  },
+  {
+   "ticker": "NSPR",
+   "date": "2020-06-10",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.0306934383102552
+  },
+  {
+   "ticker": "BMRA",
+   "date": "2020-04-02",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.0349800346903762
+  },
+  {
+   "ticker": "PETZ",
+   "date": "2020-12-01",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.03567654803309953
+  },
+  {
+   "ticker": "RLX",
+   "date": "2022-03-16",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.03634161886836998
+  },
+  {
+   "ticker": "DUO",
+   "date": "2022-04-29",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.037129095612028706
+  },
+  {
+   "ticker": "MOGU",
+   "date": "2020-08-18",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.03769532198476324
+  },
+  {
+   "ticker": "GEVO",
+   "date": "2020-04-28",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.03854696697918565
+  },
+  {
+   "ticker": "HKD",
+   "date": "2022-07-29",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.043664344614362444
+  },
+  {
+   "ticker": "GDRX",
+   "date": "2022-08-09",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.051438740559994194
+  },
+  {
+   "ticker": "GSUN",
+   "date": "2022-12-12",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.052400792465580694
+  },
+  {
+   "ticker": "NBR",
+   "date": "2020-06-12",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.05576478461396645
+  },
+  {
+   "ticker": "TCRT",
+   "date": "2022-09-26",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.05581977191056153
+  },
+  {
+   "ticker": "LASE",
+   "date": "2022-10-13",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.056672296309532244
+  },
+  {
+   "ticker": "MNPR",
+   "date": "2021-02-11",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.05702107872484819
+  },
+  {
+   "ticker": "OLB",
+   "date": "2021-09-03",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.05982881293103074
+  },
+  {
+   "ticker": "INKT",
+   "date": "2022-08-15",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.06675381356327496
+  },
+  {
+   "ticker": "XERS",
+   "date": "2021-12-31",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.06794627712356675
+  },
+  {
+   "ticker": "CNTB",
+   "date": "2021-10-14",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.06869188990449854
+  },
+  {
+   "ticker": "VVPR",
+   "date": "2020-07-01",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.07278631484908069
+  },
+  {
+   "ticker": "OMI",
+   "date": "2020-07-21",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.07572234960860748
+  },
+  {
+   "ticker": "GALT",
+   "date": "2020-09-28",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.07762017796149828
+  },
+  {
+   "ticker": "TLRY",
+   "date": "2020-03-26",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.07861916850654306
+  },
+  {
+   "ticker": "SIG",
+   "date": "2020-01-16",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.08797714102097952
+  },
+  {
+   "ticker": "BXC",
+   "date": "2020-03-13",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.08983648566364551
+  },
+  {
+   "ticker": "YSG",
+   "date": "2022-03-18",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.090093750914305
+  },
+  {
+   "ticker": "PHVS",
+   "date": "2022-12-08",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.09300044517848836
+  },
+  {
+   "ticker": "BFRI",
+   "date": "2021-11-26",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.09358144060370387
+  },
+  {
+   "ticker": "IRIX",
+   "date": "2020-01-14",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.09369191003549074
+  },
+  {
+   "ticker": "SKYX",
+   "date": "2022-03-01",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.09462082555765561
+  },
+  {
+   "ticker": "RIOT",
+   "date": "2020-08-05",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.09484346822021363
+  },
+  {
+   "ticker": "SVC",
+   "date": "2020-03-19",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.09552194369140456
+  },
+  {
+   "ticker": "SUPV",
+   "date": "2021-02-18",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.09796158397858347
+  },
+  {
+   "ticker": "BKYI",
+   "date": "2020-07-16",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.10017305802189852
+  },
+  {
+   "ticker": "USEA",
+   "date": "2022-07-26",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.10127431736510699
+  },
+  {
+   "ticker": "CREX",
+   "date": "2021-05-27",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.10446099719877591
+  },
+  {
+   "ticker": "XRTX",
+   "date": "2022-05-03",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.10532852955907605
+  },
+  {
+   "ticker": "RDNT",
+   "date": "2020-03-19",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.10702566271897572
+  },
+  {
+   "ticker": "FET",
+   "date": "2020-07-10",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.10921703299645133
+  },
+  {
+   "ticker": "PETZ",
+   "date": "2021-06-15",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.11512966546126173
+  },
+  {
+   "ticker": "XPON",
+   "date": "2022-11-25",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.11831446152010386
+  },
+  {
+   "ticker": "NSPR",
+   "date": "2020-09-08",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.12026032123262037
+  },
+  {
+   "ticker": "BHAT",
+   "date": "2022-06-24",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.12044529649422961
+  },
+  {
+   "ticker": "UONE",
+   "date": "2021-06-07",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.12079791938173574
+  },
+  {
+   "ticker": "AKAN",
+   "date": "2022-03-16",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.1251911672922854
+  },
+  {
+   "ticker": "NINE",
+   "date": "2020-06-08",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.12589409501193083
+  },
+  {
+   "ticker": "ECOR",
+   "date": "2022-11-02",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1368408586497305
+  },
+  {
+   "ticker": "OPAD",
+   "date": "2021-09-09",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1376683446648066
+  },
+  {
+   "ticker": "SRZN",
+   "date": "2021-11-11",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.13853491948145635
+  },
+  {
+   "ticker": "INR",
+   "date": "2020-01-07",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.14043101433352462
+  },
+  {
+   "ticker": "SHIP",
+   "date": "2020-03-04",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.14126501058887075
+  },
+  {
+   "ticker": "FTK",
+   "date": "2021-12-28",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1421142151039494
+  },
+  {
+   "ticker": "NBR",
+   "date": "2020-05-21",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.14552809518820167
+  },
+  {
+   "ticker": "DUOL",
+   "date": "2022-05-13",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.14672886281965244
+  },
+  {
+   "ticker": "OWLT",
+   "date": "2022-12-16",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.14725230462003874
+  },
+  {
+   "ticker": "WNW",
+   "date": "2021-03-18",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1490931814665211
+  },
+  {
+   "ticker": "BLNK",
+   "date": "2020-07-06",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.14915373009240288
+  },
+  {
+   "ticker": "CNEY",
+   "date": "2021-06-14",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.15129962922519175
+  },
+  {
+   "ticker": "NTZ",
+   "date": "2020-10-19",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.15725647190996972
+  },
+  {
+   "ticker": "HTZ",
+   "date": "2020-07-22",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.15899349813017205
+  },
+  {
+   "ticker": "DTSS",
+   "date": "2020-02-12",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1620409542151785
+  },
+  {
+   "ticker": "AMPY",
+   "date": "2020-07-22",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1626692813789362
+  },
+  {
+   "ticker": "VSAT",
+   "date": "2020-03-24",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.16290046450374246
+  },
+  {
+   "ticker": "CPSS",
+   "date": "2020-04-16",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.16336521146465252
+  },
+  {
+   "ticker": "BKSY",
+   "date": "2022-05-31",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.16544106374195053
+  },
+  {
+   "ticker": "OBLG",
+   "date": "2020-11-30",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1658654590139234
+  },
+  {
+   "ticker": "KXIN",
+   "date": "2021-08-06",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1679266357934566
+  },
+  {
+   "ticker": "POLA",
+   "date": "2020-09-24",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.17272068303289967
+  },
+  {
+   "ticker": "UCL",
+   "date": "2022-02-08",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1735279635061234
+  },
+  {
+   "ticker": "NAOV",
+   "date": "2021-07-26",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.17364956163990475
+  },
+  {
+   "ticker": "SKM",
+   "date": "2021-11-30",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.1738397350846262
+  },
+  {
+   "ticker": "GTEC",
+   "date": "2020-06-17",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1755043584587658
+  },
+  {
+   "ticker": "DVN",
+   "date": "2020-04-02",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.17741986012097108
+  },
+  {
+   "ticker": "APWC",
+   "date": "2022-03-08",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1790608917418054
+  },
+  {
+   "ticker": "TOP",
+   "date": "2022-08-08",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.18208752581596316
+  },
+  {
+   "ticker": "SEED",
+   "date": "2022-04-07",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.18945185242846505
+  },
+  {
+   "ticker": "REKR",
+   "date": "2022-06-08",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.19218340827419791
+  },
+  {
+   "ticker": "OST",
+   "date": "2022-08-02",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1937100382750386
+  },
+  {
+   "ticker": "PETZ",
+   "date": "2021-04-19",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.19372536573426627
+  },
+  {
+   "ticker": "NYC",
+   "date": "2021-12-31",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.19530528107845463
+  },
+  {
+   "ticker": "FIGS",
+   "date": "2022-03-09",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.1973050043980845
+  },
+  {
+   "ticker": "EVGN",
+   "date": "2020-09-28",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.20554060777486452
+  },
+  {
+   "ticker": "ADXN",
+   "date": "2021-01-21",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.20603875637035263
+  },
+  {
+   "ticker": "ARBKL",
+   "date": "2022-12-28",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.20656116111398895
+  },
+  {
+   "ticker": "CPSH",
+   "date": "2021-02-04",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.20772746971077377
+  },
+  {
+   "ticker": "OCFT",
+   "date": "2022-11-04",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.20810921873342275
+  },
+  {
+   "ticker": "REFR",
+   "date": "2021-09-10",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2083779490584142
+  },
+  {
+   "ticker": "ITRM",
+   "date": "2020-03-25",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.20974370632866082
+  },
+  {
+   "ticker": "BORR",
+   "date": "2020-03-26",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2126030726510822
+  },
+  {
+   "ticker": "MITT",
+   "date": "2020-06-05",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.21612152976142104
+  },
+  {
+   "ticker": "GRRR",
+   "date": "2022-07-15",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.21831446152010386
+  },
+  {
+   "ticker": "ECOR",
+   "date": "2020-07-31",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2196882916782627
+  },
+  {
+   "ticker": "VS",
+   "date": "2022-12-13",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.22128092483388032
+  },
+  {
+   "ticker": "BNED",
+   "date": "2020-07-10",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.22467645815629392
+  },
+  {
+   "ticker": "UPST",
+   "date": "2021-03-22",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.22650120389807377
+  },
+  {
+   "ticker": "CPSS",
+   "date": "2020-03-20",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.2283432161984728
+  },
+  {
+   "ticker": "BYFC",
+   "date": "2020-06-17",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.22855996473895243
+  },
+  {
+   "ticker": "ANY",
+   "date": "2020-05-11",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2330385128938143
+  },
+  {
+   "ticker": "BON",
+   "date": "2022-08-22",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.23578466450897828
+  },
+  {
+   "ticker": "BEAT",
+   "date": "2022-09-28",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.23763795372874338
+  },
+  {
+   "ticker": "SSL",
+   "date": "2020-04-07",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.23794377073937004
+  },
+  {
+   "ticker": "MDRR",
+   "date": "2021-05-10",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.23835755000201145
+  },
+  {
+   "ticker": "GES",
+   "date": "2020-03-19",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.24129789344871805
+  },
+  {
+   "ticker": "TRIB",
+   "date": "2022-04-11",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.24172739745317073
+  },
+  {
+   "ticker": "RCON",
+   "date": "2020-10-19",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.24398305419855587
+  },
+  {
+   "ticker": "ECOR",
+   "date": "2020-07-13",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.24526830804390085
+  },
+  {
+   "ticker": "CPIX",
+   "date": "2021-11-30",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.247231794365271
+  },
+  {
+   "ticker": "SES",
+   "date": "2022-02-04",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2477390800686996
+  },
+  {
+   "ticker": "SRG",
+   "date": "2020-06-08",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.25336086839164007
+  },
+  {
+   "ticker": "SPIR",
+   "date": "2021-09-21",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2565291879886053
+  },
+  {
+   "ticker": "PMVP",
+   "date": "2022-05-27",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.25845840836270045
+  },
+  {
+   "ticker": "COSM",
+   "date": "2022-11-22",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.26222890925779174
+  },
+  {
+   "ticker": "STG",
+   "date": "2021-03-04",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2626683446648066
+  },
+  {
+   "ticker": "STTK",
+   "date": "2022-07-06",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.26350095792595524
+  },
+  {
+   "ticker": "EH",
+   "date": "2021-01-19",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2648004842643087
+  },
+  {
+   "ticker": "MSC",
+   "date": "2021-01-04",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.265756119885483
+  },
+  {
+   "ticker": "CYH",
+   "date": "2020-10-28",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2668625792209627
+  },
+  {
+   "ticker": "DAN",
+   "date": "2020-03-19",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.26957377814390593
+  },
+  {
+   "ticker": "SXTC",
+   "date": "2022-03-29",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.27117460645343794
+  },
+  {
+   "ticker": "LITB",
+   "date": "2021-08-11",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2747382792752203
+  },
+  {
+   "ticker": "AMTD",
+   "date": "2022-07-22",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.27637053220619845
+  },
+  {
+   "ticker": "WFCF",
+   "date": "2021-11-17",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.278220978635372
+  },
+  {
+   "ticker": "TSBK",
+   "date": "2020-03-24",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.2782224020684509
+  },
+  {
+   "ticker": "ANY",
+   "date": "2021-06-03",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.28298973426975665
+  },
+  {
+   "ticker": "LFST",
+   "date": "2022-09-08",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.2830924991832888
+  },
+  {
+   "ticker": "MSC",
+   "date": "2022-09-26",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2831005250572254
+  },
+  {
+   "ticker": "SOS",
+   "date": "2021-01-07",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2860338613850617
+  },
+  {
+   "ticker": "CODX",
+   "date": "2020-05-13",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2872935579500889
+  },
+  {
+   "ticker": "MTR",
+   "date": "2022-05-23",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2901094474771816
+  },
+  {
+   "ticker": "LOVE",
+   "date": "2020-04-16",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2908208943171087
+  },
+  {
+   "ticker": "VEL",
+   "date": "2020-03-26",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.29118668662240643
+  },
+  {
+   "ticker": "LXU",
+   "date": "2020-12-31",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.29209644440261817
+  },
+  {
+   "ticker": "VIPS",
+   "date": "2022-03-16",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2945405086155311
+  },
+  {
+   "ticker": "CYCN",
+   "date": "2020-02-19",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.29507897526272636
+  },
+  {
+   "ticker": "PLAY",
+   "date": "2020-03-19",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.29605436999474727
+  },
+  {
+   "ticker": "PRTA",
+   "date": "2021-02-12",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.29694784727944357
+  },
+  {
+   "ticker": "AIHS",
+   "date": "2020-06-10",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.30271181432297606
+  },
+  {
+   "ticker": "EZGO",
+   "date": "2022-01-04",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.30572099101803013
+  },
+  {
+   "ticker": "COSM",
+   "date": "2022-08-25",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3099268314002181
+  },
+  {
+   "ticker": "OSS",
+   "date": "2020-04-30",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3124617499383459
+  },
+  {
+   "ticker": "KELYB",
+   "date": "2021-04-01",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3152199684720093
+  },
+  {
+   "ticker": "FNGR",
+   "date": "2022-06-09",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.31831446152010384
+  },
+  {
+   "ticker": "MNOV",
+   "date": "2021-03-10",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.32187349881784366
+  },
+  {
+   "ticker": "RLJ",
+   "date": "2020-11-09",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3230260265263908
+  },
+  {
+   "ticker": "LXRX",
+   "date": "2021-01-14",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3265369529370854
+  },
+  {
+   "ticker": "QNRX",
+   "date": "2022-04-25",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3274649642969359
+  },
+  {
+   "ticker": "IINN",
+   "date": "2021-12-30",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.32762191853750183
+  },
+  {
+   "ticker": "RPID",
+   "date": "2022-06-30",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.3285470446378343
+  },
+  {
+   "ticker": "IINN",
+   "date": "2022-01-31",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3307477802405449
+  },
+  {
+   "ticker": "GRPN",
+   "date": "2021-03-01",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.33220448841441175
+  },
+  {
+   "ticker": "BKSY",
+   "date": "2022-05-25",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.3323394792091754
+  },
+  {
+   "ticker": "EHTH",
+   "date": "2020-01-24",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.33346103758823076
+  },
+  {
+   "ticker": "MRAM",
+   "date": "2020-03-12",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.346701097808241
+  },
+  {
+   "ticker": "SERA",
+   "date": "2022-03-17",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.347941024110105
+  },
+  {
+   "ticker": "TIRX",
+   "date": "2021-01-28",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.3480640082123298
+  },
+  {
+   "ticker": "CZR",
+   "date": "2020-03-20",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3514435878600473
+  },
+  {
+   "ticker": "IVR",
+   "date": "2020-04-08",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.35630529832095426
+  },
+  {
+   "ticker": "DHX",
+   "date": "2020-03-19",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.3595164306489424
+  },
+  {
+   "ticker": "XPON",
+   "date": "2022-12-23",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3602616870909128
+  },
+  {
+   "ticker": "AMTX",
+   "date": "2020-12-22",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3607574148499823
+  },
+  {
+   "ticker": "FET",
+   "date": "2020-06-05",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3611936415950785
+  },
+  {
+   "ticker": "IDYA",
+   "date": "2020-06-17",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.36159798578650026
+  },
+  {
+   "ticker": "YOU",
+   "date": "2021-07-01",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.3649944168979334
+  },
+  {
+   "ticker": "APWC",
+   "date": "2021-01-12",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.36951751946118416
+  },
+  {
+   "ticker": "TPST",
+   "date": "2021-07-14",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.372254102805247
+  },
+  {
+   "ticker": "AAME",
+   "date": "2020-06-17",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.37238511575213784
+  },
+  {
+   "ticker": "TPST",
+   "date": "2022-04-28",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3740015900923797
+  },
+  {
+   "ticker": "CLDX",
+   "date": "2020-02-21",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.37610118085935285
+  },
+  {
+   "ticker": "CALX",
+   "date": "2020-10-21",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3764782749088757
+  },
+  {
+   "ticker": "CELZ",
+   "date": "2022-11-03",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.37812626534726546
+  },
+  {
+   "ticker": "GSM",
+   "date": "2021-02-01",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.37894651337137863
+  },
+  {
+   "ticker": "ELSE",
+   "date": "2020-08-11",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.380940445678136
+  },
+  {
+   "ticker": "CMCM",
+   "date": "2021-02-05",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.38464984014028236
+  },
+  {
+   "ticker": "BTBT",
+   "date": "2021-10-05",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3850561306725807
+  },
+  {
+   "ticker": "ANVS",
+   "date": "2021-06-01",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3876683446648066
+  },
+  {
+   "ticker": "PSTV",
+   "date": "2021-02-10",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3878569381885345
+  },
+  {
+   "ticker": "YI",
+   "date": "2022-03-18",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.39016105720218
+  },
+  {
+   "ticker": "SMMT",
+   "date": "2022-12-08",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3964715202311713
+  },
+  {
+   "ticker": "RNA",
+   "date": "2022-12-14",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.3992666512232981
+  },
+  {
+   "ticker": "NINE",
+   "date": "2021-12-30",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3994294263103862
+  },
+  {
+   "ticker": "KODK",
+   "date": "2020-12-07",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4001651918701326
+  },
+  {
+   "ticker": "COSM",
+   "date": "2022-06-14",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.40481551545468164
+  },
+  {
+   "ticker": "UP",
+   "date": "2022-06-15",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.41172751136564345
+  },
+  {
+   "ticker": "SMMT",
+   "date": "2020-03-16",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.41517979354803103
+  },
+  {
+   "ticker": "MBRX",
+   "date": "2020-07-21",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4155936177700057
+  },
+  {
+   "ticker": "CMCM",
+   "date": "2022-09-02",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4166236327904975
+  },
+  {
+   "ticker": "IPWR",
+   "date": "2021-02-03",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4168862870729922
+  },
+  {
+   "ticker": "BOSC",
+   "date": "2021-02-05",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.41790703778928767
+  },
+  {
+   "ticker": "CNET",
+   "date": "2022-07-05",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4183144615201039
+  },
+  {
+   "ticker": "DENN",
+   "date": "2020-03-24",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.41874132413047493
+  },
+  {
+   "ticker": "HSCS",
+   "date": "2022-08-10",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4194561355469251
+  },
+  {
+   "ticker": "JMIA",
+   "date": "2022-05-17",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.42363995348911165
+  },
+  {
+   "ticker": "BNTC",
+   "date": "2020-02-07",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4262432809755712
+  },
+  {
+   "ticker": "EARN",
+   "date": "2020-03-25",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.42693641689526657
+  },
+  {
+   "ticker": "KURA",
+   "date": "2020-04-28",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.4281169963102742
+  },
+  {
+   "ticker": "OLN",
+   "date": "2020-03-17",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.42993052329136056
+  },
+  {
+   "ticker": "MRSN",
+   "date": "2020-05-27",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.43129197643584216
+  },
+  {
+   "ticker": "PRTC",
+   "date": "2022-10-06",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.43238109029425487
+  },
+  {
+   "ticker": "DXR",
+   "date": "2020-03-02",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.4324673614304043
+  },
+  {
+   "ticker": "WDH",
+   "date": "2022-12-05",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.43296659033432444
+  },
+  {
+   "ticker": "TATT",
+   "date": "2021-01-06",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4360195279249136
+  },
+  {
+   "ticker": "EQS",
+   "date": "2020-12-11",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.44194235891128825
+  },
+  {
+   "ticker": "KXIN",
+   "date": "2020-09-09",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4420584171812996
+  },
+  {
+   "ticker": "APTV",
+   "date": "2020-03-19",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.44574801742094583
+  },
+  {
+   "ticker": "MARPS",
+   "date": "2022-03-07",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4463256992943128
+  },
+  {
+   "ticker": "SONN",
+   "date": "2022-10-31",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.44934876772838755
+  },
+  {
+   "ticker": "VTGN",
+   "date": "2020-06-09",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4494191414179261
+  },
+  {
+   "ticker": "GNPX",
+   "date": "2020-01-29",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.461381467401597
+  },
+  {
+   "ticker": "RCON",
+   "date": "2021-03-22",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.46151847134073737
+  },
+  {
+   "ticker": "KNDI",
+   "date": "2020-07-29",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4629111830769043
+  },
+  {
+   "ticker": "LCFY",
+   "date": "2022-03-28",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.4649106810014706
+  },
+  {
+   "ticker": "BCAB",
+   "date": "2022-11-04",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.46547807616540676
+  },
+  {
+   "ticker": "CLWT",
+   "date": "2022-08-10",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.46778552220605124
+  },
+  {
+   "ticker": "BHVN",
+   "date": "2022-10-05",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.46829768292931084
+  },
+  {
+   "ticker": "BHR",
+   "date": "2020-11-09",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4690264147985169
+  },
+  {
+   "ticker": "CLRO",
+   "date": "2022-01-25",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.47460112338632976
+  },
+  {
+   "ticker": "AUUD",
+   "date": "2021-06-23",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4787660290976254
+  },
+  {
+   "ticker": "HTZ",
+   "date": "2020-03-24",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.47974364767996414
+  },
+  {
+   "ticker": "BTU",
+   "date": "2020-02-05",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.4833827716738454
+  },
+  {
+   "ticker": "RILYZ",
+   "date": "2020-03-19",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.4836584892878211
+  },
+  {
+   "ticker": "IINN",
+   "date": "2021-10-26",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.48514727008071423
+  },
+  {
+   "ticker": "GTIM",
+   "date": "2021-04-05",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4877500673662455
+  },
+  {
+   "ticker": "PHUN",
+   "date": "2021-04-06",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.49075941518891875
+  },
+  {
+   "ticker": "OTLK",
+   "date": "2021-02-08",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4930925424784486
+  },
+  {
+   "ticker": "MG",
+   "date": "2020-04-09",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4943564031415908
+  },
+  {
+   "ticker": "RCMT",
+   "date": "2020-12-28",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4946360068340481
+  },
+  {
+   "ticker": "INO",
+   "date": "2020-03-11",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.501826538021702
+  },
+  {
+   "ticker": "NAVI",
+   "date": "2020-03-19",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.5040216106727191
+  },
+  {
+   "ticker": "CREG",
+   "date": "2021-01-26",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5061506556084825
+  },
+  {
+   "ticker": "NRDS",
+   "date": "2022-11-03",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.510365226456016
+  },
+  {
+   "ticker": "BBCP",
+   "date": "2020-06-26",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5117317186104614
+  },
+  {
+   "ticker": "YRD",
+   "date": "2021-02-10",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5126683446648066
+  },
+  {
+   "ticker": "NUWE",
+   "date": "2022-12-29",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5145251332413602
+  },
+  {
+   "ticker": "SNTG",
+   "date": "2022-08-15",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5168211564784047
+  },
+  {
+   "ticker": "PSTV",
+   "date": "2020-03-17",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.5178978371577162
+  },
+  {
+   "ticker": "VRAX",
+   "date": "2022-07-25",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.5183144615201039
+  },
+  {
+   "ticker": "BRCC",
+   "date": "2022-04-04",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5189387648494229
+  },
+  {
+   "ticker": "GWH",
+   "date": "2021-10-12",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.5217361217805776
+  },
+  {
+   "ticker": "NTZ",
+   "date": "2020-06-09",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5341423854757938
+  },
+  {
+   "ticker": "BMBL",
+   "date": "2022-03-09",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.5344846320996421
+  },
+  {
+   "ticker": "VTVT",
+   "date": "2020-12-11",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5354588080879055
+  },
+  {
+   "ticker": "CABA",
+   "date": "2022-08-22",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5363043931888044
+  },
+  {
+   "ticker": "WES",
+   "date": "2020-03-20",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5368350200563303
+  },
+  {
+   "ticker": "GOVX",
+   "date": "2022-07-25",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5384358483658623
+  },
+  {
+   "ticker": "SNDL",
+   "date": "2021-11-12",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5436110574470877
+  },
+  {
+   "ticker": "EXAS",
+   "date": "2020-10-27",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5438936775899225
+  },
+  {
+   "ticker": "MRKR",
+   "date": "2020-12-16",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5466617539438412
+  },
+  {
+   "ticker": "FHTX",
+   "date": "2021-12-13",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5501655570319836
+  },
+  {
+   "ticker": "FTFT",
+   "date": "2021-01-04",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5507828398762277
+  },
+  {
+   "ticker": "GBLI",
+   "date": "2020-08-28",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5521371850276111
+  },
+  {
+   "ticker": "BFLY",
+   "date": "2022-08-11",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.5527393983626923
+  },
+  {
+   "ticker": "GOVX",
+   "date": "2022-06-14",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5558197719105615
+  },
+  {
+   "ticker": "DUO",
+   "date": "2020-12-04",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.556432191956395
+  },
+  {
+   "ticker": "CVV",
+   "date": "2021-02-11",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5575930969432032
+  },
+  {
+   "ticker": "TYRA",
+   "date": "2022-07-01",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5590411895704795
+  },
+  {
+   "ticker": "GAME",
+   "date": "2022-12-12",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5601145517072627
+  },
+  {
+   "ticker": "FAMI",
+   "date": "2020-02-06",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.561155017357822
+  }
+ ],
+ "stage1": [
+  {
+   "ticker": "BILL",
+   "date": "2021-02-05",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "CBRL",
+   "date": "2020-03-24",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "BBGI",
+   "date": "2020-11-03",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "EQ",
+   "date": "2020-01-24",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ENSC",
+   "date": "2021-07-30",
+   "year": 2021,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "INM",
+   "date": "2022-09-06",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ILAG",
+   "date": "2022-10-14",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "HYMC",
+   "date": "2022-03-28",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "MATX",
+   "date": "2020-07-10",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "MARA",
+   "date": "2020-07-28",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "MSGM",
+   "date": "2022-12-30",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "RIGL",
+   "date": "2020-07-13",
+   "year": 2020,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "PENN",
+   "date": "2020-03-24",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "POWW",
+   "date": "2021-01-13",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "POLA",
+   "date": "2021-01-25",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "OPAD",
+   "date": "2022-08-12",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "STKS",
+   "date": "2021-03-23",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "VEON",
+   "date": "2022-03-04",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "SOS",
+   "date": "2021-01-06",
+   "year": 2021,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "YQ",
+   "date": "2022-06-08",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ANEB",
+   "date": "2022-06-22",
+   "year": 2022,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "DGLY",
+   "date": "2020-11-02",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ITRM",
+   "date": "2020-10-20",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "LYRA",
+   "date": "2022-04-11",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "LYRA",
+   "date": "2022-04-11",
+   "year": 2022,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "SYBX",
+   "date": "2020-12-14",
+   "year": 2020,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  }
+ ],
+ "stage3": [
+  {
+   "ticker": "BBLG",
+   "date": "2023-12-28",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "AVTX",
+   "date": "2023-09-14",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "EBON",
+   "date": "2023-12-20",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "NAAS",
+   "date": "2023-03-28",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ONFO",
+   "date": "2023-05-26",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "SNT",
+   "date": "2023-10-09",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "TOMZ",
+   "date": "2023-10-05",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "VSME",
+   "date": "2023-10-04",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "SPRC",
+   "date": "2023-04-11",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "VTGN",
+   "date": "2023-05-31",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "BLBX",
+   "date": "2023-03-01",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "LVRO",
+   "date": "2023-03-20",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "HSCS",
+   "date": "2023-11-15",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.010387911383946315
+  },
+  {
+   "ticker": "FEMY",
+   "date": "2023-09-29",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.015471272933503807
+  },
+  {
+   "ticker": "GLMD",
+   "date": "2023-07-12",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.02097384056507926
+  },
+  {
+   "ticker": "CNTB",
+   "date": "2023-10-18",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.023177231215193654
+  },
+  {
+   "ticker": "ARBK",
+   "date": "2023-12-22",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.025748457049746817
+  },
+  {
+   "ticker": "GES",
+   "date": "2023-08-24",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.03105920127026939
+  },
+  {
+   "ticker": "IDAI",
+   "date": "2023-08-09",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.037171560893946645
+  },
+  {
+   "ticker": "HLLY",
+   "date": "2023-03-09",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.04222699539736005
+  },
+  {
+   "ticker": "KORE",
+   "date": "2023-11-16",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.042857909300694906
+  },
+  {
+   "ticker": "BNED",
+   "date": "2023-12-07",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.04619732342607636
+  },
+  {
+   "ticker": "SHPH",
+   "date": "2023-01-13",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.05414070928179776
+  },
+  {
+   "ticker": "SPOK",
+   "date": "2023-07-27",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.05521929802079373
+  },
+  {
+   "ticker": "PRZO",
+   "date": "2023-10-25",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.06870213500850259
+  },
+  {
+   "ticker": "VGAS",
+   "date": "2023-06-02",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.06981555116796362
+  },
+  {
+   "ticker": "SI",
+   "date": "2023-03-24",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.07584594114015793
+  },
+  {
+   "ticker": "GCT",
+   "date": "2023-05-24",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.07809370204201875
+  },
+  {
+   "ticker": "BFRG",
+   "date": "2023-04-14",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.08371146889462297
+  },
+  {
+   "ticker": "SLNH",
+   "date": "2023-10-10",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.0872613648263938
+  },
+  {
+   "ticker": "LIXT",
+   "date": "2023-02-10",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.09736448743683125
+  },
+  {
+   "ticker": "KORE",
+   "date": "2023-03-27",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.10274177183330317
+  },
+  {
+   "ticker": "EEIQ",
+   "date": "2023-05-01",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1109825249778628
+  },
+  {
+   "ticker": "NVX",
+   "date": "2023-09-15",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.11165581296725836
+  },
+  {
+   "ticker": "XCUR",
+   "date": "2023-12-08",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.11751313433424555
+  },
+  {
+   "ticker": "CXAI",
+   "date": "2023-03-31",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.11930343163199388
+  },
+  {
+   "ticker": "ATHE",
+   "date": "2023-12-04",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1407161311505337
+  },
+  {
+   "ticker": "FBYD",
+   "date": "2023-10-18",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.14135969365084844
+  },
+  {
+   "ticker": "ANEB",
+   "date": "2023-10-17",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.14562535552585398
+  },
+  {
+   "ticker": "GDC",
+   "date": "2023-01-12",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.15134549843759396
+  },
+  {
+   "ticker": "ENSC",
+   "date": "2023-04-19",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.15460949092601414
+  },
+  {
+   "ticker": "RGTI",
+   "date": "2023-08-01",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.15703502640529962
+  },
+  {
+   "ticker": "ATLX",
+   "date": "2023-01-18",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.15755741397971584
+  },
+  {
+   "ticker": "QBTS",
+   "date": "2023-02-03",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.16244496216989565
+  },
+  {
+   "ticker": "ACHR",
+   "date": "2023-07-31",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.18013039977025536
+  },
+  {
+   "ticker": "DRMA",
+   "date": "2023-05-12",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.18088555938669335
+  },
+  {
+   "ticker": "ENGN",
+   "date": "2023-11-02",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.18338756524319402
+  },
+  {
+   "ticker": "AIRS",
+   "date": "2023-05-12",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1975631688847699
+  },
+  {
+   "ticker": "WLDS",
+   "date": "2023-05-25",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.20333856025904865
+  },
+  {
+   "ticker": "RELI",
+   "date": "2023-04-18",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.21542963204879412
+  },
+  {
+   "ticker": "SLNH",
+   "date": "2023-01-23",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.21775034052260045
+  },
+  {
+   "ticker": "SNT",
+   "date": "2023-10-10",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.22143515988374432
+  },
+  {
+   "ticker": "SIRI",
+   "date": "2023-07-20",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.23035858391597627
+  },
+  {
+   "ticker": "VIA",
+   "date": "2023-08-03",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.23519500753980754
+  },
+  {
+   "ticker": "VERA",
+   "date": "2023-06-14",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.24051684684352567
+  },
+  {
+   "ticker": "CMMB",
+   "date": "2023-01-03",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.24425798443914112
+  },
+  {
+   "ticker": "POET",
+   "date": "2023-11-22",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.24747169885439418
+  },
+  {
+   "ticker": "BBAI",
+   "date": "2023-01-30",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2615412793172098
+  },
+  {
+   "ticker": "AMST",
+   "date": "2023-01-19",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.26174554673661765
+  },
+  {
+   "ticker": "BGLC",
+   "date": "2023-11-24",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2659609893675636
+  },
+  {
+   "ticker": "SRL",
+   "date": "2023-11-28",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.26734686334943375
+  },
+  {
+   "ticker": "JG",
+   "date": "2023-10-17",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.27794326706548506
+  },
+  {
+   "ticker": "BKKT",
+   "date": "2023-03-13",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2786926009137149
+  },
+  {
+   "ticker": "JFU",
+   "date": "2023-04-28",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.27951376565999425
+  },
+  {
+   "ticker": "IDAI",
+   "date": "2023-08-17",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.28347052480228146
+  },
+  {
+   "ticker": "FENG",
+   "date": "2023-05-02",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2922269953973601
+  },
+  {
+   "ticker": "SNES",
+   "date": "2023-09-26",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.29724496424163466
+  },
+  {
+   "ticker": "GRRR",
+   "date": "2023-08-08",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3036821414266529
+  },
+  {
+   "ticker": "QNRX",
+   "date": "2023-02-01",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.307630409491589
+  },
+  {
+   "ticker": "DUOT",
+   "date": "2023-04-03",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3115558324655943
+  },
+  {
+   "ticker": "BLBX",
+   "date": "2023-02-28",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.32642420276103723
+  },
+  {
+   "ticker": "HSCS",
+   "date": "2023-01-30",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3285834184760786
+  },
+  {
+   "ticker": "CHSN",
+   "date": "2023-12-07",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3381361936083696
+  },
+  {
+   "ticker": "ITRM",
+   "date": "2023-03-16",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3435978992711944
+  },
+  {
+   "ticker": "RBOT",
+   "date": "2023-11-20",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.36764824324631196
+  },
+  {
+   "ticker": "TIRX",
+   "date": "2023-05-03",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.369377880719793
+  },
+  {
+   "ticker": "CVKD",
+   "date": "2023-07-12",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.37100283454403676
+  },
+  {
+   "ticker": "LVLU",
+   "date": "2023-06-23",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.37305476859952497
+  },
+  {
+   "ticker": "OST",
+   "date": "2023-05-02",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.37563996607679445
+  },
+  {
+   "ticker": "LGHL",
+   "date": "2023-05-16",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.37700569893732955
+  },
+  {
+   "ticker": "ILAG",
+   "date": "2023-01-03",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.38213139982238686
+  },
+  {
+   "ticker": "SDA",
+   "date": "2023-05-19",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.39120584758459354
+  },
+  {
+   "ticker": "GROV",
+   "date": "2023-04-04",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.39494023965753416
+  },
+  {
+   "ticker": "ANY",
+   "date": "2023-12-01",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3983291201512542
+  },
+  {
+   "ticker": "VTVT",
+   "date": "2023-10-05",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4076820328823945
+  },
+  {
+   "ticker": "ATRO",
+   "date": "2023-01-20",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.41233155867854876
+  },
+  {
+   "ticker": "SIDU",
+   "date": "2023-08-22",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.43437525959648454
+  },
+  {
+   "ticker": "AKAN",
+   "date": "2023-05-15",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4397240996879946
+  },
+  {
+   "ticker": "ZJYL",
+   "date": "2023-12-22",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.44431585831119613
+  },
+  {
+   "ticker": "NRGV",
+   "date": "2023-01-18",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4472366174942617
+  },
+  {
+   "ticker": "INKT",
+   "date": "2023-05-03",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.44886457295741533
+  },
+  {
+   "ticker": "IFBD",
+   "date": "2023-12-19",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4503292564480062
+  },
+  {
+   "ticker": "SGD",
+   "date": "2023-11-17",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.45382827669310843
+  },
+  {
+   "ticker": "VS",
+   "date": "2023-02-21",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4552852366373045
+  },
+  {
+   "ticker": "IBIO",
+   "date": "2023-02-06",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4585220466941388
+  },
+  {
+   "ticker": "MRKR",
+   "date": "2023-05-01",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4717661664935947
+  },
+  {
+   "ticker": "BBBY",
+   "date": "2023-01-10",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4782727967702273
+  },
+  {
+   "ticker": "PKST",
+   "date": "2023-04-17",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4819236585654198
+  },
+  {
+   "ticker": "DRCT",
+   "date": "2023-11-10",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4977476846489323
+  },
+  {
+   "ticker": "PRSO",
+   "date": "2023-05-31",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.49823891459606034
+  },
+  {
+   "ticker": "LOCL",
+   "date": "2023-11-17",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5001014789528163
+  },
+  {
+   "ticker": "FACT",
+   "date": "2023-07-17",
+   "year": 2023,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.5025172529081561
+  },
+  {
+   "ticker": "JZ",
+   "date": "2023-03-03",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5038082332991948
+  },
+  {
+   "ticker": "BKD",
+   "date": "2023-04-11",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5111878784013535
+  },
+  {
+   "ticker": "LUNR",
+   "date": "2023-02-22",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5164507058016234
+  },
+  {
+   "ticker": "CHSN",
+   "date": "2023-08-30",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5187149732370235
+  },
+  {
+   "ticker": "INBS",
+   "date": "2023-01-24",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5236528139586829
+  },
+  {
+   "ticker": "SSKN",
+   "date": "2023-08-21",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5246743773153056
+  },
+  {
+   "ticker": "ANTX",
+   "date": "2023-05-16",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5358503001047947
+  },
+  {
+   "ticker": "OBIO",
+   "date": "2023-09-19",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5411925925548161
+  },
+  {
+   "ticker": "ADCT",
+   "date": "2023-12-13",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5422269953973601
+  },
+  {
+   "ticker": "TAOP",
+   "date": "2023-07-11",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.56112010970138
+  },
+  {
+   "ticker": "GREEL",
+   "date": "2023-01-17",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5678923669103948
+  },
+  {
+   "ticker": "MRKR",
+   "date": "2023-12-11",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5789078997799081
+  },
+  {
+   "ticker": "EYPT",
+   "date": "2023-12-04",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5790731349101383
+  },
+  {
+   "ticker": "LGVN",
+   "date": "2023-08-31",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5841462705135718
+  },
+  {
+   "ticker": "OGI",
+   "date": "2023-11-06",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5969763714693594
+  },
+  {
+   "ticker": "ASPI",
+   "date": "2023-07-28",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.5999344337159949
+  },
+  {
+   "ticker": "GTBP",
+   "date": "2023-06-06",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.600484181673196
+  },
+  {
+   "ticker": "LION",
+   "date": "2023-02-23",
+   "year": 2023,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.6202081784903206
+  }
+ ],
+ "stage4": [
+  {
+   "ticker": "BGM",
+   "date": "2024-12-02",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "AISP",
+   "date": "2024-03-13",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "IPW",
+   "date": "2024-01-08",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "KSCP",
+   "date": "2024-10-21",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "LICN",
+   "date": "2024-12-12",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "JAGX",
+   "date": "2024-04-16",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "PDEX",
+   "date": "2024-11-01",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "OLB",
+   "date": "2024-05-02",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "SWVL",
+   "date": "2024-01-05",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "WKSP",
+   "date": "2024-04-30",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "ISPO",
+   "date": "2024-08-16",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "KAVL",
+   "date": "2024-06-14",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "OBLG",
+   "date": "2024-06-26",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": true,
+   "key": -1.0
+  },
+  {
+   "ticker": "SVRE",
+   "date": "2024-10-28",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.0020362131086794828
+  },
+  {
+   "ticker": "ICG",
+   "date": "2024-12-20",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.00266076354240633
+  },
+  {
+   "ticker": "ACHR",
+   "date": "2024-11-25",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.006614292712057003
+  },
+  {
+   "ticker": "BEDU",
+   "date": "2024-02-29",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.014220020811514557
+  },
+  {
+   "ticker": "RR",
+   "date": "2024-12-23",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.015173190409015642
+  },
+  {
+   "ticker": "MCRB",
+   "date": "2024-06-10",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.0166433885085368
+  },
+  {
+   "ticker": "AVXL",
+   "date": "2024-12-26",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.01682505136418809
+  },
+  {
+   "ticker": "TELO",
+   "date": "2024-02-14",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.019990010216711797
+  },
+  {
+   "ticker": "RETO",
+   "date": "2024-03-06",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.028252338363333296
+  },
+  {
+   "ticker": "CCM",
+   "date": "2024-06-03",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.02969129933712192
+  },
+  {
+   "ticker": "CNSP",
+   "date": "2024-10-23",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.037907527301917925
+  },
+  {
+   "ticker": "NEON",
+   "date": "2024-08-26",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.05051590739064855
+  },
+  {
+   "ticker": "HOVR",
+   "date": "2024-03-07",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.05446846361798711
+  },
+  {
+   "ticker": "PALI",
+   "date": "2024-04-23",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.0571322583238501
+  },
+  {
+   "ticker": "BW",
+   "date": "2024-07-01",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.05926606082569532
+  },
+  {
+   "ticker": "AKAN",
+   "date": "2024-04-11",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.06291786984681155
+  },
+  {
+   "ticker": "MOLN",
+   "date": "2024-06-20",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.06590631674577391
+  },
+  {
+   "ticker": "NVAX",
+   "date": "2024-02-22",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.0694137294331285
+  },
+  {
+   "ticker": "RAYA",
+   "date": "2024-02-14",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.07218452481449436
+  },
+  {
+   "ticker": "PPBT",
+   "date": "2024-11-27",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.08068458887264092
+  },
+  {
+   "ticker": "UXIN",
+   "date": "2024-09-27",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.08082163484420538
+  },
+  {
+   "ticker": "RDHL",
+   "date": "2024-01-24",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.084206763417109
+  },
+  {
+   "ticker": "NA",
+   "date": "2024-04-10",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.09909132623868455
+  },
+  {
+   "ticker": "YYAI",
+   "date": "2024-10-16",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.10690071412729475
+  },
+  {
+   "ticker": "BNAI",
+   "date": "2024-03-18",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.1091923511850863
+  },
+  {
+   "ticker": "OCFT",
+   "date": "2024-09-30",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.11228596210647664
+  },
+  {
+   "ticker": "EVTL",
+   "date": "2024-03-18",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.11628209342748033
+  },
+  {
+   "ticker": "SGMO",
+   "date": "2024-10-23",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.11697887884857792
+  },
+  {
+   "ticker": "RR",
+   "date": "2024-12-17",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.11789761944356945
+  },
+  {
+   "ticker": "BNED",
+   "date": "2024-02-02",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.12236297357988583
+  },
+  {
+   "ticker": "EVH",
+   "date": "2024-08-09",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.12286193145587629
+  },
+  {
+   "ticker": "XTIA",
+   "date": "2024-04-02",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.12373574238649283
+  },
+  {
+   "ticker": "TLPH",
+   "date": "2024-02-16",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.1291518699491415
+  },
+  {
+   "ticker": "HUIZ",
+   "date": "2024-06-03",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.13311683938194857
+  },
+  {
+   "ticker": "HRTX",
+   "date": "2024-12-04",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.141050394153519
+  },
+  {
+   "ticker": "QBTS",
+   "date": "2024-11-22",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.14422808146325414
+  },
+  {
+   "ticker": "TIRX",
+   "date": "2024-05-14",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1515884754700299
+  },
+  {
+   "ticker": "ARQQ",
+   "date": "2024-12-02",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.15546683252336105
+  },
+  {
+   "ticker": "GRI",
+   "date": "2024-06-25",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.15933296463660238
+  },
+  {
+   "ticker": "ASPN",
+   "date": "2024-08-08",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.16186389603421072
+  },
+  {
+   "ticker": "WOOF",
+   "date": "2024-09-11",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.16454402826402734
+  },
+  {
+   "ticker": "BLMZ",
+   "date": "2024-10-10",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1666498499287803
+  },
+  {
+   "ticker": "NCRA",
+   "date": "2024-12-24",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1800172980179328
+  },
+  {
+   "ticker": "OUST",
+   "date": "2024-05-10",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.18527933149649037
+  },
+  {
+   "ticker": "OLB",
+   "date": "2024-11-12",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.18554908989125618
+  },
+  {
+   "ticker": "DYAI",
+   "date": "2024-12-18",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.1923974231525091
+  },
+  {
+   "ticker": "PSQH",
+   "date": "2024-12-03",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.19294330081250236
+  },
+  {
+   "ticker": "ATGL",
+   "date": "2024-09-25",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.20174131386163582
+  },
+  {
+   "ticker": "RENT",
+   "date": "2024-05-10",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.21176521514590999
+  },
+  {
+   "ticker": "TIGR",
+   "date": "2024-12-09",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.21210917767947673
+  },
+  {
+   "ticker": "EVTL",
+   "date": "2024-11-12",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2183441660434461
+  },
+  {
+   "ticker": "CYN",
+   "date": "2024-03-19",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.21897018752295083
+  },
+  {
+   "ticker": "BLMZ",
+   "date": "2024-07-25",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.22496852998318795
+  },
+  {
+   "ticker": "RNXT",
+   "date": "2024-01-29",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2379813404005638
+  },
+  {
+   "ticker": "GOTU",
+   "date": "2024-02-27",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.23910957019969553
+  },
+  {
+   "ticker": "HUDI",
+   "date": "2024-02-08",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.24801579519991057
+  },
+  {
+   "ticker": "CADL",
+   "date": "2024-04-04",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2524780650133552
+  },
+  {
+   "ticker": "EZGO",
+   "date": "2024-04-17",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.25266104354941127
+  },
+  {
+   "ticker": "RILYL",
+   "date": "2024-08-16",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.2556429763558767
+  },
+  {
+   "ticker": "CISS",
+   "date": "2024-01-25",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.25967432709492616
+  },
+  {
+   "ticker": "NTRP",
+   "date": "2024-12-20",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2641974656552176
+  },
+  {
+   "ticker": "TWI",
+   "date": "2024-12-09",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.26446173124272615
+  },
+  {
+   "ticker": "ASTI",
+   "date": "2024-06-03",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2669275978980224
+  },
+  {
+   "ticker": "GWAV",
+   "date": "2024-04-01",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.28635189957587176
+  },
+  {
+   "ticker": "NXL",
+   "date": "2024-06-13",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.2878500712213712
+  },
+  {
+   "ticker": "DDI",
+   "date": "2024-03-08",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.29041359090987146
+  },
+  {
+   "ticker": "XWEL",
+   "date": "2024-12-16",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.29429027653818535
+  },
+  {
+   "ticker": "MTC",
+   "date": "2024-03-01",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.29539217255564265
+  },
+  {
+   "ticker": "ANL",
+   "date": "2024-04-08",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.2973401083293264
+  },
+  {
+   "ticker": "GTN.A",
+   "date": "2024-11-14",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3021079813132814
+  },
+  {
+   "ticker": "SPCB",
+   "date": "2024-08-15",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.30723947651037553
+  },
+  {
+   "ticker": "SGBX",
+   "date": "2024-12-02",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.30888666581285684
+  },
+  {
+   "ticker": "RILYG",
+   "date": "2024-08-16",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.31662971616452523
+  },
+  {
+   "ticker": "ZSPC",
+   "date": "2024-12-26",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.31888852955924424
+  },
+  {
+   "ticker": "DAVE",
+   "date": "2024-05-07",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3200427556023322
+  },
+  {
+   "ticker": "SQNS",
+   "date": "2024-05-21",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.32040623865941187
+  },
+  {
+   "ticker": "BNAI",
+   "date": "2024-05-29",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.33830628009793007
+  },
+  {
+   "ticker": "LITM",
+   "date": "2024-12-03",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.34056475787646007
+  },
+  {
+   "ticker": "VSME",
+   "date": "2024-11-08",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.34284584141917906
+  },
+  {
+   "ticker": "CCM",
+   "date": "2024-07-31",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3479882225019925
+  },
+  {
+   "ticker": "QUIK",
+   "date": "2024-12-30",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.35373361162879263
+  },
+  {
+   "ticker": "SFIX",
+   "date": "2024-06-05",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.35480462592582496
+  },
+  {
+   "ticker": "BBAI",
+   "date": "2024-12-03",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3553572089435148
+  },
+  {
+   "ticker": "NRGV",
+   "date": "2024-10-15",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3670595664512416
+  },
+  {
+   "ticker": "RILYT",
+   "date": "2024-08-22",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.3690619666738329
+  },
+  {
+   "ticker": "SRFM",
+   "date": "2024-12-26",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.38056186332704695
+  },
+  {
+   "ticker": "NDRA",
+   "date": "2024-10-22",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3812203876402175
+  },
+  {
+   "ticker": "SVRE",
+   "date": "2024-12-24",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.38213408276261185
+  },
+  {
+   "ticker": "LIDR",
+   "date": "2024-03-20",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3868392392147348
+  },
+  {
+   "ticker": "PLRZ",
+   "date": "2024-12-17",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3874244676552531
+  },
+  {
+   "ticker": "INSG",
+   "date": "2024-01-24",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3952780919284867
+  },
+  {
+   "ticker": "COCH",
+   "date": "2024-02-28",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.3956828444248096
+  },
+  {
+   "ticker": "FCEL",
+   "date": "2024-05-14",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4023697753412744
+  },
+  {
+   "ticker": "ASPN",
+   "date": "2024-05-02",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.40242697121041526
+  },
+  {
+   "ticker": "ORGO",
+   "date": "2024-11-13",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.42111532368171356
+  },
+  {
+   "ticker": "XTKG",
+   "date": "2024-12-23",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4214942171831405
+  },
+  {
+   "ticker": "CMCM",
+   "date": "2024-05-20",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4224683112753776
+  },
+  {
+   "ticker": "LGVN",
+   "date": "2024-04-15",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.42413449518250496
+  },
+  {
+   "ticker": "CNEY",
+   "date": "2024-09-16",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.43311372055300956
+  },
+  {
+   "ticker": "QMCO",
+   "date": "2024-11-26",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.43476386955736024
+  },
+  {
+   "ticker": "SGMT",
+   "date": "2024-01-11",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.44537963596597946
+  },
+  {
+   "ticker": "IPWR",
+   "date": "2024-02-20",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.44771034243779434
+  },
+  {
+   "ticker": "TLRY",
+   "date": "2024-04-30",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.44993492475672375
+  },
+  {
+   "ticker": "UCAR",
+   "date": "2024-02-23",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.454806179708174
+  },
+  {
+   "ticker": "RIME",
+   "date": "2024-12-17",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4670486027247924
+  },
+  {
+   "ticker": "AVD",
+   "date": "2024-03-15",
+   "year": 2024,
+   "first_seen": true,
+   "dev_v3": false,
+   "key": 0.469657401659757
+  },
+  {
+   "ticker": "SG",
+   "date": "2024-05-10",
+   "year": 2024,
+   "first_seen": false,
+   "dev_v3": false,
+   "key": 0.4716048476873341
+  }
+ ],
+ "sha256": "795237de1a320a9c362d9cd059e6e04865952d3856aba6d48e9658f2dc033e1b"
+}

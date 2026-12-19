@@ -1,0 +1,7 @@
+20/120 39s last={'ev': 'HLLY_2023-03-09', 'status': 'built', 'secs': 2.2, 'n_msgs': 65074}
+40/120 64s last={'ev': 'GDC_2023-01-12', 'status': 'built', 'secs': 1.7, 'n_msgs': 8877}
+60/120 91s last={'ev': 'BGLC_2023-11-24', 'status': 'built', 'secs': 2.9, 'n_msgs': 141893}
+80/120 110s last={'ev': 'LGHL_2023-05-16', 'status': 'built', 'secs': 2.0, 'n_msgs': 69152}
+100/120 133s last={'ev': 'PRSO_2023-05-31', 'status': 'built', 'secs': 1.6, 'n_msgs': 23128}
+120/120 162s last={'ev': 'LION_2023-02-23', 'status': 'built', 'secs': 1.6, 'n_msgs': 29274}
+done check 120 163s

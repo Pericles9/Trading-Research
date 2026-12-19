@@ -1,0 +1,1402 @@
+[
+ {
+  "ticker": "BILL",
+  "date": "2021-02-05",
+  "year": 2021,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 4.0
+ },
+ {
+  "ticker": "CBRL",
+  "date": "2020-03-24",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": true,
+  "mb": 4.7
+ },
+ {
+  "ticker": "BBGI",
+  "date": "2020-11-03",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 10.7
+ },
+ {
+  "ticker": "EQ",
+  "date": "2020-01-24",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": true,
+  "mb": 0.1
+ },
+ {
+  "ticker": "ENSC",
+  "date": "2021-07-30",
+  "year": 2021,
+  "src": "dev",
+  "first_seen": true,
+  "mb": 0.9
+ },
+ {
+  "ticker": "INM",
+  "date": "2022-09-06",
+  "year": 2022,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "ILAG",
+  "date": "2022-10-14",
+  "year": 2022,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 10.4
+ },
+ {
+  "ticker": "HYMC",
+  "date": "2022-03-28",
+  "year": 2022,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 17.6
+ },
+ {
+  "ticker": "MATX",
+  "date": "2020-07-10",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": true,
+  "mb": 3.0
+ },
+ {
+  "ticker": "MARA",
+  "date": "2020-07-28",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 5.6
+ },
+ {
+  "ticker": "MSGM",
+  "date": "2022-12-30",
+  "year": 2022,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "RIGL",
+  "date": "2020-07-13",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": true,
+  "mb": 3.5
+ },
+ {
+  "ticker": "PENN",
+  "date": "2020-03-24",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 17.9
+ },
+ {
+  "ticker": "POWW",
+  "date": "2021-01-13",
+  "year": 2021,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 4.6
+ },
+ {
+  "ticker": "POLA",
+  "date": "2021-01-25",
+  "year": 2021,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 7.6
+ },
+ {
+  "ticker": "OPAD",
+  "date": "2022-08-12",
+  "year": 2022,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 2.2
+ },
+ {
+  "ticker": "STKS",
+  "date": "2021-03-23",
+  "year": 2021,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.6
+ },
+ {
+  "ticker": "VEON",
+  "date": "2022-03-04",
+  "year": 2022,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 7.8
+ },
+ {
+  "ticker": "SOS",
+  "date": "2021-01-06",
+  "year": 2021,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 2.1
+ },
+ {
+  "ticker": "YQ",
+  "date": "2022-06-08",
+  "year": 2022,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "ANEB",
+  "date": "2022-06-22",
+  "year": 2022,
+  "src": "dev",
+  "first_seen": true,
+  "mb": 0.1
+ },
+ {
+  "ticker": "DGLY",
+  "date": "2020-11-02",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 10.0
+ },
+ {
+  "ticker": "ITRM",
+  "date": "2020-10-20",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 2.0
+ },
+ {
+  "ticker": "LYRA",
+  "date": "2022-04-11",
+  "year": 2022,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 1.0
+ },
+ {
+  "ticker": "SYBX",
+  "date": "2020-12-14",
+  "year": 2020,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 4.3
+ },
+ {
+  "ticker": "METC",
+  "date": "2020-03-13",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.2
+ },
+ {
+  "ticker": "IRIX",
+  "date": "2020-01-14",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.5
+ },
+ {
+  "ticker": "NSPR",
+  "date": "2020-09-08",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "SRZN",
+  "date": "2021-11-11",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "INR",
+  "date": "2020-01-07",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.1
+ },
+ {
+  "ticker": "BLNK",
+  "date": "2020-07-06",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 10.7
+ },
+ {
+  "ticker": "CODX",
+  "date": "2020-05-13",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.9
+ },
+ {
+  "ticker": "FET",
+  "date": "2020-06-05",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.0
+ },
+ {
+  "ticker": "CLDX",
+  "date": "2020-02-21",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.8
+ },
+ {
+  "ticker": "CELZ",
+  "date": "2022-11-03",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "ELSE",
+  "date": "2020-08-11",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.1
+ },
+ {
+  "ticker": "IPWR",
+  "date": "2021-02-03",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.0
+ },
+ {
+  "ticker": "OLN",
+  "date": "2020-03-17",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 7.7
+ },
+ {
+  "ticker": "APTV",
+  "date": "2020-03-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 6.0
+ },
+ {
+  "ticker": "BRCC",
+  "date": "2022-04-04",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.8
+ },
+ {
+  "ticker": "VTVT",
+  "date": "2020-12-11",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 14.5
+ },
+ {
+  "ticker": "SNDL",
+  "date": "2021-11-12",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 18.8
+ },
+ {
+  "ticker": "KXIN",
+  "date": "2020-11-20",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 21.0
+ },
+ {
+  "ticker": "AMTD",
+  "date": "2022-08-16",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.6
+ },
+ {
+  "ticker": "ADIL",
+  "date": "2020-08-06",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.1
+ },
+ {
+  "ticker": "RDW",
+  "date": "2021-10-25",
+  "year": 2021,
+  "src": "random",
+  "first_seen": true,
+  "mb": 4.7
+ },
+ {
+  "ticker": "NEON",
+  "date": "2020-06-22",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.4
+ },
+ {
+  "ticker": "EVEX",
+  "date": "2022-05-17",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.6
+ },
+ {
+  "ticker": "RIOT",
+  "date": "2020-07-27",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 8.3
+ },
+ {
+  "ticker": "VIR",
+  "date": "2020-03-11",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.2
+ },
+ {
+  "ticker": "FTK",
+  "date": "2020-05-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "BAOS",
+  "date": "2021-11-02",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.0
+ },
+ {
+  "ticker": "NERV",
+  "date": "2022-11-09",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.9
+ },
+ {
+  "ticker": "ANVS",
+  "date": "2020-03-24",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "SHIP",
+  "date": "2020-03-17",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "BNR",
+  "date": "2022-03-16",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.7
+ },
+ {
+  "ticker": "NINE",
+  "date": "2020-04-30",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "ATOS",
+  "date": "2020-06-22",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.8
+ },
+ {
+  "ticker": "DCOM",
+  "date": "2021-02-01",
+  "year": 2021,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.0
+ },
+ {
+  "ticker": "IMCR",
+  "date": "2021-02-08",
+  "year": 2021,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.5
+ },
+ {
+  "ticker": "JFIN",
+  "date": "2021-03-30",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.3
+ },
+ {
+  "ticker": "NCTY",
+  "date": "2022-06-23",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.4
+ },
+ {
+  "ticker": "NEXT",
+  "date": "2021-03-26",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.5
+ },
+ {
+  "ticker": "AMC",
+  "date": "2020-11-09",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 13.5
+ },
+ {
+  "ticker": "MCS",
+  "date": "2020-03-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.9
+ },
+ {
+  "ticker": "NMTC",
+  "date": "2022-11-21",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "VEL",
+  "date": "2020-03-25",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "MVIS",
+  "date": "2021-04-23",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 24.4
+ },
+ {
+  "ticker": "TR",
+  "date": "2021-01-27",
+  "year": 2021,
+  "src": "random",
+  "first_seen": true,
+  "mb": 3.7
+ },
+ {
+  "ticker": "GCT",
+  "date": "2022-11-07",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.8
+ },
+ {
+  "ticker": "EVGN",
+  "date": "2020-09-18",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.3
+ },
+ {
+  "ticker": "EUDA",
+  "date": "2022-11-21",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.1
+ },
+ {
+  "ticker": "SIDU",
+  "date": "2022-06-16",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 11.8
+ },
+ {
+  "ticker": "AACG",
+  "date": "2020-06-11",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "VSTM",
+  "date": "2022-04-14",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.7
+ },
+ {
+  "ticker": "GOTU",
+  "date": "2022-06-08",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.7
+ },
+ {
+  "ticker": "FTFT",
+  "date": "2020-11-25",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.8
+ },
+ {
+  "ticker": "COGT",
+  "date": "2022-06-10",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 18.3
+ },
+ {
+  "ticker": "JILL",
+  "date": "2020-06-16",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "BLIN",
+  "date": "2020-04-28",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "ARBK",
+  "date": "2022-10-25",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.5
+ },
+ {
+  "ticker": "NVAX",
+  "date": "2020-02-26",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.3
+ },
+ {
+  "ticker": "OCGN",
+  "date": "2022-02-22",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 18.7
+ },
+ {
+  "ticker": "SLRC",
+  "date": "2020-03-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.9
+ },
+ {
+  "ticker": "FEMY",
+  "date": "2022-10-07",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "KNDI",
+  "date": "2020-04-13",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.9
+ },
+ {
+  "ticker": "PDSB",
+  "date": "2021-02-09",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.7
+ },
+ {
+  "ticker": "TISI",
+  "date": "2022-04-06",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.7
+ },
+ {
+  "ticker": "TRDA",
+  "date": "2022-06-07",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.4
+ },
+ {
+  "ticker": "PHUN",
+  "date": "2020-03-18",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "SRTS",
+  "date": "2022-08-05",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.2
+ },
+ {
+  "ticker": "SCM",
+  "date": "2020-03-24",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "CIM",
+  "date": "2020-03-26",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 7.5
+ },
+ {
+  "ticker": "CANG",
+  "date": "2021-01-28",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "SILO",
+  "date": "2022-09-28",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.8
+ },
+ {
+  "ticker": "CURV",
+  "date": "2021-09-09",
+  "year": 2021,
+  "src": "random",
+  "first_seen": true,
+  "mb": 2.2
+ },
+ {
+  "ticker": "NSYS",
+  "date": "2021-07-02",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "ICMB",
+  "date": "2020-03-24",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "VEON",
+  "date": "2022-03-18",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.2
+ },
+ {
+  "ticker": "CHEK",
+  "date": "2020-07-21",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.9
+ },
+ {
+  "ticker": "ARCT",
+  "date": "2021-08-03",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 8.5
+ },
+ {
+  "ticker": "IVR",
+  "date": "2020-04-07",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 10.3
+ },
+ {
+  "ticker": "CRMD",
+  "date": "2021-02-03",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.7
+ },
+ {
+  "ticker": "VTVT",
+  "date": "2020-02-10",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.5
+ },
+ {
+  "ticker": "AAME",
+  "date": "2020-08-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "RMTI",
+  "date": "2022-01-13",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.7
+ },
+ {
+  "ticker": "RLX",
+  "date": "2022-03-15",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 3.8
+ },
+ {
+  "ticker": "IMUX",
+  "date": "2022-10-11",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 7.5
+ },
+ {
+  "ticker": "ARQQ",
+  "date": "2021-09-21",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.2
+ },
+ {
+  "ticker": "OVV",
+  "date": "2020-04-02",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.4
+ },
+ {
+  "ticker": "CPRI",
+  "date": "2020-04-07",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 15.1
+ },
+ {
+  "ticker": "PUMP",
+  "date": "2020-11-09",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.2
+ },
+ {
+  "ticker": "SENS",
+  "date": "2020-12-23",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.5
+ },
+ {
+  "ticker": "LBRT",
+  "date": "2020-09-01",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.6
+ },
+ {
+  "ticker": "MG",
+  "date": "2020-03-30",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "BZ",
+  "date": "2022-03-16",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 12.4
+ },
+ {
+  "ticker": "ACRS",
+  "date": "2020-06-17",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.7
+ },
+ {
+  "ticker": "WLFC",
+  "date": "2021-03-17",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "NTNX",
+  "date": "2022-09-01",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 16.3
+ },
+ {
+  "ticker": "SHIP",
+  "date": "2020-02-13",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.3
+ },
+ {
+  "ticker": "BLUW",
+  "date": "2021-08-26",
+  "year": 2021,
+  "src": "random",
+  "first_seen": true,
+  "mb": 3.8
+ },
+ {
+  "ticker": "CHMI",
+  "date": "2020-03-26",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.8
+ },
+ {
+  "ticker": "ACRS",
+  "date": "2020-12-16",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.7
+ },
+ {
+  "ticker": "ABCL",
+  "date": "2021-03-31",
+  "year": 2021,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.4
+ },
+ {
+  "ticker": "CNDT",
+  "date": "2020-06-08",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 2.8
+ },
+ {
+  "ticker": "CDE",
+  "date": "2021-02-01",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 12.5
+ },
+ {
+  "ticker": "DBI",
+  "date": "2020-03-24",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.8
+ },
+ {
+  "ticker": "RIOT",
+  "date": "2020-11-30",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 9.6
+ },
+ {
+  "ticker": "GFI",
+  "date": "2020-03-16",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 22.8
+ },
+ {
+  "ticker": "MOMO",
+  "date": "2022-12-08",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 9.0
+ },
+ {
+  "ticker": "BANX",
+  "date": "2020-03-24",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "MAC",
+  "date": "2020-04-07",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 14.4
+ },
+ {
+  "ticker": "KNSA",
+  "date": "2020-03-31",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.0
+ },
+ {
+  "ticker": "SNBR",
+  "date": "2020-04-23",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.6
+ },
+ {
+  "ticker": "PLAY",
+  "date": "2020-06-04",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 14.5
+ },
+ {
+  "ticker": "AXSM",
+  "date": "2022-11-28",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 7.3
+ },
+ {
+  "ticker": "STOK",
+  "date": "2022-08-08",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.3
+ },
+ {
+  "ticker": "RIGL",
+  "date": "2022-12-02",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.4
+ },
+ {
+  "ticker": "TOUR",
+  "date": "2020-11-16",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "LNTH",
+  "date": "2022-02-24",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 3.8
+ },
+ {
+  "ticker": "ENPH",
+  "date": "2020-02-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 17.9
+ },
+ {
+  "ticker": "RWT",
+  "date": "2020-04-07",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.1
+ },
+ {
+  "ticker": "SLM",
+  "date": "2020-01-23",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 11.0
+ },
+ {
+  "ticker": "AKBA",
+  "date": "2020-05-05",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.6
+ },
+ {
+  "ticker": "VRM",
+  "date": "2022-06-23",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 8.5
+ },
+ {
+  "ticker": "ESRT",
+  "date": "2020-11-09",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 7.6
+ },
+ {
+  "ticker": "ABEO",
+  "date": "2020-03-17",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.3
+ },
+ {
+  "ticker": "SVRA",
+  "date": "2021-03-16",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 12.4
+ },
+ {
+  "ticker": "CLW",
+  "date": "2020-03-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.9
+ },
+ {
+  "ticker": "PFGC",
+  "date": "2020-11-09",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.8
+ },
+ {
+  "ticker": "SMHI",
+  "date": "2020-03-24",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.2
+ },
+ {
+  "ticker": "AIRS",
+  "date": "2022-08-12",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.6
+ },
+ {
+  "ticker": "ABEO",
+  "date": "2022-10-07",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.1
+ },
+ {
+  "ticker": "BCRX",
+  "date": "2020-03-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 3.8
+ },
+ {
+  "ticker": "KYMR",
+  "date": "2022-12-14",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 5.2
+ },
+ {
+  "ticker": "DAC",
+  "date": "2020-08-04",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.6
+ },
+ {
+  "ticker": "ISSC",
+  "date": "2020-05-14",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "BELFA",
+  "date": "2020-10-30",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "BCRX",
+  "date": "2021-02-01",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 12.1
+ },
+ {
+  "ticker": "KFS",
+  "date": "2020-12-02",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.2
+ },
+ {
+  "ticker": "INVE",
+  "date": "2020-03-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.1
+ },
+ {
+  "ticker": "PUBM",
+  "date": "2021-11-10",
+  "year": 2021,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.4
+ },
+ {
+  "ticker": "LAB",
+  "date": "2022-05-23",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.2
+ },
+ {
+  "ticker": "TWIN",
+  "date": "2020-03-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.3
+ },
+ {
+  "ticker": "MCS",
+  "date": "2020-11-09",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.5
+ },
+ {
+  "ticker": "YTRA",
+  "date": "2020-10-22",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.6
+ },
+ {
+  "ticker": "AXGN",
+  "date": "2022-05-05",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.7
+ },
+ {
+  "ticker": "SKYW",
+  "date": "2020-03-20",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.3
+ },
+ {
+  "ticker": "ECPG",
+  "date": "2020-03-24",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.0
+ },
+ {
+  "ticker": "SA",
+  "date": "2020-03-17",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.5
+ },
+ {
+  "ticker": "LQDT",
+  "date": "2020-12-08",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.2
+ },
+ {
+  "ticker": "AUTL",
+  "date": "2022-10-04",
+  "year": 2022,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "SGC",
+  "date": "2020-07-29",
+  "year": 2020,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "FTAI",
+  "date": "2020-03-19",
+  "year": 2020,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.8
+ },
+ {
+  "ticker": "LEGH",
+  "date": "2022-08-04",
+  "year": 2022,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.3
+ }
+]

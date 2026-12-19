@@ -1,0 +1,5 @@
+table,outcome,bin,rate,lo,hi,n_rows,n_orders,n_events,n_tickers
+orders_ahead_at_level,y_mod,"[-0.5, 0.5)",0.0,0.0,0.0,232355,36662,109,103
+orders_ahead_at_level,y_mod,"[0.5, 1.5)",0.0,0.0,0.0,78225,18059,86,81
+orders_ahead_at_level,y_mod,"[1.5, 4.5)",0.0,0.0,0.0,57309,17382,59,56
+orders_ahead_at_level,y_mod,"[4.5, inf)",0.0,0.0,0.0,15983,6502,39,38
