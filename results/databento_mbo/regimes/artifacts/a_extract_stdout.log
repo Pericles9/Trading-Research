@@ -1,0 +1,23 @@
+419 event-days
+20 ('YQ', '2022-06-08', 'built', 0.1, None) 2 s
+40 ('CHNR', '2020-03-13', 'built', 0.0, None) 3 s
+60 ('CNTB', '2021-10-14', 'built', 0.1, None) 4 s
+80 ('FET', '2020-07-10', 'built', 0.0, None) 5 s
+100 ('BLNK', '2020-07-06', 'built', 0.2, None) 6 s
+120 ('PETZ', '2021-04-19', 'built', 0.0, None) 7 s
+140 ('UPST', '2021-03-22', 'built', 0.2, None) 8 s
+160 ('DAN', '2020-03-19', 'built', 0.1, None) 9 s
+180 ('EZGO', '2022-01-04', 'built', 0.1, None) 10 s
+200 ('DHX', '2020-03-19', 'built', 0.1, None) 11 s
+220 ('SMMT', '2022-12-08', 'built', 0.2, None) 12 s
+240 ('DXR', '2020-03-02', 'built', 0.0, None) 13 s
+260 ('HTZ', '2020-03-24', 'built', 0.2, None) 14 s
+280 ('NTZ', '2020-06-09', 'built', 0.0, None) 15 s
+296 ('SNDL', '2021-11-12', 'error', 0.0, 'pyarrow.lib.ArrowTypeError: Unable to merge: Field size has incompatible types: double vs int64') 17 s
+300 ('BBLG', '2023-12-28', 'built', 0.1, None) 17 s
+320 ('HLLY', '2023-03-09', 'built', 0.1, None) 18 s
+340 ('ENSC', '2023-04-19', 'built', 0.1, None) 18 s
+360 ('SRL', '2023-11-28', 'built', 0.0, None) 20 s
+380 ('ILAG', '2023-01-03', 'built', 0.1, None) 20 s
+400 ('PRSO', '2023-05-31', 'built', 0.1, None) 21 s
+done 22 s

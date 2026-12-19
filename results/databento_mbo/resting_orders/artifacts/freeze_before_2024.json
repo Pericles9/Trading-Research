@@ -1,0 +1,20 @@
+{
+ "frozen_at": "2026-12-15T22:06:34",
+ "note": "Analysis code and config hashed BEFORE any stage-4 (2024) outcome was read. report_tables.py and charts.py (rendering only) are excluded.",
+ "sha256": {
+  "config/resting_orders.json": "8758d884fe97583f76ee0ed28a96f16a0636ae9169d964ce5f36a08a7e36566c",
+  "research/databento_mbo/resting_orders/tests\\test_replay.py": "7f084d974977d7b4ac711399f7a289cce2ccccf3dc96fd8e9c959adf6de16d8e",
+  "research/databento_mbo/resting_orders\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "research/databento_mbo/resting_orders\\build.py": "e97b429ca1c77a6c7d47f5fd381ff66a618a086faf90a88485c6099a6397141d",
+  "research/databento_mbo/resting_orders\\data.py": "d2d20d23fa76ecb6d381c6ea0b2188ec5be292f14af17f1dd411ee109877a286",
+  "research/databento_mbo/resting_orders\\events.py": "ec8aabcbad57802d12bfcacb02c241fea89655966d083197c75b8ab155cbd791",
+  "research/databento_mbo/resting_orders\\q1.py": "3bdb4e8eb27f8da8131f7532634de920fc47f67f8b04382897f600bd6499f02b",
+  "research/databento_mbo/resting_orders\\q3.py": "e7714f0bd4de1c311b9e2ee259479931efe6b52688f47352fd047d0609f646d4",
+  "research/databento_mbo/resting_orders\\replay.py": "bf6c990b58084b5c500e96d6e870571a6bd17678a7c109ece73674c4b218bc67",
+  "research/databento_mbo/resting_orders\\run_build.py": "4e2441fd8bce7f9b2e89318d20d75dd8f9c99745b689d3e922344a509dde9329",
+  "research/databento_mbo/resting_orders\\run_q1.py": "de3e334a026cd12c5da5ba5d3eb2d357d59de347824725bcddb6bca2d8c485f3",
+  "research/databento_mbo/resting_orders\\run_q3.py": "4d42e35877ca9122a2867164bf04ca521997d2f71c047895866a5b1537ec78d5",
+  "research/databento_mbo/resting_orders\\stats.py": "bc4681686744989f07478ff335043e1a875a38832220ac8ee2f38f6c2476820a",
+  "results/databento_mbo/resting_orders/artifacts/event_list.json": "77702f970a29ccfe48201759e75e33385b1cadd380c71e91f70316ff3f1e5de0"
+ }
+}

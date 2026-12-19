@@ -1,0 +1,3 @@
+control,first_seen_only,share_at_touch,share_within_1_tick,n_orders_with_fill,n_events,n_tickers
+first fill at own touch,False,0.9964680867426503,0.9964709350597933,702169,120,112
+first fill at own touch,True,0.9872845286231113,0.987390934241328,18796,10,10

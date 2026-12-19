@@ -1,0 +1,3 @@
+table,outcome,bin,rate,lo,hi,n_rows,n_orders,n_events,n_tickers
+side,y_mod,ask,0.0,0.0,0.0,95598,10795,10,10
+side,y_mod,bid,0.0,0.0,0.0,93193,10727,10,10

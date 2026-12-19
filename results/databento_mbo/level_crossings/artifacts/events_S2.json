@@ -1,0 +1,898 @@
+[
+ {
+  "ticker": "BBLG",
+  "date": "2023-12-28",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 2.9
+ },
+ {
+  "ticker": "AVTX",
+  "date": "2023-09-14",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 5.3
+ },
+ {
+  "ticker": "EBON",
+  "date": "2023-12-20",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "NAAS",
+  "date": "2023-03-28",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 1.0
+ },
+ {
+  "ticker": "ONFO",
+  "date": "2023-05-26",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": true,
+  "mb": 6.3
+ },
+ {
+  "ticker": "SNT",
+  "date": "2023-10-09",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": true,
+  "mb": 0.3
+ },
+ {
+  "ticker": "TOMZ",
+  "date": "2023-10-05",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "VSME",
+  "date": "2023-10-04",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 1.3
+ },
+ {
+  "ticker": "SPRC",
+  "date": "2023-04-11",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "VTGN",
+  "date": "2023-05-31",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 1.8
+ },
+ {
+  "ticker": "BLBX",
+  "date": "2023-03-01",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 1.0
+ },
+ {
+  "ticker": "LVRO",
+  "date": "2023-03-20",
+  "year": 2023,
+  "src": "dev",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "ARBK",
+  "date": "2023-12-22",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.5
+ },
+ {
+  "ticker": "SLNH",
+  "date": "2023-10-10",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "LIXT",
+  "date": "2023-02-10",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.2
+ },
+ {
+  "ticker": "DRMA",
+  "date": "2023-05-12",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 7.9
+ },
+ {
+  "ticker": "SLNH",
+  "date": "2023-01-23",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "POET",
+  "date": "2023-11-22",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "IDAI",
+  "date": "2023-08-17",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.4
+ },
+ {
+  "ticker": "GRRR",
+  "date": "2023-08-08",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.3
+ },
+ {
+  "ticker": "ILAG",
+  "date": "2023-01-03",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.9
+ },
+ {
+  "ticker": "ATRO",
+  "date": "2023-01-20",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.9
+ },
+ {
+  "ticker": "INKT",
+  "date": "2023-05-03",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "VS",
+  "date": "2023-02-21",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "FACT",
+  "date": "2023-07-17",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.5
+ },
+ {
+  "ticker": "CHSN",
+  "date": "2023-08-30",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "OGI",
+  "date": "2023-11-06",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.2
+ },
+ {
+  "ticker": "GTBP",
+  "date": "2023-06-06",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.4
+ },
+ {
+  "ticker": "CURV",
+  "date": "2023-09-28",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "MOGU",
+  "date": "2023-04-17",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.0
+ },
+ {
+  "ticker": "ENGN",
+  "date": "2023-11-28",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "BEEP",
+  "date": "2023-12-12",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "LOCL",
+  "date": "2023-11-08",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "MNY",
+  "date": "2023-11-24",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.8
+ },
+ {
+  "ticker": "RETO",
+  "date": "2023-08-30",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.2
+ },
+ {
+  "ticker": "CYH",
+  "date": "2023-02-16",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 8.6
+ },
+ {
+  "ticker": "CISO",
+  "date": "2023-03-21",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.3
+ },
+ {
+  "ticker": "LION",
+  "date": "2023-02-28",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.9
+ },
+ {
+  "ticker": "ASTI",
+  "date": "2023-09-12",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 2.1
+ },
+ {
+  "ticker": "LVTX",
+  "date": "2023-06-02",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.1
+ },
+ {
+  "ticker": "WKSP",
+  "date": "2023-01-27",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "VVOS",
+  "date": "2023-01-03",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "VRAX",
+  "date": "2023-03-07",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.8
+ },
+ {
+  "ticker": "NVVE",
+  "date": "2023-10-25",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.8
+ },
+ {
+  "ticker": "SABR",
+  "date": "2023-08-03",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.6
+ },
+ {
+  "ticker": "SERA",
+  "date": "2023-12-06",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 11.1
+ },
+ {
+  "ticker": "BLND",
+  "date": "2023-08-10",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.0
+ },
+ {
+  "ticker": "SLNO",
+  "date": "2023-01-26",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.3
+ },
+ {
+  "ticker": "CVNA",
+  "date": "2023-02-01",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 23.1
+ },
+ {
+  "ticker": "MAXN",
+  "date": "2023-03-08",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.5
+ },
+ {
+  "ticker": "IMNM",
+  "date": "2023-06-29",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.4
+ },
+ {
+  "ticker": "VHC",
+  "date": "2023-06-16",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "MDBH",
+  "date": "2023-12-22",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "BRTX",
+  "date": "2023-03-02",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.0
+ },
+ {
+  "ticker": "KRRO",
+  "date": "2023-11-08",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.9
+ },
+ {
+  "ticker": "SOBR",
+  "date": "2023-01-31",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.3
+ },
+ {
+  "ticker": "ATPC",
+  "date": "2023-10-13",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.6
+ },
+ {
+  "ticker": "TCRX",
+  "date": "2023-01-12",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "TNON",
+  "date": "2023-09-12",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.2
+ },
+ {
+  "ticker": "MBRX",
+  "date": "2023-04-18",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.0
+ },
+ {
+  "ticker": "CADL",
+  "date": "2023-12-12",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.6
+ },
+ {
+  "ticker": "HOWL",
+  "date": "2023-01-11",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.1
+ },
+ {
+  "ticker": "CHGG",
+  "date": "2023-08-08",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 8.2
+ },
+ {
+  "ticker": "KRRO",
+  "date": "2023-11-07",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.8
+ },
+ {
+  "ticker": "TVTX",
+  "date": "2023-12-05",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.4
+ },
+ {
+  "ticker": "ARBB",
+  "date": "2023-12-26",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 10.0
+ },
+ {
+  "ticker": "CRIS",
+  "date": "2023-11-17",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.2
+ },
+ {
+  "ticker": "LMND",
+  "date": "2023-11-02",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 10.3
+ },
+ {
+  "ticker": "APLD",
+  "date": "2023-05-16",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 17.7
+ },
+ {
+  "ticker": "RDW",
+  "date": "2023-02-15",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.9
+ },
+ {
+  "ticker": "PAVS",
+  "date": "2023-08-15",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "XOS",
+  "date": "2023-08-01",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.3
+ },
+ {
+  "ticker": "CBIO",
+  "date": "2023-06-21",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.8
+ },
+ {
+  "ticker": "YGMZ",
+  "date": "2023-05-02",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.2
+ },
+ {
+  "ticker": "JSPR",
+  "date": "2023-01-10",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.1
+ },
+ {
+  "ticker": "SKIN",
+  "date": "2023-09-12",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 6.5
+ },
+ {
+  "ticker": "GSIT",
+  "date": "2023-12-07",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.7
+ },
+ {
+  "ticker": "ALT",
+  "date": "2023-12-01",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 21.2
+ },
+ {
+  "ticker": "REE",
+  "date": "2023-11-13",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "GBIO",
+  "date": "2023-12-01",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.1
+ },
+ {
+  "ticker": "SHC",
+  "date": "2023-01-10",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 15.4
+ },
+ {
+  "ticker": "ABSI",
+  "date": "2023-12-27",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.5
+ },
+ {
+  "ticker": "CDLX",
+  "date": "2023-01-27",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.7
+ },
+ {
+  "ticker": "CXDO",
+  "date": "2023-12-18",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.2
+ },
+ {
+  "ticker": "FN",
+  "date": "2023-08-22",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 2.6
+ },
+ {
+  "ticker": "ABL",
+  "date": "2023-08-28",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.1
+ },
+ {
+  "ticker": "RVPH",
+  "date": "2023-10-30",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 8.8
+ },
+ {
+  "ticker": "CALC",
+  "date": "2023-06-14",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.3
+ },
+ {
+  "ticker": "NXPL",
+  "date": "2023-04-24",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 1.1
+ },
+ {
+  "ticker": "SBGI",
+  "date": "2023-11-02",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 4.4
+ },
+ {
+  "ticker": "OBIO",
+  "date": "2023-03-06",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.3
+ },
+ {
+  "ticker": "CRBU",
+  "date": "2023-07-06",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 11.6
+ },
+ {
+  "ticker": "GMM",
+  "date": "2023-10-30",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.9
+ },
+ {
+  "ticker": "PLUR",
+  "date": "2023-07-11",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.5
+ },
+ {
+  "ticker": "GRWG",
+  "date": "2023-05-10",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.9
+ },
+ {
+  "ticker": "INVE",
+  "date": "2023-05-05",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.6
+ },
+ {
+  "ticker": "IONR",
+  "date": "2023-01-13",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.5
+ },
+ {
+  "ticker": "EVLV",
+  "date": "2023-08-11",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 5.6
+ },
+ {
+  "ticker": "NOTV",
+  "date": "2023-07-20",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.0
+ },
+ {
+  "ticker": "CVAC",
+  "date": "2023-01-06",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.4
+ },
+ {
+  "ticker": "DCTH",
+  "date": "2023-08-15",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 17.5
+ },
+ {
+  "ticker": "SDGR",
+  "date": "2023-03-01",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.3
+ },
+ {
+  "ticker": "ACAD",
+  "date": "2023-12-13",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 17.3
+ },
+ {
+  "ticker": "ISPR",
+  "date": "2023-06-27",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 0.4
+ },
+ {
+  "ticker": "INTS",
+  "date": "2023-12-01",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.1
+ },
+ {
+  "ticker": "EGHT",
+  "date": "2023-11-02",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 2.1
+ },
+ {
+  "ticker": "CDTX",
+  "date": "2023-09-06",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.6
+ },
+ {
+  "ticker": "INTS",
+  "date": "2023-12-04",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.2
+ },
+ {
+  "ticker": "CSTL",
+  "date": "2023-06-06",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 2.8
+ },
+ {
+  "ticker": "LASR",
+  "date": "2023-05-05",
+  "year": 2023,
+  "src": "random",
+  "first_seen": true,
+  "mb": 1.8
+ },
+ {
+  "ticker": "XMTR",
+  "date": "2023-05-10",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 3.7
+ },
+ {
+  "ticker": "PODC",
+  "date": "2023-10-23",
+  "year": 2023,
+  "src": "random",
+  "first_seen": false,
+  "mb": 0.6
+ }
+]

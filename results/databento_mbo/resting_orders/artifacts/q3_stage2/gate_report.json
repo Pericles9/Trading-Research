@@ -1,0 +1,47 @@
+{
+ "premarket": {
+  "n_snapshots": 581100,
+  "n_valid": 115063,
+  "n_no_mid_or_sigma": 157380,
+  "n_no_touch": 204442,
+  "n_qdev_gt_gate": 149136,
+  "n_events": 298,
+  "n_tickers": 258
+ },
+ "open": {
+  "n_snapshots": 53640,
+  "n_valid": 34055,
+  "n_no_mid_or_sigma": 173,
+  "n_no_touch": 0,
+  "n_qdev_gt_gate": 7900,
+  "n_events": 298,
+  "n_tickers": 258
+ },
+ "mid": {
+  "n_snapshots": 536400,
+  "n_valid": 388544,
+  "n_no_mid_or_sigma": 0,
+  "n_no_touch": 0,
+  "n_qdev_gt_gate": 45391,
+  "n_events": 298,
+  "n_tickers": 258
+ },
+ "late": {
+  "n_snapshots": 107280,
+  "n_valid": 81706,
+  "n_no_mid_or_sigma": 0,
+  "n_no_touch": 0,
+  "n_qdev_gt_gate": 8343,
+  "n_events": 298,
+  "n_tickers": 258
+ },
+ "RTH": {
+  "n_snapshots": 697320,
+  "n_valid": 504305,
+  "n_no_mid_or_sigma": 173,
+  "n_no_touch": 0,
+  "n_qdev_gt_gate": 61634,
+  "n_events": 298,
+  "n_tickers": 258
+ }
+}
