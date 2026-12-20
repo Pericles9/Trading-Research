@@ -1,0 +1,25 @@
+{
+ "id": "2026-07-22-analysis-universe-and-clean-window-rules",
+ "date": "2026-07-22",
+ "title": "The analysis universe is the 2020-24 file1 events (15,763); clean_window is an eligibility flag, not a filter",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Which events the analysis runs on, and how events with missing neighbouring sessions should be treated (decisions D1 and D2).",
+ "data": "The momentum-event archive: 20,951 in-scope events, 2,930 tickers, 2020-01-03 to 2025-10-31; the measurement frame is 15,763 events.",
+ "found": "The 2025 pull (file2, 5,188 events) was kept out of all analysis: about 100% of it lacks the full window on both trades and quotes, and 91.5% of its in-scope events carry only price, timestamp and size (no exchange, participant timestamp or correction fields). The analysis range therefore ends in 2024. Of the 15,763 frame events, 15,349 have a clean window and 414 are flagged. The clean-window flag marks which events can support a measurement that needs the whole T-3..T+3 window; it is not a membership filter, because events missing every later session look like halts or delistings, so filtering them out would silently drop the adverse outcomes and inflate results (survivorship).",
+ "not_tried": "Re-collecting the 2025 pull so it has the same fields and window completeness as 2020-24 (it stays sealed for the book as a whole).",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "docs/Mom-DB-Strategy-Research-Program.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "universe",
+  "data"
+ ],
+ "author": "agent",
+ "created": 1797715620.0978413,
+ "updated": 1797715620.0978413,
+ "updates": []
+}

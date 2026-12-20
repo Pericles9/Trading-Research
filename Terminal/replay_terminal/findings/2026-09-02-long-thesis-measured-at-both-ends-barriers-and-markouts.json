@@ -1,0 +1,31 @@
+{
+ "id": "2026-09-02-long-thesis-measured-at-both-ends-barriers-and-markouts",
+ "date": "2026-09-02",
+ "title": "The long thesis on the momentum archive failed at both ends: no barrier cell and no hold-to-horizon cell clears the 71 bp round trip",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether a long entry in these events can clear the cost stack, intraday by barriers (Phase 10e arm 1) and day-scale by hold-to-horizon markouts (Phase 8 re-read against Phase 11's cost); decisions D24 and D25.",
+ "data": "6,322,397 candidate entries across 15,369 events (barriers); the Phase 8 markout grid (29 cells); round-trip cost 70.98 bp.",
+ "found": "Barriers: break-even reached in none of 90 cells, closest gap -0.210; against a driftless null matched on censoring the probability of clearing is below baseline in 0 of 30 cells, so the finding is that there is no drift to pay with. The named cell (regular hours, latency 5, horizon 30, k=3, m=2) cleared 0.3621 (optimistic) and 0.3372 against a 0.6000 break-even. The gap worsens as the horizon shortens in 6 of 6 barrier pairs (60 min -0.2255 to 1 min -0.4808; expiry share 8% to 67%), consistent with fixed cost against sqrt(H) movement (13.4x the drag at 10 s). Markouts: a majority clear in 0 of 29 cells, median markout -46 bp at detection+5, -351 at the day-one close, -642 at T+1 and -886 at T+3; the median event gives back 38% (regular) to 62% (premarket) of its excursion by the close. The upside excursion is real while the terminal value is not. What survives: later entry is monotonically better (0.3640 to 0.4270), and path position and the timing statistic s_min relate to forward excursion (clearing probability 0.3778 to 0.3003 across bands).",
+ "not_tried": "A different universe whose selection is not adversarial to the trade direction (see the universe-criteria finding); a late-entry multi-day variant; exits that are not barrier or hold-to-horizon. The close-out advised against re-sweeping the same barrier grid to hunt for a clearing cell, so a new attempt should differ in kind.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/phase_10e/",
+  "results/programme_closeout/REPORT.md",
+  "results/reports/phase_8_report.md",
+  "results/reports/phase_9_report.md",
+  "results/reports/phase_11_report.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "long-thesis",
+  "barriers",
+  "markout",
+  "cost"
+ ],
+ "author": "agent",
+ "created": 1797715620.1058419,
+ "updated": 1797715620.1058419,
+ "updates": []
+}

@@ -1,0 +1,25 @@
+{
+ "id": "2026-09-12-participation-would-need-cost-below-11bp-and-no-decile-gets-there",
+ "date": "2026-09-12",
+ "title": "Impact by participation: closing the closest cell's gap needs a round trip near 11 bp, and the cheapest participation decile costs 50.7 bp",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether the 70.98 bp cost (treated as fixed) falls enough at some participation level to reopen the long arithmetic (impact-by-participation study).",
+ "data": "Phase 8, 10e and 11 frozen artifacts, then the exact ordering-sensitive reclassification on the full-universe minute bars.",
+ "found": "Closing the closest cell's gap needs a round-trip cost at or below about 11.0 bp, 15.5% of the 70.98 bp baseline. The cheapest participation decile measured 50.7 bp, 4.6x the threshold; 0 of 10 deciles clear it.",
+ "not_tried": "Cost measured under a passive or resting-order execution rather than crossing the spread.",
+ "evidence": [
+  "results/impact_by_participation/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "cost",
+  "participation",
+  "long-thesis"
+ ],
+ "author": "agent",
+ "created": 1797715620.1078415,
+ "updated": 1797715620.1078415,
+ "updates": []
+}

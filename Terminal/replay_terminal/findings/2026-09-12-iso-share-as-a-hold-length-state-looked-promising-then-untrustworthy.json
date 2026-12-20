@@ -1,0 +1,24 @@
+{
+ "id": "2026-09-12-iso-share-as-a-hold-length-state-looked-promising-then-untrustworthy",
+ "date": "2026-09-12",
+ "title": "Intermarket-sweep share as a hold-length state variable: a large raw separation that its own placebo showed was untrustworthy at n=49",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether the share of intermarket sweep orders separates good from bad long holds (ISO-share study; T0 to T4 run, T5 declined).",
+ "data": "49 development events read from raw per-event parquet; a full-tier noise-band precheck from a committed artifact.",
+ "found": "The raw dev-tier result showed a 795 bp median-markout separation between high and low ISO-share events at the longest horizon (T3 close), but a negative-control placebo showed it was not trustworthy at n=49. The full-tier build (T5) was not authorised or run.",
+ "not_tried": "The full-tier ISO-share build with controls (needs reading each event's raw ticks).",
+ "evidence": [
+  "results/iso_share_hold_length/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "execution",
+  "hold-length"
+ ],
+ "author": "agent",
+ "created": 1797715620.1088417,
+ "updated": 1797715620.1088417,
+ "updates": []
+}

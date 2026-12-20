@@ -1,0 +1,24 @@
+{
+ "id": "2026-09-22-participation-tracking-exit-loses-more-than-the-window-close-exit",
+ "date": "2026-09-22",
+ "title": "The scanner entry exits while participation is still live in 76% of events, but exiting on participation decay loses more",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether the window-close exit of the EPG strategy mismatches the life of participation and whether a participation-tracking exit helps (participation/exit overlay).",
+ "data": "903 of 15,763 events (5.7%), validation split 2023-11-17 to 2024-07-22; the tick-exact gap-gate reconstruction of earlier work.",
+ "found": "The mismatch is real: the strategy exits while participation is still live in 76.2% of events, a median 2.2 hours before it decays. But swapping in a participation-tracking exit (same entry, same single round trip) lowers the gross median from -0.9 bp to -264.6 bp, and every net figure moves the same way.",
+ "not_tried": "Hybrid exits (window close plus a participation floor); the same overlay on other entries.",
+ "evidence": [
+  "results/participation_exit_overlay/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "exit",
+  "participation"
+ ],
+ "author": "agent",
+ "created": 1797715620.1098416,
+ "updated": 1797715620.1098416,
+ "updates": []
+}

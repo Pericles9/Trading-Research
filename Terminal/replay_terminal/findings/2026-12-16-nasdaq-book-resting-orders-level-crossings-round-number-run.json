@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-16-nasdaq-book-resting-orders-level-crossings-round-number-run",
+ "date": "2026-12-16",
+ "title": "Resting orders, level crossings and a round-number strategy on the Nasdaq book: descriptive facts hold, no trading rule survived",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether order age, size and distance predict being pulled and the next 60 s return (resting orders); how price moves through levels with lots of resting size (level crossings); and a long strategy that buys a rising name with a light ask path to the next whole-dollar price and sells into it.",
+ "data": "Nasdaq order-by-order book (about 26% of consolidated prints), 2020-23 event-days; the strategy on the 50-event dev sample.",
+ "found": "Age dominates pulling (34.2% per 10 s for orders under 10 s old vs 0.24% over an hour). Large orders are pulled LESS on approach, not more. Aged bid-side depth near the touch replicated at about -2 to -8 bp per standard deviation against a ~50 bp spread (too small alone). Heavy levels stall price more (+0.15) but a placebo reproduces it. The strategy: 98 trades, 27 tickers, mean net -107 bp (ticker-clustered 95% interval -136 to -83), worse than 99.5% of random entries; with the book term off -103 bp (n=105). Largest ask walls sit on whole dollars 5-23% of the time vs about 1% by chance (descriptive).",
+ "not_tried": "Other entry types or horizons around the levels; a per-order feed inside the Terminal (kept offline for now); using the reach probability to design exits on an entry that already has a positive gross return.",
+ "evidence": [
+  "results/databento_mbo/resting_orders/REPORT.md",
+  "results/databento_mbo/level_crossings/REPORT.md",
+  "Terminal/replay_terminal/strategies/agent_mbo_level_run.py",
+  "results/databento_mbo/decisions_2026-12-16.md",
+  "run:b97543528ebf",
+  "run:29ca285a8dc3",
+  "run:c2ef1fe19852"
+ ],
+ "strategies": [
+  "agent_mbo_level_run"
+ ],
+ "tags": [
+  "mbo",
+  "nasdaq-book",
+  "levels",
+  "resting-orders"
+ ],
+ "author": "agent",
+ "created": 1797712157.5657089,
+ "updated": 1797712157.5657089,
+ "updates": []
+}

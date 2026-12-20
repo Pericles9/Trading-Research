@@ -1,0 +1,26 @@
+{
+ "id": "2026-09-11-fundamentals-data-layer-and-the-partition-test-gate",
+ "date": "2026-09-11",
+ "title": "The fundamentals layer (Build F1) and the rule that governed testing it against returns",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "How to join company fundamentals to events without look-ahead (decisions D27 to D33), and when a fundamental column may be put against an outcome (D32 and its amendment).",
+ "data": "event_fundamentals: 20,951 rows joined to the canonical spine; t0 for F1 is tiered: nanosecond anchor for 110 events, minute anchor for 15,259, first-trade fallback for 5,582, none unavailable.",
+ "found": "Rules adopted: the vendor float endpoint is a no-history snapshot so it is unusable (D27); the as-of anchor is the SEC acceptance timestamp of the latest filing strictly before t0, not the filing date (D28); provenance is kept per source vintage (D29); joins resolve on SEC CIK as of t0, never ticker (D30); share counts are stored as filed, no basis adjustment at write time (D31); no single t0 anchor covers the universe, so a tiered construction is used (D33). The F1 coverage exploration (fundamental_exploration) is descriptive only. The gating sentence Cooper signed off on 2026-09-13: if a partition of the universe on a pre-t0 observable produces a sub-population whose net-expectancy clears the cost stack where the full population's does not, the long-thesis arithmetic reopens on that sub-population and the universe definition changes to that partition. As of 2026-12-19 a partition test no longer needs a numbered decision, only a written statement and a pre-registration.",
+ "not_tried": "Financial-statement fields (the companyfacts mapping) were never authorised and never tested against returns.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/fundamentals_f1/REPORT.md",
+  "results/fundamental_exploration/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "fundamentals",
+  "data"
+ ],
+ "author": "agent",
+ "created": 1797715620.100842,
+ "updated": 1797715620.100842,
+ "updates": []
+}

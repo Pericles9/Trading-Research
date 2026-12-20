@@ -1,0 +1,80 @@
+{
+  "phase": "databento_mbo_book_cost_risk",
+  "written": "2026-12-16",
+  "authority": "Cooper, 2026-12-16: send another swarm out for the ambition seat's ideas. Bounded by D43 (docs/Universe-Decisions.md) and results/databento_mbo/decisions_2026-12-16.md: measurement only, nothing here is a strategy, a timing signal or a reopening of D24 / D25 / D26.",
+  "status": "pre-registration; committed before any outcome of these three studies is read",
+  "scope_rules": [
+    "Non-directional cost and risk questions only. No outcome is a signed return used as a signal; E2's adverse excursion is a RISK tail for a long position, claimed only as risk prediction (D26 closed within-session timing: no write-up may call any result an entry or exit timing signal).",
+    "Slices: 2020-2022 = develop (ticker-blocked folds inside it for anything fitted), 2023 = check, first-seen tickers repeated everywhere. 2024 is a seen slice and is NOT read; 2025 is sealed (D40).",
+    "Fits are limited to ordinary least squares / logistic regression with a handful of NAMED terms declared below; no ML scorer, no feature search. Anything fitted is ticker-blocked (CLAUDE.md); anything else is clustered by ticker (D38).",
+    "No trade signing: no CVD / OFI / buy-sell flow; fill_b / fill_a are not used as signed pressure. Order sides are the resting order's own side.",
+    "Nasdaq book only (7-44% of SIP prints) next to every headline. Report gating (Nasdaq mid within 1% of the consolidated mid, valid book) and the n it removes.",
+    "No Terminal change and no _mbo.py change; new code goes under research/databento_mbo/book_cost_risk/. Reuse the per-order replay (research/databento_mbo/resting_orders/replay.py) by import; do not modify committed study code.",
+    "Costs in bp and cents (D19): the stack of record is about 71 bp / 2.5 cents round trip; the median quoted spread is about 50 bp. Every effect is reported next to those."
+  ],
+  "common_inputs": {
+    "per_order_replay": "research/databento_mbo/resting_orders/replay.py and the per-snapshot artifacts under results/databento_mbo/resting_orders/artifacts/ (aged and young depth by band and side, order counts, queue; the premarket PRE_* tables)",
+    "tape": "consolidated trades and quotes through the Terminal feed or DuckDB, one event at a time",
+    "events": "results/databento_mbo/artifacts/sample_ranked_351c968555.parquet, pre-2025, not over the ticker cap; use the resting-order study's own 2020-22 and 2023 event lists so numbers reconcile with its committed report; regime labels (when stage 1 of the regime swarm has finished) are in results/databento_mbo/regimes/artifacts/ and may be used as strata, not as extra tests"
+  },
+  "experiments": {
+    "E1_exit_cost": {
+      "question": "Does age-split book depth predict the realised cost of a marketable sell better than spread and volatility alone?",
+      "unit": "decision time t on a 10 s lattice in RTH within the resting-order study's own snapshot grid; the cost is of a hypothetical sell sent at t and filled at t + h + the 0.5 s order latency",
+      "outcomes": {
+        "C_half": "consolidated quoted half-spread at the fill time, bp of the consolidated mid at the fill time (h = 10 s and 60 s)",
+        "C_walk5k": "shortfall of a $5,000 sell walked down the NASDAQ bid ladder at the fill time against the consolidated mid, bp (h = 10 s and 60 s; blank when the Nasdaq ladder cannot absorb the size; labelled Nasdaq-only)",
+        "C_walk20k": "the same for $20,000"
+      },
+      "baseline_terms": ["consolidated spread (bp)", "trailing 1-minute realised mid volatility (the resting-order study's estimator and lag)", "last-60 s traded dollars (log)", "Nasdaq share of depth within 2%", "time-of-day terms"],
+      "candidate_terms": ["aged bid depth near band", "young bid depth near band", "bid order count near band", "bid cancel rate and add rate over the trailing 30 s"],
+      "statistic": "out-of-sample change in R-squared (and in MAE) from adding the candidate terms to the baseline: fit on 2020-22 with ticker-blocked folds, evaluate on 2023; ticker-clustered bootstrap CI",
+      "declared_tests": 6,
+      "tests": "C_half x {10 s, 60 s}; C_walk5k x {10 s, 60 s}; C_walk20k x {10 s, 60 s}",
+      "controls": ["negative: cross-day derangement placebo of the candidate terms (same ticker, a different day)", "positive: raw total bid depth predicts C_walk5k and C_walk20k (it must, mechanically; if not, the measurement is broken)", "ladder-depth tautology check: report the result with C_walk outcomes excluded when the candidate terms are computed from the same ladder the outcome walks (state which terms are mechanically linked)"],
+      "failure": "delta R-squared below 0.02 with the ticker-clustered 95% CI including zero on 2023, or sign or size not repeated on first-seen tickers"
+    },
+    "E2_thinning_risk": {
+      "question": "Does a thinning burst (near-band depth falling quickly, or cancel rate far above its own baseline) flag larger adverse tails over the next 60 s than trailing volatility alone, at the same alarm rate?",
+      "unit": "decision time t on a 10 s lattice in RTH",
+      "detector": "ONE definition, frozen on 2020-22 before any 2023 read and written into this file's results note first: near-band (within 1 sigma-minute) total depth, both sides, down by at least X% over 5 s, with X chosen on 2020-22 as the single value that gives an alarm rate of about 5% of lattice points; no other detector variant is tried; any variant is a new family",
+      "outcomes": {
+        "O_minexc": "lowest consolidated mid over the next h seconds relative to the mid at t, bp (risk tail for a long; h = 10 s and 60 s)",
+        "O_rvratio": "realised mid volatility over the next h seconds divided by the trailing 1-minute realised volatility (h = 10 s and 60 s)",
+        "O_spreadw": "consolidated spread at t + h relative to the spread at t (h = 10 s and 60 s)"
+      },
+      "statistic": "AUC lift of the detector alarm over a trailing-volatility-only alarm at the SAME alarm rate, for the event 'the outcome is in its own worst decile'; ticker-clustered bootstrap CI; also the plain tail-probability difference alarm minus no-alarm",
+      "declared_tests": 6,
+      "tests": "{O_minexc, O_rvratio, O_spreadw} x {10 s, 60 s}",
+      "controls": ["negative: trailing-volatility-only detector at the same alarm rate, and a time-shifted placebo alarm (shifted by a random number of minutes within the same name-day)", "positive: a spread-widening alarm predicts O_spreadw", "blindness: the detector computed from a different event's book at the same clock time"],
+      "failure": "AUC lift below 0.02 on 2023, or no lift on first-seen tickers, or the lift vanishes against the same-alarm-rate trailing-volatility detector",
+      "d26_note": "This is risk prediction. It is not an entry or exit timing signal and must not be written up as one; no stand-aside rule is backtested."
+    },
+    "E3_premarket_book": {
+      "question": "Does the 09:25 Nasdaq book (thickness, aged/young mix, order count, spread) predict the open's range and the cost of trading the open, beyond the previous day's dollar volume and premarket traded dollars?",
+      "unit": "event-day (one 09:25 snapshot per event-day; the book state as of 09:25:00 minus the studies' lag)",
+      "outcomes": {
+        "P_range5": "(high - low) of the consolidated mid over 09:30:00 to 09:35:00 as bp of the mid at 09:30:00",
+        "P_opencost": "consolidated half-spread, bp, averaged over 09:30:00 to 09:31:00"
+      },
+      "baseline_terms": ["previous session dollar volume (log)", "premarket traded dollars to 09:25 (log)", "premarket quoted spread at 09:25 (bp)"],
+      "candidate_terms": ["Nasdaq near-band depth (log, both sides)", "aged / young share of near-band depth", "order count near band", "Nasdaq mid vs consolidated mid"],
+      "statistic": "out-of-sample change in R-squared and rank correlation increment (fit on 2020-22, ticker-blocked; evaluate on 2023); ticker-clustered bootstrap CI",
+      "declared_tests": 2,
+      "tests": "{P_range5, P_opencost}",
+      "validity": "premarket snapshots are valid on only about 20-35% of event-days; report the validity filter and n per slice. If valid n is below about 100 event-days in a slice, the result is descriptive only and is labelled so",
+      "controls": ["negative: cross-day derangement of the candidate terms", "positive: premarket spread at 09:25 predicts P_opencost"],
+      "failure": "no lift over the baseline, or valid n below 100 event-days"
+    }
+  },
+  "family": {
+    "declared_tests": 14,
+    "definition": "E1 6 + E2 6 + E3 2. Benjamini-Hochberg at q = 0.10 over the 14 on 2020-22 (out-of-sample within develop via the ticker-blocked folds); a finding counts as replicated only if it also repeats in direction with a ticker-clustered 95% CI excluding zero on 2023 and keeps its sign on first-seen tickers. The family size is fixed; any extra outcome, term or detector is a new, separately logged family.",
+    "effect_size_reporting": "every result is reported beside the cost floor (71 bp / 2.5 cents stack of record; about 50 bp median spread) and beside the control that discriminated"
+  },
+  "outputs": {
+    "code": "research/databento_mbo/book_cost_risk/",
+    "results": "results/databento_mbo/book_cost_risk/ (artifacts, charts, one REPORT.md per experiment: REPORT_E1.md, REPORT_E2.md, REPORT_E3.md) and copies in results/reports/databento_mbo_book_cost_risk_E{1,2,3}_report.md",
+    "charts": "Plotly standalone HTML, one per file, n per bucket, distributions or intervals, no smoothing, log axes where multiplicative"
+  }
+}

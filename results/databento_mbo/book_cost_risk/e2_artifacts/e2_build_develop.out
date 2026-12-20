@@ -1,0 +1,15 @@
+20/299 62s last={'ev': 'YQ_2022-06-08', 'status': 'built', 'secs': 2.3, 'n_msgs': 15765}
+40/299 93s last={'ev': 'CHNR_2020-03-13', 'status': 'built', 'secs': 2.0, 'n_msgs': 5970}
+60/299 141s last={'ev': 'XERS_2021-12-31', 'status': 'built', 'secs': 8.5, 'n_msgs': 255273}
+80/299 192s last={'ev': 'RDNT_2020-03-19', 'status': 'built', 'secs': 4.2, 'n_msgs': 37937}
+100/299 225s last={'ev': 'CNEY_2021-06-14', 'status': 'built', 'secs': 3.4, 'n_msgs': 19325}
+120/299 272s last={'ev': 'OST_2022-08-02', 'status': 'built', 'secs': 1.5, 'n_msgs': 110307}
+140/299 332s last={'ev': 'ANY_2020-05-11', 'status': 'built', 'secs': 1.3, 'n_msgs': 12564}
+160/299 383s last={'ev': 'DAN_2020-03-19', 'status': 'built', 'secs': 2.1, 'n_msgs': 85759}
+180/299 406s last={'ev': 'EZGO_2022-01-04', 'status': 'built', 'secs': 2.1, 'n_msgs': 18969}
+200/299 440s last={'ev': 'DHX_2020-03-19', 'status': 'built', 'secs': 1.5, 'n_msgs': 9431}
+220/299 467s last={'ev': 'SMMT_2022-12-08', 'status': 'built', 'secs': 3.4, 'n_msgs': 283914}
+240/299 500s last={'ev': 'PRTC_2022-10-06', 'status': 'built', 'secs': 1.3, 'n_msgs': 5511}
+260/299 532s last={'ev': 'HTZ_2020-03-24', 'status': 'built', 'secs': 7.0, 'n_msgs': 348157}
+280/299 565s last={'ev': 'GWH_2021-10-12', 'status': 'built', 'secs': 7.0, 'n_msgs': 516755}
+done develop 299 596s

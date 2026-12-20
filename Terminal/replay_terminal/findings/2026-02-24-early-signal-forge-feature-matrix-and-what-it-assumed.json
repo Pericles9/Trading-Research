@@ -1,0 +1,29 @@
+{
+ "id": "2026-02-24-early-signal-forge-feature-matrix-and-what-it-assumed",
+ "date": "2026-02-24",
+ "title": "The earliest feature build (signal forge): 2,816 events and 37 columns, including signed order-flow features the programme later ruled out",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "The first pipeline, built before the numbered phases: a feature matrix of Hawkes intensity, cumulative volume delta, order-flow imbalance, halt and limit-up-limit-down features per event (run 2026-02-24).",
+ "data": "4,549 events in the scanner, 2,963 with filtered data, 2,816 processed (1,586 skipped for no data), 37 columns, 1,067 events with halts; a Hawkes kernel with excitation 0.8, decay 1.0, frozen during halts of over 5 seconds; 653.5 s on one GPU; 147 normalisation-factor outliers above 3 orders of magnitude (tickers such as SINT 20,146, CDT 12,000, FRGT 10,000, which look like split or share-basis artifacts).",
+ "found": "The matrix exists and ran cleanly (0 errors). Two things now conflict with project rules. First, the cumulative-volume-delta and order-flow-imbalance features depend on signing trades into buys and sells, which the trade-signing rule says is unreliable. Second, the 147 normalisation-factor outliers look like a share-basis problem of the kind that led to the later ban on the event table's price and volume columns; I did not trace where the factor's inputs come from. Its source files also hold hardcoded paths on the failing D: drive. The build was a data-assembly stage and reports no predictive result of its own.",
+ "not_tried": "A rebuild on ticks only, with no trade-side features, would be a new study with its own pre-registration.",
+ "evidence": [
+  "research/phase_2_signal_forge/Forge_Audit_Log_v2.md",
+  "research/phase_2_signal_forge/MANIFEST.md",
+  "research/Phase 2 — Signal Forge.md",
+  "CLAUDE.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "legacy",
+  "hawkes",
+  "features"
+ ],
+ "author": "agent",
+ "created": 1797724424.8241212,
+ "updated": 1797724424.8241212,
+ "updates": []
+}

@@ -1,0 +1,13 @@
+{
+ "gate": {
+  "no_mid_or_sigma": 0,
+  "no_touch": 0,
+  "qdev_gt_gate": 31394,
+  "no_spread": 2723,
+  "no_prev_depth": 128037,
+  "no_rv60": 0
+ },
+ "n_events": 120,
+ "n_tickers": 112,
+ "n_lattice": 280800
+}

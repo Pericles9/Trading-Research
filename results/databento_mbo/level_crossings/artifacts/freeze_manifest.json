@@ -1,0 +1,16 @@
+{
+ "frozen_at": "2026-12-15T21:52:58",
+ "files": {
+  "config/level_crossings.json": "9fad4f181f904a617cb33f08d68e95cec7e9a4962f2007450dc16488e07bd0cc",
+  "results/databento_mbo/level_crossings/artifacts/events_S1.json": "e33b54b0a6df0e958cee6da160b5da36234e108a7d18bfcad42f0511f84df12f",
+  "results/databento_mbo/level_crossings/artifacts/events_S2.json": "a4abfa61482791c1d1a8e1d35b917fb5bfadc1f381e0298c1ccd5e722918a1e9",
+  "results/databento_mbo/level_crossings/artifacts/events_S3.json": "726c2f3418ee5647f2852d5318d1fa02c6c8af332d73dfe36c817a8230041c30",
+  "research/databento_mbo/level_crossings/lc_lib.py": "c3a976b185464ca4fa308d7f5d336cb3aa7fd4c72afd9a01d4181b9bec649e9e",
+  "research/databento_mbo/level_crossings/lc_analysis.py": "39235dfde3084e80fff5c523dd6b1d44b7b5eb5286a62a1d3c91eb0039615f85",
+  "research/databento_mbo/level_crossings/run_tables.py": "fdc3b63eb19069a805e6c8b3081ad6cdb11190c92da1d0e6909cad62d2bbf3cf",
+  "research/databento_mbo/level_crossings/run_stage.py": "d090f86a85977ae95f2c91dfeb07aeb7b133ca7d5d30ae6eef1175549bf6ca61",
+  "research/databento_mbo/level_crossings/select_events.py": "e472a87b56f55f850ea4ef4527cba2a2b960657b0a66563a85b1851374cab475",
+  "research/databento_mbo/level_crossings/test_lc_lib.py": "be53f2cd22a2ebf587d4215cc5d41d62e6773b95c9fc47e91e49776513f818ab"
+ },
+ "s3_rows_existing_before_freeze": 0
+}

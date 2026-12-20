@@ -1,0 +1,25 @@
+{
+ "id": "2026-07-24-spine-price-and-volume-columns-unusable-for-computation",
+ "date": "2026-07-24",
+ "title": "The event table's price and volume columns have inconsistent adjustment bases, so every measurement comes from ticks",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Why spine prices disagreed with tick prices, and whether the event table's numeric columns can be used in any computed quantity (decision D4 and its first amendment).",
+ "data": "Phase 6b and 6c development events; an independent price-free check using day-one tick volume against the spine's event volume.",
+ "found": "Spine and tick prices disagreed by 2x to 539x on 20 of 56 development events. A price-free volume check showed the cause is not a coverage gap: tick volume exceeded the spine's by 35.1x and 13.8x for two unexplained cases (a gap can only cause a deficit), and a control that passed the price check had a price factor of 5.24 against a volume factor of 10.06. So the adjustment basis is inconsistent per ticker and per column. Rule: all measured quantities come from the trade and quote ticks; the spine gives identity, membership and stratification only (momentum_pct stays as the selection variable, and inherits the vendor's regular-hours adjusted-basis high, so every premarket finding is conditional on that boundary).",
+ "not_tried": "Rebuilding event prices from an adjusted vendor series instead of ticks.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "CLAUDE.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-quality",
+  "universe"
+ ],
+ "author": "agent",
+ "created": 1797715620.0988412,
+ "updated": 1797715620.0988412,
+ "updates": []
+}

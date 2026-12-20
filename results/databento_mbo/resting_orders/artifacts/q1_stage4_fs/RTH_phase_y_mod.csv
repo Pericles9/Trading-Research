@@ -1,0 +1,4 @@
+table,outcome,bin,rate,lo,hi,n_rows,n_orders,n_events,n_tickers
+phase,y_mod,late,0.0,0.0,0.0,27869,3882,10,10
+phase,y_mod,mid,0.0,0.0,0.0,147599,15156,10,10
+phase,y_mod,open,0.0,0.0,0.0,13323,2775,10,10

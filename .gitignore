@@ -97,3 +97,29 @@ results/fundamental_exploration/artifacts/*.parquet
 results/fundamental_exploration/artifacts/_t1_gap_checkpoints/
 # fundamental_exploration E2: same rule, nested under e2/ per the brief's own path.
 results/fundamental_exploration/e2/artifacts/*.parquet
+
+# chop regime C1: T6's per-moment and per-rung tables are regenerable from committed config + code
+# (research/chop_regime_c1/t6_build.py) and exceed GitHub's per-file limit; t6_manifest.json (rows, columns, sha256)
+# and the small T6 summaries ARE tracked. results/chop_regime/c1/cache/ carries its own .gitignore.
+results/chop_regime/c1/artifacts/t6_moments_*.parquet
+results/chop_regime/c1/artifacts/t6_sf_rungs_*.parquet
+results/chop_regime/c1/artifacts/t6_rate_rungs_*.parquet
+
+# Nasdaq MBO studies (Databento): regenerable from committed config + code + the purchased files on E:.
+# Per-event row caches, resumable-run caches, parquet outputs and the 4.8 MB offline plotly.min.js
+# each chart folder needs are ignored; the small tables, logs and manifests next to them are tracked.
+# Files already tracked (e.g. e3_artifacts/*.parquet) are unaffected.
+results/databento_mbo/**/plotly.min.js
+results/databento_mbo/**/*.parquet
+results/databento_mbo/**/event_rows/
+results/databento_mbo/**/cache/
+results/databento_mbo/**/e3_cache/
+results/databento_mbo/**/e3_cache_outcomes/
+results/databento_mbo/**/a_cache_v1/
+results/databento_mbo/**/b_cache/
+results/databento_mbo/**/cache_v1/
+results/databento_mbo/**/*.csv.gz
+results/databento_mbo/**/*.npz
+results/databento_mbo/**/*.nbi
+results/databento_mbo/**/*.nbc
+results/databento_mbo/**/_superseded_dup_*/

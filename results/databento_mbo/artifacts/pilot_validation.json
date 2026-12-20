@@ -1,0 +1,586 @@
+[
+ {
+  "ticker": "CPSS",
+  "date": "2020-04-16",
+  "year": 2020,
+  "mbo_records": 20233,
+  "actions": {
+   "C": 9528,
+   "A": 9335,
+   "T": 759,
+   "F": 610,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7234221321603321,
+  "mbo_trades_4_20": 759,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 11,
+  "sip_prints_4_20": 3200,
+  "sip_matched_to_mbo_share": 0.286875,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.018,
+   0.02,
+   1.31
+  ],
+  "bbo_checkpoints": 736,
+  "nasdaq_inside_nbbo_share": 0.5271739130434783,
+  "nasdaq_bid_equals_nbbo_share": 0.47690217391304346,
+  "nasdaq_ask_equals_nbbo_share": 0.32608695652173914
+ },
+ {
+  "ticker": "DTSS",
+  "date": "2020-02-12",
+  "year": 2020,
+  "mbo_records": 38852,
+  "actions": {
+   "C": 15235,
+   "A": 13604,
+   "T": 5651,
+   "F": 4360,
+   "R": 2
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7051889220632143,
+  "mbo_trades_4_20": 5651,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 69,
+  "sip_prints_4_20": 25944,
+  "sip_matched_to_mbo_share": 0.2808741905642923,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.018,
+   0.022,
+   610.706
+  ],
+  "bbo_checkpoints": 753,
+  "nasdaq_inside_nbbo_share": 0.6786188579017264,
+  "nasdaq_bid_equals_nbbo_share": 0.45683930942895085,
+  "nasdaq_ask_equals_nbbo_share": 0.46215139442231074
+ },
+ {
+  "ticker": "WKHS",
+  "date": "2020-06-24",
+  "year": 2020,
+  "mbo_records": 1068158,
+  "actions": {
+   "C": 465908,
+   "A": 447728,
+   "T": 81194,
+   "F": 73327,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 2.808573263505961e-06,
+  "mbo_ts_unique_share": 0.7982695443932452,
+  "mbo_trades_4_20": 81194,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 243,
+  "sip_prints_4_20": 350880,
+  "sip_matched_to_mbo_share": 0.34097412220702233,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.017,
+   0.025,
+   969.823
+  ],
+  "bbo_checkpoints": 955,
+  "nasdaq_inside_nbbo_share": 0.6743455497382199,
+  "nasdaq_bid_equals_nbbo_share": 0.4900523560209424,
+  "nasdaq_ask_equals_nbbo_share": 0.4701570680628272
+ },
+ {
+  "ticker": "HFFG",
+  "date": "2021-05-11",
+  "year": 2021,
+  "mbo_records": 21993,
+  "actions": {
+   "C": 9685,
+   "A": 9284,
+   "T": 1703,
+   "F": 1320,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.6549356613467922,
+  "mbo_trades_4_20": 1703,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 30,
+  "sip_prints_4_20": 4488,
+  "sip_matched_to_mbo_share": 0.4356060606060606,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.018,
+   1.156
+  ],
+  "bbo_checkpoints": 659,
+  "nasdaq_inside_nbbo_share": 0.8194233687405159,
+  "nasdaq_bid_equals_nbbo_share": 0.8603945371775418,
+  "nasdaq_ask_equals_nbbo_share": 0.6251896813353566
+ },
+ {
+  "ticker": "LQDT",
+  "date": "2021-05-06",
+  "year": 2021,
+  "mbo_records": 85954,
+  "actions": {
+   "C": 37154,
+   "A": 35111,
+   "T": 7879,
+   "F": 5809,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7457709937873747,
+  "mbo_trades_4_20": 7879,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 68,
+  "sip_prints_4_20": 30986,
+  "sip_matched_to_mbo_share": 0.30071645259149293,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.014,
+   0.017,
+   0.697
+  ],
+  "bbo_checkpoints": 653,
+  "nasdaq_inside_nbbo_share": 0.7457886676875957,
+  "nasdaq_bid_equals_nbbo_share": 0.5895865237366003,
+  "nasdaq_ask_equals_nbbo_share": 0.5390505359877489
+ },
+ {
+  "ticker": "BAOS",
+  "date": "2021-11-02",
+  "year": 2021,
+  "mbo_records": 218638,
+  "actions": {
+   "C": 85317,
+   "A": 77118,
+   "T": 31599,
+   "F": 24603,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.696630960766198,
+  "mbo_trades_4_20": 31599,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 598,
+  "sip_prints_4_20": 172119,
+  "sip_matched_to_mbo_share": 0.28867818195550754,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.021,
+   1053.284
+  ],
+  "bbo_checkpoints": 959,
+  "nasdaq_inside_nbbo_share": 0.8602711157455682,
+  "nasdaq_bid_equals_nbbo_share": 0.67570385818561,
+  "nasdaq_ask_equals_nbbo_share": 0.6934306569343066
+ },
+ {
+  "ticker": "STG",
+  "date": "2022-12-02",
+  "year": 2022,
+  "mbo_records": 5614,
+  "actions": {
+   "C": 2709,
+   "A": 2683,
+   "T": 130,
+   "F": 91,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7205201282508016,
+  "mbo_trades_4_20": 130,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 0,
+  "sip_prints_4_20": 2215,
+  "sip_matched_to_mbo_share": 0.06817155756207675,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.274,
+   0.349,
+   0.423
+  ],
+  "bbo_checkpoints": 403,
+  "nasdaq_inside_nbbo_share": 0.9032258064516129,
+  "nasdaq_bid_equals_nbbo_share": 0.2977667493796526,
+  "nasdaq_ask_equals_nbbo_share": 0.13895781637717122
+ },
+ {
+  "ticker": "TCRT",
+  "date": "2022-09-26",
+  "year": 2022,
+  "mbo_records": 76850,
+  "actions": {
+   "C": 34267,
+   "A": 33193,
+   "T": 5424,
+   "F": 3965,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.8082888744307092,
+  "mbo_trades_4_20": 5424,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 69,
+  "sip_prints_4_20": 22888,
+  "sip_matched_to_mbo_share": 0.35459629500174766,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.023,
+   8.878
+  ],
+  "bbo_checkpoints": 957,
+  "nasdaq_inside_nbbo_share": 0.7345872518286312,
+  "nasdaq_bid_equals_nbbo_share": 0.7429467084639498,
+  "nasdaq_ask_equals_nbbo_share": 0.6394984326018809
+ },
+ {
+  "ticker": "PSTV",
+  "date": "2022-08-15",
+  "year": 2022,
+  "mbo_records": 93350,
+  "actions": {
+   "C": 34013,
+   "A": 29889,
+   "T": 17324,
+   "F": 12123,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.6563792179967863,
+  "mbo_trades_4_20": 17324,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 196,
+  "sip_prints_4_20": 103957,
+  "sip_matched_to_mbo_share": 0.20543109170137652,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.017,
+   273.145
+  ],
+  "bbo_checkpoints": 959,
+  "nasdaq_inside_nbbo_share": 0.9249217935349322,
+  "nasdaq_bid_equals_nbbo_share": 0.3295099061522419,
+  "nasdaq_ask_equals_nbbo_share": 0.34410844629822734
+ },
+ {
+  "ticker": "ENGN",
+  "date": "2023-11-02",
+  "year": 2023,
+  "mbo_records": 17120,
+  "actions": {
+   "C": 7340,
+   "A": 6946,
+   "T": 1755,
+   "F": 1078,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7758177570093457,
+  "mbo_trades_4_20": 1755,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 63,
+  "sip_prints_4_20": 7049,
+  "sip_matched_to_mbo_share": 0.2597531564760959,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.017,
+   0.039
+  ],
+  "bbo_checkpoints": 959,
+  "nasdaq_inside_nbbo_share": 0.1470281543274244,
+  "nasdaq_bid_equals_nbbo_share": 0.072992700729927,
+  "nasdaq_ask_equals_nbbo_share": 0.37643378519290926
+ },
+ {
+  "ticker": "PRSO",
+  "date": "2023-05-31",
+  "year": 2023,
+  "mbo_records": 23129,
+  "actions": {
+   "C": 10157,
+   "A": 9837,
+   "T": 1770,
+   "F": 1364,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7247611224004497,
+  "mbo_trades_4_20": 1770,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 85,
+  "sip_prints_4_20": 11855,
+  "sip_matched_to_mbo_share": 0.20674820750738085,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.018,
+   401.818
+  ],
+  "bbo_checkpoints": 842,
+  "nasdaq_inside_nbbo_share": 0.8931116389548693,
+  "nasdaq_bid_equals_nbbo_share": 0.4679334916864608,
+  "nasdaq_ask_equals_nbbo_share": 0.5843230403800475
+ },
+ {
+  "ticker": "ENVB",
+  "date": "2023-05-24",
+  "year": 2023,
+  "mbo_records": 307685,
+  "actions": {
+   "C": 124884,
+   "A": 118783,
+   "T": 37636,
+   "F": 26381,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7449469424898841,
+  "mbo_trades_4_20": 37636,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 208,
+  "sip_prints_4_20": 359007,
+  "sip_matched_to_mbo_share": 0.17789346725829858,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.022,
+   1274.867
+  ],
+  "bbo_checkpoints": 959,
+  "nasdaq_inside_nbbo_share": 0.7445255474452555,
+  "nasdaq_bid_equals_nbbo_share": 0.3305526590198123,
+  "nasdaq_ask_equals_nbbo_share": 0.2857142857142857
+ },
+ {
+  "ticker": "STI",
+  "date": "2024-02-26",
+  "year": 2024,
+  "mbo_records": 8087,
+  "actions": {
+   "A": 3710,
+   "C": 3689,
+   "T": 411,
+   "F": 275,
+   "R": 2
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7218993446271794,
+  "mbo_trades_4_20": 411,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 71,
+  "sip_prints_4_20": 4339,
+  "sip_matched_to_mbo_share": 0.11477298916801107,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.017,
+   1.276
+  ],
+  "bbo_checkpoints": 959,
+  "nasdaq_inside_nbbo_share": 0.9520333680917622,
+  "nasdaq_bid_equals_nbbo_share": 0.40250260688216893,
+  "nasdaq_ask_equals_nbbo_share": 0.2596454640250261
+ },
+ {
+  "ticker": "RAYA",
+  "date": "2024-02-14",
+  "year": 2024,
+  "mbo_records": 38269,
+  "actions": {
+   "C": 16466,
+   "A": 15717,
+   "T": 3160,
+   "F": 2924,
+   "R": 2
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7357652407954218,
+  "mbo_trades_4_20": 3160,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 41,
+  "sip_prints_4_20": 21461,
+  "sip_matched_to_mbo_share": 0.1830762778994455,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.016,
+   813.042
+  ],
+  "bbo_checkpoints": 942,
+  "nasdaq_inside_nbbo_share": 0.945859872611465,
+  "nasdaq_bid_equals_nbbo_share": 0.15392781316348195,
+  "nasdaq_ask_equals_nbbo_share": 0.25690021231422505
+ },
+ {
+  "ticker": "DNA",
+  "date": "2024-04-29",
+  "year": 2024,
+  "mbo_records": 60169,
+  "actions": {
+   "C": 27010,
+   "A": 25477,
+   "T": 4506,
+   "F": 3175,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.8131596004587079,
+  "mbo_trades_4_20": 4506,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 107,
+  "sip_prints_4_20": 74041,
+  "sip_matched_to_mbo_share": 0.11901514026012615,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.089,
+   0.356,
+   1023.96
+  ],
+  "bbo_checkpoints": 956,
+  "nasdaq_inside_nbbo_share": 0.9497907949790795,
+  "nasdaq_bid_equals_nbbo_share": 0.5125523012552301,
+  "nasdaq_ask_equals_nbbo_share": 0.5617154811715481
+ },
+ {
+  "ticker": "OST",
+  "date": "2025-03-20",
+  "year": 2025,
+  "mbo_records": 2295,
+  "actions": {
+   "A": 1125,
+   "C": 1110,
+   "T": 37,
+   "F": 22,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.8139433551198257,
+  "mbo_trades_4_20": 37,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 23
+ },
+ {
+  "ticker": "SBET",
+  "date": "2025-04-25",
+  "year": 2025,
+  "mbo_records": 18455,
+  "actions": {
+   "C": 8319,
+   "A": 8157,
+   "T": 1178,
+   "F": 800,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.801950690869683,
+  "mbo_trades_4_20": 1178,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 36
+ },
+ {
+  "ticker": "KZIA",
+  "date": "2025-01-30",
+  "year": 2025,
+  "mbo_records": 711783,
+  "actions": {
+   "C": 281255,
+   "A": 259185,
+   "T": 88763,
+   "F": 82578,
+   "R": 2
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.6802410285157133,
+  "mbo_trades_4_20": 88763,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 261
+ },
+ {
+  "ticker": "IPW",
+  "date": "2024-01-08",
+  "year": 2024,
+  "mbo_records": 5272,
+  "actions": {
+   "C": 2444,
+   "A": 2420,
+   "T": 240,
+   "F": 166,
+   "R": 2
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.671092564491654,
+  "mbo_trades_4_20": 240,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 34,
+  "sip_prints_4_20": 939,
+  "sip_matched_to_mbo_share": 0.2577209797657082,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.015,
+   0.017,
+   0.024
+  ],
+  "bbo_checkpoints": 944,
+  "nasdaq_inside_nbbo_share": 0.7139830508474576,
+  "nasdaq_bid_equals_nbbo_share": 0.2849576271186441,
+  "nasdaq_ask_equals_nbbo_share": 0.3707627118644068
+ },
+ {
+  "ticker": "ANEB",
+  "date": "2022-06-22",
+  "year": 2022,
+  "mbo_records": 2403,
+  "actions": {
+   "C": 1189,
+   "A": 1188,
+   "T": 17,
+   "F": 8,
+   "R": 1
+  },
+  "mbo_ts_ms_aligned_share": 0.0,
+  "mbo_ts_unique_share": 0.7182688306283812,
+  "mbo_trades_4_20": 17,
+  "unknown_order_ids": 0,
+  "negative_sizes": 0,
+  "open_orders_at_end": 2,
+  "sip_prints_4_20": 88,
+  "sip_matched_to_mbo_share": 0.2159090909090909,
+  "mbo_trades_matched_to_sip_share": 1.0,
+  "offset_ms_sip_minus_mbo_q": [
+   0.016,
+   0.017,
+   0.028
+  ],
+  "bbo_checkpoints": 390,
+  "nasdaq_inside_nbbo_share": 0.6358974358974359,
+  "nasdaq_bid_equals_nbbo_share": 0.6461538461538462,
+  "nasdaq_ask_equals_nbbo_share": 0.6128205128205129
+ }
+]

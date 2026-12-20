@@ -1,0 +1,24 @@
+{
+ "id": "2026-12-18-panel-review-of-open-nasdaq-book-follow-ups",
+ "date": "2026-12-18",
+ "title": "Panel review of the open Nasdaq-book follow-ups: advice, nothing run",
+ "kind": "panel",
+ "status": "observation",
+ "looked_at": "Five independent reviewers (statistician, microstructure, Terminal engineering, governance, ambition) judged the follow-up options at the end of the regime and cost/risk reports.",
+ "data": "The committed reports and configs; no new outcome was read.",
+ "found": "Unanimous that E3's registered lists stand and the enlarged 5-minute-range result is exploratory; unanimous that the thinning alarm and the book-based exit-cost model have nothing to follow up; 3-2 against a fresh 5-minute-range replication now; 3-2 against a new reach-gradient test now; unanimous to leave the regime line. Conditions for running the declined ones were written down (single test, 09:25 volatility and price in the baseline, a size-over-flow null, a declared draw from the unread pool).",
+ "not_tried": "Every option the panel declined; these are suggestions, not closures (nothing is closed as of 2026-12-19).",
+ "evidence": [
+  "results/databento_mbo/decisions_2026-12-18.md",
+  "results/databento_mbo/decisions_2026-12-18_brief.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "panel"
+ ],
+ "author": "agent",
+ "created": 1797712157.5687096,
+ "updated": 1797712157.5687096,
+ "updates": []
+}

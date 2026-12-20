@@ -1,0 +1,25 @@
+{
+ "id": "2026-12-18-unread-nasdaq-book-event-days",
+ "date": "2026-12-18",
+ "title": "About 2,743 event-days with Nasdaq book files (2020-23) have not been read by any study",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "How many event-days with raw Nasdaq book files on disk no Nasdaq-book study has read yet.",
+ "data": "Ranked sample sample_ranked_351c968555, raw files on disk, 2020-23, excluding over-ticker-cap and heavy-tail days, minus the days named in other studies' caches.",
+ "found": "About 2,743 at most (2020: 1,247; 2021: 497; 2022: 543; 2023: 456). 2024 (1,356) and 2025 (1,765) files also exist but 2024 has been read and 2025 is sealed. An upper bound: the level-crossing and regime lists were matched by cache file name only.",
+ "not_tried": "Matching other studies' event lists directly.",
+ "evidence": [
+  "results/databento_mbo/decisions_2026-12-18.md",
+  "results/databento_mbo/artifacts/sample_ranked_351c968555.parquet"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "data",
+  "unread-pool"
+ ],
+ "author": "agent",
+ "created": 1797712157.5687096,
+ "updated": 1797712157.5687096,
+ "updates": []
+}

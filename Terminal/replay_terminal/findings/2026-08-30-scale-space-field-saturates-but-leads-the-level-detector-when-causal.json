@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-30-scale-space-field-saturates-but-leads-the-level-detector-when-causal",
+ "date": "2026-08-30",
+ "title": "The scale-space concentration field saturates, but with a causal kernel it leads a level detector by about 1.2 s",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether a scale-space concentration field can be an onset detector (decisions D22 and D23, work order of 2026-08-28 to 08-30).",
+ "data": "The 19 events contributing matched onsets; centred and one-sided (causal half-Gaussian) kernels.",
+ "found": "Structural fact one stands: the derivative with respect to log scale is bounded below by -1 and saturates (it fires at 2.8x the level detector's onset rate and sits ON for 34% of the window under a sign rule, barely fires under a magnitude rule). The second claimed fact (a centred statistic cannot lead) was a centred-kernel artifact: with a causal kernel the field leads the level detector by a median +1.515 kernel widths (+1.180 s) on 19 of 19 events (sign test p 3.8e-06; 18 of 18 without the largest contributor). Also derived, not adopted: a resolution floor s at least 2.26/lambda (4.51/lambda causal): where the event rate cannot resolve the scale, no detector can. No detector or signal was authorised on this basis; the fixed-kernel control was to decide it.",
+ "not_tried": "The fixed-kernel control comparison as a trading-relevant detector; the resolution floor as a screening criterion for other universes.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/scale_field/"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "scale-space",
+  "timing",
+  "detector"
+ ],
+ "author": "agent",
+ "created": 1797715620.104842,
+ "updated": 1797715620.104842,
+ "updates": []
+}

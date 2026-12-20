@@ -1,0 +1,17 @@
+{
+  "dilution_forms": ["S-1","S-1/A","S-3","S-3/A","S-3ASR","F-1","F-1/A","F-3","F-3/A","F-3ASR","424B1","424B2","424B3","424B4","424B5","424B7","424B8"],
+  "dilution_lookback_days": 365,
+  "news_forms": ["8-K","6-K"],
+  "filing_latency_min": 5,
+  "groups": {
+    "small_share_count_max": 10000000,
+    "turnover_high_min": {"d1": 0.30, "d2": 1.3, "d3": 1.3},
+    "turnover_low_max": {"d1": 0.01, "d2": 0.03, "d3": 0.03},
+    "short_interest_min": 0.10
+  },
+  "entry": {"min_dollar_volume": 1000000, "max_quote_age_s": 60, "max_print_age_s": 300},
+  "exit_before_close_min": 10,
+  "extreme_log": 0.5878,
+  "pass": {"mean_bp": 50, "min_n": 200, "min_tickers": 100, "adj_p": 0.05, "years_positive": 2},
+  "bootstrap": {"reps": 5000, "seed": 42, "block": "iso_week"}
+}

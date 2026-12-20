@@ -1,0 +1,2 @@
+table,outcome,bin,rate,lo,hi,n_rows,n_orders,n_events,n_tickers
+phase,y_fill,premarket,0.02086654404809271,0.0172162654736232,0.025050204216658618,859165,145005,271,237

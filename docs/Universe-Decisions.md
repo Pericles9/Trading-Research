@@ -10,6 +10,11 @@ last_reviewed: 2026-07-22
 
 # Universe Decisions
 
+> **2026-12-19 (Cooper): this register is now history. No new entries are added, and nothing in it is closed.** Where an entry
+> says "closed", "closes" or "declined", read it as "this approach did not work on the data tested, here is the evidence", not as
+> a ban; a new approach needs a written statement of what is different, not a numbered decision. New findings and observations go
+> in `docs/Findings-Log.md`. The entries below are left as written. See `CLAUDE.md`, "Findings, not closed doors".
+
 Standing, append-only record of Cooper's decisions that fix the analysis universe and the
 semantics of spine-level flags — the decisions every downstream phase inherits without
 re-litigating. Not a bug tracker (see `docs/Open-Items-Register.md` for that); this file is
@@ -1908,3 +1913,142 @@ reported side by side. The standing ticker-blocked rule is otherwise unchanged.
 **Numbering note.** Recorded as D39, confirmed free by reading this file and the same file on every
 `origin/*` branch (highest D38 on `explore/attention-excursion-b1` and `-b2`, D37 elsewhere).
 `CLAUDE.md`'s pointer list is updated in the same commit. **Next free number: D40.**
+
+## D40 — 2025 is sealed for the book as a whole
+
+> **D40 — 2025 is sealed for the book as a whole.**
+> *Date:* 2026-09-30 · *Gate:* chop regime C1, Cooper-approved.
+> **Decision.** The 2025 events (file2, outside D1, about 5,200) are read once, for the book of long-only
+> strategies as a whole, after every component (regime filters, entries, exits, sizing) is frozen and
+> committed. No component is tested on 2025 on its own. Components are checked on 2023–24, with tickers
+> absent from 2020–22 as the primary read and all events beside it, clustered by ticker.
+> **Why.** Every D1 year has been read (S2's rolling folds tested 2022, 2023 and 2024). 2025 is the only
+> untouched data. Spending it on one component leaves the book with no clean test.
+> **Scope.** Anything that fits, tunes or selects, including a threshold set by eye.
+
+Appended verbatim from `prompts/chop_regime_c1.md` §2 by C1's T0, on branch `explore/chop-regime-c1`.
+**Numbering note.** Recorded as D40, confirmed free by reading this file and the same file on every
+`origin/*` branch (highest D39 on `origin/master`, `origin/explore/shape-atlas-s1` and
+`origin/explore/shape-classifier-s2`; lower elsewhere).
+
+## D41 — Chop regime C1's suite is an exploratory, by-eye exception to D32
+
+**Date:** 2026-09-30 · **Gate:** chop regime C1 (`prompts/chop_regime_c1.md`), flagged at T0 before the
+config was committed · **Approved by Cooper:** "Log D41 exception (Recommended)", 2026-09-30.
+
+**Decision.** C1's tuning suite may put F1-layer columns beside outcome panels: `turnover_t` and
+`turnover_rate` (their denominator is F1's split-corrected share count, re-anchored at τ by S2) as a
+by-eye filter condition and in the G2 gallery finder, and the dilution flag as a facet on the outcome
+panels. Every such view shows full distributions with n.
+
+**Scope.** C1's suite only. It is exploratory and set by eye; it is not the pre-registered partition test
+D32 Amendment A1 authorises, it does not satisfy A1's gating sentence, and nothing it shows reopens D24 or
+D25 or changes the universe definition. A committed filter that holds a turnover condition, when C2 checks
+it on 2023–24, inherits this question: that check is not an A1 test either unless a brief makes it one.
+Any other use of a fundamental column against an outcome as evidence still goes through D32 A1.
+
+**Numbering note.** Recorded as D41, appended in the same commit as D40 (register highest D39 on every
+`origin/*` branch before this commit). `CLAUDE.md`'s pointer list is updated in the same commit.
+**Next free number: D42.**
+
+## D42 — Filing and share-count groups may be tested once against net trade returns
+
+**Date:** 2026-12-12 · **Gate:** D32 / D32 Amendment A1 · **Approved by Cooper:** "1", 2026-12-12, in answer to a
+message offering as option 1 "Share count and filing data (my pick). [...] Your D32 rule requires your approval
+before I test it against returns", with the test and pass line to be written before any return is read and 2024 kept
+for the final check.
+
+**Decision.** The study in `research/filing_partition/` may put filing, share-count and short-interest groups known
+at the decision time against net long-only trade returns: 8 declared groups on 3 declared trades, 2020-2022 first,
+then the frozen survivors only on 2023, then 2024.
+
+**Scope.** That study only. It is a pre-registered partition test of the kind D32 Amendment A1 describes. Its result
+does not by itself reopen D24 or D25 or change the universe definition; A1's sentence is applied by Cooper after
+reading it. No financial-statement field is used (Amendment A1 does not authorise the `companyfacts` mapping). D5
+(long only) and D40 (2025 sealed) are unchanged.
+
+**Prior looks, on the record.** Phase 13 already split 2020-2024 on a dilution flag, turnover and reverse splits
+against best and worst excursions over 5-60 minutes (D37 caveat), and S2 used turnover and the dilution flag as model
+inputs. For those columns 2023-2024 is not untouched. No earlier study used 8-K news or measured net returns by group.
+
+**Numbering note.** Recorded as D42, confirmed free by reading this file on every `origin/*` branch (highest D41).
+**Next free number: D43.**
+
+### D42 Amendment A1 — one held-out read of a group that did not pass
+
+**Date:** 2026-12-12 · **Approved by Cooper:** "yes", 2026-12-12, to "Do you approve reading 2023, and then 2024 if
+2023 is positive, for the earnings trade only?"
+
+No group passed on 2020-2022, so D42's order stopped. This amendment allows the earnings 8-K group, on the trade held
+from near the T0 close to near the T+3 close, to be read unchanged on 2023, then on 2024 only if 2023 is positive. No other
+group or trade is read on those years. Pass line: `research/filing_partition/PREREG.md`, Amendment 1.
+
+### D14 Amendment A2 — Scoped network exception: 2026 availability and size check
+
+**Date:** 2026-12-12 · **Approved by Cooper:** "yes, check the 2026 data availability and size", 2026-12-12, to "Do you
+approve going online to check that 2026 trade, quote and filing data is available and how big it is, without downloading
+the full set yet?"
+
+**Allowed.** Read-only requests to the Massive API (key read from `.secrets/`, never printed) and to SEC EDGAR, for 2026
+dates only: whether trades, quotes and 8-K filings are served and with which fields; event counts on a random sample of
+2026 sessions; row counts and sizes for a small random sample of events.
+
+**Not allowed.** The full pull, any 2025 date (D40), and any price or return after an event's decision time. Sampled tape is
+counted in memory and discarded; only counts, sizes and field names are kept. Downloading 2026 and testing the earnings
+rule on it each need a separate approval. D14 is otherwise unchanged. Consumes no decision number; next free stays D43.
+
+**As run (2026-12-13).** Requests went to the Massive API and SEC EDGAR as allowed, and also to Massive's public pricing and
+documentation pages, which the list above did not name, to learn which plan serves quotes. No tape was served (HTTP 403).
+Result: `research/filing_partition/RESULTS.md`, last section.
+
+### D14 Amendment A3 and D42 Amendment A2 — one read of 2026 for the earnings rule, from minute bars
+
+**Date:** 2026-12-13 · **Approved by Cooper:** "yes", 2026-12-13, to "Do you approve downloading the 2026 minute bars and SEC
+filings for the earnings events, and running the unchanged earnings rule on them once?"
+
+**Network (D14).** Massive API and SEC EDGAR, 2026 dates only: daily bars, ticker reference, 8-K filing lists and minute bars for
+the earnings events. Raw minute bars are kept in `data/raw/earnings_2026/`. No tick data, no 2025 date (D40).
+**Outcome read (D32/D42).** The earnings 8-K group on the T0 close to T+3 close trade, unchanged, once. No other group or trade.
+Line: `research/filing_partition/PREREG.md`, Amendment 2. Clearing it reopens nothing by itself. Consumes no decision number.
+
+## D43 — The Nasdaq-book level line closes as a trading line; the per-order feed stays offline
+
+**Date:** 2026-12-16 · **Approved by Cooper:** "i agree with the terminal, record", 2026-12-16, in answer to the delegated
+panel's report (`results/databento_mbo/decisions_2026-12-16.md`). Read as agreement with the Terminal-engineering seat's
+positions, which are also the panel's outcome on D-A to D-F; the note's carve-out on D-E is part of what was agreed.
+Delegation that produced the panel: "let a swarm decide the decisions", 2026-12-16.
+
+**Decision.**
+- **D-A** The per-order age and band structure stays offline in `research/databento_mbo/resting_orders/replay.py`; `feed.mbo` is not
+  extended for it. If a pre-registered test later needs it, the route is a separate stream (`feed.mbo_age`, own module, own cache
+  namespace, own VERSION), never another `_mbo.py` version bump.
+- **D-B** The bid-side aged near-band depth association (about -2 to -8 bp per SD) is a descriptive control variable only. It is not
+  a filter or a tie-breaker in any strategy.
+- **D-C** "Large resting orders are pulled as price approaches" is dropped as a design assumption (resting-order report section 5.2:
+  large orders near the mid are pulled less than other orders in every approach state).
+- **D-D** Reach probability (ask size in the way of a level) does not drive exit or target design for now: an exit-only test needs a
+  long entry with positive gross expectancy, and none exists.
+- **D-E** The level-based line closes as a trading line. Carve-out, measurement only: `config/regimes.json` (the two studies redone
+  across 12 regime axes, family of 72 tests) and `config/book_cost_risk.json` (three non-directional cost and risk studies). No
+  fitting, no strategy, no Terminal change from either.
+- **D-F** 2024 is spent for these questions and is a seen slice; it is not read again here. 2025 stays sealed.
+
+**Scope.** This reopens nothing. D5 (long only), D24 and D25 (the long thesis closed at both ends), D26 (the within-session timing
+line closed) and D40 (2025 sealed) are unchanged. A hypothesis that comes out of the carve-out studies needs its own pre-registered,
+controlled test and, for anything touching D24 or D25, a numbered Cooper decision. The panel's observation that the strategy did worse
+than random entry (p_ge 0.995) is recorded and not acted on: D5 bans the short side.
+
+**Measured premises.** Dev-sample round-number strategy: n=98 trades, 27 tickers, mean net -107 bp, ticker-clustered 95% CI
+[-136, -83], random-entry control p_ge 0.995; with the book term off n=105, -103 bp. The one effect that replicated in all three
+slices is below the cost floor (about 50 bp median spread, 71 bp stack of record). Details, votes and dissent:
+`results/databento_mbo/decisions_2026-12-16.md`.
+
+**Prior looks, on the record.** Both MBO studies read 2024 once, from the same ranked sample. The dev sample was read by three
+strategy runs on this line, an earlier ML scalp line (the Nasdaq book added nothing) and earlier agent legs.
+
+**Retraction Sweep.** The withdrawn premise (D-C) is cited nowhere as a design assumption outside the studies that tested it; table in
+the decision note. Nothing to correct.
+
+**Numbering note.** Recorded as D43, confirmed free by reading this file on every `origin/*` branch (highest D42).
+`CLAUDE.md`'s pointer list is updated in the same commit.
+**Next free number: D44.**

@@ -1,0 +1,30 @@
+{
+ "id": "2026-08-02-detection-anchored-markouts-are-negative-at-every-latency-and-hold",
+ "date": "2026-08-02",
+ "title": "Entering when a scanner would first see the stock (30% above the prior close) gives a negative median at every latency, hold and detection time on the grid",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "The tradeable-anchor version of the forward-return grid: markouts from the first extended-day minute that reaches 1.30 times the prior regular close, across entry latency, holding time and time of day of detection (Phase 8 detection amendment and Phase 9 axis grid).",
+ "data": "Detection universe 15,369 of 15,763 events (97.50%; the 394 that never reach the line are carried, not imputed: 36 with no anchor and 358 whose tick high stays below 1.30x despite stored momentum of 30-293%, a corporate-action basis mismatch such as a 10-for-1 split, clustered just under the line at a median ratio of 1.285); five latencies, five hold times, five detection-time bins, two eras (450 cells; the thinnest cell has 1,888 events).",
+ "found": "Detection falls in premarket for 30% of events, regular hours for 69% and post-market for 0.5%; median detection time is 07:00 ET (premarket detections), 11:47 ET (regular hours). From detection+5 to the day-one close the median markout is negative in every bin, for example 2020-21 -0.0567 (premarket, n 1,479) to -0.0132 (after 13:00, n 1,340), and 2022-24 -0.0321 to -0.0156; it deepens for earlier detections and longer horizons. On the fixed-hold grid (5 to 120 minutes) with all bins pooled, the median rises monotonically with latency at every hold (for the 30-minute hold: -0.0223 at detection+0, -0.0145 at +5, -0.0041 at +30) and falls monotonically with hold length at every latency, so hold and latency are separable axes; every pooled cell is zero or negative (the +30-minute-latency, 5-minute-hold cell is +0.0000). On the fixed-exit ladder (exit at the day-one close) the median runs -0.03509 at detection+0 to -0.00968 at +30 with 0.33% attrition, and the effective hold shortens as latency grows (552 to 523 minutes). 34 of 450 cells have a median sitting on an exact-zero atom (no print between entry and exit; exact-zero shares run 3.5-10.8% at the 5-minute hold) and are ringed, not relied on. The 1000-1100 bin is the most negative in all five hold facets; premarket and after-13:00 are the two least negative in four of five. No claim is made about whether a premarket fill is achievable.",
+ "not_tried": "Exits other than a fixed hold or the close; detection thresholds other than 1.30; the retracement view (see the retracement entry) conditions on the same universe.",
+ "evidence": [
+  "results/phase_8/REPORT.md",
+  "results/phase_9/REPORT.md",
+  "results/reports/phase_8_report.md",
+  "results/reports/phase_9_report.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "markout",
+  "detection",
+  "latency",
+  "long-only"
+ ],
+ "author": "agent",
+ "created": 1797724424.8205035,
+ "updated": 1797724424.8205035,
+ "updates": []
+}

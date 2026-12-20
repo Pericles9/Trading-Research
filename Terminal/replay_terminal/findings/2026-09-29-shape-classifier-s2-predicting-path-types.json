@@ -1,0 +1,25 @@
+{
+ "id": "2026-09-29-shape-classifier-s2-predicting-path-types",
+ "date": "2026-09-29",
+ "title": "Shape classifier S2: whether the six path types can be predicted at the crossing and as the path unfolds (report describes, does not interpret)",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Whether gradient-boosted classifiers predict the six atlas path types from information available at each decision time.",
+ "data": "Ticker-blocked, time-ordered folds testing 2022, 2023 and 2024; labels for the remaining path and the whole path; controls: negative (shuffled), positive (rule inputs).",
+ "found": "All controls passed their rows: 0 input rows after their decision time; the negative control's means span 0.465 to 0.530 (0 of 708 cells outside 0.45-0.55); the gated positive control had 0 of 720 per-fold cells below 0.95. Two LOG rows fired: in 2 label-fold-time-type cells one input (log return or time of day) carried over half the importance; some fold-time-type cells held under 20 labelled events (10 remaining-path, 14 whole-path). A timing audit also noted that the cross-session flag reads the event day's close and so uses the whole event day, after tau. The report does not interpret the classification skill.",
+ "not_tried": "Reading the per-type skill numbers from the report against costs; a strategy built on predicted type.",
+ "evidence": [
+  "results/shape_classifier/s2/REPORT.md",
+  "config/shape_classifier_s2.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "shape-atlas",
+  "classifier"
+ ],
+ "author": "agent",
+ "created": 1797715630.9111907,
+ "updated": 1797715630.9111907,
+ "updates": []
+}

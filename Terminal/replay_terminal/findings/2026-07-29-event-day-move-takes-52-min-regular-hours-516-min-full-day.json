@@ -1,0 +1,31 @@
+{
+ "id": "2026-07-29-event-day-move-takes-52-min-regular-hours-516-min-full-day",
+ "date": "2026-07-29",
+ "title": "How long the event-day move takes: 52 minutes on a regular-hours clock, about 516 on the full-day clock, with 17% of the move done before the open",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "How concentrated the day's volume and price move are in time, and the minutes to half of the day's move (the latency budget the programme's later decisions leaned on); first on regular hours only (Phase 6), then redone on the full extended day anchored to ticks (Phase 6b), then re-pooled without the 736 events dominated by extended hours (Phase 7).",
+ "data": "15,763 pre-2025 events; a 30.3 million-row minute-bar cache (regular hours, one 22-minute pass), then a 45.9 million-row extended-day cache (24.75-minute pass); the anchor in the redo is the tick-derived last trade at the prior regular close.",
+ "found": "Regular-hours clock (Phase 6, later superseded as the standing method): minutes to hold 25/50/75% of the day's volume: median 20/72/183; the pooled median realized-move fraction crosses 0.5 at minute 52 (57 excluding minute 0, a 1.10x sensitivity); all ten momentum deciles sit above the diagonal for volume and for price path, so no single-step-at-open artifact. Full-day clock (Phase 6b): the primary pooled crossing is 516 minutes after 04:00 ET (about 12:36 ET) on 15,727 events, because the prior-close anchor puts the overnight gap in the denominator; the regular-hours-only variant inside the redo reproduces Phase 6's 52 exactly. Median realized fraction at the open is 0.173, so about 17% of the move has happened before 09:30; the extended-day high has a median time of 12:13 ET with spikes at 09:30 and 16:00; volume medians to 25/50/75% are 23/89/222 minutes on the extended day; median volume shares are premarket 0.9%, regular hours 94.3%, post-market 1.8% (premarket volume is a real distribution, not a spike at zero). Removing the 736 events whose day-one prints are over half outside regular hours moves the regular-hours crossing from 52 to 54 and from 57 to 58 minutes (volume medians move 3 minutes or less), so the number is insensitive to them; the median realized fraction of those events never reaches 0.5 (a later phase's split: the 734 ETH-dominant events peak near 0.47 in premarket and fall to about 0.25 at the open, while the other 14,988 cross at 495 minutes). Which of the 516-minute and 52-minute clocks is the operative latency budget was left to Cooper's reading of the decay chart at the time; this entry does not record one.",
+ "not_tried": "A tick-anchored regular-hours-only version for the ETH-dominant tail; per-ticker rather than pooled crossings.",
+ "evidence": [
+  "results/phase_6_rth_only/REPORT.md",
+  "results/phase_6b/REPORT.md",
+  "results/phase_7/REPORT.md",
+  "results/reports/phase_6b_report.md",
+  "results/reports/phase_7_report.md",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "clock",
+  "decay",
+  "extended-hours"
+ ],
+ "author": "agent",
+ "created": 1797724424.8155026,
+ "updated": 1797724424.8155026,
+ "updates": []
+}

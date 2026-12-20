@@ -1,0 +1,3 @@
+table,outcome,bin,rate,lo,hi,n_rows,n_orders,n_events,n_tickers
+round_ladder,y_mod,ladder,0.0,0.0,0.0,34925,5083,12,12
+round_ladder,y_mod,other,0.0,0.0,0.0,201032,40886,12,12

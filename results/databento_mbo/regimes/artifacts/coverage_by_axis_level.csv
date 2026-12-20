@@ -1,0 +1,402 @@
+study,axis,slice,level,n_rows,n_R_rows,n_events,n_tickers,n_tickers_first_seen,n_rows_first_seen,thin_develop,thin_develop_first_seen
+resting_orders_snapshot,r1_phase,develop,pre,581100,3866697,298,258,79,154050,False,False
+resting_orders_snapshot,r1_phase,develop,open,53640,1240915,298,258,79,14220,False,False
+resting_orders_snapshot,r1_phase,develop,mid,536400,13896574,298,258,79,142200,False,False
+resting_orders_snapshot,r1_phase,develop,late,107280,2906694,298,258,79,28440,False,False
+resting_orders_snapshot,r1_phase,develop,UNLABELED:after_1600,298,7754,298,258,79,79,,
+resting_orders_snapshot,r1_phase,check,pre,234000,1429852,120,112,12,23400,False,False
+resting_orders_snapshot,r1_phase,check,open,21600,408164,120,112,12,2160,False,False
+resting_orders_snapshot,r1_phase,check,mid,216000,4405957,120,112,12,21600,False,False
+resting_orders_snapshot,r1_phase,check,late,43200,893263,120,112,12,4320,False,False
+resting_orders_snapshot,r1_phase,check,UNLABELED:after_1600,120,2845,120,112,12,12,,
+resting_orders_snapshot,r1_phase,all,pre,815100,5296549,418,351,91,177450,False,False
+resting_orders_snapshot,r1_phase,all,open,75240,1649079,418,351,91,16380,False,False
+resting_orders_snapshot,r1_phase,all,mid,752400,18302531,418,351,91,163800,False,False
+resting_orders_snapshot,r1_phase,all,late,150480,3799957,418,351,91,32760,False,False
+resting_orders_snapshot,r1_phase,all,UNLABELED:after_1600,418,10599,418,351,91,91,,
+resting_orders_snapshot,r2_since_tau,develop,UNLABELED:before_tau,681256,5849340,271,238,73,189809,,
+resting_orders_snapshot,r2_since_tau,develop,<5m,8066,162431,291,253,76,2144,False,False
+resting_orders_snapshot,r2_since_tau,develop,5-30m,41890,945584,286,249,73,10454,False,False
+resting_orders_snapshot,r2_since_tau,develop,30-120m,137861,3436405,273,238,69,34622,False,False
+resting_orders_snapshot,r2_since_tau,develop,>=120m,383899,11311709,236,206,61,89087,False,False
+resting_orders_snapshot,r2_since_tau,develop,UNLABELED:no_tau,25746,213165,6,6,3,12873,,
+resting_orders_snapshot,r2_since_tau,check,UNLABELED:before_tau,244155,1352678,104,97,12,22227,,
+resting_orders_snapshot,r2_since_tau,check,<5m,3161,49115,118,110,12,360,False,False
+resting_orders_snapshot,r2_since_tau,check,5-30m,16979,306340,117,109,12,1800,False,False
+resting_orders_snapshot,r2_since_tau,check,30-120m,57670,1161273,111,103,12,6272,False,False
+resting_orders_snapshot,r2_since_tau,check,>=120m,184373,4247363,102,98,11,20833,False,False
+resting_orders_snapshot,r2_since_tau,check,UNLABELED:no_tau,8582,23312,2,2,0,0,,
+resting_orders_snapshot,r2_since_tau,all,UNLABELED:before_tau,925411,7202018,375,322,85,212036,,
+resting_orders_snapshot,r2_since_tau,all,<5m,11227,211546,409,345,88,2504,False,False
+resting_orders_snapshot,r2_since_tau,all,5-30m,58869,1251924,403,340,85,12254,False,False
+resting_orders_snapshot,r2_since_tau,all,30-120m,195531,4597678,384,325,81,40894,False,False
+resting_orders_snapshot,r2_since_tau,all,>=120m,568272,15559072,338,292,72,109920,False,False
+resting_orders_snapshot,r2_since_tau,all,UNLABELED:no_tau,34328,236477,8,8,3,12873,,
+resting_orders_snapshot,r3_price,develop,UNLABELED:no_mid,156508,0,173,163,62,67065,,
+resting_orders_snapshot,r3_price,develop,>=20,120074,2875203,46,45,19,49555,False,True
+resting_orders_snapshot,r3_price,develop,<2,307420,4189057,102,91,17,41186,False,True
+resting_orders_snapshot,r3_price,develop,2-5,358503,7367445,142,127,33,72983,False,False
+resting_orders_snapshot,r3_price,develop,5-10,201789,4554717,89,87,30,53716,False,False
+resting_orders_snapshot,r3_price,develop,10-20,134424,2932212,61,60,22,54484,False,False
+resting_orders_snapshot,r3_price,check,2-5,140899,2451701,48,47,5,10227,False,False
+resting_orders_snapshot,r3_price,check,5-10,69655,1090252,29,29,6,22182,False,False
+resting_orders_snapshot,r3_price,check,10-20,29176,539948,16,16,5,6552,False,False
+resting_orders_snapshot,r3_price,check,<2,244295,2768891,66,61,2,7904,False,True
+resting_orders_snapshot,r3_price,check,>=20,21414,289289,7,7,2,4469,False,True
+resting_orders_snapshot,r3_price,check,UNLABELED:no_mid,9481,0,18,18,1,158,,
+resting_orders_snapshot,r3_price,all,UNLABELED:no_mid,165989,0,191,180,63,67223,,
+resting_orders_snapshot,r3_price,all,>=20,141488,3164492,53,52,21,54024,False,True
+resting_orders_snapshot,r3_price,all,<2,551715,6957948,168,144,19,49090,False,True
+resting_orders_snapshot,r3_price,all,2-5,499402,9819146,190,171,38,83210,False,False
+resting_orders_snapshot,r3_price,all,5-10,271444,5644969,118,115,36,75898,False,False
+resting_orders_snapshot,r3_price,all,10-20,163600,3472160,77,76,27,61036,False,False
+resting_orders_snapshot,r4_momentum,develop,30-50,703724,11996994,164,154,51,218841,False,False
+resting_orders_snapshot,r4_momentum,develop,50-100,381899,6693253,89,87,17,72947,False,True
+resting_orders_snapshot,r4_momentum,develop,100+,193095,3228387,45,45,11,47201,False,True
+resting_orders_snapshot,r4_momentum,check,100+,94402,1355368,22,22,4,17164,False,True
+resting_orders_snapshot,r4_momentum,check,30-50,270333,3703093,63,62,6,25746,False,False
+resting_orders_snapshot,r4_momentum,check,50-100,150185,2081620,35,34,2,8582,False,True
+resting_orders_snapshot,r4_momentum,all,30-50,974057,15700087,227,207,57,244587,False,False
+resting_orders_snapshot,r4_momentum,all,50-100,532084,8774873,124,120,19,81529,False,True
+resting_orders_snapshot,r4_momentum,all,100+,287497,4583755,67,66,15,64365,False,True
+resting_orders_snapshot,r5_year,develop,2021,321825,6588843,75,70,13,55783,False,True
+resting_orders_snapshot,r5_year,develop,2020,532084,8523078,124,116,41,175931,False,False
+resting_orders_snapshot,r5_year,develop,2022,424809,6806713,99,91,25,107275,False,False
+resting_orders_snapshot,r5_year,check,2023,514920,7140081,120,112,12,51492,,
+resting_orders_snapshot,r5_year,all,2021,321825,6588843,75,70,13,55783,False,True
+resting_orders_snapshot,r5_year,all,2020,532084,8523078,124,116,41,175931,False,False
+resting_orders_snapshot,r5_year,all,2022,424809,6806713,99,91,25,107275,False,False
+resting_orders_snapshot,r5_year,all,2023,514920,7140081,120,112,12,51492,,
+resting_orders_snapshot,r6_attention,develop,high,365484,6152449,112,109,41,139000,False,False
+resting_orders_snapshot,r6_attention,develop,low,446189,7043399,133,124,28,104611,False,False
+resting_orders_snapshot,r6_attention,develop,mid,467045,8722786,152,137,32,95378,False,False
+resting_orders_snapshot,r6_attention,check,high,165868,2444209,50,49,2,6227,False,False
+resting_orders_snapshot,r6_attention,check,low,100534,948682,34,31,2,6966,False,False
+resting_orders_snapshot,r6_attention,check,mid,248518,3747190,77,74,10,38299,False,False
+resting_orders_snapshot,r6_attention,all,high,531352,8596658,162,153,43,145227,False,False
+resting_orders_snapshot,r6_attention,all,low,546723,7992081,167,155,30,111577,False,False
+resting_orders_snapshot,r6_attention,all,mid,715563,12469976,229,207,42,133677,False,False
+resting_orders_snapshot,r7_venue,develop,other primary,347571,5316931,81,71,24,102984,False,False
+resting_orders_snapshot,r7_venue,develop,XNAS primary,931147,16601703,217,187,55,236005,False,False
+resting_orders_snapshot,r7_venue,check,XNAS primary,420518,5667350,98,91,9,38619,False,False
+resting_orders_snapshot,r7_venue,check,other primary,94402,1472731,22,21,3,12873,False,False
+resting_orders_snapshot,r7_venue,all,other primary,441973,6789662,103,90,27,115857,False,False
+resting_orders_snapshot,r7_venue,all,XNAS primary,1351665,22269053,315,261,64,274624,False,False
+resting_orders_snapshot,r8a_spread,develop,UNLABELED:no_value,157029,205,174,164,62,67251,,
+resting_orders_snapshot,r8a_spread,develop,UNLABELED:short_history,14920,32929,298,258,79,4310,,
+resting_orders_snapshot,r8a_spread,develop,mid,244590,4770863,298,258,79,49222,False,False
+resting_orders_snapshot,r8a_spread,develop,low,765336,16145295,298,258,79,197724,False,False
+resting_orders_snapshot,r8a_spread,develop,high,96843,969342,293,253,78,20482,False,False
+resting_orders_snapshot,r8a_spread,check,UNLABELED:short_history,4568,12218,120,112,12,439,,
+resting_orders_snapshot,r8a_spread,check,low,330332,4914324,120,112,12,38120,False,False
+resting_orders_snapshot,r8a_spread,check,mid,106625,1574739,120,112,12,9215,False,False
+resting_orders_snapshot,r8a_spread,check,high,63860,638794,120,112,12,3557,False,False
+resting_orders_snapshot,r8a_spread,check,UNLABELED:no_value,9535,6,18,18,1,161,,
+resting_orders_snapshot,r8a_spread,all,UNLABELED:no_value,166564,211,192,181,63,67412,,
+resting_orders_snapshot,r8a_spread,all,UNLABELED:short_history,19488,45147,418,351,91,4749,,
+resting_orders_snapshot,r8a_spread,all,mid,351215,6345602,418,351,91,58437,False,False
+resting_orders_snapshot,r8a_spread,all,low,1095668,21059619,418,351,91,235844,False,False
+resting_orders_snapshot,r8a_spread,all,high,160703,1608136,413,346,90,24039,False,False
+resting_orders_snapshot,r8b_vol,develop,UNLABELED:no_value,157553,412,175,164,62,67437,,
+resting_orders_snapshot,r8b_vol,develop,UNLABELED:short_history,15290,35735,298,258,79,4361,,
+resting_orders_snapshot,r8b_vol,develop,mid,504611,8910545,298,258,79,132503,False,False
+resting_orders_snapshot,r8b_vol,develop,high,400215,8408606,298,258,79,84130,False,False
+resting_orders_snapshot,r8b_vol,develop,low,201049,4563336,280,243,68,50558,False,False
+resting_orders_snapshot,r8b_vol,check,UNLABELED:short_history,4874,13437,120,112,12,472,,
+resting_orders_snapshot,r8b_vol,check,mid,230193,2734800,120,112,12,24222,False,False
+resting_orders_snapshot,r8b_vol,check,low,92506,1606346,116,109,12,7515,False,False
+resting_orders_snapshot,r8b_vol,check,high,177758,2785484,120,112,12,19119,False,False
+resting_orders_snapshot,r8b_vol,check,UNLABELED:no_value,9589,14,18,18,1,164,,
+resting_orders_snapshot,r8b_vol,all,UNLABELED:no_value,167142,426,193,181,63,67601,,
+resting_orders_snapshot,r8b_vol,all,UNLABELED:short_history,20164,49172,418,351,91,4833,,
+resting_orders_snapshot,r8b_vol,all,mid,734804,11645345,418,351,91,156725,False,False
+resting_orders_snapshot,r8b_vol,all,high,577973,11194090,418,351,91,103249,False,False
+resting_orders_snapshot,r8b_vol,all,low,293555,6169682,396,333,80,58073,False,False
+resting_orders_snapshot,r9_halt,develop,no halt known today,1150799,18926359,298,258,79,287760,False,False
+resting_orders_snapshot,r9_halt,develop,inside a halt,5308,136219,55,51,19,2152,False,True
+resting_orders_snapshot,r9_halt,develop,within 5 min after a reopen,5061,99903,73,69,28,2063,False,False
+resting_orders_snapshot,r9_halt,develop,"earlier halt, not within 5 min of a reopen",117550,2756153,73,69,28,47014,False,False
+resting_orders_snapshot,r9_halt,check,no halt known today,473654,6407863,120,112,12,44281,False,False
+resting_orders_snapshot,r9_halt,check,inside a halt,3629,96265,23,22,5,1043,False,True
+resting_orders_snapshot,r9_halt,check,within 5 min after a reopen,1711,30386,23,22,5,455,False,False
+resting_orders_snapshot,r9_halt,check,"earlier halt, not within 5 min of a reopen",35926,605567,23,22,5,5713,False,False
+resting_orders_snapshot,r9_halt,all,no halt known today,1624453,25334222,418,351,91,332041,False,False
+resting_orders_snapshot,r9_halt,all,inside a halt,8937,232484,78,72,24,3195,False,True
+resting_orders_snapshot,r9_halt,all,within 5 min after a reopen,6772,130289,96,90,33,2518,False,False
+resting_orders_snapshot,r9_halt,all,"earlier halt, not within 5 min of a reopen",153476,3361720,96,90,33,52727,False,False
+resting_orders_snapshot,r9_halt_dayflag,develop,no halt that day,961184,17645567,224,205,51,218841,False,False
+resting_orders_snapshot,r9_halt_dayflag,develop,"halt day, not within 5 min of a reopen",312473,4173164,74,70,28,118085,False,False
+resting_orders_snapshot,r9_halt_dayflag,develop,within 5 min after a reopen,5061,99903,73,69,28,2063,False,False
+resting_orders_snapshot,r9_halt_dayflag,check,"halt day, not within 5 min of a reopen",96982,956336,23,22,5,21000,False,False
+resting_orders_snapshot,r9_halt_dayflag,check,within 5 min after a reopen,1711,30386,23,22,5,455,False,False
+resting_orders_snapshot,r9_halt_dayflag,check,no halt that day,416227,6153359,97,92,7,30037,False,False
+resting_orders_snapshot,r9_halt_dayflag,all,no halt that day,1377411,23798926,321,284,58,248878,False,False
+resting_orders_snapshot,r9_halt_dayflag,all,"halt day, not within 5 min of a reopen",409455,5129500,97,91,33,139085,False,False
+resting_orders_snapshot,r9_halt_dayflag,all,within 5 min after a reopen,6772,130289,96,90,33,2518,False,False
+resting_orders_snapshot,r10a_first_seen,develop,repeat ticker,939729,17040417,219,190,0,0,False,True
+resting_orders_snapshot,r10a_first_seen,develop,first-seen ticker,338989,4878217,79,79,79,338989,False,False
+resting_orders_snapshot,r10a_first_seen,check,repeat ticker,463428,6413178,108,101,0,0,False,True
+resting_orders_snapshot,r10a_first_seen,check,first-seen ticker,51492,726903,12,12,12,51492,False,False
+resting_orders_snapshot,r10a_first_seen,all,repeat ticker,1403157,23453595,327,279,0,0,False,True
+resting_orders_snapshot,r10a_first_seen,all,first-seen ticker,390481,5605120,91,91,91,390481,False,False
+resting_orders_snapshot,r10b_eth_dominant,develop,not ETH-dominant,1257263,21700193,293,255,78,334698,False,False
+resting_orders_snapshot,r10b_eth_dominant,develop,ETH-dominant t0,21455,218441,5,5,1,4291,True,True
+resting_orders_snapshot,r10b_eth_dominant,check,not ETH-dominant,467719,6375378,109,102,11,47201,False,False
+resting_orders_snapshot,r10b_eth_dominant,check,ETH-dominant t0,47201,764703,11,11,1,4291,True,True
+resting_orders_snapshot,r10b_eth_dominant,all,not ETH-dominant,1724982,28075571,402,341,89,381899,False,False
+resting_orders_snapshot,r10b_eth_dominant,all,ETH-dominant t0,68656,983144,16,16,2,8582,True,True
+level_crossings_row,r1_phase_g,develop,pre,106980,,156,148,48,23841,False,False
+level_crossings_row,r1_phase_g,develop,open,40192,,171,162,54,12088,False,False
+level_crossings_row,r1_phase_g,develop,mid,437771,,172,163,55,130648,False,False
+level_crossings_row,r1_phase_g,develop,late,44419,,169,160,54,13804,False,False
+level_crossings_row,r1_phase_g,check,pre,69329,,105,104,15,8170,False,False
+level_crossings_row,r1_phase_g,check,open,24599,,111,109,18,3373,False,False
+level_crossings_row,r1_phase_g,check,mid,269129,,111,108,18,38826,False,False
+level_crossings_row,r1_phase_g,check,late,27535,,111,109,18,4014,False,False
+level_crossings_row,r1_phase_g,all,pre,176309,,261,248,63,32011,False,False
+level_crossings_row,r1_phase_g,all,open,64791,,282,266,72,15461,False,False
+level_crossings_row,r1_phase_g,all,mid,706900,,283,266,73,169474,False,False
+level_crossings_row,r1_phase_g,all,late,71954,,280,264,72,17818,False,False
+level_crossings_row,r2_since_tau_g,develop,UNLABELED:before_tau,213200,,147,145,49,66898,,
+level_crossings_row,r2_since_tau_g,develop,<5m,6794,,138,134,45,2142,False,False
+level_crossings_row,r2_since_tau_g,develop,5-30m,30174,,135,131,44,9196,False,False
+level_crossings_row,r2_since_tau_g,develop,30-120m,97922,,132,127,41,29681,False,False
+level_crossings_row,r2_since_tau_g,develop,>=120m,276930,,130,122,38,72464,False,False
+level_crossings_row,r2_since_tau_g,develop,UNLABELED:no_tau,4342,,1,1,0,0,,
+level_crossings_row,r2_since_tau_g,check,UNLABELED:before_tau,103030,,92,89,15,10748,,
+level_crossings_row,r2_since_tau_g,check,<5m,4430,,86,83,14,706,False,False
+level_crossings_row,r2_since_tau_g,check,5-30m,21085,,86,83,15,3391,False,False
+level_crossings_row,r2_since_tau_g,check,30-120m,64800,,87,84,14,10197,False,False
+level_crossings_row,r2_since_tau_g,check,>=120m,194614,,91,91,16,29341,False,False
+level_crossings_row,r2_since_tau_g,check,UNLABELED:no_tau,2633,,2,2,0,0,,
+level_crossings_row,r2_since_tau_g,all,UNLABELED:before_tau,316230,,239,229,64,77646,,
+level_crossings_row,r2_since_tau_g,all,<5m,11224,,224,213,59,2848,False,False
+level_crossings_row,r2_since_tau_g,all,5-30m,51259,,221,210,59,12587,False,False
+level_crossings_row,r2_since_tau_g,all,30-120m,162722,,219,208,55,39878,False,False
+level_crossings_row,r2_since_tau_g,all,>=120m,471544,,221,210,54,101805,False,False
+level_crossings_row,r2_since_tau_g,all,UNLABELED:no_tau,6975,,3,3,0,0,,
+level_crossings_row,r3_price_g,develop,>=20,111329,,33,33,15,51735,False,True
+level_crossings_row,r3_price_g,develop,<2,153166,,42,39,8,23340,False,True
+level_crossings_row,r3_price_g,develop,2-5,150480,,59,56,18,41753,False,True
+level_crossings_row,r3_price_g,develop,5-10,119738,,50,49,17,32163,False,True
+level_crossings_row,r3_price_g,develop,10-20,94649,,41,40,12,31390,False,True
+level_crossings_row,r3_price_g,check,2-5,104700,,40,39,4,3249,False,True
+level_crossings_row,r3_price_g,check,5-10,75666,,33,33,6,13858,False,True
+level_crossings_row,r3_price_g,check,10-20,49058,,22,22,8,12832,False,True
+level_crossings_row,r3_price_g,check,<2,140492,,40,39,4,13823,False,True
+level_crossings_row,r3_price_g,check,>=20,20676,,7,6,4,10621,False,True
+level_crossings_row,r3_price_g,all,>=20,132005,,40,39,19,62356,False,True
+level_crossings_row,r3_price_g,all,<2,293658,,82,78,12,37163,False,True
+level_crossings_row,r3_price_g,all,2-5,255180,,99,95,22,45002,False,True
+level_crossings_row,r3_price_g,all,5-10,195404,,83,82,23,46021,False,True
+level_crossings_row,r3_price_g,all,10-20,143707,,63,62,20,44222,False,True
+level_crossings_row,r6_attention_g,develop,high,230602,,75,73,30,91233,False,False
+level_crossings_row,r6_attention_g,develop,low,205233,,66,66,20,59569,False,False
+level_crossings_row,r6_attention_g,develop,mid,193527,,73,72,16,29579,False,True
+level_crossings_row,r6_attention_g,check,high,128850,,42,40,5,11427,False,False
+level_crossings_row,r6_attention_g,check,low,43590,,28,27,4,7253,False,False
+level_crossings_row,r6_attention_g,check,mid,218152,,75,75,14,35703,False,True
+level_crossings_row,r6_attention_g,all,high,359452,,117,112,35,102660,False,False
+level_crossings_row,r6_attention_g,all,low,248823,,94,91,24,66822,False,False
+level_crossings_row,r6_attention_g,all,mid,411679,,148,147,30,65282,False,True
+level_crossings_row,r8a_spread_g,develop,UNLABELED:short_history,1065,,30,29,18,671,,
+level_crossings_row,r8a_spread_g,develop,mid,117199,,169,160,54,25988,False,False
+level_crossings_row,r8a_spread_g,develop,high,21394,,100,95,28,5859,False,False
+level_crossings_row,r8a_spread_g,develop,low,489704,,172,163,55,147863,False,False
+level_crossings_row,r8a_spread_g,check,low,299347,,112,109,18,43175,False,False
+level_crossings_row,r8a_spread_g,check,mid,70596,,106,104,18,9437,False,False
+level_crossings_row,r8a_spread_g,check,high,20603,,56,56,7,1771,False,False
+level_crossings_row,r8a_spread_g,check,UNLABELED:short_history,46,,2,2,0,0,,
+level_crossings_row,r8a_spread_g,all,UNLABELED:short_history,1111,,32,31,18,671,,
+level_crossings_row,r8a_spread_g,all,mid,187795,,275,259,72,35425,False,False
+level_crossings_row,r8a_spread_g,all,high,41997,,156,150,35,7630,False,False
+level_crossings_row,r8a_spread_g,all,low,789051,,284,267,73,191038,False,False
+level_crossings_row,r8b_vol_g,develop,UNLABELED:short_history,1192,,31,30,18,756,,
+level_crossings_row,r8b_vol_g,develop,high,259980,,172,163,55,63561,False,False
+level_crossings_row,r8b_vol_g,develop,mid,248970,,171,162,55,77208,False,False
+level_crossings_row,r8b_vol_g,develop,low,119220,,151,142,47,38856,False,False
+level_crossings_row,r8b_vol_g,check,mid,144190,,107,105,17,17561,False,False
+level_crossings_row,r8b_vol_g,check,high,191395,,112,109,18,29300,False,False
+level_crossings_row,r8b_vol_g,check,low,54954,,75,75,11,7522,False,False
+level_crossings_row,r8b_vol_g,check,UNLABELED:short_history,53,,2,2,0,0,,
+level_crossings_row,r8b_vol_g,all,UNLABELED:short_history,1245,,33,32,18,756,,
+level_crossings_row,r8b_vol_g,all,high,451375,,284,267,73,92861,False,False
+level_crossings_row,r8b_vol_g,all,mid,393160,,278,262,72,94769,False,False
+level_crossings_row,r8b_vol_g,all,low,174174,,226,214,58,46378,False,False
+level_crossings_row,r9_halt_g,develop,no halt known today,580351,,172,163,55,156813,False,False
+level_crossings_row,r9_halt_g,develop,inside a halt,1736,,15,15,5,407,True,True
+level_crossings_row,r9_halt_g,develop,within 5 min after a reopen,2185,,22,22,11,735,False,True
+level_crossings_row,r9_halt_g,develop,"earlier halt, not within 5 min of a reopen",45090,,21,21,10,22426,False,True
+level_crossings_row,r9_halt_g,check,no halt known today,355966,,112,109,18,45496,False,False
+level_crossings_row,r9_halt_g,check,inside a halt,3772,,16,16,5,1166,True,True
+level_crossings_row,r9_halt_g,check,within 5 min after a reopen,2103,,16,16,5,551,False,True
+level_crossings_row,r9_halt_g,check,"earlier halt, not within 5 min of a reopen",28751,,16,16,5,7170,False,True
+level_crossings_row,r9_halt_g,all,no halt known today,936317,,284,267,73,202309,False,False
+level_crossings_row,r9_halt_g,all,inside a halt,5508,,31,31,10,1573,True,True
+level_crossings_row,r9_halt_g,all,within 5 min after a reopen,4288,,38,38,16,1286,False,True
+level_crossings_row,r9_halt_g,all,"earlier halt, not within 5 min of a reopen",73841,,37,37,15,29596,False,True
+level_crossings_row,r9_halt_dayflag_g,develop,no halt that day,555636,,149,140,43,145958,False,False
+level_crossings_row,r9_halt_dayflag_g,develop,"halt day, not within 5 min of a reopen",71541,,23,23,12,33688,False,True
+level_crossings_row,r9_halt_dayflag_g,develop,within 5 min after a reopen,2185,,22,22,11,735,False,True
+level_crossings_row,r9_halt_dayflag_g,check,"halt day, not within 5 min of a reopen",44946,,17,17,5,11721,False,True
+level_crossings_row,r9_halt_dayflag_g,check,within 5 min after a reopen,2103,,16,16,5,551,False,True
+level_crossings_row,r9_halt_dayflag_g,check,no halt that day,343543,,95,94,13,42111,False,False
+level_crossings_row,r9_halt_dayflag_g,all,no halt that day,899179,,244,231,56,188069,False,False
+level_crossings_row,r9_halt_dayflag_g,all,"halt day, not within 5 min of a reopen",116487,,40,40,17,45409,False,True
+level_crossings_row,r9_halt_dayflag_g,all,within 5 min after a reopen,4288,,38,38,16,1286,False,True
+level_crossings_row,r1_phase_c,develop,NOT_APPLICABLE:no_contact,348990,,172,163,55,101521,,
+level_crossings_row,r1_phase_c,develop,pre,37580,,144,138,43,7889,False,False
+level_crossings_row,r1_phase_c,develop,open,17785,,164,155,50,5125,False,False
+level_crossings_row,r1_phase_c,develop,mid,201675,,172,163,55,58697,False,False
+level_crossings_row,r1_phase_c,develop,late,23332,,165,156,52,7149,False,False
+level_crossings_row,r1_phase_c,check,NOT_APPLICABLE:no_contact,226456,,112,109,18,30247,,
+level_crossings_row,r1_phase_c,check,pre,24370,,85,85,10,3200,False,False
+level_crossings_row,r1_phase_c,check,open,10457,,109,107,16,1362,False,False
+level_crossings_row,r1_phase_c,check,mid,116735,,111,108,18,17655,False,False
+level_crossings_row,r1_phase_c,check,late,12574,,108,106,17,1919,False,False
+level_crossings_row,r1_phase_c,all,NOT_APPLICABLE:no_contact,575446,,284,267,73,131768,,
+level_crossings_row,r1_phase_c,all,pre,61950,,229,222,53,11089,False,False
+level_crossings_row,r1_phase_c,all,open,28242,,273,257,66,6487,False,False
+level_crossings_row,r1_phase_c,all,mid,318410,,283,266,73,76352,False,False
+level_crossings_row,r1_phase_c,all,late,35906,,273,258,69,9068,False,False
+level_crossings_row,r2_since_tau_c,develop,NOT_APPLICABLE:no_contact,348990,,172,163,55,101521,,
+level_crossings_row,r2_since_tau_c,develop,UNLABELED:before_tau,84436,,146,144,48,25671,,
+level_crossings_row,r2_since_tau_c,develop,<5m,2644,,133,130,43,831,False,False
+level_crossings_row,r2_since_tau_c,develop,5-30m,15290,,140,136,46,4361,False,False
+level_crossings_row,r2_since_tau_c,develop,30-120m,47420,,132,127,40,14024,False,False
+level_crossings_row,r2_since_tau_c,develop,>=120m,130153,,128,120,37,33973,False,False
+level_crossings_row,r2_since_tau_c,develop,UNLABELED:no_tau,429,,1,1,0,0,,
+level_crossings_row,r2_since_tau_c,check,NOT_APPLICABLE:no_contact,226456,,112,109,18,30247,,
+level_crossings_row,r2_since_tau_c,check,UNLABELED:before_tau,35040,,89,86,14,3587,,
+level_crossings_row,r2_since_tau_c,check,5-30m,10055,,87,85,15,1532,False,False
+level_crossings_row,r2_since_tau_c,check,30-120m,29894,,87,84,14,4569,False,False
+level_crossings_row,r2_since_tau_c,check,>=120m,86457,,90,90,16,14131,False,False
+level_crossings_row,r2_since_tau_c,check,<5m,1847,,84,82,15,317,False,False
+level_crossings_row,r2_since_tau_c,check,UNLABELED:no_tau,843,,2,2,0,0,,
+level_crossings_row,r2_since_tau_c,all,NOT_APPLICABLE:no_contact,575446,,284,267,73,131768,,
+level_crossings_row,r2_since_tau_c,all,UNLABELED:before_tau,119476,,235,225,62,29258,,
+level_crossings_row,r2_since_tau_c,all,<5m,4491,,217,209,58,1148,False,False
+level_crossings_row,r2_since_tau_c,all,5-30m,25345,,227,217,61,5893,False,False
+level_crossings_row,r2_since_tau_c,all,30-120m,77314,,219,208,54,18593,False,False
+level_crossings_row,r2_since_tau_c,all,>=120m,216610,,218,207,53,48104,False,False
+level_crossings_row,r2_since_tau_c,all,UNLABELED:no_tau,1272,,3,3,0,0,,
+level_crossings_row,r3_price_c,develop,NOT_APPLICABLE:no_contact,348990,,172,163,55,101521,,
+level_crossings_row,r3_price_c,develop,>=20,63590,,32,32,15,28965,False,True
+level_crossings_row,r3_price_c,develop,<2,49937,,42,39,8,5551,False,True
+level_crossings_row,r3_price_c,develop,2-5,55972,,59,56,18,13445,False,True
+level_crossings_row,r3_price_c,develop,5-10,60637,,49,48,16,15086,False,True
+level_crossings_row,r3_price_c,develop,10-20,50236,,42,41,12,15813,False,True
+level_crossings_row,r3_price_c,check,NOT_APPLICABLE:no_contact,226456,,112,109,18,30247,,
+level_crossings_row,r3_price_c,check,2-5,39977,,40,39,4,1223,False,True
+level_crossings_row,r3_price_c,check,5-10,38317,,33,33,6,6587,False,True
+level_crossings_row,r3_price_c,check,10-20,26283,,23,23,8,6480,False,True
+level_crossings_row,r3_price_c,check,<2,47752,,40,39,4,3886,False,True
+level_crossings_row,r3_price_c,check,>=20,11807,,7,6,4,5960,False,True
+level_crossings_row,r3_price_c,all,NOT_APPLICABLE:no_contact,575446,,284,267,73,131768,,
+level_crossings_row,r3_price_c,all,>=20,75397,,39,38,19,34925,False,True
+level_crossings_row,r3_price_c,all,<2,97689,,82,78,12,9437,False,True
+level_crossings_row,r3_price_c,all,2-5,95949,,99,95,22,14668,False,True
+level_crossings_row,r3_price_c,all,5-10,98954,,82,81,22,21673,False,True
+level_crossings_row,r3_price_c,all,10-20,76519,,65,64,20,22293,False,True
+level_crossings_row,r6_attention_c,develop,NOT_APPLICABLE:no_contact,348990,,172,163,55,101521,,
+level_crossings_row,r6_attention_c,develop,high,108024,,75,73,30,41098,False,False
+level_crossings_row,r6_attention_c,develop,low,90390,,66,66,20,26393,False,False
+level_crossings_row,r6_attention_c,develop,mid,81958,,73,72,16,11369,False,True
+level_crossings_row,r6_attention_c,check,NOT_APPLICABLE:no_contact,226456,,112,109,18,30247,,
+level_crossings_row,r6_attention_c,check,high,53484,,42,40,5,5028,False,False
+level_crossings_row,r6_attention_c,check,low,18168,,26,25,3,2126,False,False
+level_crossings_row,r6_attention_c,check,mid,92484,,74,74,13,16982,False,True
+level_crossings_row,r6_attention_c,all,NOT_APPLICABLE:no_contact,575446,,284,267,73,131768,,
+level_crossings_row,r6_attention_c,all,high,161508,,117,112,35,46126,False,False
+level_crossings_row,r6_attention_c,all,low,108558,,92,90,23,28519,False,False
+level_crossings_row,r6_attention_c,all,mid,174442,,147,146,29,28351,False,True
+level_crossings_row,r8a_spread_c,develop,NOT_APPLICABLE:no_contact,348990,,172,163,55,101521,,
+level_crossings_row,r8a_spread_c,develop,low,235670,,172,163,55,69558,False,False
+level_crossings_row,r8a_spread_c,develop,high,5581,,77,75,23,1231,False,False
+level_crossings_row,r8a_spread_c,develop,mid,38964,,161,153,51,7985,False,False
+level_crossings_row,r8a_spread_c,develop,UNLABELED:short_history,157,,13,13,7,86,,
+level_crossings_row,r8a_spread_c,check,NOT_APPLICABLE:no_contact,226456,,112,109,18,30247,,
+level_crossings_row,r8a_spread_c,check,low,135345,,112,109,18,20827,False,False
+level_crossings_row,r8a_spread_c,check,mid,23148,,102,101,17,2734,False,False
+level_crossings_row,r8a_spread_c,check,high,5643,,49,49,5,575,False,False
+level_crossings_row,r8a_spread_c,all,NOT_APPLICABLE:no_contact,575446,,284,267,73,131768,,
+level_crossings_row,r8a_spread_c,all,low,371015,,284,267,73,90385,False,False
+level_crossings_row,r8a_spread_c,all,high,11224,,126,123,28,1806,False,False
+level_crossings_row,r8a_spread_c,all,mid,62112,,263,249,68,10719,False,False
+level_crossings_row,r8a_spread_c,all,UNLABELED:short_history,157,,13,13,7,86,,
+level_crossings_row,r8b_vol_c,develop,NOT_APPLICABLE:no_contact,348990,,172,163,55,101521,,
+level_crossings_row,r8b_vol_c,develop,high,100775,,172,163,55,23605,False,False
+level_crossings_row,r8b_vol_c,develop,mid,121983,,171,162,55,36718,False,False
+level_crossings_row,r8b_vol_c,develop,low,57437,,154,146,52,18443,False,False
+level_crossings_row,r8b_vol_c,develop,UNLABELED:short_history,177,,15,15,7,94,,
+level_crossings_row,r8b_vol_c,check,NOT_APPLICABLE:no_contact,226456,,112,109,18,30247,,
+level_crossings_row,r8b_vol_c,check,mid,63274,,109,108,17,8439,False,False
+level_crossings_row,r8b_vol_c,check,high,74366,,112,109,18,11108,False,False
+level_crossings_row,r8b_vol_c,check,low,26496,,83,82,11,4589,False,False
+level_crossings_row,r8b_vol_c,all,NOT_APPLICABLE:no_contact,575446,,284,267,73,131768,,
+level_crossings_row,r8b_vol_c,all,high,175141,,284,267,73,34713,False,False
+level_crossings_row,r8b_vol_c,all,mid,185257,,280,265,72,45157,False,False
+level_crossings_row,r8b_vol_c,all,low,83933,,237,225,63,23032,False,False
+level_crossings_row,r8b_vol_c,all,UNLABELED:short_history,177,,15,15,7,94,,
+level_crossings_row,r9_halt_c,develop,NOT_APPLICABLE:no_contact,348990,,172,163,55,101521,,
+level_crossings_row,r9_halt_c,develop,no halt known today,255709,,171,162,55,67243,False,False
+level_crossings_row,r9_halt_c,develop,within 5 min after a reopen,1275,,22,22,11,467,False,True
+level_crossings_row,r9_halt_c,develop,"earlier halt, not within 5 min of a reopen",22910,,21,21,10,11073,False,True
+level_crossings_row,r9_halt_c,develop,inside a halt,478,,10,10,4,77,True,True
+level_crossings_row,r9_halt_c,check,NOT_APPLICABLE:no_contact,226456,,112,109,18,30247,,
+level_crossings_row,r9_halt_c,check,no halt known today,148192,,112,109,18,20022,False,False
+level_crossings_row,r9_halt_c,check,within 5 min after a reopen,1468,,17,17,5,422,False,True
+level_crossings_row,r9_halt_c,check,"earlier halt, not within 5 min of a reopen",13417,,16,16,5,3293,False,True
+level_crossings_row,r9_halt_c,check,inside a halt,1059,,15,15,4,399,True,True
+level_crossings_row,r9_halt_c,all,NOT_APPLICABLE:no_contact,575446,,284,267,73,131768,,
+level_crossings_row,r9_halt_c,all,no halt known today,403901,,283,266,73,87265,False,False
+level_crossings_row,r9_halt_c,all,within 5 min after a reopen,2743,,39,39,16,889,False,True
+level_crossings_row,r9_halt_c,all,"earlier halt, not within 5 min of a reopen",36327,,37,37,15,14366,False,True
+level_crossings_row,r9_halt_c,all,inside a halt,1537,,25,25,8,476,True,True
+level_crossings_row,r9_halt_dayflag_c,develop,NOT_APPLICABLE:no_contact,348990,,172,163,55,101521,,
+level_crossings_row,r9_halt_dayflag_c,develop,no halt that day,245028,,149,140,43,62276,False,False
+level_crossings_row,r9_halt_dayflag_c,develop,"halt day, not within 5 min of a reopen",34069,,23,23,12,16117,False,True
+level_crossings_row,r9_halt_dayflag_c,develop,within 5 min after a reopen,1275,,22,22,11,467,False,True
+level_crossings_row,r9_halt_dayflag_c,check,NOT_APPLICABLE:no_contact,226456,,112,109,18,30247,,
+level_crossings_row,r9_halt_dayflag_c,check,"halt day, not within 5 min of a reopen",19684,,17,17,5,5345,False,True
+level_crossings_row,r9_halt_dayflag_c,check,within 5 min after a reopen,1468,,17,17,5,422,False,True
+level_crossings_row,r9_halt_dayflag_c,check,no halt that day,142984,,95,94,13,18369,False,False
+level_crossings_row,r9_halt_dayflag_c,all,NOT_APPLICABLE:no_contact,575446,,284,267,73,131768,,
+level_crossings_row,r9_halt_dayflag_c,all,no halt that day,388012,,244,231,56,80645,False,False
+level_crossings_row,r9_halt_dayflag_c,all,"halt day, not within 5 min of a reopen",53753,,40,40,17,21462,False,True
+level_crossings_row,r9_halt_dayflag_c,all,within 5 min after a reopen,2743,,39,39,16,889,False,True
+level_crossings_row,r4_momentum,develop,30-50,444476,,126,122,46,149144,False,False
+level_crossings_row,r4_momentum,develop,50-100,151533,,39,39,8,26913,False,True
+level_crossings_row,r4_momentum,develop,100+,33353,,7,6,1,4324,True,True
+level_crossings_row,r4_momentum,check,100+,62135,,15,15,3,11663,True,True
+level_crossings_row,r4_momentum,check,30-50,217221,,65,64,9,27272,False,False
+level_crossings_row,r4_momentum,check,50-100,111236,,32,31,6,15448,False,True
+level_crossings_row,r4_momentum,all,30-50,661697,,191,183,55,176416,False,False
+level_crossings_row,r4_momentum,all,50-100,262769,,71,70,14,42361,False,True
+level_crossings_row,r4_momentum,all,100+,95488,,22,20,4,15987,True,True
+level_crossings_row,r5_year,develop,2021,113630,,30,30,8,27586,False,True
+level_crossings_row,r5_year,develop,2020,322866,,93,88,33,105787,False,False
+level_crossings_row,r5_year,develop,2022,192866,,49,48,14,47008,False,True
+level_crossings_row,r5_year,check,2023,390592,,112,109,18,54383,,
+level_crossings_row,r5_year,all,2021,113630,,30,30,8,27586,False,True
+level_crossings_row,r5_year,all,2020,322866,,93,88,33,105787,False,False
+level_crossings_row,r5_year,all,2022,192866,,49,48,14,47008,False,True
+level_crossings_row,r5_year,all,2023,390592,,112,109,18,54383,,
+level_crossings_row,r7_venue,develop,other primary,167302,,46,45,17,59015,False,True
+level_crossings_row,r7_venue,develop,XNAS primary,462060,,126,118,38,121366,False,False
+level_crossings_row,r7_venue,check,XNAS primary,349750,,101,98,17,49436,False,False
+level_crossings_row,r7_venue,check,other primary,40842,,11,11,1,4947,False,True
+level_crossings_row,r7_venue,all,other primary,208144,,57,54,18,63962,False,True
+level_crossings_row,r7_venue,all,XNAS primary,811810,,227,213,55,170802,False,False
+level_crossings_row,r10a_first_seen,develop,repeat ticker,448981,,117,114,0,0,False,True
+level_crossings_row,r10a_first_seen,develop,first-seen ticker,180381,,55,55,55,180381,False,False
+level_crossings_row,r10a_first_seen,check,repeat ticker,336209,,94,92,0,0,False,True
+level_crossings_row,r10a_first_seen,check,first-seen ticker,54383,,18,18,18,54383,False,False
+level_crossings_row,r10a_first_seen,all,repeat ticker,785190,,211,205,0,0,False,True
+level_crossings_row,r10a_first_seen,all,first-seen ticker,234764,,73,73,73,234764,False,False
+level_crossings_row,r10b_eth_dominant,develop,not ETH-dominant,612247,,168,159,53,172257,False,False
+level_crossings_row,r10b_eth_dominant,develop,ETH-dominant t0,17115,,4,4,2,8124,True,True
+level_crossings_row,r10b_eth_dominant,check,not ETH-dominant,376215,,108,105,17,49892,False,False
+level_crossings_row,r10b_eth_dominant,check,ETH-dominant t0,14377,,4,4,1,4491,True,True
+level_crossings_row,r10b_eth_dominant,all,not ETH-dominant,988462,,276,259,70,222149,False,False
+level_crossings_row,r10b_eth_dominant,all,ETH-dominant t0,31492,,8,8,3,12615,True,True

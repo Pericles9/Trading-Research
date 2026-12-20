@@ -1,0 +1,28 @@
+{
+ "id": "2026-09-23-attention-and-excursion-builds-b1-and-b2",
+ "date": "2026-09-23",
+ "title": "Attention and excursion builds: crossing times and excursion vectors exist for 15,519 events; no attention measure was put against an excursion",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Briefs 1 and 2: build the +30% crossing time (tau), the post-tau excursion vectors, attention axes and a competition check, with step zero reading only the build itself.",
+ "data": "15,519 of 15,763 frame events have tau (98.45%); b2 builds the full frame, with slices development 7,620, selection 5,389, final 2,698, plus a quarantined 56.",
+ "found": "Both builds ran to a hard stop by design for Cooper's review. All causality assertions held (every attention function raised on a post-tau print; segment windows were asserted on every ladder). Reported coverage: tau_exact within [-1, 61] s of the minute proxy on all but 1.51%; thin paths 2.0% of dev (b1) and 3.6% of full (b2); halt-flagged paths 28.3% of events with tau. The reports describe the pictures and record no interpretation; decision D38 (chronological splits with repeat tickers for non-fitting studies, clustered by ticker) came from this design because ticker-blocking removed 83% of the proposed final slice (2,254 of 2,704).",
+ "not_tried": "Any attention, catalyst or cross-sectional quantity against an excursion component (explicitly not done).",
+ "evidence": [
+  "results/attention_excursion/b1/REPORT.md",
+  "results/attention_excursion/b2/REPORT.md",
+  "config/attention_excursion_b1.json",
+  "config/attention_excursion_b2.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "attention",
+  "excursion"
+ ],
+ "author": "agent",
+ "created": 1797715630.9091873,
+ "updated": 1797715630.9091873,
+ "updates": []
+}

@@ -1,0 +1,24 @@
+{
+ "id": "2026-12-11-agent-wave-1-long-only-search-no-survivor",
+ "date": "2026-12-11",
+ "title": "Five agents searched 2020-22 for long-only profits from every angle: every in-sample winner failed on new years or a causal retest",
+ "kind": "strategy_run",
+ "status": "not_supported_here",
+ "looked_at": "Cooper's request to search widely for strong long-only profits, without concern about data mining (five agents, 2020-22 only, with 2023-24 held back).",
+ "data": "2020-22 for search; 2023 read for both frozen rules and 2024 read for the closing-auction rule only.",
+ "found": "No lead survived: two frozen rules lost on 2023 (and 2024), and two models failed once look-ahead was fixed and the choices were nested. Every lead passed strong in-sample bars (all three years positive, hundreds of trades) and still failed, so in-sample strength on 2020-22 is weak evidence in this universe.",
+ "not_tried": "New ideas that are fully forward (past-only) from the start with day-clustered intervals; the held-out slices that remain unread.",
+ "evidence": [
+  "research/agent_wave1_search/README.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "agent-search",
+  "long-only"
+ ],
+ "author": "agent",
+ "created": 1797715630.91219,
+ "updated": 1797715630.91219,
+ "updates": []
+}

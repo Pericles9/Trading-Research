@@ -1,0 +1,26 @@
+{
+ "id": "2026-07-23-extended-hours-are-part-of-the-analysis-clock",
+ "date": "2026-07-23",
+ "title": "Extended hours matter: the analysis clock is the full trading day, and the earlier regular-hours-only numbers were conditional",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Whether intraday measurements can use regular trading hours only (decision D3).",
+ "data": "15,763 frame events; Phase 6 (regular hours only) against Phase 6b (full extended day).",
+ "found": "736 of 15,763 events (4.7%) had more than 50% of their event-day prints outside the regular session, some 95-99%. The archive picks events on a move whose high may happen premarket, so extended hours cannot be excluded. Phase 6's numbers were not wrong but answered a regular-hours-only question; they were kept and relabelled as superseded. Later work uses the extended-day clock as primary, with regular-hours-only views labelled as comparisons. Later, 31.9% of event-day highs were found to sit outside regular hours, split equally between premarket and post-market at 15.9% each.",
+ "not_tried": "A regular-hours-only strategy study on the same population is the one the old numbers cannot speak to.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/phase_6_rth_only/",
+  "results/programme_closeout/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "clock",
+  "extended-hours"
+ ],
+ "author": "agent",
+ "created": 1797715620.0978413,
+ "updated": 1797715620.0978413,
+ "updates": []
+}

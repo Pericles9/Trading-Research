@@ -28,6 +28,32 @@
 - metadata/, market-hours/, symbol-properties/, nautilus_catalog/: Inferred/Unknown → same quarantine as above.
 - src/data/ files vendored from D:\Trading Research\src\data\ — uncommitted/untracked working-tree state on that drive (no clean commit hash applies), mtimes 2026-03-14 to 2026-07-13. Provenance in file headers.
 
+## Findings, not closed doors (Cooper, 2026-12-19)
+- **The numbered-decision system is retired. Nothing is closed.** No new `D`-numbers are created ("Next free number: D44"
+  below is frozen and stays only so `tools/verify_claude_md_indices.py` keeps passing). Cooper: closing a line because one
+  approach failed is foolish when a new approach could work; keep every finding and observation in one line of record instead.
+- **Read every old "closed", "closes", "declined", "reopens" or "needs a numbered Cooper decision" in `docs/Universe-Decisions.md`,
+  in this file's index, in a `results/**/decisions_*.md` note or in a report as: "this approach did not work on this data, here is
+  the evidence" - not as a prohibition.** That includes D13, D21-D26, D32 A1, D37 and D43. The entries stay as the history of
+  what was tried; do not edit them to match this paragraph.
+- **A new approach to a question that earlier work found nothing on needs no decision.** It needs: (1) a short written statement,
+  in the plan or config committed before any outcome is read, of what is different from the earlier attempt and which earlier
+  findings it cites; (2) the same research-integrity guards as any study (below). Then run it.
+- **Where findings and observations go: the Replay Terminal's findings library** (`Terminal/replay_terminal/findings/`, one tracked file per
+  finding; agent tools `findings` to read and `record_finding` to create or amend; the Backtest page's Findings tab). Plain words, dated.
+  Each finding: what was looked at, on which data and period, what was found with n and the interval, a status (supported /
+  not_supported_here / inconclusive / observation / superseded), what has not been tried, and the paths to the evidence. **Read it
+  (`findings`) before starting any study and keep it current as you go (`record_finding` after every run, read, check or surprise),
+  not at the end.** New finding files are committed by named path like any other file. The Terminal is the place for this work: run
+  studies as Terminal strategies, indicators and datasets, and record them there. `docs/Findings-Log.md` is only a pointer.
+- **What does NOT change (these are guards against fooling ourselves and standing instructions, not closed doors):** pre-register
+  before reading outcomes; the sealed-2025 rule (read once, after every component is frozen) and "2024 is spent" as a statement
+  of what has been read; ticker-clustered uncertainty and the replication rule; never best-of-many; no trade signing; the data
+  quarantine and D4; offline; never write to D:; long-only (D5) stays Cooper's stated surface until Cooper changes it. If a
+  study seems to need one of these lifted, say so in plain words and ask - do not work around it.
+- **How to talk about it:** in messages to Cooper, never cite a bare decision number or study code; say what it was (see the
+  memory note on spelling out references).
+
 ## Standing methodology
 - **On an archive that retains only selected records, sensitivity analyses are runnable and
   counterfactual re-selection analyses are not.** A *sensitivity* question — how much would the
@@ -73,6 +99,20 @@
   intended paths are staged. Push after each phase's commits land, after any hard stop is committed,
   and at any other natural checkpoint — a local-only history that only reaches `origin` at the very
   end defeats the audit trail this file already requires everywhere else. Added 2026-09-08.
+- **Session isolation: a session that edits or commits works in its own git worktree (Cooper, 2026-12-16).** Sessions share one checkout, and in practice that meant
+  a peer switching the branch under another, committing another session's files inside its own commit, and a large staged set sitting in the one shared index.
+  A session whose task will edit files or commit starts with `.venv/Scripts/python.exe tools/session_worktree.py new <topic> [--base <ref>]` (topic = a short slug of
+  the task; base defaults to `master`, so pass the branch you are continuing), then calls `EnterWorktree` with the printed path. **This paragraph is the project
+  instruction that tool requires.** Read-only sessions (questions, reading results) may stay in the main checkout. Never switch branches in the main checkout, and
+  never stage or commit there while another session may be using it. `tools/session_worktree.py list` shows every worktree and whether it is dirty. To finish:
+  commit explicit paths, push / merge per the rules above, then `tools/session_worktree.py remove <topic>` (refuses uncommitted or unmerged work). **Never delete a
+  worktree directory by hand**: `.venv` and the Terminal's `cache/` and `user/` are junctions to the main checkout's, and a recursive delete can follow them.
+  `.claude/settings.json` hooks print this state at session start and remind on edits or git writes in the main checkout (`CLAUDE_SESSION_GUARD=block` makes that a block;
+  `off` silences it). Known costs: the first numba run of a module in a new worktree recompiles (about 3 minutes for the MBO tests), and the replay-terminal MCP
+  server (`.mcp.json` pins `PYTHONPATH` to the main checkout) runs the main checkout's code, not the worktree's. Tests: `tests/test_session_worktree.py`. Added 2026-12-16.
+- **The Replay Terminal is a research tool, not a product: if it cannot do what a study needs, extend it** (engine, feed, tools; on a branch, with
+  tests against a plain-loop reference and the replay-equivalence self-test) and run the study as a Terminal strategy, rather than answering
+  with a side script that bypasses the harness. A port of earlier research code is cross-checked against that code. Cooper, 2026-12-09 (SOP).
 - Exploratory code: research/phase_{x}/. Promoted code only: src/. Nothing in src/ changes mid-phase.
 - Deterministic, config-driven runs. Every tunable lives in config/phase_{x}.json, committed before the
   run that uses it. Outputs keyed by config hash.
@@ -221,8 +261,20 @@
     attention/excursion Brief 1 T0c) · **D39 shape atlas S1 is an exploratory, hindsight-by-design
     exception to D32 -- it may describe F1-layer columns (shares outstanding, reverse split, short
     interest, turnover, filing/dilution flags) per post-tau path type; not a D32 A1 partition test,
-    reopens nothing; its across-time split is also run ticker-blocked** (2026-09-27, shape atlas S1).
-  - **Next free number: D40.**
+    reopens nothing; its across-time split is also run ticker-blocked** (2026-09-27, shape atlas S1) ·
+    **D40 2025 is sealed for the book as a whole -- read once, after every component (regime filters,
+    entries, exits, sizing) is frozen; components are checked on 2023-24, first-seen tickers primary**
+    (2026-09-30, chop regime C1) · **D41 chop regime C1's suite is an exploratory, by-eye exception to
+    D32 -- turnover (F1 denominator) as a condition and G2 finder input, the dilution flag as a facet,
+    beside outcome panels; not a D32 A1 partition test, reopens nothing; C2's check inherits the
+    question** (2026-09-30, chop regime C1) · **D42 filing and
+    share-count groups may be tested once against net long-only trade returns -- 8 declared groups on 3
+    declared trades in `research/filing_partition/`, 2020-22 then 2023 then 2024; reopens nothing by itself**
+    (2026-12-12, filing partition) · **D43 the Nasdaq-book level line closes as a trading line and the
+    per-order feed stays offline -- aged bid depth is a descriptive control only, "pulled on approach" is
+    dropped, 2024 is spent; measurement-only regime and cost/risk studies are carved out; reopens nothing**
+    (2026-12-16, MBO studies).
+  - **Next free number: D44.**
 - Repo map: docs/Research-Library-Map.md. Data layout: docs/data/Schema.md (tracked copy of
   record; `data/Schema.md` is a local, untracked mirror — `.gitignore` excludes `/data/` wholly,
   so edit the tracked copy and mirror the change there). Corrected 2026-09-10 — `data/Schema.md`

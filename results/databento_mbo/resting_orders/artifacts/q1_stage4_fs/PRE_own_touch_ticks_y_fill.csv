@@ -1,0 +1,6 @@
+table,outcome,bin,rate,lo,hi,n_rows,n_orders,n_events,n_tickers
+own_touch_ticks,y_fill,"[-0.5, 0.5)",0.08421198973878743,0.006918157250883603,0.1733925944633589,8317,1165,10,10
+own_touch_ticks,y_fill,"[0.5, 1.5)",0.004566798297947509,,,86,6,3,3
+own_touch_ticks,y_fill,"[1.5, 4.5)",0.0,,,13,2,1,1
+own_touch_ticks,y_fill,"[4.5, 20.5)",0.0,,,40,18,3,3
+own_touch_ticks,y_fill,"[20.5, inf)",0.0393828573177603,0.001531679058664113,0.04227612813071452,8281,1919,7,7

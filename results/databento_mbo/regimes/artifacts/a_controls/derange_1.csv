@@ -1,0 +1,37 @@
+stat,axis,kind,levels_eligible,B,note,develop_estimate,develop_ci_lo,develop_ci_hi,p_boot_dev,check_estimate,check_ci_lo,check_ci_hi,p_check_boot,firstseen_dev_sign,firstseen_check_sign,flag_b_check,flag_c_firstseen,extreme_hi,extreme_lo,n_boot_valid,p_floor,n_dev_rows,n_dev_events,n_dev_tickers,n_check_rows,n_check_events,n_check_tickers,n_levels_eligible,control,seed,n_events_dropped_no_partner
+S1,R1_session_phase,ordinal,mid,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S2,R1_session_phase,ordinal,mid,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S3,R1_session_phase,ordinal,pre|open|mid|late,2000,,0.6,-0.4,1.0,0.4852573713143428,-0.4,-0.8,0.6043649167310132,0.3583208395802099,,,,,,,2000,0.0004997501249375312,79689,73,34,8224,16,8,4,derange,1,328
+S1,R2_time_since_tau,ordinal,30-120m|>=120m,2000,degenerate_2_levels (rank trend is +-1; p is a sign-flip test of the difference),1.0,-1.0,1.0,0.07746126936531735,1.0,-1.0,1.0,0.46327967806841047,,,,,,,2000,0.0004997501249375312,21202,65,32,3384,15,8,2,derange,1,328
+S2,R2_time_since_tau,ordinal,>=120m,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S3,R2_time_since_tau,ordinal,<5m|5-30m|30-120m|>=120m,2000,check trend over 2 of 4 levels,-0.8,-1.0,0.4,0.13943028485757122,-1.0,-1.0,1.0,0.6911544227886057,,,,,,,2000,0.0004997501249375312,48174,68,32,4987,15,8,4,derange,1,328
+S1,R3_price_bucket,ordinal,,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,0,derange,1,328
+S2,R3_price_bucket,ordinal,,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,0,derange,1,328
+S3,R3_price_bucket,ordinal,<2|2-5,2000,degenerate_2_levels (rank trend is +-1; p is a sign-flip test of the difference),1.0,-1.0,1.0,0.36431784107946025,,,,,,,,,,,2000,0.0004997501249375312,50608,59,32,0,0,0,2,derange,1,328
+S1,R4_momentum_bucket,ordinal,30-50,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S2,R4_momentum_bucket,ordinal,,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,0,derange,1,328
+S3,R4_momentum_bucket,ordinal,30-50,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S1,R5_year,nominal,,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,0,derange,1,328
+S2,R5_year,nominal,,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,0,derange,1,328
+S3,R5_year,nominal,2020,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S1,R6_market_attention,ordinal,mid,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S2,R6_market_attention,ordinal,,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,0,derange,1,328
+S3,R6_market_attention,ordinal,low|mid,2000,degenerate_2_levels (rank trend is +-1; p is a sign-flip test of the difference),-1.0,-1.0,1.0,0.9010494752623688,,,,,,,,,,,2000,0.0004997501249375312,50301,57,31,0,0,0,2,derange,1,328
+S1,R7_venue,nominal,XNAS primary,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S2,R7_venue,nominal,XNAS primary,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S3,R7_venue,nominal,XNAS primary,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S1,R8a_spread_regime,ordinal,low|mid,2000,degenerate_2_levels (rank trend is +-1; p is a sign-flip test of the difference),-1.0,-1.0,1.0,0.08845577211394302,1.0,-1.0,1.0,0.26629889669007023,,,,,,,2000,0.0004997501249375312,34208,73,34,4611,16,8,2,derange,1,328
+S2,R8a_spread_regime,ordinal,low,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S3,R8a_spread_regime,ordinal,low|mid|high,2000,check trend over 2 of 3 levels,1.0,0.5,1.0,0.02148925537231384,1.0,-1.0,1.0,0.7101449275362319,,,,,,,2000,0.0004997501249375312,64667,73,34,5850,16,8,3,derange,1,328
+S1,R8b_volatility_regime,ordinal,mid|high,2000,degenerate_2_levels (rank trend is +-1; p is a sign-flip test of the difference),-1.0,-1.0,1.0,0.7591204397801099,1.0,-1.0,1.0,0.5315,,,,,,,2000,0.0004997501249375312,30758,73,34,4088,16,8,2,derange,1,328
+S2,R8b_volatility_regime,ordinal,,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,0,derange,1,328
+S3,R8b_volatility_regime,ordinal,low|mid|high,2000,,-1.0,-1.0,0.5,0.09845077461269365,1.0,-1.0,1.0,0.5862068965517241,,,,,,,2000,0.0004997501249375312,64667,73,34,6807,16,8,3,derange,1,328
+S1,R9_halt_context,nominal,no halt known today,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S2,R9_halt_context,nominal,no halt known today,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S3,R9_halt_context,nominal,no halt known today,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S1,R10a_first_seen,nominal,repeat ticker,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S2,R10a_first_seen,nominal,repeat ticker,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S3,R10a_first_seen,nominal,repeat ticker,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S1,R10b_eth_dominant,nominal,not ETH-dominant,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S2,R10b_eth_dominant,nominal,not ETH-dominant,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328
+S3,R10b_eth_dominant,nominal,not ETH-dominant,2000,not testable: fewer than 2 eligible develop levels (treat p = 1),,,,,,,,,,,,,,,0,0.0004997501249375312,0,0,0,0,0,0,1,derange,1,328

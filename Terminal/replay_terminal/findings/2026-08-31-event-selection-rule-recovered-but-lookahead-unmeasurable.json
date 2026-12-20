@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-31-event-selection-rule-recovered-but-lookahead-unmeasurable",
+ "date": "2026-08-31",
+ "title": "The event-selection rule was recovered exactly by regression, but the rejected population is not on disk",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "Whether the archive's volume screen (a q=0.05 power-law line) can be audited, and how much it leaks future information (decision D4, third amendment).",
+ "data": "The spine's 23,268 rows.",
+ "found": "The selection function was recovered exactly (R-squared 1.0, residual sigma 1.737 decades). Every one of the 23,268 spine rows sits above the line, so the rejected population is on no table and the lookahead (the line was fitted on the pooled 2020-2025 population, so membership depends on events that had not happened yet) cannot be measured from disk. What can be bounded: the line would have to move 6.5x to change 5% of membership, and the median survivor sits 926x above its own threshold. Basis churn at the 1.92x anchor was 1.44%. Blocked on data acquisition, not method.",
+ "not_tried": "Re-collecting the candidate population before the screen so the rejected events are retained.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/scope_universe_scan/REPORT.md",
+  "results/programme_closeout/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "universe",
+  "selection"
+ ],
+ "author": "agent",
+ "created": 1797715620.0998418,
+ "updated": 1797715620.0998418,
+ "updates": []
+}

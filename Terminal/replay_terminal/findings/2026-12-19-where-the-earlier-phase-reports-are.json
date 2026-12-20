@@ -1,0 +1,31 @@
+{
+ "id": "2026-12-19-where-the-earlier-phase-reports-are",
+ "date": "2026-12-19",
+ "title": "Where the earlier phase reports live (not summarised in this library)",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "A pointer for the phases that were not backfilled (phases 1 to 9 and the signal-forge, alpha-hunter and campaign builds).",
+ "data": "results/reports/ holds a copy of each phase report; each phase folder under results/ is the source of truth.",
+ "found": "The decision register and the programme close-out summarise the thirteen phases; results/reports/phase_*_report.md are the full reports. This backfill drew on the register, the close-out and the study reports named in each entry; it did not re-read every phase report, so numbers appear only where the register or a report gave them.",
+ "not_tried": "A phase-by-phase pass adding an entry for each of phases 2 to 9 (signal forge, alpha hunter, campaign, burst measurements, retracement), checked against the reports.",
+ "evidence": [
+  "results/reports/",
+  "results/programme_closeout/REPORT.md",
+  "docs/Research-Library-Map.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "index"
+ ],
+ "author": "agent",
+ "created": 1797715630.9141896,
+ "updated": 1797724437.5821989,
+ "updates": [
+  {
+   "t": 1797724437.5821989,
+   "author": "agent",
+   "text": "Correction and update, 2026-12-19. The original text above named signal forge, alpha hunter, campaign, burst measurements and retracement as 'phases 2 to 9'. That was wrong. The numbered phases 2 to 9 (and 5a, 6b, 6c) are the data-coverage, event-flag, development-sample and first-measurement phases, and they have now been backfilled one by one against their full reports: 2025 coverage, the 287 events with missing sessions, the quotes census, window flags, development sample v4, the event-day clock (regular hours versus full day), duplicate prints, the spine-basis cohort check, the retro-sweep, the participation gradient and its contamination test, detection-anchored markouts, data limits of the grid, the cross-session integer check, retracement and runway, and ticker clustering (15 entries tagged phases-2-to-9, plus 2 for the earlier build). Signal forge, alpha hunter and campaign are a separate, earlier machine-learning build from before the numbered programme; they have two entries (2026-02-24 and 2026-04-04). Still not backfilled: the earlier scanner-context build, phases 0a to 1c (partly covered by the data-repair entry), and phases 10 to 13 beyond the entries already here."
+  }
+ ]
+}

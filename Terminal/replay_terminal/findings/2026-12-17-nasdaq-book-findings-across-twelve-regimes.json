@@ -1,0 +1,27 @@
+{
+ "id": "2026-12-17-nasdaq-book-findings-across-twelve-regimes",
+ "date": "2026-12-17",
+ "title": "The Nasdaq-book findings across 12 regime axes: mostly regime-stable; the reach gradient depends on ask size relative to flow",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether the resting-order and level-crossing results change by regime (session phase, volatility, price, venue and eight more); 72 declared tests.",
+ "data": "2020-23 event-days with Nasdaq book files; develop 2020-22, check 2023; 6 of 72 tests not estimable (ETH-dominant has one eligible level).",
+ "found": "8 of 72 pass at the bootstrap p, 0 of 72 on the permutation p, 3 meet the replication rule. The bootstrap p is too optimistic (13.7-20% of tests under 0.10 with shuffled labels). Reach gradient (the more ask size in the way, the less likely price reaches the level): -0.203 pooled, -0.170 after matching on last-minute traded dollars (holds in 34 of 35 regime cuts, which are not independent: 12 axes cut the same rows), -0.027 in absolute dollars. The stall gap differs between Nasdaq-primary and other listings (p about 0.02, just misses the multiple-test cut). No regime where a book-based rule clears the 71 bp cost.",
+ "not_tried": "All-distance and premarket-inclusive families; a year check; a same-ticker placebo (needs builds, about 416 event-days of already-read tickers are on disk); a controlled test of the flow-relative reading with a size-over-flow null.",
+ "evidence": [
+  "results/databento_mbo/regimes/REPORT.md",
+  "results/databento_mbo/regimes/POOLED_BH.md",
+  "config/regimes.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "nasdaq-book",
+  "regimes",
+  "reach-gradient"
+ ],
+ "author": "agent",
+ "created": 1797712157.5677087,
+ "updated": 1797712157.5677087,
+ "updates": []
+}

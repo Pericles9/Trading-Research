@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-04-t0-session-has-no-quiet-state-to-detect-bursts-against",
+ "date": "2026-08-04",
+ "title": "Segmenting the event day into bursts failed: the session is uniformly extreme, so there is no quiet state to detect against",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether the event day splits into identifiable bursts, whose timescale could anchor every downstream horizon (decisions D5 to D9, Phase 10 versions 1 to 3).",
+ "data": "Phase 10 cohort, n=96 for the rate comparison; flanking-day baselines; Phase 10 versions 1 to 3 (version 1 rejected on Cooper's visual review against the tape, version 2 stopped on pre-registered failure rows 1, 2, 3 and 6, version 3 rejected on visual review).",
+ "found": "Whole-session day-one arrival rate against the flanking-day baseline had a median of 78.5x (5th percentile 2.5x), and 86% of events exceed the 4x on-threshold on the whole-session average alone. The burst count correlated +0.96 with print count, so it measured the data volume, not the market. The flanking-day baseline was too thin to use (median 2.8 prints per minute, 45% of events under 2 per minute, 73 of 100 analysis events partial). A Hawkes branching ratio pinned at criticality is a documented failure signature. What does hold: roughly 85% of session prints fall in 15-33% of session clock time, so there is real concentration, just not two-state structure. The detection anchor was then derived under a pre-registered rule (first poll after the running maximum reaches 1.30 times the tick-derived prior regular-hours close). Later versions (an event-envelope and excursion method; then log inter-trade-interval thresholds taken from the trough of the locally-normalised distribution, borrowed from spike-train and earthquake-declustering practice) were also not kept: the envelope method failed visual review against the tape, and the trough method was closed on the same kind of review (see the threshold-from-trough finding).",
+ "not_tried": "A different object than bursts (for example price-path events or detection-time anchors); the programme re-anchored to those in D13.",
+ "evidence": [
+  "docs/Universe-Decisions.md",
+  "results/phase_10/",
+  "results/d9_lineage_closeout/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "bursts",
+  "timing"
+ ],
+ "author": "agent",
+ "created": 1797715648.1211927,
+ "updated": 1797715648.1211927,
+ "updates": []
+}

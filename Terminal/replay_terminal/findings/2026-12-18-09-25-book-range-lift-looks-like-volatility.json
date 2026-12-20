@@ -1,0 +1,25 @@
+{
+ "id": "2026-12-18-09-25-book-range-lift-looks-like-volatility",
+ "date": "2026-12-18",
+ "title": "The 09:25 book's lift on the 5-minute range looks like a volatility proxy (unregistered look)",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "In E3's already-read 348 event-days, whether adding the 09:25 volatility estimate to the baseline absorbs the book terms' lift on the next 5 minutes' range. In-sample, no p-value.",
+ "data": "E3 enlarged sample: 210 event-days 2020-22, 138 event-days 2023.",
+ "found": "R-squared of the 5-minute range goes 0.070 -> 0.199 (2020-22) and 0.192 -> 0.397 (2023) when log volatility is added to the baseline; the four book terms then add only +0.039 and +0.033. Spearman(volatility, range) is 0.40 and 0.45. Suggests the lift is largely a volatility proxy, the same shape as the E2 comparator artifact.",
+ "not_tried": "A registered test with volatility and price in the baseline on unread days.",
+ "evidence": [
+  "results/databento_mbo/decisions_2026-12-18.md",
+  "results/databento_mbo/book_cost_risk/e3_artifacts/e3_frame.parquet"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "nasdaq-book",
+  "volatility"
+ ],
+ "author": "agent",
+ "created": 1797712157.5677087,
+ "updated": 1797712157.5677087,
+ "updates": []
+}

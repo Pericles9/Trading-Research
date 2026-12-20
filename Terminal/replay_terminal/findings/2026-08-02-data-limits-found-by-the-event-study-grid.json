@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-02-data-limits-found-by-the-event-study-grid",
+ "date": "2026-08-02",
+ "title": "Data limits found by the event-study grid: a 09:00 anchor missing for 11%, 8 row-capped events, and no recoverable rejected candidates",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "The population and data limits that the forward-return grid (Phase 8) ran into.",
+ "data": "15,763 events; the grid's own tick-derived bar cache; the power-law output file (23,268 rows) and the scanner-hit catalog (6,395 records, 1,784 tickers).",
+ "found": "The 09:00 clock anchor is undefined for 1,740 events (11.04%): no print by 09:00 ET. Those events sit higher and tighter at the open (median open-to-close markout +0.185 in 2020-21 and +0.207 in 2022-24, against +0.127 and +0.137 for events with a premarket print), so they are a different population, and the 09:00 column carries its own n (14,023). The anchor-undefined limit was raised from 10% to 15% for this reason. Eight events have a day-one print count of exactly 50,000, 100,000 or 200,000, which looks like a row cap (ARBB lands on 100,000 and on 50,000 for two events); the root cause needs the raw files and was left open, and the flagship moves under 0.0002 without them. 20 events (0.13%) have no baseline sessions for the participation measure. Missing next sessions are rare (22 events at T+1, 0.14%; 2020-21 0.07%, 2022-24 0.17%) and the median ticker is seen in 236 later sessions (repeat names), but the archive keeps only event windows, so last-seen is a lower bound, not a delisting date. The realized-open move splits into pre-open day-one 64.2% (median share), prior-day post-market 17.1% and overnight 1.7%. Rung attrition (cumulative volume reaching 1x, 2x, 5x, 10x the baseline): 94.7%, 84.1%, 64.2%, 47.5% of events, with about a quarter of crossings in premarket. The rejected candidates of the power-law screen are not recoverable from this archive, so the live false-positive rate is unmeasured and no markout here can be read as a live expected value.",
+ "not_tried": "Re-collecting candidates before the screen (see the selection-rule entry); the row-cap root cause.",
+ "evidence": [
+  "results/phase_8/REPORT.md",
+  "results/reports/phase_8_report.md",
+  "results/phase_8/artifacts/t0_preconditions.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-2-to-9",
+  "data-quality",
+  "survivorship",
+  "detection"
+ ],
+ "author": "agent",
+ "created": 1797724424.8205035,
+ "updated": 1797724424.8205035,
+ "updates": []
+}

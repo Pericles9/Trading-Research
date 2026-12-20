@@ -1,0 +1,26 @@
+{
+ "id": "2026-07-24-data-repair-and-coverage-flags",
+ "date": "2026-07-24",
+ "title": "Data repair and coverage flags: what was healed, what remains, and how events dominated by extended hours are marked",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "Collection gaps and coverage in the filtered tape (Phases 1b, 1c and 7), recorded in the project instructions.",
+ "data": "Date of the individual repair phases is in their reports; the extended-hours flag dates from 2026-07-24.",
+ "found": "Missing event-day flag: 149 of 150 healed (one residual, SNWV 2022-10-10, a vendor-fetch failure). Window calendar bug: 1,832 of 1,849 cleared (1,799 repaired and 33 reclassified as carrying no real damage), 17 residual. Repairs live in sibling repair files and heal never merges or dedupes existing rows. 1,341 orphan-folder events and non-common instruments sit in the tables physically, so every aggregation joins to the in-scope canonical view. Phase 7 added an annotation (not a filter) marking 736 events whose day-one ticks are more than 50% outside the regular session.",
+ "not_tried": "The residual 17 and 1 events are vendor-fetch failures and stay out of scope.",
+ "evidence": [
+  "CLAUDE.md",
+  "results/phase_1c/",
+  "results/phase_7/"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-quality",
+  "coverage"
+ ],
+ "author": "agent",
+ "created": 1797715620.1028416,
+ "updated": 1797715620.1028416,
+ "updates": []
+}
