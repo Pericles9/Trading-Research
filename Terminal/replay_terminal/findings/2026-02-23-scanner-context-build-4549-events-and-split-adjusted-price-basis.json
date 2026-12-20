@@ -1,0 +1,28 @@
+{
+ "id": "2026-02-23-scanner-context-build-4549-events-and-split-adjusted-price-basis",
+ "date": "2026-02-23",
+ "title": "Earliest scanner-context build: 4,549 events after a 30% gap filter, 2.2% with relative volume, and event-table prices split-adjusted while tick prices were not",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "Reconstructing a 9:30 'top gappers' scanner for every momentum-event day with a 30% hard gap filter, ranks, first-five-minute volume and 30-day relative volume, plus quality checks (the first pipeline stage, built 2026-02-23, 84.8 s).",
+ "data": "24,607 raw momentum events from three sources; minute and daily candle data; 125 events checked against ticks.",
+ "found": "4,549 events remained after the gap filter (1,307 dates, 1,653 tickers); minute-data coverage 4,544 of 4,549 (99.9%); relative volume could be computed for only 101 (2.2%) because the daily folder covered only about December 2024 onward (about 82 trading days), so historical relative volume would need minute-bar averages; 1 ticker had no data. Open-price consistency on 125 checked events: 41 consistent within 1%, 57 split-adjustment discrepancies (ratios over 5 times), 27 genuine discrepancies. The key finding: the events table used split-adjusted prices while the tick-level filtered data held unadjusted prices, which explains the large differences in either direction (reverse and forward splits); this is the earliest instance of the price-basis problem that later led to quarantining the event table's numeric columns. The build script holds a hardcoded D: path. Separately a 2026-03 specification described a continuous tradeable-setup filter (exponentially forgotten range, volume, price-impact and direction scores to separate genuine momentum events from reprice-and-go-silent events) as a module to build; it was a plan, not a result.",
+ "not_tried": "Rebuilding the scanner with tick-derived inputs only.",
+ "evidence": [
+  "research/phase_1_context/build_log.md",
+  "research/Phase 1 — Scanner Context.md",
+  "research/Tradeable Setup Filter.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-infrastructure-2026-07",
+  "legacy",
+  "scanner",
+  "split-adjustment"
+ ],
+ "author": "agent",
+ "created": 1797732225.778282,
+ "updated": 1797732225.778282,
+ "updates": []
+}

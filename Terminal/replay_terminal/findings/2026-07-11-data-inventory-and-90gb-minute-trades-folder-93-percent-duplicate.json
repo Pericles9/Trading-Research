@@ -1,0 +1,30 @@
+{
+ "id": "2026-07-11-data-inventory-and-90gb-minute-trades-folder-93-percent-duplicate",
+ "date": "2026-07-11",
+ "title": "Data inventory: database never populated; 90.1 GB of trade ticks in the minute-bar tree (93% duplicate, 1,303 unique files migrated); candle data defects",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "A read-only inventory of all 11 database loaders and the candle corpus, then an investigation and cleanup of data/minute/trades/ (data inventory, minute-trades investigation and cleanup).",
+ "data": "main.duckdb (12,288 bytes, 0 tables, unmodified since 2026-02-28); loaders classified; candle directories daily (1,848 files), minute (24,590 bar files), second10 (53,749), illiquid_tests (3); minute/trades (18,630 files, 90.12 GB, 2,913 tickers, 1,257 dates, 2020-01-03 to 2024-12-31).",
+ "found": "Every loader row was 'not ingested' because the database had never been run against: it was empty. One loader (raw trade_data) hardcoded the emptied high_momentum folder, a harmless silent no-op by then, and three sibling subfolders were empty too; documentation also diverged from code (metadata reads parquet not json; momentum loader reads one named file of four; the raw-trade loader fans out to up to six tables; ingest.py is 704 lines not 400). Candle corpus: data/minute/ looked about 110 times larger than its bar data (807.8 MB of real bars) because of a folder named trades holding raw trade ticks (Polygon-style, 20 columns doubling short and expanded field names) in the same nesting as a ticker folder; second10 had 87 exact duplicate ticker-date sessions under two incompatible naming and schema conventions; schema drift correlated with collection date (trade_count against transactions in minute; loss of a datetime column in second10); daily mixed two conventions and one stale four-year AMD file; all candle directories share an mtime cluster of 2025-11-21 to 11-27 (bulk copy), so mtime says nothing about collection recency; no whole-second timestamp corruption in candle data. The minute/trades folder was not meme-stock data as first characterised (a sample shows the project's usual momentum tickers); 17,327 of its 18,630 (ticker, date) pairs (93.0%, 88.45 GB) duplicated filtered/ in content (the same trades, with timestamps a few hundred microseconds apart from a different clock reference, and the original collector's multi-day window explaining row-count differences), and 1,303 pairs (7.0%, 1.67 GB, 198 tickers spread over all five years) were unique. Everything was written within a 25-hour window (2025-11-22 to 11-23). The loader's deliberate nested fallback for this layout would have attempted all 18,630 files as minute bars and silently swallowed the errors. Cleanup: the 1,303 unique files were migrated with the compact three-column schema (momentum taken from the 2020-24 scan file, verified on CHEK 2020-01-09 = 30.22), 1,303 of 1,303 passed a full audit, filtered/ went from 29,208 to 30,511 directories, and the folder was removed (about 84 GB freed on D:). Related open items: the dead loader fallback was later removed; two stray csv-copy text files were left.",
+ "not_tried": "Resolving the duplicate second10 sessions; the daily-file inconsistencies; ingestion of any candle data (deferred).",
+ "evidence": [
+  "results/data_inventory/inventory_summary.md",
+  "results/data_inventory/minute_trades_investigation.md",
+  "results/data_inventory/minute_trades_cleanup_report.md",
+  "results/data_inventory/duckdb_loader_status.csv"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-infrastructure-2026-07",
+  "inventory",
+  "candles",
+  "duplicates",
+  "migration"
+ ],
+ "author": "agent",
+ "created": 1797732192.2844398,
+ "updated": 1797732192.2844398,
+ "updates": []
+}

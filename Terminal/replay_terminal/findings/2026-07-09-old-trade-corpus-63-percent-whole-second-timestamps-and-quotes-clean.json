@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-09-old-trade-corpus-63-percent-whole-second-timestamps-and-quotes-clean",
+ "date": "2026-07-09",
+ "title": "Timestamp audits: 63% of old high_momentum trade files had whole-second timestamps and 8% a broken schema; the 19,136 quote files were clean",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Whether trade and quote files carry true nanosecond timestamps and a consistent schema, ahead of any rebuild (Phase V0.0 trade audit and V0.0b quote audit, 2026-07-09).",
+ "data": "20,317 trade files in data/trade_data/high_momentum (2,363,858,571 trades; two coexisting naming conventions, 19,347 legacy and 970 current); 19,136 quote files in data/quote_data (1,758,514,525 records, one naming convention).",
+ "found": "Trades by schema: reduced schema 12,713 files (62.57%, 59.22% of trades), a richer schema with sip and participant timestamps 5,949 (29.28%, 36.64% of trades; its 'nanosecond' sip values are actually millisecond-scale, 13 digits), and a malformed exploded schema 1,655 (8.15%, 4.14% of trades; it looks like a broken explode). Whole-second corruption (99.9% or more of trades on a whole second) affects 12,819 files (63.09%) and 1,406,673,941 trades (59.51%): 12,713 reduced-schema files plus 106 malformed ones, none of the richer-schema files. Duplicate ticker-date pairs: 970 groups (every current-convention file has a legacy twin), 596 with identical trade counts and 374 differing, often by an order of magnitude (AMC 2021-01-27 384,997 against 6,696,486; OCGN 2021-02-08 357,000 against 3,361,742; GME 2021-01-27 393,997 against 3,151,694), so independent re-collections. File times: reduced-schema files were written on exactly two dates (2025-11-24 3,020 files and 2025-11-25 9,693), 23.56% of corrupted files carry 11-24 and 0.00% of non-corrupted files, consistent with a bulk rewrite (a conclusion the report left to Cooper); the 106 malformed corrupted files are all 2026-01-15. The audit script was silently a no-op at first because it assumed the filtered-folder layout; a file-count gate (20,317 against an estimate near 34,000) was confirmed by Cooper as ground truth. Quotes: bare-timestamp schema 17,136 files (89.55%, 81.36% of records), pandas index leak schema 1,996 (10.43%, 18.64%), 4 unreadable (POLA 2020-11-23 and RR 2024-09-23 with checksum errors, CING 2024-08-16 and CLRO 2023-05-09 truncated). Only 2 files exceed 10% whole-second timestamps (EDUC 2020-08-07 22.02% on 3,954,002 records and PNBK 2020-08-06 12.12%; corpus mean 0.0019%), so quotes were clean at full scale as spot-checked; 17,011 of the bare-schema files share the file date 2026-01-11 (a single-day rewrite) and 1,996 index-leak files 2026-01-14 to 01-15, which did not introduce systemic truncation. No duplicate quote ticker-date pairs. This corpus is the origin of the 'quote-noise' concern and of the decision to rebuild trades into filtered/.",
+ "not_tried": "Whether the bulk rewrite on 2025-11-24 caused the whole-second truncation (the report states the facts and leaves the call open); the millisecond-scale sip values.",
+ "evidence": [
+  "research/Trade Data Timestamp Audit.md",
+  "research/Quote Data Timestamp Audit.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-infrastructure-2026-07",
+  "timestamps",
+  "corruption",
+  "audit",
+  "quotes",
+  "trades"
+ ],
+ "author": "agent",
+ "created": 1797732225.777282,
+ "updated": 1797732225.777282,
+ "updates": []
+}
