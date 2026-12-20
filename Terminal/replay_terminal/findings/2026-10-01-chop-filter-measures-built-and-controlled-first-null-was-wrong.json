@@ -1,0 +1,30 @@
+{
+ "id": "2026-10-01-chop-filter-measures-built-and-controlled-first-null-was-wrong",
+ "date": "2026-10-01",
+ "title": "Chop-regime measures built and controlled on 7,525 development events: first null mis-specified, variance ratio dropped, valid rungs rare outside regular hours",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Building causal, per-minute measures of whether a name is choppy (efficiency ratio at several price scales, cost-to-noise ratios, activity ratio, depth and dollar flow) with negative, positive and blindness controls, and an interactive suite for choosing filters by eye (Chop regime C1; the suite and a chart wall are in Cooper's hands and no filter is chosen).",
+ "data": "Development slice 7,620 events (2020-2022), 7,525 with a detection time (never crosses 78, prior close unavailable 17); 1,211,425 moments and 4,221,025 moment-minutes from 760,693,215 prints and 1,690,306,300 quotes; 53 quarantined events for controls (40,484 midpoint windows, 40,886 VWAP windows, 20 null draws, 241 cells); quote sizes are shares in every year.",
+ "found": "First control run stopped on a pre-registered row, for three reasons: the whole-pipeline null was mis-specified (a shuffle keeps the window's sum, so every shuffled path is a bridge carrying the net move; the literal shuffle's efficiency ratio was 0.841 midpoint and 0.404 VWAP); the stop rule was too broad (every failure was in a scale-free measure, so the row was split); and the robust variance-ratio z was unstable on sparse returns (|z| above 10 in 0.53% of midpoint windows; VWAP median 1.451 under the null, an averaging bias), so the variance ratio was dropped. Under the corrected null, across rungs 0 to 12 the real efficiency-ratio median is 0.18-0.33 against a null median of 0.17-0.24 (midpoint) and 0.08-0.22 against 0.195-0.217 (VWAP), so real windows sit only slightly above the null at the midpoint and below it on VWAP. Positive control: at a planted trend of 4 the per-cell gate failed in two midpoint cells because the efficiency ratio is capped at 1 and its null 95th percentile was 0.99-1.00 there; read per rung it passes 24 of 24 rung-bases, and the measure was reinstated with a label on the 23 of 330 cells where noise fills the scale. Blindness: no measure fails. Sweep: the efficiency ratio depends on the bucket count by construction (midpoint 0.262, 0.200, 0.155 at 16, 32, 64 buckets) and the cost-to-noise ratios do not (changes of 2.5-3.2%). Coverage: no valid scale-free rung for 46.1% of after-hours moment-minutes, 6.2% premarket and 1.1% regular; embedded sample 3,319 of 7,525 events (44.1%, under the 50% row); 31 events lack quotes. Medians by segment (moment-weighted): efficiency ratio about 0.22-0.24 in all segments; depth about $2,400-2,500 per side; dollar flow per minute $3,947 after hours, $30,253 premarket and $55,188 regular. The turnover and dilution columns are usable beside outcome panels as an exploratory by-eye exception. No outcome tested; nothing selected.",
+ "not_tried": "Any filter against forward returns (pre-registration needed); the suite embeds only the development slice, and 2023-24 and sealed 2025 are untouched.",
+ "evidence": [
+  "results/reports/chop_regime_c1_report.md",
+  "results/chop_regime/c1/",
+  "config/chop_regime_c1.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "chop",
+  "regime-filter",
+  "controls",
+  "instrument-building"
+ ],
+ "author": "agent",
+ "created": 1797732078.1264112,
+ "updated": 1797732078.1264112,
+ "updates": []
+}

@@ -1,0 +1,32 @@
+{
+ "id": "2026-09-23-detection-time-and-excursion-vector-built-for-all-15519-events",
+ "date": "2026-09-23",
+ "title": "A tick-exact detection time and an excursion vector were built for 15,519 of 15,763 events after three stopped runs; none was put against an outcome",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Building the detection moment (first print at or above 1.30 times the prior close, spike-guarded) for every event in D1, an excursion vector over the path after it (rise, fall, peak position in units of the path's own noise, at three bucket sizes) and attention measures at the detection instant, with causality and blindness controls (Attention and the excursion, Briefs 1 and 2; both stopped at their own gates for Cooper).",
+ "data": "D1 15,763 events; detection time available 15,519 (98.45%); never crosses 203 and prior close unavailable 41; slices development 7,620, selection 5,389, final 2,698, quarantine 56; development sample 50 plus 6 sidecar events; D38 recorded (a measurement study that fits nothing may use time slices with repeat tickers if intervals are ticker-clustered).",
+ "found": "Brief 1 stopped three times before passing. Run 1 stopped at the detection-time cross-check (detection time minus the earlier minute-bar proxy outside [-1, 61] s on 2,774 events, 17.6%) because the prior close was taken as the largest-size closing print; the revised prior close (listing venue cross code 8 on 14,002 events, official close on 1,473, last regular print on 247, unavailable 41; 244 events had the cross on a different venue than the listing snapshot) brought the cross-check to 238 of 15,763 (1.51%), all attributed to the spike guard. Run 2 stopped on the controls (the bipower noise instrument failed the negative excursion, positive excursion and blindness controls, and its stop-at-first-failing-rung ladder gave zero valid rungs on 27 of 49 development events); changed to realised variance with simulated references. Run 3 passed all 7 controls (blindness invariance 4.29e-10) and stopped at the report; the acceleration ladder was then anchored at the start of the detection time's clock segment so no window straddles an auction. Detection: segment regular 10,910 (10,726 after a further split), premarket 4,587, after hours 22; the cross-session flag marks 887 events; the spike guard moved detection on 586 events (median 19.02 s, p95 7,764 s) and skipped 618; the 'close settled' state is false 13,085, true 2,434 at 15,519 (a further 3,585 ambiguous at detection). Brief 2 extended it to all of D1: excursion vector available on 99.97% (12 events with a path too short); path prints after detection median 16,209 (p05 341); edge classes at 100 prints: peak at detection 1,289, no rise 1,774, rise censored 363, peak tied 762; halt in path 4,386 (28.3% of events); thin path 563 (3.6%). Development-sample medians (100 prints per bucket): peak position 0.260, rise 0.698 noise units, fall 0.938, terminal -0.308 units, median rise 1,599 bp and fall 1,629 bp. Attention axes: turnover has a value for 11,508 events (median 0.0144, unavailable for 3,684 for lack of a share count); the acceleration ladder has at least one valid rung for 12,305 events (median 5 valid rungs; 3,214 have none; 2,132 events marked as ignition, silence before and trading after). A competition (other names live at the same time) check and a simulated step-zero reference were built; no attention measure was put against any excursion. Defects fixed: a prior-close rule that chose the wrong print, a ladder that ignored auctions, a noise estimator that failed its controls.",
+ "not_tried": "Any attention, catalyst or cross-sectional quantity against any excursion component (barred until Cooper reads step zero); selection and final slices are built but unread.",
+ "evidence": [
+  "results/reports/attention_excursion_b1_report.md",
+  "results/reports/attention_excursion_b2_report.md",
+  "results/attention_excursion/b1/artifacts/t1_t2_summary.json",
+  "results/attention_excursion/b2/artifacts/t1_summary.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "attention",
+  "excursion",
+  "detection-time",
+  "controls",
+  "instrument-building"
+ ],
+ "author": "agent",
+ "created": 1797732098.3978903,
+ "updated": 1797732098.3978903,
+ "updates": []
+}
