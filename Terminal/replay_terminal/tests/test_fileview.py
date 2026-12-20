@@ -66,6 +66,9 @@ def test_raw_only_charts_images_pdf(repo):
     assert ctype == "text/html" and p.name == "chart.html"
     with pytest.raises(FV.FileViewError):
         FV.raw_path("results/p/REPORT.md", repo)
+    (repo / "results" / "p" / "plotly.min.js").write_text("x")
+    assert FV.raw_path("results/p/plotly.min.js", repo)[1] == "text/javascript"
+    assert FV.read("results/p/chart.html", repo)["raw"] == "/api/file/raw/results/p/chart.html"
 
 
 def test_parquet_head(repo):

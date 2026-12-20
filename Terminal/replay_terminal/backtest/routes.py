@@ -6,7 +6,7 @@
     POST /api/backtest/jobs          start a batch: {strategy, params, settings, events, workers?, ack_frozen?, label?, force?} -> a job (409 when a full-tier run lacks its dev run / freeze)
     GET  /api/backtest/jobs[/{id}]   progress (polled); DELETE /api/backtest/jobs/{id} cancels
     GET  /api/backtest/runs[/{hash}[/trades|/figures]]   saved runs (user/backtests/): list, one run (config, summary, events), its trades (paged), its figure cards
-    GET  /api/file?path= , /api/file/raw?path=   read-only viewer for a repository file (a finding's evidence): text, parquet head, folder listing; charts and images raw (backtest/fileview.py)
+    GET  /api/file?path= , /api/file/raw/<path>   read-only viewer for a repository file (a finding's evidence): text, parquet head, folder listing; charts and images raw (backtest/fileview.py)
     GET  /backtest                   the results page
 
 `clock` (ms on the chart axis) runs the strategy as it would have unfolded up to the Replay clock: the market and the signals are cut there, a trade whose exit has not filled is open."""
@@ -422,11 +422,11 @@ def add_routes(routes, A, run, _json) -> None:
         except FV.FileViewError as e:
             return _json({"error": str(e)}, e.status)
 
-    @routes.get("/api/file/raw")
+    @routes.get("/api/file/raw/{path:.*}")
     async def bt_file_raw(req):
         from . import fileview as FV
         try:
-            p, ctype = FV.raw_path(req.query.get("path", ""))
+            p, ctype = FV.raw_path(req.match_info["path"])
         except FV.FileViewError as e:
             return _json({"error": str(e)}, e.status)
         return web.FileResponse(p, headers={"Content-Type": ctype, "Content-Security-Policy": "sandbox allow-scripts", "X-Content-Type-Options": "nosniff"})

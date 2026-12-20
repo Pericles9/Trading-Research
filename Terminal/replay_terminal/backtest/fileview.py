@@ -1,13 +1,14 @@
 """Read-only file viewer for the findings tab: an evidence path in a finding opens here, inside the Terminal, instead of being a string to copy.
 
     GET /api/file?path=results/phase_9/REPORT.md       -> {"type": "text" | "table" | "dir" | "html" | "image" | "other", ...}
-    GET /api/file/raw?path=results/phase_9/charts/x.html  -> the file itself (HTML is served sandboxed: scripts run, but with no access to this server's pages or APIs)
+    GET /api/file/raw/results/phase_9/charts/x.html  -> the file itself (path-style, so a chart's relative plotly.min.js loads from beside it) (HTML is served sandboxed: scripts run, but with no access to this server's pages or APIs)
 
 Only the repository's own work folders are readable (results, docs, research, config, prompts, tools, src, tests, Terminal minus its cache and user folders, and CLAUDE.md). Nothing under a dot-folder
 (.git, .venv, .secrets, .claude), nothing under data/ (the quarantined archive), and nothing outside the repository: the path is resolved first and must stay inside. Nothing is ever written."""
 from __future__ import annotations
 
 from pathlib import Path
+from urllib.parse import quote
 
 from .. import config as C
 
@@ -15,7 +16,7 @@ ROOTS = ("results", "docs", "research", "config", "prompts", "tools", "src", "te
 ROOT_FILES = ("CLAUDE.md",)
 DENY_PARTS = {"cache", "user", "vendor", "node_modules"}
 TEXT_EXT = {".md", ".txt", ".json", ".jsonl", ".csv", ".tsv", ".py", ".yml", ".yaml", ".toml", ".log", ".ini", ".cfg", ".js", ".css", ".sql", ".bat", ".sh", ".gitignore", ".html_src"}
-RAW_EXT = {".html": "text/html", ".htm": "text/html", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml", ".pdf": "application/pdf"}
+RAW_EXT = {".html": "text/html", ".htm": "text/html", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml", ".pdf": "application/pdf", ".js": "text/javascript", ".css": "text/css"}
 MAX_TEXT = 600_000
 MAX_ROWS = 200
 MAX_ENTRIES = 500
@@ -99,7 +100,7 @@ def read(path: str, root: Path | None = None) -> dict:
         except Exception as e:                                                       # an unreadable parquet is reported, not hidden
             return {**base, "type": "other", "note": f"could not read this parquet file: {e}"}
     if ext in RAW_EXT:
-        out = {**base, "type": "html" if ext in (".html", ".htm") else ("pdf" if ext == ".pdf" else "image"), "raw": f"/api/file/raw?path={rel}"}
+        out = {**base, "type": "html" if ext in (".html", ".htm") else ("pdf" if ext == ".pdf" else "image"), "raw": "/api/file/raw/" + quote(rel)}               # path-style, so a chart's relative plotly.min.js resolves next to it
         if out["type"] == "html":                                                    # an older chart that loads plotly.js from the internet stays blank offline (D14): say so
             with open(p, "rb") as f:
                 out["needs_network"] = b"cdn.plot.ly" in f.read(20_000)
@@ -115,5 +116,5 @@ def raw_path(path: str, root: Path | None = None) -> tuple[Path, str]:
     """(file, content type) for the raw route: only charts, images and PDFs."""
     p = resolve(path, root)
     if not p.is_file() or p.suffix.lower() not in RAW_EXT:
-        raise FileViewError("only charts, images and PDFs are served raw", 400)
+        raise FileViewError("only charts, images, PDFs and a chart's own script are served raw", 400)
     return p, RAW_EXT[p.suffix.lower()]
