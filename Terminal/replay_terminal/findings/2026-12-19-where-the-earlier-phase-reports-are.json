@@ -20,12 +20,17 @@
  ],
  "author": "agent",
  "created": 1797715630.9141896,
- "updated": 1797724437.5821989,
+ "updated": 1797732240.5305603,
  "updates": [
   {
    "t": 1797724437.5821989,
    "author": "agent",
    "text": "Correction and update, 2026-12-19. The original text above named signal forge, alpha hunter, campaign, burst measurements and retracement as 'phases 2 to 9'. That was wrong. The numbered phases 2 to 9 (and 5a, 6b, 6c) are the data-coverage, event-flag, development-sample and first-measurement phases, and they have now been backfilled one by one against their full reports: 2025 coverage, the 287 events with missing sessions, the quotes census, window flags, development sample v4, the event-day clock (regular hours versus full day), duplicate prints, the spine-basis cohort check, the retro-sweep, the participation gradient and its contamination test, detection-anchored markouts, data limits of the grid, the cross-session integer check, retracement and runway, and ticker clustering (15 entries tagged phases-2-to-9, plus 2 for the earlier build). Signal forge, alpha hunter and campaign are a separate, earlier machine-learning build from before the numbered programme; they have two entries (2026-02-24 and 2026-04-04). Still not backfilled: the earlier scanner-context build, phases 0a to 1c (partly covered by the data-repair entry), and phases 10 to 13 beyond the entries already here."
+  },
+  {
+   "t": 1797732240.5305603,
+   "author": "agent",
+   "text": "Update 2026-12-19 (later the same day): the backfill continued and now covers Phase 10 and its versions (first burst segmentation, intensity profile, Allan factor, envelope and interval sub-bursts, 10b controls, 10c, 10d and its diagnostic, 10e barriers and markouts), Phases 11, 12 and 13, phases 0a to 1c, the strategy-surface redirect, the relative-momentum series (scoping, v0, v1, v2), the fundamentals build and exploration (including the units defect), the scale-space field (verification, resolution floor, lead time and the causal re-derivation), participation and ISO share, the participation-exit overlay, shape atlas and classifier, chop regime, attention and excursion, the programme and interval-method close-outs, and the July 2026 data-infrastructure work (failing D: drive, 2025 gap migration, loader fixes, quote repair, data inventory, timestamp audits, event curation) plus the earliest scanner-context build. Not backfilled in detail: the Nasdaq-book (MBO) reports beyond the entries already written for them; docs/Open-Items-Register.md (104 KB) and the strategy research programme; the remaining small vault notes (latency audit, exit autopsy, signal bakeoff, excursion v1/v2, retail impact, regime-Hawkes correlation); the agent notes under research/agent_* and hf_bracket_bound; Forge_Audit_Log_v2 beyond its first 3,500 characters; and the Scale-Field arc index. No numbers were re-run for any backfilled entry; each was written from the report."
   }
  ]
 }
