@@ -1,0 +1,27 @@
+{
+ "id": "2026-07-24-bad-denominator-guard-uses-a-banned-column-and-misses-are-unmeasured",
+ "date": "2026-07-24",
+ "title": "The bad-denominator guard tests the spine's previous close, which is itself banned, so its misses are unmeasured",
+ "kind": "observation",
+ "status": "inconclusive",
+ "looked_at": "Whether the guard that drops events with a tiny previous close or an enormous momentum value lets bad denominators through.",
+ "data": "Definition in src/data/canonical.py (previous close below 0.01 or momentum at or above 10,000); the Phase 7 sweep.",
+ "found": "The guard reads the spine's own previous close, a column banned from computation because its price basis is inconsistent. The unanswered question is how many events pass the guard while the spine previous close disagrees with the actual prior-session close from ticks, meaning a bad denominator the floor did not catch. It was never scheduled; a dev-tier or near-threshold check against the tick-derived prior close would answer it.",
+ "not_tried": "Comparing near-threshold previous closes with the tick-derived prior-session close.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "data",
+  "universe",
+  "open-item"
+ ],
+ "author": "agent",
+ "created": 1797738247.434145,
+ "updated": 1797738247.434145,
+ "updates": []
+}

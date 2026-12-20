@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-18-database-engine-crash-and-slowdown-on-large-multi-batch-jobs",
+ "date": "2026-08-18",
+ "title": "DuckDB 1.4.4 crashed on a join against a filtered billion-row scan, and a long multi-batch process slowed about 8 times until restarted",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Why the Phase 11 full-tier pass failed after the dev run succeeded, and why it ran about 10 hours.",
+ "data": "Phase 11 T5a (dev) and T5b (full) logs.",
+ "found": "An ASOF join against an inline filtered scan of a billion-row table fatally crashes the Python binding; building both sides as temp tables first is the workaround, and dev code never hit it because dev reads small dedicated tables. Separately per-batch cost rose 1,241, 1,591, 2,322 s as memory reached 17.6 GB and spill 7.4 GB; restarting the process brought the same batch back to 295 s, so the job restarts every second batch with checkpoints. A dev-table timing predicted 2,271 s and the full pass took about 10 hours wall (4.3 hours genuine compute): dev tables never exercise the plan a full table takes. Recommendation recorded: budget a full pass by timing a subset of the full table, not a dev table. Also: the canonical view's coverage columns are computed with a live DISTINCT over both four-billion-row tables at every reference, so any query through it can be unbounded in cost; Phase 11 reads two materialised copies instead; a src change was left for a maintenance phase.",
+ "not_tried": "Materialising the coverage columns in the canonical view.",
+ "evidence": [
+  "docs/Open-Items-Register.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "tooling",
+  "duckdb",
+  "phase-11"
+ ],
+ "author": "agent",
+ "created": 1797738247.4421432,
+ "updated": 1797738247.4421432,
+ "updates": []
+}

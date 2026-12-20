@@ -1,0 +1,27 @@
+{
+ "id": "2026-07-13-programme-validation-discipline-and-cost-sensitivity-rules",
+ "date": "2026-07-13",
+ "title": "Validation rules written into the programme: time splits, ticker blocking, universe-line sweep, label stability, results at 1x, 1.5x and 2x cost",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "The standing validation rules in programme section 7.",
+ "data": "Programme sections 6 and 7.",
+ "found": "Rules as written: event-study before backtest (conditional markout tables with bucketed means, monotonicity and n per bucket; hypotheses that show nothing do not graduate); a layered pipeline in which each layer produces a versioned artifact and expensive labels are cached once per event; vectorised backtest for survivors and the event-driven engine last; cost model that always crosses the spread, uses effective not quoted spread, scales slippage with own size, and treats halts as 'you cannot exit' (fill at the reopen distribution; no backtest that exits into a halt is admissible); time-based splits; ticker blocking; a sweep of the selection quantile (results that only exist at exactly 0.05 are artefacts, though the later finding is the line is irrelevant to membership at realistic displacements); the regime-label perturbation test as a standing gate; every headline at 1x, 1.5x and 2x base cost, since edges that die at 1.5x are not edges; and a half-page hypothesis spec before code including what failure would look like. Later changes: the chronological-split exception for studies that fit nothing, the sealed-2025 rule, and the findings library replaced numbered decisions.",
+ "not_tried": "The label-perturbation gate (never reached, no labels survived).",
+ "evidence": [
+  "docs/Mom-DB-Strategy-Research-Program.md",
+  "CLAUDE.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "strategy-programme",
+  "programme",
+  "method",
+  "standing-rules"
+ ],
+ "author": "agent",
+ "created": 1797738332.9358652,
+ "updated": 1797738332.9358652,
+ "updates": []
+}

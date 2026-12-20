@@ -20,7 +20,7 @@
  ],
  "author": "agent",
  "created": 1797715630.9141896,
- "updated": 1797732240.5305603,
+ "updated": 1797738340.431196,
  "updates": [
   {
    "t": 1797724437.5821989,
@@ -31,6 +31,11 @@
    "t": 1797732240.5305603,
    "author": "agent",
    "text": "Update 2026-12-19 (later the same day): the backfill continued and now covers Phase 10 and its versions (first burst segmentation, intensity profile, Allan factor, envelope and interval sub-bursts, 10b controls, 10c, 10d and its diagnostic, 10e barriers and markouts), Phases 11, 12 and 13, phases 0a to 1c, the strategy-surface redirect, the relative-momentum series (scoping, v0, v1, v2), the fundamentals build and exploration (including the units defect), the scale-space field (verification, resolution floor, lead time and the causal re-derivation), participation and ISO share, the participation-exit overlay, shape atlas and classifier, chop regime, attention and excursion, the programme and interval-method close-outs, and the July 2026 data-infrastructure work (failing D: drive, 2025 gap migration, loader fixes, quote repair, data inventory, timestamp audits, event curation) plus the earliest scanner-context build. Not backfilled in detail: the Nasdaq-book (MBO) reports beyond the entries already written for them; docs/Open-Items-Register.md (104 KB) and the strategy research programme; the remaining small vault notes (latency audit, exit autopsy, signal bakeoff, excursion v1/v2, retail impact, regime-Hawkes correlation); the agent notes under research/agent_* and hf_bracket_bound; Forge_Audit_Log_v2 beyond its first 3,500 characters; and the Scale-Field arc index. No numbers were re-run for any backfilled entry; each was written from the report."
+  },
+  {
+   "t": 1797738340.431196,
+   "author": "agent",
+   "text": "Update 2026-12-19 (later): the Open Items Register and the strategy research programme are now backfilled. 28 findings from the register (tag open-items-register: Phase 2 loose ends, collector row cap, the live-versus-archive universe and the daily-folder audit, the selection-line displacement result, D: writers, Phase 9 measurement limits, Phase 10 v4 loose ends, Phase 10b untried routes, Phase 10c closing-auction rule and census defect and hand-off, Phase 11 data facts (codes, reverse order, stale quotes, tie ambiguity, engine crash), vendor financials vintage, delisting-bias direction, short-side items, process rules, the cited-document gap, feature-count instability, the wrong-partition question) and 6 from the programme (tag strategy-programme: design, structural constraints, survivability hypotheses, validation rules, risk register status, phase sequence). Register items that duplicated existing findings (long thesis, adverse tail, ISO share, participation, Phase 12 and 13 closures, spine columns) were not rewritten. Still NOT backfilled: the Nasdaq-book (MBO) reports beyond existing entries; small vault notes (latency audit, exit autopsy, signal bakeoff, excursion v1/v2, retail impact, regime-Hawkes correlation); research/agent_* and hf_bracket_bound notes; Forge_Audit_Log_v2 beyond its first 3,500 characters; the scale-field arc index; docs/operating_plan_s6_replacement.md; docs/decisions_draft_D24_D26.md. No numbers were re-run."
   }
  ]
 }

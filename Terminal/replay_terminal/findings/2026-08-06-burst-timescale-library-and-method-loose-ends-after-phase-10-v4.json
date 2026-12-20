@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-06-burst-timescale-library-and-method-loose-ends-after-phase-10-v4",
+ "date": "2026-08-06",
+ "title": "Phase 10 v4 left six loose ends: sub-microsecond fills, ten unexplained events, causal debt, a 66x stability gap, orphaned scale result, 28% early peaks",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Items logged at the end of the fourth burst-segmentation attempt that no later phase took up.",
+ "data": "Phase 10 v4 artifacts (log-interval histograms, causal audit, stability grid) and the earlier v2 and v3 reports.",
+ "found": "(1) A narrow spike near 1/1700 of the local median interval appears on 90 of 100 events; the void gate locks onto it and produces sub-bursts of median duration 348 ns and 3 prints (one marketable order sweeping several resting orders), which is why v4's sub-burst count correlated +0.87 with print count. (2) On 10 of 100 events (3 of 28 premarket, 7 of 70 regular) no trough cleared the cutoff; their histograms are smooth and nobody checked what sets them apart. (3) The causal audit tags 18 derived fields, 2 causal and 16 not; the threshold is the trough of the completed session's histogram and the normalisation window is centred, so these need different estimators rather than re-tuning. (4) The published spike-train method reports under 0.3% change in burst counts across a 10-30% normalisation window; on this cohort the same grid moves the sub-burst count by a median 19.84%, about 66 times more, so defaults from that literature do not transfer. (5) The earlier Allan-gate result (knee 128 s regular hours, 16 s premarket for prints; 64 s and 16 s for share volume; premarket to regular ratio about 8 times) lost its user when the later method dropped the gate. (6) Peak arrival intensity preceded detection on 28.6% of events (0% premarket, 40% regular hours; interquartile range -24 s to +9,823 s), meaning peak participation had passed by the time a 30% screen could fire.",
+ "not_tried": "Characterising the ten events; repeating the stability grid with a published-style check; re-deriving the estimators causally.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_10/artifacts/v4_t5_t6_summary.json",
+  "results/phase_10/artifacts/v3_t1_gate.json",
+  "results/phase_10/artifacts/v2_t1_t4_summary.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-10",
+  "bursts",
+  "open-item"
+ ],
+ "author": "agent",
+ "created": 1797738247.4381435,
+ "updated": 1797738247.4381435,
+ "updates": []
+}

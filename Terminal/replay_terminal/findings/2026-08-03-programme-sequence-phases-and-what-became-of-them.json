@@ -1,0 +1,27 @@
+{
+ "id": "2026-08-03-programme-sequence-phases-and-what-became-of-them",
+ "date": "2026-08-03",
+ "title": "The programme's phase sequence (audit, first markouts, burst structure, features, labels, detector, joint walk-forward) and what actually happened to each leg",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Programme section 9 as written on 2026-08-03 against what the phases produced.",
+ "data": "Programme section 9; the phase findings in this library.",
+ "found": "As planned: phases 0 to 7 audit and readiness (done); 8 to 9 first markout grid and cross-session repair (done; session- and day-anchored, so archive not the latency budget); 10 to 13 tape structure (burst decomposition, spread and impact by participation, halts, noise floor); 14 to 15 feature layer and burst hazard exit prior; 16 to 18 regime labelling with stability test, detector and end-detector, direction signal; 19 joint walk-forward. Two parallel items: the unconditional universe scan, and an optional single next-day markout pass. What happened: 10 produced several method families and none gave a burst object that survived tape review, later traced to one order printing many fills; 11 measured the cost stack (round trip about 71 bp); 12 stopped at its dev-tier gate; 13 closed read-only with a documented look-ahead; no results from 14 to 19 are recorded in the register or reports read for this backfill, which is consistent with the detector having no object and no entry at any horizon clearing the cost; that is an inference, so check before citing it. The programme document itself has not been rewritten since 2026-08-03; later directions (relative momentum, participation, shape atlas, chop regime, filing partitions, the agent wave, volatility scalp models, and the Nasdaq order-book studies) are recorded as their own findings.",
+ "not_tried": "Phases 14 to 19 (as far as the documents read show).",
+ "evidence": [
+  "docs/Mom-DB-Strategy-Research-Program.md",
+  "docs/Claude-Code-Operating-Plan.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "strategy-programme",
+  "programme",
+  "plan",
+  "history"
+ ],
+ "author": "agent",
+ "created": 1797738332.9368114,
+ "updated": 1797738332.9368114,
+ "updates": []
+}

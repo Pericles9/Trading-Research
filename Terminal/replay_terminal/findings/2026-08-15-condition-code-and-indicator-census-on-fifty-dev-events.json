@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-15-condition-code-and-indicator-census-on-fifty-dev-events",
+ "date": "2026-08-15",
+ "title": "Condition codes and indicators on 50 dev events: 7 codes seen, indicators 88.85% populated, and no dictionary on disk",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "What the condition-code and indicator fields hold in the source parquet, and whether a code dictionary exists anywhere in the repository.",
+ "data": "50 dev-primary events, 7,061,655 source rows; repo-wide search of data, docs and the two sibling repositories.",
+ "found": "No dictionary exists, so codes stay opaque. Conditions are never null and show 7 codes: 1 (7,051,854 rows, all 50 events), 81 (3,698,276 rows, only 7 events), 2 (8,177), 19 (1,421), 82 (438), 20 (162), 13 (30); 8 combinations. The assumption that indicators were null was wrong: they are populated on 6,274,517 rows (88.85%), null on 787,138 (11.15%), with no event fully null. Code 1 is 99.77% of values; the rarer ones are 3 (5,781), 7 (5,357), 8 (1,970), 2 (1,503), 5, 6, 4, 11. The null share varies more by session offset (3.4% to 24.1%) than by era (6.21 percentage points). For quotes, both list columns exist in the source but are dropped at ingest by design, so a withdrawn-quote filter is recoverable from source but not buildable until a dictionary exists. No meaning was inferred from any code value. (A partial vendor dictionary was stored later, see the Phase 10c finding.)",
+ "not_tried": "Re-ingesting the two quote list columns; a full dictionary.",
+ "evidence": [
+  "docs/Open-Items-Register.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-11",
+  "data",
+  "condition-codes"
+ ],
+ "author": "agent",
+ "created": 1797738247.4391448,
+ "updated": 1797738247.4391448,
+ "updates": []
+}

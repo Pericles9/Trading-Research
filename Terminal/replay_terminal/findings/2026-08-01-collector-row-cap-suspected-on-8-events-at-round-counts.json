@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-01-collector-row-cap-suspected-on-8-events-at-round-counts",
+ "date": "2026-08-01",
+ "title": "Eight events have a first-day print count of exactly 50,000, 100,000 or 200,000, which looks like a collector row cap",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Whether any event's first-day tick file was cut off at a round number by the collector.",
+ "data": "Phase 8 row-cap scan over the analysis events; per-event print counts on the event day.",
+ "found": "Eight events land exactly on a round number: 200,000 (ANY 2021-09-02), 100,000 (AMIX 2024-07-19, APLD 2024-09-05, BBBY 2022-08-08, ARBB 2023-12-26, APRE 2021-06-16) and 50,000 (ARBB 2024-02-13, BCAB 2022-08-10). ARBB lands on 100,000 on one event and exactly 50,000 on another, which makes a collector cap near-certain. The effect on aggregate results is nil at n=8 (the main markout median moves by less than 0.0002 with or without them). The flag lives in the Phase 8 label artifact, not on the canonical view, by Cooper's direction. After the strategy surface was set to intraday long-only, the cap matters more: a capped event loses the end of its session, which is exactly where burst termination and any bull-to-bear flip happen, and burst, concentration and spread measurements are all built from print counts and sequences. The root cause (cap at source or added at ingestion) needs the per-event source files and was not looked at.",
+ "not_tried": "Reading the source per-event files to find where the cap comes from; adding the flag to the canonical view.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_8/artifacts/t2_row_cap_scan.json",
+  "results/phase_8/artifacts/a101_label_backfill.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "data",
+  "data-quality",
+  "phase-8"
+ ],
+ "author": "agent",
+ "created": 1797738247.4331448,
+ "updated": 1797738247.4331448,
+ "updates": []
+}
