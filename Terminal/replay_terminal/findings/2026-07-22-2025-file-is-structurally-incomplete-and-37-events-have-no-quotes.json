@@ -1,0 +1,27 @@
+{
+ "id": "2026-07-22-2025-file-is-structurally-incomplete-and-37-events-have-no-quotes",
+ "date": "2026-07-22",
+ "title": "The 2025 file is flagged not-full-window by structure, 37 of its events have no quote file, and some gap labels are uncorroborated",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Closed Phase 3-5 items on window coverage and the 2025 file.",
+ "data": "Window flags on the canonical view; Phase 5 reconciliation; classification artifacts.",
+ "found": "2025 (the second source file) is flagged on 100.00% of events for trades (5,188 of 5,188) and 99.98% for quotes, about 20 times over the phase's original stop threshold; this was accepted as structural, and analysis was scoped to the first file (2020-2024). 37 in-scope 2025 events have no quote file at all and are flagged on the quotes side. Of the gap labels in the first file, 65 of 287 trades-side and 38 of 386 quotes-side directional labels (backward or forward missing) carry no corroborating late-listing or delisting signature, so they are ambiguous between collection loss and genuine listing changes; they are carried with their label. Calendar library versions in the shared environment were brought to the pinned ones (5.4.0 and 4.13.2) after a check showing 1,539 of 1,539 sessions identical.",
+ "not_tried": "Classifying the second file's gaps; chasing the unsignatured labels.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_5/artifacts/reconciliation_summary.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "data",
+  "coverage",
+  "phase-5"
+ ],
+ "author": "agent",
+ "created": 1797738247.4446716,
+ "updated": 1797738247.4446716,
+ "updates": []
+}

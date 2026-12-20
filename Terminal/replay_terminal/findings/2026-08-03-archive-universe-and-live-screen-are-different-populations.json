@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-03-archive-universe-and-live-screen-are-different-populations",
+ "date": "2026-08-03",
+ "title": "The archive's event set (a fitted line over finished days) and the live screen (30% from previous close, in real time) are different populations",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Whether what was measured in the archive is the same set of events a live screen would fire on.",
+ "data": "Selection script, universe scoping pass of 2026-08-31, live screen configuration in the sibling scanner repository.",
+ "found": "The archive keeps events above a quantile line fitted over the pooled 2020-2025 population, so an event's membership depends on every other event in the file. A real-time screen cannot reproduce that even in principle because the criterion does not exist until the population does. The archive's momentum is also measured over the regular session only, so it does not see the extended-hours moves the live screen is meant to fire on. The live screen polls every 20 seconds and pre-filters to common stock on the two main exchanges. What the live screen's price field is referenced to (regular-session last trade or extended-hours last trade) is not stated in any committed file, and looking it up is blocked offline. Consequence: every conditional result is measured on a population the live screen does not reproduce, by an unquantified amount. The option routes for measuring an unconditional population were costed (see the universe-scan scoping findings) and none was chosen.",
+ "not_tried": "Settling the live screen's reference price from the vendor's field definition; any of the four costed routes to an unconditional population.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/scope_universe_scan/REPORT.md",
+  "results/scope_universe_scan/routes_and_costs.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "universe",
+  "open-item",
+  "live-vs-archive"
+ ],
+ "author": "agent",
+ "created": 1797738247.4351456,
+ "updated": 1797738247.4351456,
+ "updates": []
+}

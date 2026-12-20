@@ -1,0 +1,26 @@
+{
+ "id": "2026-07-13-programme-design-clock-then-state-two-signal-plan",
+ "date": "2026-07-13",
+ "title": "The strategy programme's design: a regime detector (the clock) and a direction signal (the state), built in that order, judged on cost-adjusted markouts",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "What the written strategy programme (version 1.x of 2026-07-13, version 2.0 of 2026-08-03) proposed to build and how it said to judge it.",
+ "data": "docs/Mom-DB-Strategy-Research-Program.md, sections 5 to 7. This records the plan as written, not results.",
+ "found": "Two signals with two different losses and never blended, so a loss can be attributed: a regime detector (when is the game on; judged on detection delay against false-positive cost) and an intra-regime direction signal (judged on cost-adjusted markouts, meaning forward mid move minus effective spread). Order: label regimes offline with hindsight and test the label's stability under perturbation; solve the baseline problem (high participation relative to what; time-of-day matched baselines, log-space rates); an online detector, simplest first (threshold with hysteresis, then CUSUM or Bayesian changepoint, then Hawkes intensity, with the rule that a fancier detector must beat threshold-plus-hysteresis at matched false-positive rate); choose the operating point by expected profit not ROC or AUC; use flanking days as pseudo-controls for false positives; build the end-of-regime detector with equal care, since the fade is violent and the end-detector is the primary exit. The direction signal had to beat 'always long while the regime is on', after costs, not beat zero; candidate features were signed flow imbalance, impact efficiency (price change per unit signed volume), spread re-widening, regime age against a hazard function, and nearness to a halt band. The plan noted effective sample size is regimes, not ticks (hundreds to low thousands), so event studies first, then a linear model on a few orthogonalised features, then anything fancier only if it beats that on ticker-blocked splits. Where this ended up: no burst timescale survived tape review (see the burst-segmentation findings), signed-flow features were later ruled out by the no-trade-signing rule, and no entry at any horizon cleared the cost stack (see the long-thesis findings).",
+ "not_tried": "Most of the plan was not reached: the direction signal, the hazard-function exit prior, the joint walk-forward.",
+ "evidence": [
+  "docs/Mom-DB-Strategy-Research-Program.md",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "strategy-programme",
+  "programme",
+  "plan"
+ ],
+ "author": "agent",
+ "created": 1797738332.9322903,
+ "updated": 1797738332.9322903,
+ "updates": []
+}

@@ -1,0 +1,26 @@
+{
+ "id": "2026-07-24-extended-hours-heavy-events-do-not-move-the-decay-numbers",
+ "date": "2026-07-24",
+ "title": "Dropping the 736 events whose first day is mostly outside regular hours moves the pooled decay crossing by 1 to 2 minutes",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Whether the latency-budget numbers were an artefact of events whose first-day ticks are mostly pre- or post-market.",
+ "data": "736 of 15,763 events (4.7%) with more than 50% of first-day rows outside the regular session; Phase 6 per-event decay artifacts; n=15,027 after exclusion.",
+ "found": "The pooled median opportunity-decay crossing moves from 52 to 54 minutes (with minute 0) and from 57 to 58 (without), and the minimum-window quartile medians move by 3 minutes or less: the budget is insensitive to those events. A flag and a share column were added to the canonical view (the share only populated for the 736). The flag is an annotation, not a filter.",
+ "not_tried": "Whether any other measurement is sensitive to those events.",
+ "evidence": [
+  "docs/Open-Items-Register.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-7",
+  "universe",
+  "sensitivity"
+ ],
+ "author": "agent",
+ "created": 1797738247.4441433,
+ "updated": 1797738247.4441433,
+ "updates": []
+}

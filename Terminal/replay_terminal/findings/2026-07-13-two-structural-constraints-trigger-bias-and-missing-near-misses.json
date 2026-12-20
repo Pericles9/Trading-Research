@@ -1,0 +1,27 @@
+{
+ "id": "2026-07-13-two-structural-constraints-trigger-bias-and-missing-near-misses",
+ "date": "2026-07-13",
+ "title": "Two structural constraints written into the programme: events were picked knowing the outcome, and the archive holds only the filter's winners",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Which strategy surfaces are honest given how the archive was built.",
+ "data": "Programme sections 3 and 5.4; confirmed later by the selection-rule and universe-scan work.",
+ "found": "(1) Ex-ante trigger bias: the filter saw each day's completed move, so an intraday entry placed before the move completes partly trades on the information used to pick the sample. Two escapes: reconstruct a trigger computable in real time and measure strictly after it, or trade the next day (T+1), when the day is fully observable. (2) Missing counterfactuals: only winners are kept, so conditional questions (given an event, what predicts continuation) are answerable and unconditional ones (how many false positives a live scanner fires per true event) are not. Partial mitigations listed: breadth of the daily-bar folder (later audited: wide but only 82 sessions and 76% of archive tickers missing in its window), flanking days as pseudo-controls (event-adjacent, not independent), and eventually an unconditional scan. Circularity trap: nearly every event day contains a labelled regime by construction, so regime-frequency statistics say nothing about the wild. Surfaces as ranked after the 2026-08-03 redirect: intraday post-trigger long-only first; a single optional next-day measurement pass for edge existence; pre-event detection last, expecting a respectful burial.",
+ "not_tried": "The unconditional universe scan.",
+ "evidence": [
+  "docs/Mom-DB-Strategy-Research-Program.md",
+  "docs/Open-Items-Register.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "strategy-programme",
+  "programme",
+  "universe",
+  "bias"
+ ],
+ "author": "agent",
+ "created": 1797738332.9332929,
+ "updated": 1797738332.9332929,
+ "updates": []
+}

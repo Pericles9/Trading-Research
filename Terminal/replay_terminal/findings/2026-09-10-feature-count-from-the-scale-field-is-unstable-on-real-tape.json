@@ -1,0 +1,26 @@
+{
+ "id": "2026-09-10-feature-count-from-the-scale-field-is-unstable-on-real-tape",
+ "date": "2026-09-10",
+ "title": "The ridge detector's feature count is stable on a two-feature synthetic tape and unstable (5 to 7 features) across five seed densities on real tape",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Whether the detector's seed-independence, asserted by its tests, holds on a dense real tape.",
+ "data": "Scale-field detector, five seed densities; two strict expected-fail tests; the cohort's dense, non-isolated regime.",
+ "found": "Counts are 6, 7, 7, 6, 7 on one channel and 7, 6, 5, 6, 5 on the other against a stable 2, 2, 2, 2, 2 on the synthetic tape the tests use. Persistence in octaves is computed off the seed ladder rather than the polished selection, so it gates feature count with an unpolished value. Seed-independence is a property of the easy tape, not of the algorithm. Any feature-count statistic on this field is unsafe until fixed; per-feature quantities are unaffected. A regime-labelling run would have to report the seed-stable fraction as a first-class quantity. The detector's own going-live notes list this as an open blocker.",
+ "not_tried": "Fixing the persistence gate.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "research/scale_field/detector/GOING_LIVE.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "scale-field",
+  "defect"
+ ],
+ "author": "agent",
+ "created": 1797738294.6603246,
+ "updated": 1797738294.6603246,
+ "updates": []
+}

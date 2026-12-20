@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-13-three-routes-left-untried-after-the-allan-knee-work",
+ "date": "2026-08-13",
+ "title": "After the Allan-knee work three routes were left: a plateau check never run, a global envelope test blocked offline, and indirect inference declined",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "What the close-out of the burst-timescale control work left unrun, written down so a revival starts from the argument.",
+ "data": "Phase 10b close-out notes; research/phase_10b/t1_plateau.py exists; the offline-environment constraint.",
+ "found": "(1) Fragmentation-plateau check: the hypothesis is that the plateau height below the knee (about 6 on controls) is execution fragmentation and per event tracks the size-weighted mean sweep size E[N^2]/E[N] rather than E[N]. Method: group first-day prints into runs with gaps of 1e-4 s or less, regress log plateau height on log E[N^2]/E[N] per segment; a slope near 1 against the size-weighted mean and below 1 against the plain mean would confirm it. Code exists; it was never run on the full cohort. (2) A global envelope test needs at least 2,499 simulations and an extreme-rank-length ordering; no R, no Python port and no package index offline, so it is blocked unless an offline validation (reduction to the Monte Carlo rank p-value, p-value uniformity under the null, type I error on a true-null control) is agreed. (3) Indirect inference (simulate cluster processes through the same biased pipeline and match outputs) was available and declined on 2026-08-13: it would be a sixth method family on the question, the design side had proposed continuing three times and authored eleven specification defects, and the cost stack was judged the binding constraint, measurable now (about 33.6% of the excursion sits above the detection price on a median $3 stock). The failed usability check supports it in principle (two controls with different biases means the statistic is sensitive to scale separation).",
+ "not_tried": "All three.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "research/phase_10b/t1_plateau.py",
+  "prompts/phase_10b_amendment_2.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-10b",
+  "bursts",
+  "not-tried"
+ ],
+ "author": "agent",
+ "created": 1797738294.6543238,
+ "updated": 1797738294.6543238,
+ "updates": []
+}

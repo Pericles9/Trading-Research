@@ -1,0 +1,25 @@
+{
+ "id": "2026-08-18-top-of-book-is-wide-and-slow-so-the-cost-stack-is-a-lower-bound",
+ "date": "2026-08-18",
+ "title": "The prevailing quote at a first-day trade is a median 1.37 s old, so effective spread is a lower bound on the cost of getting size done",
+ "kind": "observation",
+ "status": "supported",
+ "looked_at": "Whether half-effective-spread describes what a real order would pay in this universe.",
+ "data": "Phase 11 quote age at first-day regular-hours trades.",
+ "found": "Effective spread measures the cost of the average print, not of a specific order. The best quote at a first-day regular-hours trade has median age 1,372.6 ms; 54.1% of trades print more than 1 s after the last quote change and 6.7% more than 60 s. So half-effective-spread understates the cost of size against a book that is not refreshing, while staleness inflates |price - mid| in fast moves; the error is two-sided and neither side was quantified. Depth, queue position and fill probability were not measured. The required caveat appears on the cost-stack charts. (Later Nasdaq order-book studies measured depth directly on a subset of event days.)",
+ "not_tried": "Measuring depth before turning any of these into an execution assumption.",
+ "evidence": [
+  "docs/Open-Items-Register.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-11",
+  "costs"
+ ],
+ "author": "agent",
+ "created": 1797738247.4401448,
+ "updated": 1797738247.4401448,
+ "updates": []
+}

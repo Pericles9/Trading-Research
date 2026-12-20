@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-31-frozen-input-check-for-phase-10e-could-not-be-made-from-git",
+ "date": "2026-08-31",
+ "title": "A phase-10e stop rule compared input hashes to a tag that never recorded them; substitute provenance and a forward baseline were recorded instead",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Whether the rule 'stop if a frozen input differs in content hash from the approved tag' could be evaluated.",
+ "data": "Five frozen inputs, three of them gitignored parquet; digests for phases 8, 9 and 11; commit history since the tag.",
+ "found": "It could not: git holds no record of the gitignored artifacts at the tag and no digest records content hashes (only config hash and artifact paths). It would have fired after the branch and prompt were already committed; caught in pre-flight. Substitute evidence for the tag period, circumstantial: no commit since the tag touched the phase 8-10 research, config or src folders, and all three artifact modification times predate the tag by 15 to 17 days. A forward baseline of five sha256 hashes was written (frozen_baseline.json), which makes the rule checkable from then on but does not verify the tag-period state. The minute-bar table needs no hash (its exact row count of 45,925,350 is a stop rule). Rewording the rule was left to Cooper.",
+ "not_tried": "Rewording the stop rule to compare against the baseline file.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_10e/artifacts/frozen_baseline.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-10e",
+  "process"
+ ],
+ "author": "agent",
+ "created": 1797738294.6573253,
+ "updated": 1797738294.6573253,
+ "updates": []
+}

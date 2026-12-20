@@ -1,0 +1,27 @@
+{
+ "id": "2026-09-02-delisting-censoring-bias-direction-is-unknown-for-the-tail",
+ "date": "2026-09-02",
+ "title": "Delisted and halted names leave the sample, and which way that biases the adverse tail is not established (an earlier lower-bound claim was withdrawn)",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether names that halt and delist, and so drop out, make the measured adverse tail an understatement.",
+ "data": "2,214 flagged cross-session rows of 62,961 (t1_cross_session_flags); extreme moves by direction.",
+ "found": "The earlier statement that censoring makes the tail a lower bound was asserted, not shown, and is withdrawn. For a short, halt to bankruptcy to zero is the maximum gain and halt to a takeover gap is a catastrophic loss; on a micro-cap that just spiked, the spike may be the deal news. Both sit in the halt-or-delisting-consistent set flagged earlier. Measured evidence: post-event extreme cross-session moves are 62.6% up at day 0 to day 1, 53.1% at day 2 and 49.8% at day 3 (starting adverse for a short, decaying to symmetric); the day-before to event-day pair is 93.8% up but that is selection. The up tail is longer because it is unbounded (up median +0.807 log, p95 +2.878, max +5.201, a 181 times move) against a floor of -100% (down median -0.756, p05 -2.022, min -3.083). The sign of the bias is unknown and any use of the tail figures should say so.",
+ "not_tried": "Following the censored names to their outcomes.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_9/artifacts/t1_ca_detector.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "tail-risk",
+  "censoring",
+  "correction"
+ ],
+ "author": "agent",
+ "created": 1797738294.6573253,
+ "updated": 1797738294.6573253,
+ "updates": []
+}

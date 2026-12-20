@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-03-programme-risk-register-nine-items-and-where-each-stands",
+ "date": "2026-08-03",
+ "title": "The programme's nine-item risk register and where each item stood by the end of 2026",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "The risk table in programme section 8, matched against later work.",
+ "data": "Programme section 8 (version 2.0); the Open Items Register; the findings library.",
+ "found": "1 provenance of inferred datasets: open, never reconciled. 2 mechanics of the selection filter: resolved in 2026 (it fits a 5% quantile line of log volume on log momentum and keeps what is above; momentum is the regressor, not the criterion), with the upstream momentum screen's producer still not in the checkout. 3 missing near-miss set and 4 circularity of regime frequency: upgraded to near-front blockers on 2026-08-03; later shown blocked on data acquisition not method (the spine is the line's survivors, the daily folder lacks 76% of archive tickers). 5 daily-folder breadth: audited (wide, shallow, provenance unknown). 6 halt and reopen fidelity: Stage A on the dev sample did not corroborate halts (9 corroborated against a floor of 50; 90% single-route), not run at full tier. 7 label stability: never tested because no label survived tape review. 8 delisting and halt handling: the first lower-bound claim was withdrawn and the sign of the bias is unknown. 9 archive versus live universe: open, first-class; the live screen's reference price is not documented in any committed file. Items 3, 4 and 9 are the ones that bound any live claim.",
+ "not_tried": "Items 1, 6 at full tier, 7, and the near-miss set.",
+ "evidence": [
+  "docs/Mom-DB-Strategy-Research-Program.md",
+  "docs/Open-Items-Register.md",
+  "results/scope_universe_scan/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "strategy-programme",
+  "programme",
+  "risks",
+  "open-item"
+ ],
+ "author": "agent",
+ "created": 1797738332.9367626,
+ "updated": 1797738332.9367626,
+ "updates": []
+}

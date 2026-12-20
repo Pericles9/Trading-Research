@@ -1,0 +1,27 @@
+{
+ "id": "2026-07-13-high-participation-windows-four-survivability-conditions",
+ "date": "2026-07-13",
+ "title": "Programme's claim that thin gap names are only tradeable inside bursts, and the four conditions it said must hold, written as hypotheses",
+ "kind": "observation",
+ "status": "inconclusive",
+ "looked_at": "The written argument for trading during high participation and what would make it survivable.",
+ "data": "Programme section 4 (a design argument, not a measurement).",
+ "found": "The claim: in thin gap names there is no market outside a burst (quoted spreads of 2-5%, a 200-share print moves the tape) and spreads compress when participation spikes, so high-participation windows are the only ones worth trading; real risk is halts rather than volatility. Four conditions: (1) take liquidity, do not provide it, because resting orders get filled when flow turns against you; (2) halts are the tail risk (trapped in a halt with a 20% adverse reopen), so position size must survive the worst plausible reopen and halts are modelled as forced holds; (3) the backtest is least trustworthy exactly there, since quotes are dirtiest in bursts (crossed, locked, stale), so use effective rather than quoted spread and pessimistic fills; (4) latency rules out sub-second signals but leaves 30-second to 5-minute horizons intact. Four foundational measurements were specified (concentration curve, spread by participation, effective spread and impact of aggressive prints burst versus quiet, halt frequency and reopen gaps). What came of them is in other findings: effective spread and its stale-quote caveat were measured in Phase 11, halt routes did not corroborate on the dev sample, and the concentration and burst-duration measurement could not find a burst timescale. The compression claim itself is listed here as the programme's hypothesis; the findings on spread by participation should be read for its status.",
+ "not_tried": "Halt frequency and reopen gaps at full tier.",
+ "evidence": [
+  "docs/Mom-DB-Strategy-Research-Program.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "strategy-programme",
+  "programme",
+  "hypothesis",
+  "halts",
+  "costs"
+ ],
+ "author": "agent",
+ "created": 1797738332.9342923,
+ "updated": 1797738332.9342923,
+ "updates": []
+}

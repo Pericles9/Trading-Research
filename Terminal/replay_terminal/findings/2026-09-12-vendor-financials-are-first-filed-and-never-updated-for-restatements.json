@@ -1,0 +1,26 @@
+{
+ "id": "2026-09-12-vendor-financials-are-first-filed-and-never-updated-for-restatements",
+ "date": "2026-09-12",
+ "title": "The vendor's financial statements are point-in-time but frozen at first filing, checked on one company against the SEC's own filings",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Whether the vendor serves original or restated values, so the fundamentals layer can be built point-in-time.",
+ "data": "Two companies (AGAE, CLRB) full vendor history; CLRB FY2023 net income against its original 10-K and later 10-K/A; the SEC companyfacts feed for the same concept.",
+ "found": "No duplicate period records exist, which alone did not say which vintage. CLRB FY2023 net income at the vendor is -37,983,496 with filing date 2024-03-27, exactly the original 10-K; the restated 10-K/A (filed 2024-10-29) says -42,770,610. So the vendor is point-in-time and never updated on restatement. The SEC companyfacts feed is genuinely multi-vintage (5 observations over 5 filings for one period, 2 distinct values). Consequence: the full companyfacts rebuild is not needed to build the layer; it stays available for a superseded-later flag. One company is a small check. A second item: 2,576 and 2,930 tickers were both correct, for 15,763 and 20,951 events respectively, and an earlier work order mixed them up (corrected).",
+ "not_tried": "Repeating the vintage check on more companies.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/fundamentals_f1/artifacts/t0f_t0g_disambiguation_summary.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "fundamentals",
+  "data"
+ ],
+ "author": "agent",
+ "created": 1797738247.443143,
+ "updated": 1797738247.443143,
+ "updates": []
+}

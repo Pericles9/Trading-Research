@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-31-files-that-write-to-the-failing-d-drive-were-missing-from-the-list",
+ "date": "2026-08-31",
+ "title": "Seven committed files write to the failing D: drive and the guard list had left them out",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Whether the standing list of files with D: paths in CLAUDE.md was complete.",
+ "data": "tools/verify_claude_md_indices.py regenerating the list from the code.",
+ "found": "The regenerated list found 24 live D: paths against 11 listed. Seven of the unlisted files write (collect_massive_data.py, filter_events_power_law.py, fetch_pair.py, t1_d4_sweep.py and three notebooks), so anyone running one writes onto known-bad hardware. The list is now generated and verified by the script, and a later regeneration (2026-09-10) reduced it to 22 after two files turned out to mention D: only in docstrings. Reported, not modified; remediation of the scripts was not done.",
+ "not_tried": "Remediating or removing the writers.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "tools/verify_claude_md_indices.py",
+  "CLAUDE.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "data",
+  "hazard",
+  "d-drive"
+ ],
+ "author": "agent",
+ "created": 1797738247.4371443,
+ "updated": 1797738247.4371443,
+ "updates": []
+}

@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-15-source-files-are-in-reverse-order-and-quotes-are-stale-by-design",
+ "date": "2026-08-15",
+ "title": "Source parquet is stored newest-first, and a consolidated-feed quote book is stale against direct feeds in a way nothing here can correct",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "File ordering of the source tick files, and the limits of a consolidated quote feed.",
+ "data": "Row-order check over 50 dev-primary events; quote age and internal timestamp lag figures from Phase 11.",
+ "found": "The sip timestamp decreases between consecutive file rows on 99.97% of pairs at the median event (minimum 91.26%), the sequence number on 99.99%, the participant timestamp on 93.75%; all 50 events show it. Any code that treats file order as time order reads the archive backwards; Phase 11 sorted explicitly. The trades-side filtered tables were never checked. The archive is a consolidated quote feed (median 13 venues per side in regular hours, 88.4% two-sided), which published work shows is stale against direct exchange feeds in exactly the quantities this work cares about (effective spread, trade location, price impact); nothing here can correct that and it is stated wherever a quote-derived cost appears. The internal lag between participant and sip timestamps is a median 182 microseconds in regular hours (208 premarket, 307 post), which bounds only the lag inside the feed.",
+ "not_tried": "Checking file order on the trades-side filtered tables.",
+ "evidence": [
+  "docs/Open-Items-Register.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-11",
+  "data",
+  "quotes"
+ ],
+ "author": "agent",
+ "created": 1797738247.4391448,
+ "updated": 1797738247.4391448,
+ "updates": []
+}

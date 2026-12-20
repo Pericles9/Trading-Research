@@ -1,0 +1,25 @@
+{
+ "id": "2026-09-02-rule-restate-the-conditions-when-a-number-changes-context",
+ "date": "2026-09-02",
+ "title": "Standing rule from three errors in one session: when a number moves between contexts, restate its conditions",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Three errors in one working session that shared a shape.",
+ "data": "Session record of 2026-09-02.",
+ "found": "The errors: an invented module path asserted without checking; a config key carried forward after the stop rule it belonged to changed shape (it would have made one rule permanently unevaluable); and a median capture at latency 0 put in a ratio against median adverse excursion at latency 5. The third happened to point the right way, but a ratio between unmatched conditions is not evidence whichever way it points. Rule: restate the conditions attached to a number, not the number alone. It is the same failure as a stale index at the scale of one value.",
+ "not_tried": "",
+ "evidence": [
+  "docs/Open-Items-Register.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "process",
+  "standing-rule"
+ ],
+ "author": "agent",
+ "created": 1797738294.659324,
+ "updated": 1797738294.659324,
+ "updates": []
+}
