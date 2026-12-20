@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-28-field-onset-does-not-lead-a-level-detector-when-centred",
+ "date": "2026-08-28",
+ "title": "With a centred kernel the scale field's onset lags a level detector (first on 29.7% against 50% chance) and the parameter-free channel is degenerate",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether a parameter-free boolean from the scale-space field (the sign of the change of log-amplitude with scale, read at twice the resolution floor) turns on earlier than a rate-level detector (trailing 90th percentile over 300 s) at burst onsets (scale-space field, Task 1, plus the D channel).",
+ "data": "75 events with enough data in the window from the anchor to +60 s, 531 matched onsets; debounce at one kernel width on both; matching tolerance tied to the field's own onset spacing; a 200-draw circular-shift null.",
+ "found": "Reading the quantity correctly, the sign condition selects voids not bursts (the quantity goes to -1 at the centre of a narrow cluster and positive in a gap), so less than zero is primary. Neither of two pre-named outcomes occurred. Not a restatement: Jaccard of the two ON-sets 0.263 (restatement bar about 0.9), R-squared of ridge strength on log rate 0.180. But it lags: median signed lead -0.060 s (-0.214 kernel widths; null +0.012 s), the field fires first on 29.7% of matched onsets against 50% for no relationship (premarket -0.214, regular -0.174 kernel widths); 50% of level onsets were matched at all against 67% under the null. The literal greater-than-zero orientation gave Jaccard 0.094 and 52.4% field-first (chance). Structural reasons: the statistic is bounded below by -1 so it saturates (ON 34% of the window, 2.8 times the level detector's onset rate), and a centred kernel cannot go negative until the burst is centred while a level statistic responds as soon as mass enters, about one kernel earlier. The parameter-free channel D (the interval channel plus the log rate channel plus a constant, zero under local Poisson) is degenerate: this tape sits 1.29 decades below the Poisson identity so D below zero is ON 100% of the time with 4 onsets in 75 events; the relative form (below a trailing q10, not parameter-free) gave 41 onsets from 20 events, lead +0.229 kernel widths, field-first not distinguishable from chance (binomial p 0.349, Wilcoxon p 0.444), against the field's lag at p 3.05e-10 on n 239. Caveat that binds every lead here: both booleans used a centred kernel so both read forward by about the scale; relative ordering was assumed to survive. The register then closed the field as a detector and kept the resolution floor as the deliverable (see the causal re-derivation entry for what happened to the 'ordering survives' assumption).",
+ "not_tried": "A one-sided (causal) kernel (done in the next entry); fixed-kernel control arm; any forward-return claim (not made).",
+ "evidence": [
+  "results/reports/scale_field_report.md",
+  "results/scale_field/artifacts/t1_lead_time.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "scale-space",
+  "lead-time",
+  "onset-detection",
+  "centred-kernel"
+ ],
+ "author": "agent",
+ "created": 1797731957.7890465,
+ "updated": 1797731957.7890465,
+ "updates": []
+}

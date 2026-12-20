@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-31-selection-line-needs-6-5x-move-to-churn-5-percent-of-events",
+ "date": "2026-08-31",
+ "title": "The selection line would need to move 6.5 times to churn 5% of events, so its look-ahead is real in principle and negligible in practice",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "How much the archive's membership could change if the selection line had been fitted on a different vintage, answered from the surviving events alone.",
+ "data": "All 23,268 surviving events on the spine, which carry their own threshold column and all sit above it; selection_audit.json.",
+ "found": "Membership lost under a line shift delta is the share of events whose margin is smaller than delta, so the shift needed to churn a share c is exactly the c-th quantile of the margin, with no fitted model. The line would have to move 6.5 times to churn 5% of membership and 1.7 times to churn 1%. The median surviving event trades 926 times its own threshold and only 1.51% sit within 2 times of exclusion. For a two-parameter fit that is well powered from its first vintage (3,439 events in 2020 alone), a 6.5-times move is not a plausible refit movement. The vintage-churn test itself was not salvaged because the rejected events are on no table. One-sided: it counts membership a shift would lose, not events it would admit. Also recorded: seven files that write to D: were found missing from the hard-coded list in CLAUDE.md, reported and not modified.",
+ "not_tried": "Anything about events the line would have admitted; the live false-positive rate (blocked on data).",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/scope_universe_scan/selection_audit.json",
+  "results/scope_universe_scan/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "universe",
+  "selection-line",
+  "phase-8"
+ ],
+ "author": "agent",
+ "created": 1797738247.436145,
+ "updated": 1797738247.436145,
+ "updates": []
+}

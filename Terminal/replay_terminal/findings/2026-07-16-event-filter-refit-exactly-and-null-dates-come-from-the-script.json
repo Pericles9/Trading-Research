@@ -1,0 +1,31 @@
+{
+ "id": "2026-07-16-event-filter-refit-exactly-and-null-dates-come-from-the-script",
+ "date": "2026-07-16",
+ "title": "The event filter was re-derived exactly (23,268 of 23,268); null dates come from the filter script; 81.5% of orphan folders are a date artifact",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "How the event table was built (a quantile-regression filter on log volume against log momentum), why 5,911 rows have no date, and whether the 7,252 folders with no matching event are residue of a looser filter (Phase 1, filter forensics).",
+ "data": "The filter script (87 lines, read in full, line-cited), its two scan inputs (file1 18,660 rows for 2020-24; file2 5,950 rows for 2025), the 23,268-row event table, 7,252 orphan folders, 409 parser-recovered folders and the 50 development events.",
+ "found": "Waterfall: 24,610 raw rows, 24,501 after dropping non-positive volume (109), 23,268 kept after the 5% quantile boundary (1,233 dropped); training on 24,378 rows at or below the 99.5th momentum percentile, intercept 2.1261 and slope 0.5846. The read-only refit reproduced the kept set exactly (23,268 of 23,268 in both directions, threshold 0.95) and the schema matched on all 21 columns. Momentum definition (not computed by the filter script, determined empirically): (high minus previous close) over previous close times 100, correlation 0.9997 on 18,658 rows with an exact row match. Null dates: the second file has no date column, only event_date, and the script's concat unions columns, so every file2 row gets a null date structurally; the null-date and non-null event-date sets are the identical 5,911 rows (100% overlap, a disjoint partition) while 39 of 5,950 file2 rows were dropped by the filter. Of the 114 'None' folders, 113 match one null-date row and 1 matches several. The null-date group has a momentum maximum of 53,799,900 against 48,557.72 for dated rows (a roughly 1,100 times outlier; medians 44.41 against 42.60). Orphans: 5,911 (81.51%) are false orphans caused by the date bug, 1,341 (18.49%) are genuine; of the genuine ones 1,232 (91.9%) sit below the current boundary (ordinary rejects with a leftover folder), 109 have invalid volume, and none sit above the boundary, so there is no sign of filter drift. All 409 parser-recovered folders (194 dotted tickers, 215 lowercase suffixes) were absent from the filtered trade and quote tables (0 of 409), because the whole 3,272-ticker table has no ticker with a dot or lowercase letter; all 50 development events had rows in both tables.",
+ "not_tried": "Where the scanner that generated the momentum values is (absent from the repository).",
+ "evidence": [
+  "results/reports/phase_1_report.md",
+  "results/phase_1/artifacts/refit_comparison.json",
+  "results/phase_1/artifacts/null_date_forensics.json",
+  "results/phase_1/artifacts/orphan_summary.json",
+  "results/phase_1/filter_spec.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-0-to-1c",
+  "event-selection",
+  "null-dates",
+  "orphans",
+  "quantile-regression"
+ ],
+ "author": "agent",
+ "created": 1797731766.750321,
+ "updated": 1797731766.750321,
+ "updates": []
+}

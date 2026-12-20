@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-03-measurement-limits-in-the-cross-session-and-markout-grid",
+ "date": "2026-08-03",
+ "title": "Cross-session flag and markout grid limits: ratio test saturates, 34 of 450 medians sit on a zero atom, event-day pair has the top flag rate",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Weak points left in the Phase 9 cross-session flag and markout grid.",
+ "data": "Phase 9 corporate-action diagnostic (candidate ratios k = 2 to 20 within 3%), the latency by hold by detection-bin by era markout grid of 450 cells, and the flag rate across four session pairs (15,729 events for the first pair).",
+ "found": "(1) The integer-ratio test pins at 20 for the largest ratios (181.5 times for ASTI, 166 for SINT, 103 for XPON), counting what are almost certainly big reverse splits as not split-like, and above k = 16 the 3% bands touch, so band membership is automatic and the test says nothing. It was left as is rather than tuned mid-run. (2) With last-trade-at-or-before pricing, a markout is exactly zero when no print lies between entry and exit; that point mass decides the median in 34 of 450 cells (for example a cell 49.6% negative, 4.6% zero, 45.8% positive reports a median of exactly 0). They are concentrated in premarket and after 13:00 at high latency and short hold, flagged per cell, and no claim rests on one. (3) The pair spanning the event itself (day before to event day) has the highest cross-session flag rate, 890 of 15,729 (5.66%), above the 5% level used as a stop for the next pair; it may be the move the universe selects on rather than a corporate action, but that is an inference. The medians barely move with the flag (0.450 to 0.463).",
+ "not_tried": "A real corporate-action classifier from a vendor split feed; a minimum-print screen or next-print-forward pricing for the zero atom; splitting the 890 into real moves and basis breaks.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_9/artifacts/t1_ca_detector.json",
+  "results/phase_9/artifacts/t4_axis_summary.json",
+  "results/phase_9/artifacts/t3_retracement_summary.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-9",
+  "measurement-limits"
+ ],
+ "author": "agent",
+ "created": 1797738247.4371443,
+ "updated": 1797738247.4371443,
+ "updates": []
+}

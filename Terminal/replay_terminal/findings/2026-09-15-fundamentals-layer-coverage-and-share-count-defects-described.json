@@ -1,0 +1,28 @@
+{
+ "id": "2026-09-15-fundamentals-layer-coverage-and-share-count-defects-described",
+ "date": "2026-09-15",
+ "title": "Fundamentals baseline: share counts cover 76.9%, the split-quality label conflates a real zero with missing data, and 146 events have implausible counts",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "A descriptive baseline of the event-level fundamentals layer (shares outstanding, splits, short interest, filings) against detection price and event volume, with no outcome variable touched (Fundamental exploration E1).",
+ "data": "20,951 in-scope events joined to the fundamentals table (exact set equality with the canonical in-scope set); 5,188 distinct tickers; detection price joined for all events; sessions regular 16,242 (77.5%), premarket 4,630 (22.1%), after hours 79 (0.4%).",
+ "found": "Coverage: 16,099 events (76.9%) carry a share count, 54 carry exactly zero (not applicable). The regulatory-filing groups (filings and share counts) do not show the 2022-23 vendor coverage cliff: they drop 1.7 and 1.4 points against 2.1 for short interest and 6.6 for splits, the vendor-sourced groups. The split-quality label defaults to unavailable and only becomes observed when a split is found, so 12,219 events labelled unavailable include real zero-split cases: 11,971 of them (98.0%) have a resolved company identifier, and 12,178 events (58.1%) have confirmed zero splits in 365 days; the fundamentals build itself was not changed. A second defect: after split correction the smallest nonzero share counts include 1, 1, 1, 12, 12, 17, 100 (nine times), 1,000 (six) and 1,440 (nine), implausible for traded companies (one event trades about 79.0 million shares against a filed count of 100), with no clean gap separating them from real small counts; 146 events (101 with a reverse split in the past year, 45 without) are carried as a diagnostic, which is what drags a cell's mean turnover far above its median. Filing proximity: nearest prior filing form is 8-K (5,389), 6-K (4,357), Form 4 (2,414), 10-Q (1,319), SC 13G/A (503); filing lag p10 0.32 days, median 5.64, p90 32.73, max 393.0; filing quality 20,683 observed (98.7%), 20 none in window, 248 unavailable. Reverse-split cohort n = 4,122 against 16,829. Every rank correlation of a fundamental variable with detection price is at most 0.155 in magnitude (largest are filing counts 0.154 and 0.147). Share-count events by shares decile: 4,852 have no share data; 1,734 had their raw count rescaled by a split ratio. Cells below the display floor of 20 are shown, not hidden (200 of 585 in the turnover grid).",
+ "not_tried": "Market capitalisation or float (barred); any fundamental against an outcome (a separate gating rule); categorical association (Cramer's V) was configured and not run.",
+ "evidence": [
+  "results/reports/fundamental_exploration_report.md",
+  "results/fundamental_exploration/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "fundamentals",
+  "share-counts",
+  "coverage",
+  "descriptive"
+ ],
+ "author": "agent",
+ "created": 1797731859.9501376,
+ "updated": 1797731859.9501376,
+ "updates": []
+}

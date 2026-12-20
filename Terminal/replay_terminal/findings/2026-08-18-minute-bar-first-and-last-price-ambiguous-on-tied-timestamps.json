@@ -1,0 +1,25 @@
+{
+ "id": "2026-08-18-minute-bar-first-and-last-price-ambiguous-on-tied-timestamps",
+ "date": "2026-08-18",
+ "title": "Ties in the minute-bar first and last price affect 0.65% of bars and 0.2% of the bars that feed entry prices; accepted, not fixed",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Whether first and last price within a minute are well defined when several prints share the extreme timestamp.",
+ "data": "8,392,215 first-day minute bars; 317,225 of them feed detection and entry or exit prices.",
+ "found": "54,827 bars (0.6533%) have tied extreme timestamps, 34.6% of those with different prices. Among the 317,225 bars that feed entry and exit prices, 1,911 are affected and 643 have price-differing ties (0.203%); the ambiguity on those 643 is p50 14.3 bp (1.0 cents), p95 123 bp (18.9 cents), max 676 bp (162 cents). The detection minute is immune (it uses a max over the set); only the price attached on those bars is arbitrary. Cooper accepted carrying the caveat (2026-08-18). The fix, the sequence-number tiebreak, resolves all 58,465 tied dev rows uniquely but would mean rebuilding the minute bars and five dependent tables.",
+ "not_tried": "Applying the sequence-number tiebreak and rebuilding.",
+ "evidence": [
+  "docs/Open-Items-Register.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-11",
+  "data-quality"
+ ],
+ "author": "agent",
+ "created": 1797738247.441145,
+ "updated": 1797738247.441145,
+ "updates": []
+}

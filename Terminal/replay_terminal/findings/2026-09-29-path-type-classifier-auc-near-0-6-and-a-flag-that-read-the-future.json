@@ -1,0 +1,30 @@
+{
+ "id": "2026-09-29-path-type-classifier-auc-near-0-6-and-a-flag-that-read-the-future",
+ "date": "2026-09-29",
+ "title": "Path-type classifier: AUC about 0.55-0.67 per type at detection, controls clean, and the cross-session flag found to read the event day's close",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Whether the six path types can be predicted at detection and as the path unfolds, with the label either the type of the remaining path from each checkpoint (primary) or of the whole path, with models M1 (detection-time features only), M2 (balanced) and M3 (gradient-boosted) and M4, ticker-blocked time-ordered folds testing 2022, 2023 and 2024 (Shape classifier S2, exploratory modelling; stopped after the report for Cooper).",
+ "data": "15,519 events with a detection time (49 development and 4 sidecar events excluded); 10 decision times (detection, plus 1, 2, 5, 10, 20 minutes, and at 0.25, 0.5, 1 and 2 times the volume at detection); folds of primary events 997, 804 and 1,241; 130,139 path-so-far rows; 3,585 events with the 'close settled' state ambiguous at detection.",
+ "found": "Controls: no input row after its decision time (0 violations over 15 input groups); negative control (labels shuffled within each training window, 10 shuffles by 3 folds) 0 of 708 cells outside 0.45-0.55, means 0.465-0.530; positive control (the label's own rule inputs added) minimum AUC 0.9980 for M3 (0 of 720 per-fold cells below 0.95) while M2 balanced chop fell as low as 0.9266 (ungated). Baseline at detection: M1 beats chance weakly, per-type AUC runaway 0.586, burst 0.673, slow climb 0.572, exhausted 0.592, fade 0.546, chop 0.523, log-loss 1.2059 against 1.2212 for a constant (skill 0.0124). Prediction of the remaining-path type stays about 0.6-0.68 for runaway and burst as the path unfolds (burst M2 0.653 at detection, 0.624 at +10 min; M3 0.667 and 0.651) but the whole-path label's AUC rises with elapsed time (burst M3 0.667 to 0.817 at +20 min), mechanically, because the path so far is part of the label; whole-path types also change substantially by the checkpoint (at +20 min 27% of runaway, 58% of burst, 66% of exhausted, 57% of fade have a different remaining type; chop 24%). Top-10% lift 1.5-2.5 for runaway and 2.0-3.0 for burst; permutation importance puts time of day first for burst (0.12-0.22 across times) and run-up share and turnover for runaway. Median net forward return (net of 70.98 bp, next-print entry) of M3's top decile minus all, for the remaining label at +30 minutes, runaway +14 to +166 bp and burst +51 to +349 bp across times with intervals that often include zero, bottom deciles mostly negative; with the whole label the burst top decile's 'to 20:00' difference is -889 to -1,590 bp from +2 minutes on, so the whole label carries hindsight and must not be read as a forecast. Cells with fewer than 20 events (runaway in folds 2 and 3) are hollow and unread. Timing audit findings: the cross-session extreme flag is built from the event day's own close (the last trade of the day), so earlier with-and-without splits on it were partly splits on the event day's outcome (flag rate by type: runaway 0.541, burst 0.242, slow climb 0.402, exhausted 0.011, fade 0.015, chop 0.025); 33 tracked files read the flag (none as a model input); stored detection times are float64-rounded (multiples of 256 ns, 38 events have prints between the crossing print and the stored time); the short-interest as-of date is the settlement date, not publication (rebuilt assuming 10 sessions' lag, 14,803 events); fundamentals re-anchored at detection (shares available for 12,429 events); the settled-at-close state was recomputed from ticks (66 events differed before the fix).",
+ "not_tried": "A retraction note for the earlier with/without flag splits and a corporate-action split-record flag (listed for Cooper as a separate item); the model's forward-return deciles were not ticker-clustered or replicated on a held-out year as a pre-registered test; money tables are exploratory.",
+ "evidence": [
+  "results/reports/shape_classifier_s2_report.md",
+  "results/shape_classifier/s2/",
+  "config/shape_classifier_s2.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "classifier",
+  "path-types",
+  "auc",
+  "controls",
+  "flag-lookahead"
+ ],
+ "author": "agent",
+ "created": 1797732053.1352582,
+ "updated": 1797732053.1352582,
+ "updates": []
+}

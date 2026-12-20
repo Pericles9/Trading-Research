@@ -1,0 +1,31 @@
+{
+ "id": "2026-07-12-d-drive-failing-with-909-bad-block-events-and-silent-bad-copies",
+ "date": "2026-07-12",
+ "title": "The D: drive was throwing bad-block errors (909 events and still rising), a copy silently wrote garbage, and the E: copy was 99.95% verified",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Which physical disk was failing, whether the errors had a shared cause, and how safe the data copy on E: was (hardware investigation, 2026-07-12).",
+ "data": "Windows event log disk-provider events (1,061 genuine bad-block reports in the first export), drive letter mapping by two independent commands, content reads of parquet files, a full inventory of D:.",
+ "found": "Mapping: disk 0 (Toshiba 1 TB) is E:, disk 1 (Samsung 870 EVO 500 GB SATA SSD) is D:, disk 2 (Crucial P5 NVMe) is C:; the earlier guess that the Toshiba was D: was wrong. Errors: E: 174 events, all in one 12-minute burst on 2026-07-09 (installation) and none since; D: 887 events from 2026-07-11 17:39 and 909 by the end of the report, still occurring 30 seconds before a routine check under light load, so the problem was ongoing. The two error windows do not overlap (a 45-hour gap), so one simultaneous event is not supported, but a marginal connection disturbed during installation is not ruled out; controller-level events were absent. SMART counts could not be read (administrator rights, no smartctl). Data: four quote files are unreadable everywhere (CING 2024-08-16, CLRO 2023-05-09, POLA 2020-11-23, RR 2024-09-23); seven others were fine on D: but an earlier copy attempt run during an active-error window wrote 1-byte garbage to E: while reporting 'copied OK', so a failing drive can silently return wrong data. E: copy: filtered/ 47,615 of 47,615 files (183.106 GB) byte-matched plus a 286-file content spot-check; quote_data 19,127 of 19,136 (99.95%) verified. No third copy existed (C: had 8.7 GB free). D: held about 355.6 GB, of which about 145.3 GB had never been backed up: scanner-epg-momentum 65.34 GB, archived old projects 55.89 GB, hawkes-ofi-impact 10.13 GB, regenerable .venv 5.23 GB, and a live PostgreSQL directory (8 running processes, needing a dump not a file copy). The standing rule never to write to D: and the 2026-07-12 migration followed from this.",
+ "not_tried": "Reading SMART data in an elevated session or with Samsung Magician; physical inspection of cables.",
+ "evidence": [
+  "results/hardware/data_safety_assessment.md",
+  "results/hardware/disk_identity_mapping.md",
+  "results/hardware/shared_cause_check.md",
+  "results/hardware/d_drive_inventory.md",
+  "results/hardware/smart_reliability_data.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-infrastructure-2026-07",
+  "hardware",
+  "d-drive",
+  "data-safety",
+  "migration"
+ ],
+ "author": "agent",
+ "created": 1797732137.9758587,
+ "updated": 1797732137.9758587,
+ "updates": []
+}

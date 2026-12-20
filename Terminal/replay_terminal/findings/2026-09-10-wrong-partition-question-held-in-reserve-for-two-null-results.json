@@ -1,0 +1,28 @@
+{
+ "id": "2026-09-10-wrong-partition-question-held-in-reserve-for-two-null-results",
+ "date": "2026-09-10",
+ "title": "If both impact-by-participation and ISO share fail, the honest next question is whether the 119 cells were the right partition at all",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "What would be left to ask after the timing partition and the two named candidate reopeners.",
+ "data": "119 cells (90 intraday barrier cells and 29 day-scale cells) all below break-even; candidates (a) impact by participation, (b) ISO share as a hold-length state, (c) book-walk depth.",
+ "found": "Recorded as a question, not a finding, and not applicable unless both candidates return null. Candidate (a) ran and returned null with an exact threshold: the closest barrier cell needs round-trip cost of about 11.0 bp (15.5% of the 70.98 bp baseline); realised effective spread by participation decile on 50 dev events runs 50.7 to 71.5 bp round-trip, the cheapest decile 4.6 times the requirement, 0 of 10 clearing. Candidate (b) was never measured: it was run only on 49 dev events, failed its controls, a bootstrap showed the full tier would be powered at 12.7 to 19.2 times the noise standard deviation, and Cooper declined the full run, so it is 'not pursued', not a null. Candidate (c) is unrescued and unscoped. The warning in the source note: proposing a partition check as its own phase is how this lineage produced eight object definitions; it belongs as a covariate check inside whichever candidate runs next.",
+ "not_tried": "The full-tier ISO-share measurement; candidate (c).",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/impact_by_participation/REPORT.md",
+  "results/iso_share_hold_length/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "partition",
+  "not-tried",
+  "iso-share"
+ ],
+ "author": "agent",
+ "created": 1797738294.6613245,
+ "updated": 1797738294.6613245,
+ "updates": []
+}

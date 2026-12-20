@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-05-clustering-scale-gate-passed-at-128s-rth-and-16s-premarket",
+ "date": "2026-08-05",
+ "title": "Allan and Fano factors show clustering at every scale and a slope change at 128 s (regular hours) and 16 s (premarket); later work qualified the knee",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Whether a characteristic clustering scale exists, computed directly on the point process with no intensity estimate (Phase 10, third version, scale-separation gate).",
+ "data": "100 pooled events (70 regular hours, 28 premarket, 2 with no detection segment scored separately); dyadic ladder 2^-6 to 2^13 s (20 rungs, 5.72 orders of magnitude).",
+ "found": "Knees: print rate 128 s regular hours and 16 s premarket; volume rate 64 s and 16 s; BIC gain 45.6-68.7, per-event knee IQR 0.602-0.903 decades (ceiling 1.0). The Allan factor is nowhere near the Poisson value 1: the regular-hours print median is already 5.99 at 15.6 ms and reaches 1,245 at 4,096 s. So clustering exists at every scale; the knee marks where the slope goes from about 0.17 to about 1.02, where envelope variation starts to dominate, not where clustering begins. Premarket events then gave about six times the sub-burst count at about one seventh the duration of regular-hours events. All four gate cells passed. Later work (2026-08-13, Phase 10b) found the Allan knee cannot recover a cluster timescale, so treat the knee as a descriptive slope change.",
+ "not_tried": "The n=2 events without a detection anchor were scored separately and failed the width row at 1.957 decades; the rule defines the row within a segment, so no threshold was moved.",
+ "evidence": [
+  "results/reports/phase_10_v3_report.md",
+  "results/phase_10/artifacts/v3_t1_gate.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "allan-factor",
+  "clustering",
+  "premarket",
+  "regular-hours"
+ ],
+ "author": "agent",
+ "created": 1797731541.4774883,
+ "updated": 1797731541.4774883,
+ "updates": []
+}

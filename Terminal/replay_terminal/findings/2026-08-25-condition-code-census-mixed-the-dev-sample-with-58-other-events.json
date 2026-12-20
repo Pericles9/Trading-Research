@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-25-condition-code-census-mixed-the-dev-sample-with-58-other-events",
+ "date": "2026-08-25",
+ "title": "The Phase 10c condition-code census loaded a 114-event manifest that holds 58 events outside the 56-event dev sample",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Whether the cohort behind the condition-code census was the intended dev sample.",
+ "data": "t1_cohort_manifest.parquet: 114 rows over four groups (dev primary 50, activity extension 50, row-cap census 8, dev sidecar 6).",
+ "found": "The two scripts loaded the whole manifest without filtering by group, so every 114-event figure (877 near-close prints, 25,218,726-print census, the 8-and-15 test) covered 58 more events than the dev sample. Concretely BMR, one of four after-hours anchors behind the code-set decision, is an activity-extension event. The code-set decision does not change (BMR's codes carry neither 8 nor 15), but the dev-sample evening population at threshold 1.35 is 2 (OST, CELH), not 3. A second defect: counting tickers collapsed one ticker with two dev events, so regular-hours counts were 37 to 38, not 36 to 37; the statistic itself was unaffected. Both were reported and the JSON left as the verbatim record. Whether the wider cohort was intended is unanswered.",
+ "not_tried": "Re-running the census on the dev sample alone.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_10c/artifacts/s1_t0_denominator.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-10c",
+  "defect"
+ ],
+ "author": "agent",
+ "created": 1797738294.6553237,
+ "updated": 1797738294.6553237,
+ "updates": []
+}

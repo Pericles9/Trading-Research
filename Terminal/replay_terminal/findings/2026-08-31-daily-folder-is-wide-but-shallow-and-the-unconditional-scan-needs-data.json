@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-31-daily-folder-is-wide-but-shallow-and-the-unconditional-scan-needs-data",
+ "date": "2026-08-31",
+ "title": "The daily-bar folder has 1,836 tickers but only 82 sessions and lacks 76% of the archive's tickers in its window, so the unconditional scan is blocked on data",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Whether the daily-bar folder can serve as a control set for measuring how often a scan fires on ordinary days.",
+ "data": "1,848 daily files (12 empty), 1,836 tickers, 144,026 rows, 2024-12-02 to 2025-04-01; compared with 20,951 in-scope events over 1,465 sessions.",
+ "found": "The folder covers 5.6% of the archive's sessions, and its window holds 10.3% of in-scope events. Breadth is wide, depth is not. Of the 904 archive tickers present in its own window, 216 are in the folder and 688 (76.1%) are missing, so it cannot bound anything about names the archive does not contain. Whether the 1,836 tickers are a market-wide set or themselves a selected one was not established. The conclusion recorded: the false-positive rate of the live screen is blocked on data acquisition (a genuine market-wide daily universe), not on method, and more method will not move it. Four routes were enumerated and costed with their failure modes; none was proposed, and flanking-day pseudo-controls are the only one that can start with data on hand, though they answer a different (within-ticker) question.",
+ "not_tried": "Any of the four routes; obtaining a market-wide daily universe.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/scope_universe_scan/REPORT.md",
+  "results/scope_universe_scan/routes_and_costs.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "universe",
+  "data-gap",
+  "open-item"
+ ],
+ "author": "agent",
+ "created": 1797738247.4351456,
+ "updated": 1797738247.4351456,
+ "updates": []
+}

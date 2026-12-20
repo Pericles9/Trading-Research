@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-05-interval-based-sub-bursts-count-order-fragmentation-not-bursts",
+ "date": "2026-08-05",
+ "title": "Sub-bursts found from normalised log inter-trade intervals are runs of sub-microsecond fills (median 349 ns), and their count restates print count",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Detecting sub-bursts from locally normalised log inter-trade intervals with a void gate that picks the trough between the fast and slow modes, with no intensity estimate (Phase 10, fourth version).",
+ "data": "100 pooled events; 90 produced a threshold and 10 were declined as having no threshold (premarket 3 of 28, regular hours 7 of 70); 128,818 sub-bursts; median timestamp resolution 80.5 ns.",
+ "found": "Median void parameter 0.8345 (26.7% within 0.05 of the 0.70 cutoff, passes the 0.30 limit); median threshold -3.225 decades, about 1/1,700 of the local median interval. Per event median 210.5 sub-bursts (IQR 33-1,702, max 9,761), median duration 3.49e-07 s, median spacing 1.16 s, only 6.2% of session prints inside them, largest-burst move share -0.023. The count tracked print count at Spearman +0.8748 and slope +0.9224 (limits 0.50 and 0.35), above even the first arm's 0.85, and duration was 4.34 times the floor (need over 10). The histograms show an isolated narrow spike near -3.5 decades on every threshold-bearing event, which is order fragmentation: one marketable order sweeping several resting orders prints several fills microseconds apart (an example: 7 prints at one price inside 10.7 microseconds on MRSN 2023-05-03). The 10 events with no threshold are those with smooth histograms and no such spike. So the method separates multi-fill structure from everything else rather than bursts from quiet. Stability rows passed (window change 0.1984 against 0.20, the neuroscience comparison being 0.003; ties 0.000) but the report notes a method can be stably measuring the wrong object. Causal audit: 18 fields, 2 causal (the detection anchor and segment), 16 not; the threshold is the trough of the completed session's histogram. This is consistent with the later 2026-09-09 entry on envelope and order fragmentation.",
+ "not_tried": "A causal re-derivation of the normalisation, histogram, void gate and threshold (the report assigns that to a later phase).",
+ "evidence": [
+  "results/reports/phase_10_v4_report.md",
+  "results/phase_10/artifacts/v4_t5_t6_summary.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "sub-bursts",
+  "inter-trade-intervals",
+  "order-fragmentation",
+  "causality"
+ ],
+ "author": "agent",
+ "created": 1797731541.4794862,
+ "updated": 1797731541.4794862,
+ "updates": []
+}

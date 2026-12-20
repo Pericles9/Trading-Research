@@ -1,0 +1,30 @@
+{
+ "id": "2026-08-04-intensity-profile-v2-timescales-moved-with-resolution-and-level",
+ "date": "2026-08-04",
+ "title": "Continuous intensity profiling (second version) gave no stable timescale: four of its pre-registered stability checks failed",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Replacing segmentation with a continuous arrival-rate curve (centred k-neighbour estimator, k from 5 to 500, print rate and share-volume rate side by side, each curve normalised by its own peak) and measuring detection-to-peak time and decay time (Phase 10, second version).",
+ "data": "The same 100-event pooled cohort (98 with a detection anchor; 2 never cross the 1.30 threshold); 7,556,472 prints; tied timestamps 1.62% of prints; smallest gap 49 ns. Detection came from a price threshold and the peak from arrival intensity, both computed from the same ticks, so the two anchors are not independent.",
+ "found": "About 28% of events have peak intensity before detection (27.6% instantaneous, 28.6% with a 1 s poll). Median detection-to-peak 1,975 s at 1 s polling, with an interquartile range from negative to nearly three hours; widening the poll to 60 s moved the median by only 1.0%, so the runway is not an artifact of assuming instant detection. Decay to half the peak: print rate 67.4 s, share-volume rate 107.2 s, but the median by k was 5,905 s, 2,603 s, 67 s, 17 s, 135 s for k = 5, 15, 50, 150, 500 (non-monotonic). Splitting by detection segment: premarket decay-to-half 6,693 s (0% negative detection-to-peak) against regular hours 6.2 s (40% negative). Top-to-bottom peak-rate quartile ratio of decay time 539 (print) and 9.8 (volume). The two observables agreed at Spearman 0.354. Failed rows: resolution instability (0.0228 and 0.1991 against 0.333-3.0), observable disagreement (0.354 against 0.50), level dependence (539 and 9.84 against 0.2-5.0), peak instability across k (96 and 116 against 1.0). Passed: peak captured in window, decay within session, anchor exists, agrees with the earlier phase 110 of 110 on the crossing minute, polling not dominant. Tie handling made no difference. No tape review was produced, deliberately, since four numeric rows had already fired.",
+ "not_tried": "The tape review of the peak anchor on its own; a fixed-bandwidth or parametric intensity model, which this phase was barred from using.",
+ "evidence": [
+  "results/reports/phase_10_v2_report.md",
+  "results/phase_10/artifacts/v2_t5_stability.json",
+  "results/phase_10/artifacts/v2_t1_t4_summary.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "intensity",
+  "timescale",
+  "decay",
+  "stability"
+ ],
+ "author": "agent",
+ "created": 1797731541.4774883,
+ "updated": 1797731541.4774883,
+ "updates": []
+}

@@ -1,0 +1,30 @@
+{
+ "id": "2026-07-15-data-access-layer-existed-only-on-d-drive-and-was-recovered",
+ "date": "2026-07-15",
+ "title": "The data-access code survived only as an untracked copy on D: and was vendored in; the database matched the schema; a 50-event sample was pinned",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Locating the missing data-access layer, confirming the database against the schema document, loading the event table, and pinning a reproducible development sample (Phase 0b, harness setup).",
+ "data": "E: search (both nested repositories, their full git history, everything outside data/), then a search of all of D:; DuckDB tables; 23,268 momentum events; eligibility screened on the filtered folders.",
+ "found": "Not found anywhere on E: or in either nested repository's history, which fired the pre-registered stop; a D: search found D:/Trading Research/src/data/ (db.py, ingest.py, paths.py, prepare_database_split.py) as uncommitted untracked working-tree state with no commit hash, matching the schema document's interface exactly, and it was copied in with a provenance note. Database state matched the schema document on all 5 pre-existing tables exactly: 4,899,401,773 trade rows, 3,775,991,856 quote rows, 1,757,761,017 raw quote rows, 1 collection-stats row, 2 symbol rows; 23,268 momentum events loaded (3-way count match; 0 null momentum values). Eligibility: 17,203 of 23,268 events had a matching folder holding both trades and quotes; 50 were drawn (5 per momentum decile, seed 42; deciles of 1,720-1,721 each), the sample file was byte-identical across two builds (hash match), and the dev tables held 8,198,488 trade rows and 7,152,287 quote rows. A representative dev-tier query took 5.31 s against a 600 s limit. Two findings: the prompt standard document the earlier prompts cite was not found at its path (only an older version inside a nested repository), and the previous phase's digest failed the new validator's headline-metric check (reported, not edited). A later phase found 2025 events and other issues in this sample, so it was re-drawn (see the later development-sample entries).",
+ "not_tried": "Provenance of the D: copy beyond its file headers (the dates are working-tree mtimes only).",
+ "evidence": [
+  "results/reports/phase_0b_report.md",
+  "results/phase_0b/artifacts/data_layer_search_d_drive.json",
+  "results/phase_0b/artifacts/duckdb_state_check.json",
+  "results/phase_0b/artifacts/dev_sample_build.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-0-to-1c",
+  "data-layer",
+  "provenance",
+  "dev-sample",
+  "duckdb"
+ ],
+ "author": "agent",
+ "created": 1797731725.9546552,
+ "updated": 1797731725.9546552,
+ "updates": []
+}

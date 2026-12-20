@@ -1,0 +1,30 @@
+{
+ "id": "2026-08-28-summary-statistics-did-not-recover-injected-timescales",
+ "date": "2026-08-28",
+ "title": "On simulated tapes no summary statistic recovered an injected timescale across 2 to 128 s: the ridge degrades and the Allan knee has no stable conversion",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Cooper's test of the scale-space field's candidate summary statistics against known injected truth at fixed intensity contrast (5 times) and duty cycle (0.20), after the field reproduced the earlier Allan result bit for bit (2,166 of 2,166 cells; this is a plumbing gate, not a scale test).",
+ "data": "Simulated tapes with injected bursts of duration 2, 8, 32 and 128 s; two real events charted (AEHL regular hours, CREX premarket) with the Allan knee fitted per event.",
+ "found": "The median absolute change over scale across a session pins to the finest grid point for every injected duration over a 25 times span, so it does not select scale at all. The local ridge tracks then degrades: recovered over injected duration is 1.55, 0.99, 0.59 and 0.18 for 2, 8, 32 and 128 s, with the interquartile range widening from 0.86 to 2.25 decades. The Allan knee has no stable conversion: duration-to-knee ratios 8, 12.8 and 5.1 across the 25 times span. So an Allan knee of 16 s on CREX against a field break near 235 s is two uncalibrated statistics being compared, not a disagreement to explain. Each real event's own Allan knee landed exactly on its segment's committed knee (AEHL 128 s with BIC gain 38.5; CREX 16 s with 43.5). What survives: bit-exact plumbing; local behaviour at an isolated burst is clean (3.4 s recovered for a 3 s burst, 38.3 s for 40 s). Also found: the first conversion of timestamps to float seconds lost nanosecond gaps on real data (a 238 ns resolution of the float against 80.5 ns median timestamp resolution; 4 of 899 gaps went non-positive; worst error 447 ns against a 954 ns scale floor), fixed by differencing in integers (worst error 0.004 ns) and a test that asserts the whole field is identical for a tape at time zero and at a real 2020 timestamp. The poisson comparison is barred because the real Allan value reaches 1,245 (the comparison would inflate z by about the square root of A).",
+ "not_tried": "The matched-null thresholds and the recovery grid on a one-decade band (re-aimed to 0.3-10 s at the observed rates 2.5, 5 and 8.4 per second with a fixed-kernel control arm).",
+ "evidence": [
+  "results/reports/scale_field_report.md",
+  "results/scale_field/artifacts/reconcile_allan.json",
+  "results/scale_field/artifacts/knee_comparison.json",
+  "results/scale_field/artifacts/break_pyramid_sensitivity.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "scale-space",
+  "simulation",
+  "allan-factor",
+  "recovery"
+ ],
+ "author": "agent",
+ "created": 1797731957.787045,
+ "updated": 1797731957.787045,
+ "updates": []
+}

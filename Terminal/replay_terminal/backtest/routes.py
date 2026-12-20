@@ -6,6 +6,7 @@
     POST /api/backtest/jobs          start a batch: {strategy, params, settings, events, workers?, ack_frozen?, label?, force?} -> a job (409 when a full-tier run lacks its dev run / freeze)
     GET  /api/backtest/jobs[/{id}]   progress (polled); DELETE /api/backtest/jobs/{id} cancels
     GET  /api/backtest/runs[/{hash}[/trades|/figures]]   saved runs (user/backtests/): list, one run (config, summary, events), its trades (paged), its figure cards
+    GET  /api/file?path= , /api/file/raw/<path>   read-only viewer for a repository file (a finding's evidence): text, parquet head, folder listing; charts and images raw (backtest/fileview.py)
     GET  /backtest                   the results page
 
 `clock` (ms on the chart axis) runs the strategy as it would have unfolded up to the Replay clock: the market and the signals are cut there, a trade whose exit has not filled is open."""
@@ -411,6 +412,24 @@ def add_routes(routes, A, run, _json) -> None:
         b = await body_json(req)
         return await _find_call(FND.amend, req.match_info["fid"], text=b.get("text"), status=b.get("status") or None, evidence=b.get("evidence"), not_tried=b.get("not_tried") or "",
                                 author="human")
+
+    # ------------------------------------------------------------------ the evidence viewer (backtest/fileview.py): a finding's evidence path opens in the Terminal, read-only
+    @routes.get("/api/file")
+    async def bt_file(req):
+        from . import fileview as FV
+        try:
+            return _json(await run(lambda: FV.read(req.query.get("path", ""))))
+        except FV.FileViewError as e:
+            return _json({"error": str(e)}, e.status)
+
+    @routes.get("/api/file/raw/{path:.*}")
+    async def bt_file_raw(req):
+        from . import fileview as FV
+        try:
+            p, ctype = FV.raw_path(req.match_info["path"])
+        except FV.FileViewError as e:
+            return _json({"error": str(e)}, e.status)
+        return web.FileResponse(p, headers={"Content-Type": ctype, "Content-Security-Policy": "sandbox allow-scripts", "X-Content-Type-Options": "nosniff"})
 
     @routes.get("/backtest")
     async def bt_page(req):

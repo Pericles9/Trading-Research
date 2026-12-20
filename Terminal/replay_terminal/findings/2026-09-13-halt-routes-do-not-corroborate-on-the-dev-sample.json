@@ -1,0 +1,30 @@
+{
+ "id": "2026-09-13-halt-routes-do-not-corroborate-on-the-dev-sample",
+ "date": "2026-09-13",
+ "title": "On 56 development events the three halt-identification routes do not corroborate: 9 events agree on routes 1 and 3, 33 appear on tape gaps alone",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether trading halts can be identified from the archive by tape gaps (route 1), condition and indicator codes (route 2) or limit-up limit-down band arithmetic (route 3), at development tier, before any halt-hazard modelling (Phase 12, Stage A).",
+ "data": "56 development events; 3,062,919 regular-hours inter-print gaps; trade conditions null on 37.4% of trade rows; quote indicators null on 11.16% (88.84% populated, reproducing the 88.85% earlier figure); LULD parameters verified against the exchange's published policy under a one-time authorised exception.",
+ "found": "Route 1: 1,991 candidate gaps of 60 s or more (0.065% of gaps) across only 42 events, with a modest real local excess at 300-320 s (31 candidates after a decline from 56, 44, 31, 21, 19 over the preceding 20 s bins), which is the LULD pause length, so the distribution is not smooth. Route 2: quote indicator codes 3 and 7 appear only in candidate-gap windows (54 and 63 occurrences) and never in a matched random sample of 1,991 non-candidate gaps, but no dictionary exists so the census identifies nothing; a research attempt later resolved trade codes 37 (odd lot) and 2 (average price), and confirmed 14 (intermarket sweep), but could not resolve 3 and 7 after about a dozen attempts. Route 3: reference-price (5-minute rolling VWAP, 1% hysteresis) bands from minute bars; 7 of 55 events cross a percentage bracket mid-session and 13 of 55 (23.6%) touch a band edge at minute resolution (one event, AACG, predates Amendment 18 of the limit-up limit-down plan; tier assumed 2 for all, not checked against index membership). Agreement: route 1 only 33 events, route 3 only 4, both 9; 1,797 of 1,991 candidates (90.3%) have no route-3 corroboration in the same event. The pre-registered gate fired on both rows: 9 corroborated events (floor 50, almost certainly calibrated for the full population of about 20,951 events so uninformative at 56) and a single-route-only share of 0.903 (limit 0.6, a share, so the more informative row). The report corrected an error in the prior LULD parameters (the $3.00 doubling boundary was backwards). Stage B was not run.",
+ "not_tried": "Full-tier promotion; a partial dictionary for codes 3 and 7; tick-level (rather than minute-bar) band arithmetic; any halt hazard model (barred by a pre-registered row); Stage B.",
+ "evidence": [
+  "results/reports/phase_12_report.md",
+  "results/phase_12/artifacts/t3_gate.json",
+  "results/phase_12/artifacts/t2_agreement_matrix.json",
+  "docs/data/luld_plan_reference.md",
+  "docs/data/condition_indicator_code_reference.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "halts",
+  "luld",
+  "dev-sample"
+ ],
+ "author": "agent",
+ "created": 1797731677.7058008,
+ "updated": 1797731677.7058008,
+ "updates": []
+}

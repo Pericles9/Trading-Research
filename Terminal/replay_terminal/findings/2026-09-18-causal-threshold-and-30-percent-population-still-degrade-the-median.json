@@ -1,0 +1,30 @@
+{
+ "id": "2026-09-18-causal-threshold-and-30-percent-population-still-degrade-the-median",
+ "date": "2026-09-18",
+ "title": "With a causal threshold and a corrected +30% population the level gate still degrades the median (-187 bp against -39 bp)",
+ "kind": "strategy_run",
+ "status": "not_supported_here",
+ "looked_at": "Whether the previous result was an artifact of its in-sample threshold and its population (the gap gate had been off) by making the level gate causal (75th percentile of strictly prior candidate scores) and rebuilding the population with the gap gate on (Relative momentum v1).",
+ "data": "Reconstruction of the runner's gap gate on the recorded pass windows (6 of 6 spot checks reproduced entry prices exactly): 903 events with an entry from 1,027 (94 never reached +30% inside a window, 30 lacked a tick-derived prior close); 311 of the 903 entries (34%) are queued waits (median 120 s, p95 1,244 s); the move at entry has p5 +28.8%, median +36.0%; median hold 605 s; 602 entries pre-market.",
+ "found": "The causal threshold drifts from 151 to 220 (median 195); 250 of 903 candidates (27.7%) sit in its warmup and pass by default (warmup ends 2024-02-08), so post-warmup is the read. Post-warmup gross median: every gap-gated signal (653) -39.3 bp, win rate 43.6%; causal level gate (183) -188.7 bp, win rate 38.8%; both gates (180) -186.9 bp, win rate 38.9%; the previous in-sample threshold on this population (226) -243.3 bp; mean stays about +160 to +200 bp so a mean read would again call it neutral. Net median flat cost -110.3 bp for the base and -259.7 / -257.9 for the gated policies (per-share cost -283 and -380). The in-sample threshold explained part of the earlier damage (-243 against -189) but not the cause. Concurrency got worse as the gap gate thinned the field: 808 of 903 moments are alone (89.5%, against 79.5%), gate 2 passes 855 and only 47 won a contest, and 25 trades are contested (median -133 bp, mean +572). Fix 3 measured the contest rate on all of D1 at the gate's own window length: 27.9% of candidate moments carry a second live name against 10.5% on this gate population, so a full causal re-derivation over D1 would raise contested moments about 2.7 times but would not create a cross-section where none exists. 122 fills land marginally below the nominal +30% because the fill is the next tick (median gap -1.0%).",
+ "not_tried": "A full causal re-derivation of the gate over all of D1 (a build and a decision, not a measurement); other attention measures than relative dollar volume.",
+ "evidence": [
+  "results/reports/relative_momentum_v1_report.md",
+  "results/relative_momentum/v1/artifacts/t3_evaluate.json",
+  "results/relative_momentum/v1/artifacts/t0_population.json",
+  "results/relative_momentum/v1/artifacts/t2_gates.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "attention-score",
+  "causal-threshold",
+  "gap-gate",
+  "relative-momentum"
+ ],
+ "author": "agent",
+ "created": 1797731822.9449592,
+ "updated": 1797731822.9449592,
+ "updates": []
+}

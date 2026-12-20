@@ -1,0 +1,31 @@
+{
+ "id": "2026-07-12-ingest-schema-drift-fixed-and-table-sizes-measured",
+ "date": "2026-07-12",
+ "title": "The database loader dropped 10-44% of files on schema drift; after a union-schema fix 50 of 50 files loaded; table sizes were measured at 196 GB",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Why a 50-file subset test of the DuckDB loader failed, what schema differences exist across the whole corpus, and how much disk the full ingestion needs (ingestion run, subset validation, schema-drift fix and capacity measurement).",
+ "data": "The real ingest module run on a staged 50-event subset; metadata-only scans of 24,609 trade files, 23,003 filtered-quote files and 19,132 readable raw-quote files; a 102.33 GB partial database deleted after a disk-full incident; 500-file samples through the real insert path.",
+ "found": "Subset test before the fix: filtered trades 22 of 50 failed (44%), filtered quotes 16 (32%), raw quotes 5 (10%), metadata 0 of 2. Two root causes: positional inserts that failed when a file's column count differed from the first file's (37 errors; a two-direction drift, so the one-line union_by_name precedent did not work because each file is read in its own call, a wrong first diagnosis caught by re-running), and a bare momentum literal inferred as DECIMAL(4,2) which overflowed on values of 100 or more such as 226.74 (6 errors, fixed with a DOUBLE cast). Schema characterisation: filtered trades have 12 columns with two genuine type conflicts (size BIGINT in 23,719 files and DOUBLE in 890, with 0 fractional values over 1,175,438,628 rows; participant_timestamp BIGINT in 17,188 and DOUBLE in 15, whose nanosecond values cannot be exact in a double), and nine columns present in only about 70% of files because the 2025 gap-fill migration wrote a three-column schema (24,609 minus 17,357 equals 7,252 exactly); filtered quotes have 11 columns with ask_size and bid_size conflicts (137 and 147 DOUBLE files, 0 fractional values over 87.7 and 95.0 million rows) and six columns present in about 75%; raw quotes have four unreadable files (CING, CLRO, POLA, RR) and a pandas index artifact column in 10.4% of files (dropped). Fix: scan the union schema once, create the full table, then insert by name per file; an own bug in the first version (parquet's internal list-encoding rows read as columns) was caught by re-running. Result: 50 of 50 files for each table (5,717,505 trade rows, 3,926,498 filtered-quote rows, 4,063,678 raw-quote rows), momentum 226.74 loaded, and subtractive-schema files NULL-fill their missing columns. The list-typed conditions and indicators columns are dropped, deliberately, since no downstream code read them. Capacity: filtered trades 102.33 GB actual (20.88 bytes per row, 4,899,401,773 rows), filtered quotes 67.21 GB (17.75 bytes per row, 3,787,286,022 rows), raw quotes 26.14 GB (14.86 bytes per row, 1,759,177,124 rows), total about 195.67 GB; moving filtered/ and quote_data (210.21 GB) to E: leaves 116.84 GB of margin. Scope: only filtered, quote_data and metadata were in scope; the candle loaders, market hours, symbol properties, nautilus catalog and trade_data were deferred (trade_data flagged provenance unknown), and the event-table loader was out of scope as stale. This is why conditions and indicator codes are absent from the main trade and quote tables and must be read from per-event files.",
+ "not_tried": "Reconstructing the dropped list columns; ingesting the deferred loaders.",
+ "evidence": [
+  "results/ingestion_run/subset_validation_report.md",
+  "results/ingestion_run/schema_drift_characterization.md",
+  "results/ingestion_run/schema_drift_fix_report.md",
+  "results/ingestion_run/disk_capacity_measurement.md",
+  "results/ingestion_run/loader_scope.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-infrastructure-2026-07",
+  "duckdb",
+  "schema-drift",
+  "ingestion",
+  "capacity"
+ ],
+ "author": "agent",
+ "created": 1797732151.267298,
+ "updated": 1797732151.267298,
+ "updates": []
+}

@@ -1,0 +1,29 @@
+{
+ "id": "2026-09-17-participation-gate-covers-7-percent-of-the-universe-none-before-2023",
+ "date": "2026-09-17",
+ "title": "The earlier participation-gate backtest covers about 7% of the analysis universe, none before 2023-11-17, and fires on 99.83% of events it sees",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Whether the event set on which the earlier scanner project's participation gate was tested (profit factor 1.92) is the same population as the analysis universe, and where its selectivity sits (relative-momentum scoping, R0, overlap join; the brief stopped at this gate).",
+ "data": "Analysis universe D1: 15,763 events (15,763 unique, 2020-01-03 to 2024-12-31, 2,576 tickers); the scanner project's event lister read-only over 24,723 folders; 101 result files with 8,762 rows. Both projects read the same physical archive.",
+ "found": "Four nested gate populations: the lister could admit 9,342 folders; the gate was actually run on 1,136; fired on 1,120; and the run behind the reproducible headline (profit factor 1.9194, 1,027 events) was 1,027. Against D1: the lister admits 36.27% of D1; the gate was ever run on 6.96% of D1 (1,097 of 15,763) and ever fired on 6.90%; the headline run is 97.27% inside D1 but covers 6.34% of it. The only reason a D1 event fails the lister is a momentum floor of 50% (10,046 events, 63.7%); no D1 event fails for a missing folder. By year the gate was run on 0 events in 2020, 2021 and 2022, 159 in 2023 and 938 in 2024; never before 2023-11-17. The 39 gate events outside D1 are warrants 18, fund products 5, preferreds 4 and 12 common stocks with the bivariate outlier flag (momentum 725% to 1,720%). Fire rate: the previous 6.96% against 6.90% could not carry an inference (union across 101 files); on the runner family where a rising edge is the entry mechanism the gate fires on 99.83% of 3,013 events (per-run minimum 98.8%, 0 runs without fires), so the rising-edge test itself selects nothing. The second runner family writes zero for the edge count on every row and is unavailable on this axis, not negative. In the headline run 201 of 1,228 attempted events (16.4%) never reached the gate (setup filter 88, missing previous close 81, error 13, too few trades 12, no event time 6, too few quotes 1), and the setup-filter rule that removed 88 is no longer in the code. Two cited profit factors (1.5297 and 1.0962) could not be verified in this checkout. The report's reproducible profit factors are 1.9194 (1,027 trades) and 2.1849 (611).",
+ "not_tried": "Running the gate on the other 14,676 D1 events (a build, and the scanner project is read-only); the rest of the brief (concurrency, rank agreement, cost check, random control) did not run.",
+ "evidence": [
+  "results/reports/relative_momentum_r0_report.md",
+  "results/relative_momentum/r0/artifacts/t0b_overlap_join.json",
+  "results/relative_momentum/r0/artifacts/t0b4_fire_rate.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "participation-gate",
+  "overlap",
+  "selection",
+  "relative-momentum"
+ ],
+ "author": "agent",
+ "created": 1797731822.9419603,
+ "updated": 1797731822.9419603,
+ "updates": []
+}

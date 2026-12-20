@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-11-2025-gap-events-migrated-5902-plus-47-repulled-after-corruption",
+ "date": "2026-07-11",
+ "title": "5,949 event-days found only in high_momentum were migrated into filtered/: 5,902 verified and 47 re-pulled because their files held exploded null-timestamp rows",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Migrating the trade files unique to the high_momentum (2025 gap-fill) folder into the canonical filtered store, deleting only verified originals, and dealing with the events that could not be migrated (cleanup and final gap-fill).",
+ "data": "5,949 (ticker, date) pairs unique to high_momentum; schema fingerprints, unit detection and whole-second granularity checks from the earlier audit logic; a disk-full incident (2.9 MB free at the low point) that required an emergency unblock.",
+ "found": "Clean 5,902 (rich schema, whole-second share under 10%, momentum column present, under 10% null timestamps) and 47 blocked (14 missing the momentum column, 33 with 10% or more null timestamps, one at 99.9%). Migration in two batches (1,561 then 4,341), subtractive three-column output (timestamp, price, size) with timestamps converted from milliseconds to nanoseconds and corrupted rows dropped; independent re-verification 1,561 of 1,561 then a full audit of all 5,902 passed with zero failures; the filtered/ event directory count rose from 23,259 to 29,161. Originals were deleted only where verified copies existed (30,297 safe-set files of 14.15 GB, then 4,341 more; 34,638 in all); the 47 blocked events' sources were kept. Final gap-fill: the suggested momentum source (scanner hit catalog) had no momentum column and another file covered only 2024, so the authoritative source was momentum_scan_2025.parquet (5,950 rows); all 47 were re-pulled in about 101 s (47 of 47 written, none empty, no rate-limit or auth errors), all passed the strict audit, and real trade counts were far below the corrupted originals (AUR 29.99 million corrupted rows against 157,573 genuine; AREB 18.77 million to 695,417; DNOW 25.91 million to 23,529), independent confirmation that the null-timestamp corruption was real. filtered/ then held 29,208 directories (+47) and high_momentum was empty (the directory itself was left). One deviation from a literal instruction was recorded: deleting all of high_momentum was refused because it would have destroyed the 47 with no backup. A bookkeeping slip was also corrected (a non-event JSON file had slipped past a name regex). This is the origin of the 2025 data later found to be event-day only with a null-column pattern (see the 2025 coverage entry).",
+ "not_tried": "Removing the empty high_momentum directory; the 7,252 recovered events were later found to include none that pass the selection filter (see the curation entry).",
+ "evidence": [
+  "results/cleanup/deletion_report.md",
+  "results/cleanup/emergency_unblock_report.md",
+  "results/final_gap_fill/migration_report.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-infrastructure-2026-07",
+  "2025",
+  "migration",
+  "corruption",
+  "gap-fill"
+ ],
+ "author": "agent",
+ "created": 1797732137.976859,
+ "updated": 1797732137.976859,
+ "updates": []
+}

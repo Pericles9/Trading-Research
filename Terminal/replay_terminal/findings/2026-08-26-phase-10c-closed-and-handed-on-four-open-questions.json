@@ -1,0 +1,27 @@
+{
+ "id": "2026-08-26-phase-10c-closed-and-handed-on-four-open-questions",
+ "date": "2026-08-26",
+ "title": "Phase 10c closed after its first stage and carried forward four questions: eligible-pool gap, wider kernel grid, threshold shape shift, causal debt",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "What the close-out of the clock-time sub-burst work left open.",
+ "data": "Phase 10c REPORT, closing note and correction; 56 dev events; 170,722 sub-bursts.",
+ "found": "Stage 1 produced 170,722 sub-bursts over 56 dev events with 0% no-threshold, the first method whose sub-bursts were not a reporting artefact, but it did not resolve the burst-timescale question (later work found no object underneath). Carried forward: (1) the eligible pool is 15,299 against 20,951 canonical in-scope events, 5,652 unexplained; (2) a kernel grid wider than the three validated rungs (2, 8 and 32 minutes, derived as D5/4, D5, D5x4 from the single floor-clearing kernel of 8 minutes) was never run; (3) whether one threshold per event is the right object when a session's histogram may change shape within the session, was animated for all 56 events but never read out; (4) silent selection of 57.9% to 61.2% and a median log-log slope of -1.359 (neither flat nor the 1:1 free-parameter signature) are the measured diagnosis of the threshold and assembly mechanism; the causal debt is unchanged (0 of 16 non-causal fields retired, window stayed centred for the premarket-versus-regular density-inversion reason). Amendments 2 to 6 had never been saved as files and were recovered verbatim from the session transcript.",
+ "not_tried": "A wider kernel grid; reading the within-session shape-shift animation; the eligible-pool gap.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_10c/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-10c",
+  "bursts",
+  "open-item"
+ ],
+ "author": "agent",
+ "created": 1797738294.6563237,
+ "updated": 1797738294.6563237,
+ "updates": []
+}

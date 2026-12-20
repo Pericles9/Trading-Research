@@ -1,0 +1,27 @@
+{
+ "id": "2026-07-21-phase-2-loose-ends-47-lost-events-and-unread-folders",
+ "date": "2026-07-21",
+ "title": "Phase 2 loose ends: 47 kept-back events gone, two unread trade folders, an out-of-date schema note",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Items the Phase 2 data audit logged as not resolved: what happened to the 47 events kept back in the high-momentum folder, what is in two folders under trade_data, and whether the schema document matches the disk.",
+ "data": "E: drive after the 2026-07-12 move off the failing D: drive; directory listings from Phase 2 T3a; the 2026-07-11 deletion report.",
+ "found": "(1) The deletion report of 2026-07-11 says 47 confirmed-lost events were deliberately kept back in the high-momentum folder. That folder is entirely absent on E: (0 files), so the 47 are gone as well as the 5,902 that were migrated. What happened to them between 2026-07-11 and the move on 2026-07-12 has not been traced. (2) The folders enhanced/ and rebuild_validation_sample/ exist under trade_data/ but sit outside every phase's authorised paths and outside the quarantine exceptions; their row counts, schema and origin are unknown. (3) The schema document's trade_data/ row lists subfolders (batches, by_date, by_ticker, high_momentum, logs, metadata) that are all absent on E:, and does not mention rebuild_validation_sample at all; it was not corrected. (4) 91.5% of 2025 in-scope events are the 3-column migrated format (price, timestamp, size only), so any 2025 work cannot do venue, condition-code or timing-delay analysis until the data is recollected.",
+ "not_tried": "Tracing the 47 events; reading the two unread folders (needs explicit permission under the trade_data quarantine); correcting the schema document.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/cleanup/deletion_report.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "data",
+  "open-item",
+  "phase-2"
+ ],
+ "author": "agent",
+ "created": 1797738247.4321437,
+ "updated": 1797738247.4321437,
+ "updates": []
+}

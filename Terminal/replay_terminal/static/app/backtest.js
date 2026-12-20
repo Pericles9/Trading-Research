@@ -252,8 +252,16 @@ async function showLibrary(sid) {
   status('');
   await LIBMOD.show({ side: $('#libside'), main: $('#libmain'), sid });
 }
+let FILEMOD = null;
+async function showFile(path) {
+  setTab(true, true);
+  try { FINDMOD = FINDMOD || await import('/static/app/findingspanel.js'); FILEMOD = FILEMOD || await import('/static/app/fileview.js'); } catch (e) { status(`could not load the viewer: ${e.message}`, true); return; }
+  status('');
+  await FINDMOD.show({ side: $('#libside'), main: $('#libmain'), fid: null, file: path, view: FILEMOD.show });
+}
 const fromHash = () => {
   const h = location.hash.replace('#', '');
+  if (h.startsWith('file/')) { if (LIBMOD) LIBMOD.leave(); showFile(h.slice(5).split('/').map(decodeURIComponent).join('/')); return; }
   if (h === 'library' || h.startsWith('library/')) { showLibrary(h.split('/')[1] || null); return; }
   if (h === 'findings' || h.startsWith('findings/')) { if (LIBMOD) LIBMOD.leave(); showFindings(h.split('/')[1] || null); return; }
   if (LIBMOD) LIBMOD.leave();

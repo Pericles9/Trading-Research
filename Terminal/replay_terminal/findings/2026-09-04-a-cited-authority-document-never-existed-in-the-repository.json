@@ -1,0 +1,26 @@
+{
+ "id": "2026-09-04-a-cited-authority-document-never-existed-in-the-repository",
+ "date": "2026-09-04",
+ "title": "One document cited four times as authority lives only in a chat project, never in the repository; a path-checking gate now reports it every run",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Why unresolvable citations kept appearing in specs.",
+ "data": "tools/verify_cited_paths.py run over docs, prompts, CLAUDE.md and the hand-off file.",
+ "found": "claude/scale_space_lessons.md is cited four times as authority for a closed item and has never been in the checkout. The chat layer sees project documents and the repo alike; the executor sees only the repo, so nothing at writing time shows a citation is unreachable. The same root produced five unresolvable citations in one session. The checker found the fifth plus two live drifts now repaired (a renamed results folder, and a decisions draft filename). Closing it needs Cooper to supply the content, or to replace each citation with restated content; writing a file under the name from inference would manufacture authority. The tool cannot tell a narrative mention from a live citation.",
+ "not_tried": "Moving the content into docs.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "tools/verify_cited_paths.py"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "process",
+  "provenance"
+ ],
+ "author": "agent",
+ "created": 1797738294.659324,
+ "updated": 1797738294.659324,
+ "updates": []
+}

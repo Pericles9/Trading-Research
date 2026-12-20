@@ -1,0 +1,31 @@
+{
+ "id": "2026-09-02-minute-entry-with-3-to-2-barriers-never-reaches-break-even",
+ "date": "2026-09-02",
+ "title": "Entering every minute after detection, a 3:2 barrier trade clears break-even in 0 of 90 cells and sits below a censoring-matched driftless baseline",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether the path after detection pays: an unconditional long entry at every minute bar after the detection anchor, exit at a profit barrier (k) or stop (m) or after a horizon, with 1 to 60 minute horizons, 0 to 5 minute latencies and a 70.98 bp round-trip cost (Phase 10e, Arm 1). Both bounds on same-bar ordering are reported everywhere.",
+ "data": "45,925,350 minute-bar rows over 15,763 events; 15,369 events with a detection anchor (394 have none); 6,322,397 enterable bars; named cell is print-weighted RTH, latency 5 min, horizon 30 min, k=3 stops m=2, break-even (m+1)/(k+m)=0.60; a 90-cell grid; 5,632,168 entries in the named cell over 15,288 events with effective n 10,359.",
+ "found": "Named cell: probability of clearing the profit barrier 0.3621 optimistic (CI [0.3605, 0.3638]) and 0.3372 pessimistic, against break-even 0.6000 and a driftless 0.4000; outcomes profit 0.3621, stop 0.5245, expiry 0.1134. Event-equalised denominator 0.3561 and 0.3328. In 0 of 90 cells does either bound reach its own break-even; the closest gap is -0.210. Two hard stops fired by pre-registration: no-fill share in the named cell was 15.19% (limit 10%), and no cell cleared. The no-fill share is a property of the entry universe's reach, not of regular-hours tape: 5.27% for entry bars in regular hours, 27.28% for entries whose bar sits in the post session, and 23.98% at 240 or more minutes past the anchor. A first driftless baseline calibrated on a minute-bar volatility estimator expired 23.70% of the time against the tape's 11.34% and would have reported drift in 30 of 30 cells; Parkinson's range estimator is biased down on sparse micro-cap minute bars. Re-matched on the cell's own expiry share, the driftless baseline is 0.3867 (not 0.4000) and the observed value is below it in 0 of 30 cells; its tie rate (0.0291) agreed with the tape's (0.0249) without being fitted. Restricting to regular-hours fills moves the headline by only +0.0003 (0.3624), although post-session fills clear only 0.2895. Stratifiers move the probability without any detector: by minutes since the anchor it falls monotonically from 0.4268 (0-14 min) to 0.3417 (240+ min), and by the resolvability measure s_min (2.26 divided by the estimated rate) it falls 7.8 points from 0.3778 to 0.3003 (first sign in the programme that a timing statistic connects to price). The required conditional lift to break-even is about 23.8 points, against 8.5 and 7.8 from the two stratifiers, and a stack of both would reach at most 0.5043.",
+ "not_tried": "The conditional question at the second scale: Arm 1's finest horizon and latency are one minute, so the seconds-scale regime was not covered; the report records this as a design defect (see the next entry). Re-running with different barriers until a cell clears is flagged as the failure to avoid.",
+ "evidence": [
+  "results/reports/phase_10e_report.md",
+  "results/phase_10e/artifacts/t4_gate.json",
+  "results/phase_10e/artifacts/t3c_null_baseline.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "barriers",
+  "first-passage",
+  "drift",
+  "minute-resolution",
+  "long-only"
+ ],
+ "author": "agent",
+ "created": 1797731626.8375847,
+ "updated": 1797731626.8375847,
+ "updates": []
+}

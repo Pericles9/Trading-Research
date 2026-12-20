@@ -1,0 +1,27 @@
+{
+ "id": "2026-09-02-short-thesis-side-items-promoted-then-reverted",
+ "date": "2026-09-02",
+ "title": "While a short thesis was live, locate availability and halt risk were promoted; when the short closed on its own arithmetic both reverted",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Side items raised after the long thesis was measured at both ends and the short read was taken.",
+ "data": "Register entries of 2026-09-02; the Phase 12 plan; short-side adverse tail artifact.",
+ "found": "Three items were raised while a short looked possible: whether shares to borrow exist on a micro-cap that just spiked (a capability question answered outside the repo; a no would make everything moot); halt handling (the strategy-ending case of being trapped in a halt with an adverse reopen is worse when the adverse direction is unbounded); and the short-sale restriction, which triggers on a 10% decline from the prior close and is unmodelled (a name that gapped +30% and faded to +15% is still up on the day, but most of the day-scale adverse mass sits at day 1 and 3). The adverse-tail read then closed the short on its own terms, so locate dropped to a precondition on one branch (a late-entry multi-day variant) and Phase 12 dropped back to optional, specified and blocked on a table of price bands. Neither should be spent on before a programme-level choice is made. The tail itself: 73.6% breach 2 times round-trip cost within 30 minutes of the anchor and 26.6% breach 10 times; worst observed +44,768 bp.",
+ "not_tried": "Locate availability; modelling the short-sale restriction.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_10e/artifacts/t6_adverse_tail.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "short-side",
+  "phase-12",
+  "tail-risk"
+ ],
+ "author": "agent",
+ "created": 1797738294.6583233,
+ "updated": 1797738294.6583233,
+ "updates": []
+}

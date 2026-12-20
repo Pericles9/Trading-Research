@@ -1,0 +1,27 @@
+{
+ "id": "2026-08-25-closing-auction-rule-8-and-15-and-half-the-prints-do-not-update-last",
+ "date": "2026-08-25",
+ "title": "Closing-auction prints are codes 8 and 15 for all trades, and 51.6% of prints in the cohort update volume but not the last price",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Which condition codes mark the closing auction for assigning a print to a session, and what the stream composition looks like.",
+ "data": "25,218,726 prints over 114 events (the Phase 10c manifest cohort), 877 near-close prints; vendor condition dictionary retrieved 2026-08-25 and stored in the repo.",
+ "found": "Rule settled: any print with code 8 or 15 belongs to the session whose close it settles, regardless of timestamp (anchor-only was rejected as inconsistent: ACET's anchor and its official-close twin 92 microseconds later would disagree). Affects 1 anchor and 291 near-close prints. Code 9 dropped on meaning only (0 of 877 near-close prints carry 9 without 8 or 15). The rule is empirical plus semantic, not validated against every closing auction. Census, descriptive only: prints that do not update volume (15, 16, 38) are 3,868 (0.0153%); prints that update volume but not the last price (2, 7, 12, 13, 21, 37, 52, 53) are 13,005,055 (51.57%; evening 52.02%, premarket 57.66%, regular 42.41%). Regular-hours 42.41% cannot be extended-hours-only reports and is probably odd-lot dominated, the same fragmentation behind v4's 349 ns sub-bursts; unconfirmed. Two follow-ups were declined as scope creep and never run: per-code breakdown by segment, and an interval distribution split by odd-lot flag. Vendor note: the data vendor was renamed and old documentation URLs redirect; same vendor, not two sources.",
+ "not_tried": "Per-code breakdown of the 51.57% by segment; interval distribution split by odd-lot flag.",
+ "evidence": [
+  "docs/Open-Items-Register.md",
+  "results/phase_10c/artifacts/a8_auction_closure.json",
+  "docs/massive_trade_conditions.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "open-items-register",
+  "phase-10c",
+  "condition-codes"
+ ],
+ "author": "agent",
+ "created": 1797738294.6553237,
+ "updated": 1797738294.6553237,
+ "updates": []
+}

@@ -1,0 +1,30 @@
+{
+ "id": "2026-09-02-programme-close-out-what-survives-and-what-could-not-be-measured",
+ "date": "2026-09-02",
+ "title": "Programme close-out: thirteen phases found no tradeable intraday strategy on this archive; what survives, seven defects, one variant never measured",
+ "kind": "panel",
+ "status": "observation",
+ "looked_at": "A cross-phase summary written so a reader with no context can decide what to do next, as of 2026-09-02 (it records no decision). Several statements below are the register's wording at the time: read 'closed' as 'did not work on this data'.",
+ "data": "Thirteen phases, 20,951 in-scope events over 2,930 tickers 2020-01-03 to 2025-10-31 (D1 measurement frame 15,763), the Phase 10e arms and the cost stack.",
+ "found": "Results as stated there: the long thesis cleared break-even in 0 of 90 barrier cells and 0 of 29 markout cells; the short-side read found median adverse excursion exceeding median capture at every matched latency (ratio 0.90 at latency 0 and 0.73 at 5; 0.57 against a 60-minute excursion), tail 73.6% breaching 2 round trips, 48.8% 5 and 26.6% 10 within 30 minutes of entries near the anchor, and worst +31,905 bp; the report argues the selection and the risk are one phenomenon (the screen selects on a completed 30% move, so a long enters after the move and a short is selected into names that just ran). Two questions not answerable from disk: the live false-positive rate (the archive's quantile line was fitted over the pooled 2020-2025 population so membership depends on later events, the rejected population is on no table, a displacement of 6.5 times would churn 5% of membership and the median survivor sits 926 times above its threshold) and population coverage (31.9% of day highs sit outside regular hours, premarket and post each 15.9%; the selection variable is regular-hours scoped). What survives: the resolution floor s of at least 2.26 over the rate (causal form 4.51, test-pinned); s_min relates to forward excursion (probability 0.3778 falling to 0.3003 across bands); path position moves the probability monotonically (0.4268 to 0.3417); the cost stack and its horizon invariance (70.98 bp / 2.512 cents); later entry is monotonically better on the long side (0.3640 to 0.4270) and carries a lighter adverse tail (342 to 214 bp); the causal re-derivation reversed the scale-space field's first result (3 of 19 to 19 of 19 paired, Wilcoxon p 1.9e-05). Seven specification defects are listed (the 10e horizon mismatch, an unsatisfiable escalation row, three rows failing the satisfiability audit, a miscalibrated null expiring 23.70% against 11.34%, four drifted lists, five unresolvable path citations now gated by a checker, and a caveat that pointed the wrong way). The one variant not excluded then was a late-entry multi-day capture of 173 bp (244 less 71) before borrow with no tail read at that entry point. Five criteria for any candidate universe: reproducible from a written rule; rejected candidates retained; round-trip cost small against the move; the tape resolves the traded timescales; the selection criterion not adversarial to the trade direction.",
+ "not_tried": "A tail read at the late-entry multi-day point; a new universe meeting the five criteria; locating whether borrow is available (capability question).",
+ "evidence": [
+  "results/reports/programme_closeout_report.md",
+  "results/programme_closeout/REPORT.md",
+  "results/phase_10e/artifacts/t6_adverse_tail.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "closeout",
+  "synthesis",
+  "cost-stack",
+  "universe-criteria"
+ ],
+ "author": "agent",
+ "created": 1797731905.262434,
+ "updated": 1797731905.262434,
+ "updates": []
+}

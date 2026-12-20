@@ -1,0 +1,31 @@
+{
+ "id": "2026-08-03-strategy-surface-intraday-long-only-and-three-open-questions",
+ "date": "2026-08-03",
+ "title": "Strategy surface set to intraday long-only burst-scale horizons; three questions left open, including that archive and live screen are different populations",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "A documentation-only redirect of the research programme onto a stated strategy surface (no database opened, no data read), including what to do with the second-version Phase 6b output and the programme's phase numbering.",
+ "data": "Documents only: the standing instructions, the decision register, the strategy research programme, the open-items register and the operating plan.",
+ "found": "Surface selected: intraday post-trigger, long-only, burst-scale horizons; the next-day markout grid was demoted to a single optional edge-existence pass that gates nothing; session-anchored decay figures from Phases 6 and 6b were archived as not the operative latency budget; the event-minute-bars table remains valid as data. Open items logged: (1) the archive universe (a power-law filter on completed daily moves, only knowable after the session) and the intended live universe (a real-time screen at 30% or more from the previous close including premarket and postmarket) are different populations, so every conditional result is measured on a population the live screen does not reproduce; (2) the unconditional universe scan was upgraded to a near-front blocker because the live false-positive rate is a direct PnL term and the rejected-candidate population is absent from the archive (so unmeasurable from disk); (3) the entry-signal class (onset prediction against fast detection and ride) was undecided and had to be resolved before a detector phase. The phase map was renumbered so rows 10 to 19 carry the remaining phases, with a note that rows 0 to 7 are legacy plan slots. The operating-plan document itself had never been tracked until Cooper supplied it that day. The agent flagged as stale a standing-instructions line saying the operating plan was missing. Superseded in part by later entries: the burst timescale this plan rested on was not established (the Allan knee entries), so later phases re-anchored.",
+ "not_tried": "The unconditional universe scan; deciding the entry-signal class.",
+ "evidence": [
+  "results/reports/redirect_d5_report.md",
+  "results/redirect_d5/doc_existence_audit.json",
+  "docs/Open-Items-Register.md",
+  "docs/Mom-DB-Strategy-Research-Program.md",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-0-to-1c",
+  "strategy",
+  "long-only",
+  "live-vs-archive",
+  "universe-scan"
+ ],
+ "author": "agent",
+ "created": 1797731725.9556546,
+ "updated": 1797731725.9556546,
+ "updates": []
+}

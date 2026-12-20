@@ -1,0 +1,29 @@
+{
+ "id": "2026-09-02-hold-to-horizon-markouts-negative-everywhere-and-worst-at-t-plus-3",
+ "date": "2026-09-02",
+ "title": "Long hold-to-horizon markouts from detection: median negative at every latency and horizon (-46 bp at 5 min to -886 bp at T+3), 0 of 29 cells clear cost",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Re-reading the earlier markout grid against the later cost stack, replacing an extrapolated horizon with the measured one (Phase 10e post-close-out).",
+ "data": "Event-clustered intervals on the committed markout grid for the 15,369 events with a detection anchor; latencies 0 to 30 min; horizons from 5 min to three sessions; 29 cells; no new data pass.",
+ "found": "A long held from detection clears when the markout exceeds 70.98 bp. In 0 of 29 cells does more than half of events clear. Best cell: latency 30 min, hold to the T=0 close: share clearing 0.4270 [0.419, 0.435], median -96.8 bp, 167.8 bp short of cost. At latency 0 the median is -46 bp (5 min), -351 (T=0 close), -642 (T+1) and -886 (T+3), shares clearing 0.354, 0.364, 0.349 and 0.342. Waiting longer before entering helps at every horizon (share at the T=0 close 0.3640, 0.3727, 0.3835, 0.4068, 0.4270 at latency 0, 1, 5, 15, 30 min), the signature of entering a fade later and lower. Removing the cross-session flagged events makes it slightly worse (T+1 share 0.3615 to 0.3376; median -575 to -655 bp), so the flag was mildly flattering. The central case gives back 38% (regular hours) to 62% (premarket) of its excursion by the close (retracement excursion median 0.381 and 0.615). The barrier result (rising with horizon) and the markout result (falling with horizon) are different exit rules on the same paths: a longer hold has more chance to touch a barrier while the price at the horizon keeps decaying. Standing caveats: 31.9% of session highs sit outside regular hours (premarket and post each 15.9%) so the archive under-samples such events, and the live false-positive rate is unmeasured.",
+ "not_tried": "Anything conditional on a detector; the extrapolation was replaced rather than tested to the point where the gap would reach zero (about 9,440 minutes at the last slope).",
+ "evidence": [
+  "results/reports/phase_10e_report.md",
+  "results/phase_10e/artifacts/t5_costed_markouts.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "markout",
+  "day-scale",
+  "cost",
+  "long-only"
+ ],
+ "author": "agent",
+ "created": 1797731626.838108,
+ "updated": 1797731626.838108,
+ "updates": []
+}

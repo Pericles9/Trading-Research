@@ -1,0 +1,31 @@
+{
+ "id": "2026-08-28-resolution-floor-across-100-events-and-half-are-inactive-at-10s",
+ "date": "2026-08-28",
+ "title": "Resolution floor across 100 events: millisecond scales unreachable (best case 58 ms), usable range about one decade, only 49 of 100 active in the first 10 s",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Where the derived floor s of at least 2.26 over the print rate falls across the cohort, in windows at and after the detection anchor, against the committed sub-burst durations, with the operating envelope and its overlap with quote staleness (scale-space field, steps 1 and 2 and sections 9 to 12).",
+ "data": "100 pooled events (28 premarket, 70 regular hours, 2 without a segment); floor computed from artifacts (0.2 s, no tick pass) and from windows of 10 s to the full session; sub-burst objects of the earlier lineages cut to one committed cell each; Phase 11's quote staleness for the 49 overlapping events.",
+ "found": "Floor, session-wide: premarket median 1.07 s, regular hours 7.46 s, pooled 5.16 s (q25-q75 1.66-38.4). In the window from the detection anchor the coarse band is supported (n_eff of at least 8 at the field's coarsest scales) for 15 of 100 (session), 24 of 95 (anchor +/-15 min), 35 of 93 (anchor to +15 min), 44 of 75 (+60 s) and 43 of 49 (+10 s) events; the fine (millisecond) band is supported for 0 of n in every window and at every event's most favourable 5% of its session; resolving 10 ms would need about 145 prints/s (54 with a floor of three prints) and the densest event (SOS_2021-02-17_34.12, 831,614 prints) bottoms out at 58.0 ms. Halving the 8-print convention halves the floor; the gaps are orders of magnitude. Committed sub-bursts: the modal object is exactly two prints (49.3% on the 10c and 10d identity cell, 46,709 objects, median 3 prints, 1.75 ms), which is one interval with no internal structure and a coefficient of variation near 70%; the earlier v4 distribution is censored at 3 so its 54.1% at 3 is floor pile-up; an earlier published figure on 78 cells pooled (3.37 ms median) was wrong and corrected to the one committed cell (46,709 objects), and an audit showed the earlier phase's own record was clean (identity median 1.7513 ms reproduced; share of two-print 0.4934 against 0.4934 recomputed). The clusters are real (three prints within 1.75 ms on a 0.30 prints/s tape is astronomically improbable under any stationary null) but their duration as a measured quantity is unsupported: detecting a cluster needs far fewer prints than estimating a local rate. The restatement test (does duration just track the low interval quantile) found on 41 uncensored events slope 0.205 and R-squared 0.004 against 0.017 for the median-interval control, with a predictor range of 1.47 decades and a response range of 4.43 decades: weak evidence of a null, with n = 41, left alone; the censored arm is collinear and supports only that duration tracks event pace. Operating envelope: the scale axis is also bounded above by the window over 8, so usable range is 2.29 decades (anchor +/-15 min), 2.13 (to +15 min), 1.71 (+300 s), 1.21 (+60 s), 0.67 (+10 s, about two octaves); at two to four octaves a fixed small set of kernels would carry almost the same information. Quote staleness: premarket median spread 760.3 bp at T=0 and 62.3% of trades on quotes more than 1 s old; events with at least 25 prints in the 10 s after detection have median 44.8% stale against 56.1% for those without, correlation -0.697 on n = 49, so the measurable and the tradeable events look like the same half of the cohort. The lineage's timescales sit about 4.8 orders of magnitude below what the tape supports.",
+ "not_tried": "A fixed-kernel control arm in the one-decade band; the scale-space continuum against three fixed kernels.",
+ "evidence": [
+  "results/reports/scale_field_report.md",
+  "results/scale_field/artifacts/s_min_cohort.json",
+  "results/scale_field/artifacts/subburst_restatement.json",
+  "results/scale_field/artifacts/audit_10d_basis.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "scale-space",
+  "resolution-floor",
+  "cohort",
+  "sub-bursts",
+  "quote-staleness"
+ ],
+ "author": "agent",
+ "created": 1797731957.7880454,
+ "updated": 1797731957.7880454,
+ "updates": []
+}
