@@ -85,3 +85,17 @@ Driver `research/databento_mbo/run_purchase.py` (wraps `buy.buy_one`; ranked ord
 - **Cumulative after both runs and the pilot (from `manifest.jsonl`):** 7,054 `bought` rows, 7,053 distinct files (LYRA 2022-04-11 twice), **$79.50**,
   1,270.2M records, 35.73 GB. 4 symbol-unresolved events remain unbought ($0). The whole ranked prefix (ranks 1-7062) is now bought except those 4.
   The heavy tail is in, so the sample is no longer missing the most active event-days.
+
+**2026-12-19 run: every 2023 and 2024 event (Cooper: "buy all of 2023 and 2024"; limits $43 for the run, $0.50 per event).** Same driver with the new
+`--years 2023,2024` (every ranked-file event of those years, in or out of the prefix, so the 3-per-ticker cap no longer applies to them), `--data-root`
+(a git worktree has no `data/` of its own) and `--workers 20` (state file `results/databento_mbo/artifacts/run_2026-12-19_state.json`).
+- Free dry quote first: $41.4725 for 5,730 events, largest $0.4405. **Bought all 5,730 for $41.4725** (662.7M records).
+- **Checks, no failures:** per batch, size, row count against the quote and `build_track`; afterwards all 8,014 files of 2023-24 matched the manifest's
+  size and sha256.
+- **2023-24 is complete: 8,014 of 8,017 eligible event-days, 28.94 GB.** Unbought because XNAS.ITCH cannot resolve the symbol that day: PROP 2023-12-22,
+  SKYE 2024-04-10, PSIX 2024-12-20.
+- **Cumulative:** 12,783 event-days, 54.35 GB, **$120.97 of the $125 credit** by the sum of quotes (the portal holds the billed balance).
+- **Coverage is now uneven by year.** 2023-24 hold every eligible event; 2020-22 and 2025 still hold only the capped sample (a ticker's first 3 events),
+  which under-represents repeat runners. A study that pools years, or compares them, must say which set it used. A study run before 2026-12-19 on
+  "all events with MBO" is reproduced by keeping manifest rows with `bought_utc` before 2026-12-20T01:53Z.
+- Parallel downloads took about 3 minutes per 250 events at 20 workers against about 7 at 5.
