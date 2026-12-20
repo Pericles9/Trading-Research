@@ -1,0 +1,30 @@
+{
+ "id": "2026-09-13-iso-share-dev-result-was-noise-and-full-tier-would-have-been-powered",
+ "date": "2026-09-13",
+ "title": "Sweep-print share as a hold-length variable: a 795 bp dev separation was placebo-sized noise, a full-tier precheck shows power, and the read was not run",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether the share of volume from intermarket sweep prints before entry separates the long markout at six hold lengths by at least the amount needed to clear the 70.98 bp round trip (required 133.9 bp at 15 min, 200.5, 260.7, 320.5 at the T=0 close, 646.1 at T+1 and 861.8 at T+3), at 5 minute latency (ISO share, dev tier plus a full-tier noise precheck).",
+ "data": "49 of 50 dev events (98% coverage; the condition-code column is absent from the main tables so it is read from per-event files); a bootstrap of 5,000 pure-random 50/50 splits of the committed full-universe markout grid (about 15,330 events); the relevant condition code is 14.",
+ "found": "ISO share is not zero-inflated: median 19.2%, IQR 13.9-36.4%, 0% exactly zero. At the median cut the real separation ranged from 361 bp (det+30) to 795 bp (T+3), larger than every requirement at every horizon, but the negative control (a pseudo-random placebo through the same code) produced separations up to 2,258 bp, more than the real result at 4 of 6 horizons, and the positive control (a planted 133.9 bp effect) was not cleanly recovered (several horizons showed a negative separation). Cause: the T+3 markout is enormously dispersed at n = 49 (IQR about 3,100 bp, standard deviation 7,121; two extreme events UCAR +44,768 bp and IMTE -9,640 bp), so the standard error of a difference of medians at about 25 per group is about 575 bp and the placebo maximum is about 2.8 standard errors. The full-tier precheck on the same code with the 49-event restriction reproduces the dev failure (null maximum 2,507 bp against 2,258). On the full universe the required separation exceeds the null's 5,000-repetition maximum by 12.7 to 19.2 times the null standard deviation at every horizon (null p95 16.4 to 84.1 bp, null max 30.2 to 171.6 bp; P(null at or above required) 0 of 5,000), so the dev failure was a power problem not a validity problem. Caveat unresolved: the published sweep-order literature documents forward content over seconds to minutes, so the day-scale requirements (646-862 bp) may lie beyond what the literature reports, while 134 bp at 15 minutes may not. Cooper declined the full read on 2026-09-13: this is not a measured negative, it is not pursued, and no claim is made about whether the variable carries a hold-length effect.",
+ "not_tried": "The full-tier read of the condition codes from about 15,337 per-event files (the one measurement that would answer it); book-walk depth as a stratifier inside this or the participation test.",
+ "evidence": [
+  "results/reports/iso_share_hold_length_report.md",
+  "results/iso_share_hold_length/artifacts/t4_bootstrap_precheck.json",
+  "results/iso_share_hold_length/artifacts/t3_separation.json",
+  "results/iso_share_hold_length/artifacts/t2_iso_share.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "iso-share",
+  "power",
+  "controls",
+  "hold-length"
+ ],
+ "author": "agent",
+ "created": 1797732008.5263155,
+ "updated": 1797732008.5263155,
+ "updates": []
+}

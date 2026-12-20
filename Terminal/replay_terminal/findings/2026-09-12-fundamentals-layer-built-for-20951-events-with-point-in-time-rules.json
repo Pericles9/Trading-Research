@@ -1,0 +1,29 @@
+{
+ "id": "2026-09-12-fundamentals-layer-built-for-20951-events-with-point-in-time-rules",
+ "date": "2026-09-12",
+ "title": "Fundamentals layer for 20,951 events: filings 98.8%, share counts 76.8%, financials 39.6% with a vendor backfill cliff before 2023",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Building and verifying the event-level fundamentals data layer (filings, shares outstanding, vendor financials, short interest, splits), point-in-time as of the event's t0, with no outcome variable touched (Build F1).",
+ "data": "20,951 events; per-source quality enums; a 9-assertion verification block on the corrected table; t0 tiers nanosecond 110, minute 15,259, first-trade fallback 5,582, unavailable 0.",
+ "found": "The vendor's financial endpoint is frozen at first filed (a company's FY2023 net income matches its original 10-K and not its later restatement). Identity: 97.32% resolved exactly (20,390), 1.49% ambiguous (313 events, 37 tickers), 1.18% unresolved (248); the share-count source requirement (70% floor) holds. Coverage by group: filings 20,703 (98.8%), shares 16,099 (76.8%), financials 8,303 (39.6%), short interest 20,377 (97.3%), splits 8,732 (41.7%). Financial coverage by year is a cliff: 5.2% (2020), 2.4%, 4.6%, 48.4% (2023), 65.8%, 60.9% (2025), so missingness is driven by a vendor backfill boundary around 2022-2023, not company quality (delisted-status gap 39.7% against 39.1%; cheapest price decile 51.6% against priciest 37.5%, opposite to the thin-shell expectation). Share counts, filing against vendor (6,940 events with both): ratio median 1.03, IQR 1.00-1.26, 45.7% within 5% and 66.0% within 20%, with an extreme tail (p99 1,040 times, max 13.4 million times) reported not clipped. Zero filings fell between the instantaneous crossing and the 60-second poll boundary on the 110 nanosecond-tier events (poll-boundary question answered for that tier only). Defects found and fixed: a join count that inflated every zero-match count by exactly 1 (in two places, one already committed), a source quirk where a cover-page as-of date postdates its own filing's acceptance, a stale quality enum, a relative path that was fragile across worktrees, and a manifest that claimed checksums it had not persisted. All 9 assertions pass (including byte-identical rebuild and no output column sharing a name with or transforming a spine numeric). Not built: float, the vendor float endpoint, derived ratios, any fundamentals-versus-outcome computation.",
+ "not_tried": "Float tiers 2 and 3; the companyfacts-based financials rebuild (blast radius 3.70% did not reach the 10% threshold).",
+ "evidence": [
+  "results/reports/fundamentals_f1_report.md",
+  "results/fundamentals_f1/REPORT.md",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "fundamentals",
+  "point-in-time",
+  "coverage",
+  "data-layer"
+ ],
+ "author": "agent",
+ "created": 1797732008.5273147,
+ "updated": 1797732008.5273147,
+ "updates": []
+}

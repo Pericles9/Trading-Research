@@ -1,0 +1,29 @@
+{
+ "id": "2026-09-22-window-close-exit-beats-participation-tracking-exit-in-the-gate-trades",
+ "date": "2026-09-22",
+ "title": "Participation ends 2.2 hours after the earlier gate exits (76.2% of events), but exiting on participation decay loses more: -264.6 bp against -0.9 bp",
+ "kind": "strategy_run",
+ "status": "not_supported_here",
+ "looked_at": "Whether the earlier gate's window-close exit ends the trade while high participation is still live, and whether swapping to a participation-tracking exit (same entry, one round trip) would do better (participation and exit overlay).",
+ "data": "903 of 15,763 D1 events (5.7%, 2023-11-17 to 2024-07-22), reusing the tick-exact gap-gate reconstruction; participation rule: trailing 10-minute dollar-volume sum at 3 times the baseline held for C = 10 minutes (ladder 5, 10, 20); exits priced on one tick basis for both arms. The earlier window-end artifact was found unusable as an exit (window end before entry in 49.1%, zero duration 40.75%, maximum 5.0 days), and its source defect was later traced to a units error in that artifact (see the momentum and participation-window entry).",
+ "found": "Participation is almost always already live at detection (71.0% of events have trailing volume of at least 3 times baseline at t0, median ratio 3.42; onset found 98.9%, end found 86.6%, end censored 13.4%). Median seconds from t0: onset 60, entry 411, window close 1,378, participation end 9,269. Headline: window close minus participation end has median -7,802 s with 76.2% negative (n 782 uncensored), or 79.4% not tracking decay counting the 121 censored; the mismatch is worse in regular hours (88.2% negative, median -8,370 s, n 272) than premarket (69.9%, -6,919 s). The entry side is fine (median +296 s after onset). Counterfactual on the 775 uncensored events: window-close exit gross median -0.9 bp, mean +79.0, win rate 44.5%, net flat -71.9 and per-share -244.5, median hold 565 s; participation-decay exit gross median -264.6 bp, mean -329.3, win rate 40.5%, net -335.5 and -547.1, median hold 11,148 s (3.1 h), worse across the whole distribution (p1 -5,370 against -2,459). The censored class (n 128, 14.2%, participation never decays) inverts it (held to session end: median +1,702.5 bp, win rate 64.8%, hold 11.8 hours) but that is an overnight-class position, labelled separately. Markout in the gap from window close to decay exit: median -106.9 bp, mean +201.5, 45.7% positive (the early exit avoided downside for the typical event). The deeper-entry penalty is amplified: by move-at-entry decile 0 the participation exit gets +124.8 bp against +0.9, but by decile 9 it gets -3,066.9 bp (win rate 8.3%) against -378.6. Halt exposure: holds crossing a gap over 60 s rise from 3.5% to 67.7%, and exact labelled halts (8.1% coverage) from 0% to 6.85%. Data defect: a 4-share odd-lot print priced AMC 2024-05-14 exits at $11.48 against $6.63 (condition codes 32 and 37; 32 unresolved), affecting 154 of 903 exits by over 1% before a declared spike guard replaced 10 and 9 prices (effect under 2 bp on medians). Exit B is timestamped at the confirmed instant, not the crossing start; before that fix 70 holds had negative length.",
+ "not_tried": "Where the qualification layer's problem actually lies (open); a full-D1 version; the guard is declared for this task only and is not a repository convention.",
+ "evidence": [
+  "results/reports/participation_exit_overlay_report.md",
+  "results/participation_exit_overlay/artifacts/t3_counterfactual_exit.json",
+  "results/participation_exit_overlay/artifacts/t1_participation.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "exit",
+  "participation",
+  "counterfactual",
+  "halt-exposure"
+ ],
+ "author": "agent",
+ "created": 1797732008.5263155,
+ "updated": 1797732008.5263155,
+ "updates": []
+}

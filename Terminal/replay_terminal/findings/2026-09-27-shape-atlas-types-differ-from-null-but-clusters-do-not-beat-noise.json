@@ -1,0 +1,31 @@
+{
+ "id": "2026-09-27-shape-atlas-types-differ-from-null-but-clusters-do-not-beat-noise",
+ "date": "2026-09-27",
+ "title": "Shape atlas: burst, fade and exhausted occur more than the noise null and chop less, but no data-driven cluster beats the null; exploratory",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "What kinds of price path follow the detection point: six declared types per event against each event's own matched null, functional clustering (Gaussian mixture and k-means, k from 2 to 8) against null replicates, run-up classes before detection, and stability across time (Shape atlas S1, exploratory; hindsight used by design; nothing here is a tested result).",
+ "data": "15,519 events with a detection time in D1 (15,513 typed); post-detection paths resampled to 100 points at bucket sizes 50, 100 and 200 prints; run-up view 14,409 events (4,361 thin under 250 prints); whole-day view 15,519; 5 null replicates; one tick pass of 904 s; across-time checks 2020-22 against 2023-24, with repeat tickers and ticker-blocked; fundamentals columns described under an exploratory exception.",
+ "found": "Declared types at 100 prints per bucket (real share against what noise alone produces): runaway 2.4% vs 5.3%, burst 3.8% vs 0.5%, slow climb 4.0% vs 4.2%, exhausted 17.8% vs 13.9%, fade 12.1% vs 6.4%, chop 59.9% vs 69.7%; agreement between bucket sizes 85.7-89.9%. Burst is 7.1% in premarket and 2.4% in regular hours; exhausted is 57.1% after hours, 64.7% at the close auction, 37.8% at the open auction against 13.0% premarket and 19.3% regular; exhausted share by year falls from 21.9% (2020) to 15.4% (2024). Median rise in basis points by type: runaway 5,806, burst 7,779, slow climb 6,784, exhausted 13 (excess -643), fade 1,020, chop 1,079 (excess +126). Data-driven clusters: on the post-detection view no k from 2 to 8 beats the null for either method (GMM BIC improvement is below the null mean at every k; silhouettes at or below the null maximum), the first three functional components hold 90% of variance (component 1: 79.6% against 81.8% under null), and all 14 method-by-k combinations are labelled 'not distinguishable from noise'; the whole-day view is the same except k-means at k = 5 passes the null and its structure label (silhouette 0.235 against the null max 0.234, a margin of 0.001); the run-up view also none. Stability across time of the clusters is partial (centroid correlations mostly above 0.9; ARI 0.2-0.8, ticker-blocked 2023-24 to 2020-22 as low as 0.22 for GMM k = 2). Run-up classes: grind 14,037, gap 1,202 (premarket gap names 1,104 of them), late spike 39, unavailable 241; the type mix is nearly the same across run-up classes (chop 58-62%), and a gap run-up has gap share 1.32 against 0.07 for a grind; median run-up minutes 128.8 for grind. The numbers are descriptive and unadjusted for repeat tickers.",
+ "not_tried": "Any type or cluster against forward returns (the report forbids interpretation); the fundamentals columns in the atlas are described, not tested.",
+ "evidence": [
+  "results/reports/shape_atlas_s1_report.md",
+  "results/shape_atlas/s1/",
+  "config/shape_atlas_s1.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "shape",
+  "path-types",
+  "clustering",
+  "null",
+  "exploratory"
+ ],
+ "author": "agent",
+ "created": 1797732029.782905,
+ "updated": 1797732029.782905,
+ "updates": []
+}

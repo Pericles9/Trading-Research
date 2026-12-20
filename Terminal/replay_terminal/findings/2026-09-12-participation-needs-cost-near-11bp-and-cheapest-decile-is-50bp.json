@@ -1,0 +1,30 @@
+{
+ "id": "2026-09-12-participation-needs-cost-near-11bp-and-cheapest-decile-is-50bp",
+ "date": "2026-09-12",
+ "title": "Participation-rate execution cannot reach the 11 bp round trip needed to clear the barrier trade: the cheapest decile costs 50.7 bp (4.6 times too high)",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether the realised cost of a trade, conditional on how it is worked (its size relative to its minute's volume), is low enough to reopen the barrier-grid arithmetic that a flat 70.98 bp round trip had failed (impact by participation).",
+ "data": "Closest barrier cell: latency 1 min, horizon 60 min, profit 3 / stop 2, probability 0.3885 against break-even 0.6000 (gap -0.2115). Cost by decile on the 50 primary development events (9,545,832 prints, 99.25% matched to a minute bar, 10 balanced deciles from 0.00001 to 1.0); the exact reclassification on the full candidate universe (15,337 events, 5,727,491 entries at latency 1) swept over round trip 70.98 down to 5.00 bp.",
+ "found": "No execution participation-rate variable existed (the existing 'participation' is a pre-open relative-volume quintile). Barrier probability is not derivable from stored touch times at a swept cost, so an upper bound was computed first: 0.6501 at baseline, above break-even at every cost, because 47.4% of entries reach both barriers within the horizon, so the gap between the bound (0.65) and the exact value (0.39) is almost entirely which barrier is touched first. The exact curve, re-parametrised on minute-bar highs and lows, reproduces the baseline 0.3885 exactly and rises monotonically to 0.6808 at 5 bp, crossing break-even at about 11.0 bp (an 84.5% cost reduction, to 15.5% of baseline). Effective spread by decile (one-sided median) is flat at about 25-28 bp across deciles 1 to 9 and 35.65 at decile 10; round-trip equivalents are 50.71 (lowest) to 56.99 bp for deciles 1-9 and 71.46 for decile 10, so 9 of 10 are below the 70.98 headline (a 28-29% reduction at best) but 0 of 10 are near 11.0; the cheapest is 4.6 times the threshold and decile 10 is 6.5 times. Two bugs found and fixed: a pre-existing missing table in the cost-cache builder, and a join that blew up to 6.1 billion rows (fixed by joining on the print's full key, with a roughly 1% tie residual deduplicated and reported). A dev-sample cohort fix (sidecar events excluded) was rerun rather than patched. Dev tier and the T=0 session only; the 5 times gap is judged unlikely to be an artifact of that but this was not tested at full tier.",
+ "not_tried": "Full-tier confirmation (judged not worth spending given the size of the gap); a real execution simulation with queue position; non-participation cost levers.",
+ "evidence": [
+  "results/reports/impact_by_participation_report.md",
+  "results/impact_by_participation/artifacts/t6_final_comparison.json",
+  "results/impact_by_participation/artifacts/t5_exact_reclassification.json",
+  "results/impact_by_participation/artifacts/t3_cost_by_decile.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "cost",
+  "participation",
+  "execution",
+  "barriers"
+ ],
+ "author": "agent",
+ "created": 1797732008.5253143,
+ "updated": 1797732008.5253143,
+ "updates": []
+}
