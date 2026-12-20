@@ -6,6 +6,7 @@ Metadata calls only (get_cost / get_record_count / get_billable_size). Purchases
 import base64
 import json
 import os
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -35,11 +36,15 @@ def call(endpoint: str, **params):
     auth = base64.b64encode((_key() + ":").encode()).decode()
     req = urllib.request.Request(f"{BASE}/{endpoint}", data=urllib.parse.urlencode(params).encode(),
                                  headers={"Authorization": f"Basic {auth}", "User-Agent": "research-client"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        return {"_http_error": e.code, "_body": e.read().decode()[:500]}
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 502, 503, 504) and attempt < 5:      # free metadata call: safe to repeat
+                time.sleep(2 ** attempt)
+                continue
+            return {"_http_error": e.code, "_body": e.read().decode()[:500]}
 
 
 def quote(ticker: str, date: str, dataset="XNAS.ITCH", schema="mbo", start_hh=4, end_hh=20) -> dict:

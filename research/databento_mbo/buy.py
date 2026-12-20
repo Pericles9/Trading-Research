@@ -8,6 +8,7 @@ Raw files are zstd CSV (raw int ns timestamps, fixed-point prices) because the e
 import hashlib
 import json
 import os
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -22,6 +23,7 @@ OUT = os.path.join(ROOT, "data", "databento_mbo")
 RAW = os.path.join(OUT, "raw_csv_zst")
 MAN = os.path.join(OUT, "manifest.jsonl")
 DATASET, SCHEMA = "XNAS.ITCH", "mbo"
+MAN_LOCK = threading.Lock()         # parallel downloads append to the one manifest
 START_HH, END_HH = 0, 20            # 00:00-20:00 ET: one extra record vs 04:00 (start-of-day reset), needed to rebuild the book
 
 
@@ -55,23 +57,28 @@ def buy_one(ticker, date, per_event_cap, spent, budget, cfg_hash=None, rank=None
                                  headers={"Authorization": f"Basic {auth}", "User-Agent": "research-client"})
     tmp = dst + ".part"
     h = hashlib.sha256()
-    try:
-        with urllib.request.urlopen(req, timeout=900) as r, open(tmp, "wb") as f:
-            while True:
-                b = r.read(1 << 20)
-                if not b:
-                    break
-                f.write(b); h.update(b)
-    except urllib.error.HTTPError as ex:
-        if os.path.exists(tmp):
-            os.remove(tmp)
-        return {"ticker": ticker, "date": date, "status": "http_error", "detail": f"{ex.code} {ex.read().decode()[:300]}", "usd": 0.0}
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=900) as r, open(tmp, "wb") as f:
+                while True:
+                    b = r.read(1 << 20)
+                    if not b:
+                        break
+                    f.write(b); h.update(b)
+            break
+        except urllib.error.HTTPError as ex:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            if ex.code == 429 and attempt < 5:      # rate limited: refused before any data, so not billed
+                time.sleep(2 ** attempt)
+                continue
+            return {"ticker": ticker, "date": date, "status": "http_error", "detail": f"{ex.code} {ex.read().decode()[:300]}", "usd": 0.0}
     os.replace(tmp, dst)
     row = {"ticker": ticker, "date": date, "status": "bought", "dataset": DATASET, "schema": SCHEMA, "start_utc": s, "end_utc": e,
            "quote_usd": usd, "usd": usd, "records": rec, "file": os.path.relpath(dst, ROOT), "file_bytes": os.path.getsize(dst),
            "sha256": h.hexdigest(), "bought_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "sample_config_hash": cfg_hash, "sample_rank": rank, "encoding": "csv+zstd, raw ns / fixed-point px"}
-    with open(MAN, "a", encoding="utf-8") as m:
+    with MAN_LOCK, open(MAN, "a", encoding="utf-8") as m:
         m.write(json.dumps(row) + "\n")
     return row
 

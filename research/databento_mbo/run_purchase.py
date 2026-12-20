@@ -1,6 +1,7 @@
 """Batch driver for the Databento MBO purchase (2026-12-15 run). Wraps buy.buy_one; adds stop rules and per-batch verification.
 
-Limits (Cooper): run spend <= RUN_BUDGET, per-event cap PER_EVENT_CAP. Order: ranked file, rank ascending, in_prefix only.
+Limits (Cooper): run spend <= RUN_BUDGET, per-event cap PER_EVENT_CAP. Order: ranked file, rank ascending, in_prefix only
+(--years instead takes every ranked row of those years, in or out of the prefix).
 Stops (no retry): quote_failed / http_error, billed > 1.05 x dry quote, batch cost > 1.5 x batch dry quote, run spend >= RUN_BUDGET,
 record-count / non-empty / sha / book-integrity failure on any new file.
 Skips (over cap, zero records) are appended to manifest.jsonl as whole lines with status skipped_* (the Terminal reads only status == bought).
@@ -89,7 +90,17 @@ def main():
     ap.add_argument("--batch", type=int, default=BATCH)
     ap.add_argument("--state", default=str(STATE), help="state file holding this run's t0; a new run uses a new file")
     ap.add_argument("--retry-over-cap", action="store_true", help="treat earlier skipped_over_event_cap rows as unbought (use with a higher --per-event-cap)")
+    ap.add_argument("--years", help="comma-separated; buy every ranked-file event of these years, ignoring in_prefix and the ticker cap")
+    ap.add_argument("--data-root", help="checkout that holds data/databento_mbo (a git worktree has no data/ of its own)")
+    ap.add_argument("--workers", type=int, default=5, help="parallel downloads")
     a = ap.parse_args()
+    global ROOT
+    if a.data_root:
+        B.ROOT = os.path.abspath(a.data_root)
+        B.OUT = os.path.join(B.ROOT, "data", "databento_mbo")
+        B.RAW = os.path.join(B.OUT, "raw_csv_zst")
+        B.MAN = os.path.join(B.OUT, "manifest.jsonl")
+        ROOT = Path(B.ROOT)          # manifest "file" paths are relative to it
     PER_EVENT_CAP, RUN_BUDGET, BATCH, STATE = a.per_event_cap, a.budget, a.batch, Path(a.state)
 
     st = json.load(open(STATE)) if STATE.exists() else {}
@@ -99,7 +110,11 @@ def main():
     t0 = st["t0"]
 
     rk = pd.read_parquet(RANKED)
-    rk = rk[rk["in_prefix"]].sort_values("rank")
+    if a.years:
+        rk = rk[rk["year"].isin([int(y) for y in a.years.split(",")])]
+    else:
+        rk = rk[rk["in_prefix"]]
+    rk = rk.sort_values("rank").drop_duplicates(["ticker", "date"])   # the file repeats a few event-days
     for b in range(a.max_batches):
         rows = manifest_rows()
         done = {(r["ticker"], r["date"]) for r in rows if not (a.retry_over_cap and r.get("status") == "skipped_over_event_cap")}
@@ -172,7 +187,7 @@ def main():
 
         # batch_cost is read through acc
         from concurrent.futures import ThreadPoolExecutor as TPE
-        with TPE(5) as ex:
+        with TPE(a.workers) as ex:
             list(ex.map(_buy, jobs))
         batch_cost = acc["cost"]
         if stop["msg"]:
