@@ -1,0 +1,30 @@
+{
+ "id": "2026-08-26-clock-time-normalised-sub-bursts-ms-scale-boundary-unstable",
+ "date": "2026-08-26",
+ "title": "Clock-time normalisation gave sub-bursts at a median 1.29 ms (not 349 ns) and no declined events, but the threshold still moved with kernel width",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Whether switching the interval normalisation from count-based to clock-time (three centred windows of 2, 8 and 32 minutes, boundary chosen as the largest void across all troughs) removes the order-sweep artifact that sank the interval-based version (Phase 10c, Stage 1 only).",
+ "data": "56 development events (50 primary, 6 degraded), 3,774,862 raw prints, 3,671,288 after tie collapse, 2,629,076 after a 100 microsecond floor, 170,722 sub-bursts across 168 event-kernel cells, three detection-threshold variants (1.25, 1.30, 1.35) carried in parallel.",
+ "found": "No event was declined (0 of 504 cells against 10% before). Pooled median sub-burst duration 1.29 ms (q25 0.44 ms, q75 4.2 ms). The first sub-burst after detection was also the largest in only 7.3%, 10.8% and 9.7% of cells (by variant). Per-event slope of threshold location against kernel width had median -1.359 (q25 -3.142, q75 0.429, n=43): neither flat nor the roughly one-to-one signature of a free parameter. Best-separated kernel was 32 min for 21 events, 2 min for 16, 8 min for 12. A single event (CODX 2020-03-11) caused the regular-hours 8-minute threshold medians to differ across variants (0.058, 2.659, 0.028 s). 58-61% of events had their tallest sub-boundary peak somewhere other than the fastest-arriving one, so the report reads the boundary rule as still open. None of the 16 non-causal fields from the earlier audit was retired because the window stayed centred (a centred window lets the 17-times-denser regular-hours rate set the local median for premarket). Defects found: a counting bug (nunique collapsed two same-ticker events, so one event count was a cancelling coincidence); amendments 4-6 silently used the 114-event manifest for what was meant to be the 56-event sample (BMR, an extension event, was used as an after-hours anchor), which does not change the {8,15} closing-print code decision. Cooper approved Stage 1 after reviewing 56 tape charts; later stages were never run.",
+ "not_tried": "Stage 2 (scale-coupling gate) and Stage 3 (full population); kernel grid wider than three rungs; causal re-derivation; the eligible-pool gap (15,299 eligible against 20,951 in scope, 5,652 unexplained).",
+ "evidence": [
+  "results/reports/phase_10c_report.md",
+  "results/phase_10c/artifacts/s1_t1_waterfall_per_cell.json",
+  "results/phase_10c/artifacts/s1_t4_summary.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "sub-bursts",
+  "clock-time",
+  "kernel",
+  "causality"
+ ],
+ "author": "agent",
+ "created": 1797731578.7434788,
+ "updated": 1797731578.7434788,
+ "updates": []
+}

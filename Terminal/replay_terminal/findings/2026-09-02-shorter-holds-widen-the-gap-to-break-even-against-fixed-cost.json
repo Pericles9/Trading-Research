@@ -1,0 +1,28 @@
+{
+ "id": "2026-09-02-shorter-holds-widen-the-gap-to-break-even-against-fixed-cost",
+ "date": "2026-09-02",
+ "title": "Against a fixed 70.98 bp cost the gap to break-even widens as the hold shortens (6 of 6 barrier pairs), which argues against seconds-scale holds",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Whether the minute-scale null was irrelevant to the second-scale case (a worry raised after the horizon mismatch in the previous entry), by re-cutting the committed grid with latency, segment and barrier pair fixed (Phase 10e, horizon gradient).",
+ "data": "Committed Arm 1 grid, named barrier pair (k=3, m=2), latency 5, regular hours, print-weighted; no new data pass.",
+ "found": "Cost does not scale with horizon while typical movement scales about as the square root of time, so relative cost drag against the 30-minute cell is 2.4 times at 5 min, 5.5 times at 60 s, 7.7 times at 30 s and 13.4 times at 10 s. Measured optimistic probability of clearing: 0.3745 (60 min), 0.3436 (30), 0.2973 (15), 0.2110 (5), 0.1192 (1 min); gap to break-even -0.2255 widening to -0.4808, with expiry share 8.1% to 67.2%. The same direction held in 6 of 6 barrier pairs. The s_min stratifier is already a coarse minute-resolution version of a rate-based selector and delivered +7.8 points against the +23.8 needed, so a second-scale rate detector would need to be about three times as selective. Any look-ahead in the second-scale arm would have been in the arrival-rate channel not in price, so it would bound rate-based timing detectors only. Disposition at the time: the register declined the second-scale arm; read now as: the available evidence says the extrapolation runs the wrong way, not that the question is untestable (the register itself says so).",
+ "not_tried": "A conditional second-scale test; the cost argument assumes a fixed round trip, which a lower-cost execution route would change (see the costs entries).",
+ "evidence": [
+  "results/reports/phase_10e_report.md",
+  "results/phase_10e/artifacts/t4b_horizon_gradient.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "cost",
+  "horizon",
+  "second-scale"
+ ],
+ "author": "agent",
+ "created": 1797731626.838108,
+ "updated": 1797731626.838108,
+ "updates": []
+}

@@ -1,0 +1,27 @@
+{
+ "id": "2026-08-04-method-defects-unordered-sql-draw-and-silent-column-fallback",
+ "date": "2026-08-04",
+ "title": "Two silent method defects found in Phase 10: a stratified draw that changed between runs, and a missing column that quietly downgraded a rule",
+ "kind": "other",
+ "status": "observation",
+ "looked_at": "Defects that surfaced while building the burst cohort and the second arm, recorded because they could affect any phase built the same way.",
+ "data": "Phase 10 cohort draw (decile of T=0 print count over 15,299 eligible events) and the second arm's use of the trades bitmap on 114 events.",
+ "found": "(1) The seeded draw was not reproducible. The decile came from a rank over a table read with no ORDER BY, so ties landed in different deciles on different runs and a different set of events was drawn (an earlier run drew DPRO 2024-04-01 and IMTE 2023-10-27, a later one did not). The in-run check compared two draws from the same in-memory object so it missed this. Fixed by sorting before ranking; the check now rebuilds from row-shuffled inputs (0 differing rows) and the corrected cohort reproduced the original figures exactly. Any phase drawing a stratified pandas sample from an unordered SQL read has the same exposure. (2) A defaulted getattr read the bitmap column that had never been selected, so all 114 events used a print-presence fallback while the config documented the bitmap rule; fixed so a missing column raises (a per-event NULL still falls back), and the second arm was re-run. (3) A display defect: a rate of exactly zero was plotted as 60/1e-9 and ruined a log axis.",
+ "not_tried": "A scan of earlier phases for the same unordered-draw pattern was not done.",
+ "evidence": [
+  "results/reports/phase_10_report.md",
+  "results/phase_10/artifacts/t1_cohort_summary.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "method",
+  "reproducibility",
+  "lessons"
+ ],
+ "author": "agent",
+ "created": 1797731541.4764879,
+ "updated": 1797731541.4764879,
+ "updates": []
+}

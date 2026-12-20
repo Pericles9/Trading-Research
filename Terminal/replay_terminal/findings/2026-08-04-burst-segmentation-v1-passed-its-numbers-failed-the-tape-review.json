@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-04-burst-segmentation-v1-passed-its-numbers-failed-the-tape-review",
+ "date": "2026-08-04",
+ "title": "Burst segmentation, first version: both methods passed their numeric checks, Cooper rejected them on the tape, burst statistics withdrawn",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Cutting the event day's ticks into bursts two ways and measuring count, duration, spacing, share of the day's move and time to each burst's high (Phase 10, first version). Arm A was a two-state rate model fitted by dynamic programming (Kleinberg-style); Arm B was a rate threshold with on/off hysteresis, merge gap and minimum dwell.",
+ "data": "114 events read from per-event tick files (equivalence with the database table proved on 56 of 56 development events, 9,638,361 rows, 0 disagreements): 100 pooled (50 development-sample, 50 drawn 5 per print-count decile, seed 42) plus 8 row-cap events and 6 deliberately degraded events kept separate and never pooled. Pooled ticks 7,556,472.",
+ "found": "Arm A: median 98.5 bursts per event (IQR 15-264.5), median duration 2.39 s, median spacing 23.1 s, largest burst carried a median 0.306 of the day's move, burst start to its own high had a median 0.117 s; bursts held 82% of prints. Arm B: median 25 bursts (IQR 15.8-32), median duration 176 s, spacing 388 s, largest burst 0.399 of the move, time to high 36 s; 91% of prints. The two arms disagreed: interval Jaccard median 0.307, identical burst count on 0 of 100 events, Spearman of the two counts -0.216. The numeric failure rows passed (parameter-stability Jaccard 0.774 for A and 0.931 for B; no degeneracy to a session flag; structure present), but Cooper rejected the segmentation on visual review of the tape chart, and that row overrides the numeric ones. So both arms are rejected, and the register withdrew burst count, spacing and per-burst move share as deliverables. The lesson recorded: passing stability checks is not evidence that the segmentation is right. The report keeps every burst statistic only as the evidence behind that rejection and says not to quote them as findings.",
+ "not_tried": "The report does not state what Cooper saw on the tape that led to the rejection; that sits in the register entry. Continuous intensity profiling (next entries) replaced segmentation.",
+ "evidence": [
+  "results/reports/phase_10_report.md",
+  "results/phase_10/artifacts/t4_burst_measurements.json",
+  "results/phase_10/artifacts/t5_sensitivity.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "bursts",
+  "segmentation",
+  "tape-review"
+ ],
+ "author": "agent",
+ "created": 1797731541.475485,
+ "updated": 1797731541.475485,
+ "updates": []
+}

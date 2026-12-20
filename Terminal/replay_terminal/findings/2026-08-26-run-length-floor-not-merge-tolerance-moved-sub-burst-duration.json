@@ -1,0 +1,31 @@
+{
+ "id": "2026-08-26-run-length-floor-not-merge-tolerance-moved-sub-burst-duration",
+ "date": "2026-08-26",
+ "title": "Sub-burst duration moved with the minimum-run-length floor (7.2 times more than the merge tolerance) because 52% of objects were single intervals",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Which of two assembly choices, a merge tolerance (join runs separated by a short shallow interruption) or a minimum run-length floor, moved the sub-burst duration found in the clock-time build, with nothing upstream changed (Phase 10d).",
+ "data": "56 development events, 168 event-kernel cells (130 usable, 38 with insufficient context, 0 with no threshold), 3,774,862 raw prints reduced to 2,629,020 intervals, 10,140 assembly configurations and 6,811,163 object rows; kernels 2, 8 and 32 minutes (8 primary); three detection variants carried, none selected.",
+ "found": "Controls passed first (identity, monotonicity over 2,400 checks with 0 violations, depth direction, separator equivalence over 12,000 comparisons, floor no-op). The identity cell reproduced the earlier build bit for bit on real data: 170,722 objects, identical start, end, prints and duration. At the 8-minute kernel the median duration was 1.7513 ms; the floor alone (3 prints) moved it +0.3209 decades and 5 prints +0.6014, while the strongest of 12 merge cells moved it +0.0838 (median merge +0.047), a ratio of 7.17; the joint maximum was +0.9062 decades, mildly super-additive. The floor dominated at every kernel (2 min: +0.343 against +0.247; 32 min: +0.297 against +0.063). The reason: the earlier build applied no floor, and 89,343 of its 170,722 objects (52.3%) were a single interval (two prints). The floor deletes objects and prints (-2.63% of prints at 3, -5.06% at 5) whereas merging promotes them (a merge at one interval preserves prints exactly). The answer tracked the event, not the tolerance (per-event median duration rank correlation 0.032 with tolerance against 0.944 with the best event characteristic). Only 0.761% of run breaks involve an interval that failed the data-sufficiency mask; 99.24% are real above-threshold gaps, and allowing those to be bridged changes object counts by at most 0.559%. Sub-burst count against print count had Spearman 0.3986 and slope 0.5548 (descriptive, 43 events). A counterfactual void cutoff of 0.70 would decline 21.1%, 27.9% and 24.5% of usable cells at the three kernels (none applied); the earlier method declines on shape never, so the share that a bimodality-based rule treats as a headline is not being produced. Six specification defects were found, including that the drafted reference cell was not an identity, a decision number was already taken, and the previous stage's recorded config hash was stale by one commit and line-ending dependent. Causal status: 8 new fields, all non-causal (26 fields, 24 non-causal).",
+ "not_tried": "Tape review of the 43 charts (Cooper's); whether an applicability gate on void should exist; the eligible-pool gap; the float precision of stored detection times (256 ns).",
+ "evidence": [
+  "results/reports/phase_10d_report.md",
+  "results/phase_10d/artifacts/t5_attribution.json",
+  "results/phase_10d/artifacts/t3_summary.json",
+  "results/phase_10d/artifacts/t4_waterfall.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "sub-bursts",
+  "assembly",
+  "attribution",
+  "controls"
+ ],
+ "author": "agent",
+ "created": 1797731626.836582,
+ "updated": 1797731626.836582,
+ "updates": []
+}

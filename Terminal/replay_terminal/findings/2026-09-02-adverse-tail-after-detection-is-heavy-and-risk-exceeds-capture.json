@@ -1,0 +1,27 @@
+{
+ "id": "2026-09-02-adverse-tail-after-detection-is-heavy-and-risk-exceeds-capture",
+ "date": "2026-09-02",
+ "title": "The adverse tail after detection is heavy at every horizon; 73.6% of near-anchor entries see 2 round trips against them in 30 minutes",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "The distribution (not the median) of the adverse outcome for a position with bounded gain and unbounded loss, read from the short side, plus two checks on how it had been compared with capture (Phase 10e).",
+ "data": "Phase 8 markouts at latency 5 untrimmed; Phase 10e path excursions for regular-hours entries; 2,214 flagged cross-session rows of 62,961.",
+ "found": "Terminal adverse markout (bp) at t3_close: median -791, p90 2,877, p95 4,574, p99 10,857, worst 44,768 (a 448% move: UCAR 2024-03-28; XPON 2024-10-08, SINT 2022-12-19 and HSCS 2024-05-16 follow, none flagged cross-session); 26.2% of entries exceed 10 round trips. Removing flagged events moves the p99 from 10,857 to 8,978. Maximum adverse excursion inside the horizon is heavier than the terminal value and heaviest for entries within 14 minutes of the anchor: at 30 minutes median 342 bp, p99 4,768, with 73.6% above 2 round trips and 26.6% above 10 (over all entries the median is 214 and the 10x share 0.139), consistent with the first minutes being the most violent. Matched on latency, median adverse excursion exceeds median capture (ratio 0.90, 0.87, 0.73 at latency 0, 1, 5); a first read that gave 1.03 mixed latencies and horizons. A claim that delisting censoring makes the tail a lower bound was withdrawn: the censored set holds both the maximum-gain case (delisting to zero) and the catastrophic-loss case (an acquisition gap). Post-event extreme cross-session moves start skewed adverse (62.6% up for t0 to t1) and become symmetric by T+3 (49.8%); the up tail runs to +5.201 in log terms (181 times) and the down tail floors at -3.083. Not addressed: locate availability, halt risk, Reg SHO 201.",
+ "not_tried": "Locate availability (a capability question), halt risk (the later halt-parameter study), a short-side strategy (long-only is the standing surface).",
+ "evidence": [
+  "results/reports/phase_10e_report.md",
+  "results/phase_10e/artifacts/t6_adverse_tail.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "tail-risk",
+  "short-side",
+  "censoring"
+ ],
+ "author": "agent",
+ "created": 1797731626.839107,
+ "updated": 1797731626.839107,
+ "updates": []
+}

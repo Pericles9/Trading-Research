@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-05-envelope-relative-sub-bursts-unstable-and-rejected-on-tape",
+ "date": "2026-08-05",
+ "title": "Envelope-relative sub-bursts stopped restating print count but were unstable inside the knee's own interval and were rejected on the tape",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Decomposing the day into excursions of the arrival rate over its own slow envelope (ON at 2.0x, OFF at 1.5x, envelope scale equal to the gate knee), to avoid comparing against a constant (Phase 10, third version).",
+ "data": "100 pooled events; sub-bursts 5,679 (print rate) and 10,360 (volume rate); the 8 row-cap and 6 degraded events carried but never pooled.",
+ "found": "The test that sank the first arm passed for the first time: the sub-burst count against T=0 print count had Spearman +0.2772 and slope +0.2605 (print) and +0.3531 and +0.1849 (volume), against +0.96 and +0.85 for the first arm. (Duration was a weaker comparison: it spans only about 0.35 decades against roughly 3 for print count.) Median counts 27 (print) and 70 (volume); duration median 33 s and 25 s; the largest sub-burst carried a median 0.195 of the move (print). It failed three rows: the two observables agreed at only 0.4233 (need 0.50); sub-burst sets built at the two ends of the knee's own bootstrap interval overlapped by a median Jaccard of only 0.0735 (print) and 0.1071 (volume) against 0.50, so the knee was not sharp enough to pin the decomposition; and median print-rate sub-burst duration was 1.03 times the minimum-duration floor. Cooper then rejected it on the tape chart. Recorded lesson: this is the second version in a row in which the numeric criteria that mattered behaved while the visual review rejected the result.",
+ "not_tried": "Setting the envelope scale independently of the knee.",
+ "evidence": [
+  "results/reports/phase_10_v3_report.md",
+  "results/phase_10/artifacts/v3_t5_stability.json",
+  "results/phase_10/artifacts/v3_t2_t4_summary.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "sub-bursts",
+  "envelope",
+  "tape-review"
+ ],
+ "author": "agent",
+ "created": 1797731541.4784865,
+ "updated": 1797731541.4784865,
+ "updates": []
+}

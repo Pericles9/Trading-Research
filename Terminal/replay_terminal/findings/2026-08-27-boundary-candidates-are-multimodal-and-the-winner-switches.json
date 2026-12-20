@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-27-boundary-candidates-are-multimodal-and-the-winner-switches",
+ "date": "2026-08-27",
+ "title": "The interval distribution is multimodal (median 8 peaks), candidates reach 100 ms far more often than winners do, and the winner switches between frames",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "A diagnostic (no rule changed) plotting for the first time the candidate troughs that the largest-void rule discards, as a window slides through the day (Phase 10d, diagnostic 1).",
+ "data": "7 events chosen by argmin/argmax over committed artifacts before any frame was computed; 21 event-kernel cells; 21,877 frames, 9,605 carrying a boundary, 66,225 candidate troughs, 9,621 winners; frame window equals kernel width.",
+ "found": "The reconciliation gate passed: 16 of 16 cells reproduced the earlier boundary exactly by float equality (5 cells declined identically). At 8-minute resolution 99.8% of frames with a boundary hold 3 or more peaks (median 8, range 2-19), only 4 of 2,308 are the two-peak case the void parameter assumes, and the median frame offers 7 candidate troughs. 26.5% of candidates sit at 100 ms or more (9.9% at 1 s or more), against 6.7% and 5.0% for the winners; the runner-up is coarser than the winner in only 56.2% of frames, and median location rises with rank from 4.4 ms (rank 0) to 28.4 ms (rank 5) to 117.7 ms (rank 6). 51-59% of frames are too thin (fewer than 30 intervals) for a histogram, strongly event-dependent (SOS 100% usable, USEG 0.9%). The boundary is not stationary: the position on the shape moves about twice as much as the denominator (sd 1.466 against 0.742 decades; variance shares 136% and 35% with a -71% cross term), and the winner moves more than 0.5 decades between 27.3% and more than 1.0 decade between 17.5% of adjacent frames that share 87.5% of their data. Across kernels (three points only) the winner median rises 3.8 times over a 16-times kernel range (slope about 0.48). The diagnostic also found that the earlier animation did not do what its docstring said (about 60-minute window rather than 8, no per-frame peak detection), and a third config-hash defect (hash differs between UTF-8 and cp1252 reads), so hashes need pinned encoding and line endings.",
+ "not_tried": "A wide log-spaced kernel grid; whether the coarse rank-5-and-below candidates are the right object, which the report leaves to a successor phase.",
+ "evidence": [
+  "results/reports/phase_10d_diag1_report.md",
+  "results/phase_10d_diag1/artifacts/t4_tables.json",
+  "results/phase_10d_diag1/artifacts/t1d_reconciliation.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "sub-bursts",
+  "boundary",
+  "multimodal",
+  "diagnostic"
+ ],
+ "author": "agent",
+ "created": 1797731578.744481,
+ "updated": 1797731578.744481,
+ "updates": []
+}

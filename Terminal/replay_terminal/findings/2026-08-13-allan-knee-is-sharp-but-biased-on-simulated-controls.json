@@ -1,0 +1,30 @@
+{
+ "id": "2026-08-13-allan-knee-is-sharp-but-biased-on-simulated-controls",
+ "date": "2026-08-13",
+ "title": "On simulated cluster processes the Allan knee is sharp (interval 0-1 rung wide) and biased, missing the injected timescale on all 4 controls",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Phase 10b tried to measure the timescale at which trade arrivals stop looking random under a slowly varying rate, using the Allan factor against a matched inhomogeneous-Poisson null and time-rescaling under a held-out intensity. It never read a real event; its gate was synthetic controls with known answers.",
+ "data": "500 simulated realisations of each of four cluster processes with injected timescales (10 microseconds, 1 ms, 100 ms, and a two-scale process with 10 microsecond and 60 s components); 33-rung timescale ladder from 2^-20 to 2^12 s; sparse Allan estimator verified exactly against a dense reference on 200 cases.",
+ "found": "The piecewise-linear knee (chosen by BIC) had a 95% interval of 0 or 1 rung on every control, and the injected value fell inside it on 0 of 4: median breakpoints were 3.05e-5 s for 10 microseconds (+1.610 rungs), 1.95 ms for 1 ms (+0.966), 0.25 s for 100 ms (+1.322) and 8 s for the 60 s coarse scale (-2.907). Mechanism: an Allan curve bends smoothly, so the intersection of the two fitted lines falls inside the transition; a plateau approached from below puts it above the injected scale, a curve lifting off an existing plateau puts it below. Single-scale controls share a bias of about +1.37 rungs (spread 0.644 rungs), but adding the two-scale coarse transition widens the spread to 4.517 rungs, and the two-scale control compresses a true 22.5 rung separation to 18.0. Because the bias depends on the separation between scales, which is what real data hides, it cannot be corrected out. Consequence: the earlier 128 s regular-hours and 16 s premarket knees remain evidence that a transition exists but their true scales could sit anywhere in about 50-1,000 s and 6-120 s. Of the controls' other results: a homogeneous Poisson passed the rescaling test at every bandwidth of 64 s or more (mean rescaled interval 0.995-1.004) and the two-scale plateau was recovered as 5.9852 against 6.0000. Real-data survivors listed: median detection-to-peak about 1,976 s, 28% negative, session rate median 78.5 times its flanking baseline (86% exceed 4 times), about 85% of prints in 15-33% of clock time. One comparison stays banned: a real Allan curve must not be compared with the flat-rate value 1.",
+ "not_tried": "Indirect inference (run simulated clusters through the same biased pipeline and match outputs) was judged possible and not pursued; the fragmentation-plateau check (does plateau height track the size-weighted mean sweep size) never ran; the global envelope test needs 2,499 or more simulations and a reference implementation, neither available offline.",
+ "evidence": [
+  "results/reports/phase_10b_report.md",
+  "results/phase_10b/amendment_2/artifacts/t2_bias_consistency.json",
+  "results/phase_10b/artifacts/co_verification.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "allan-factor",
+  "simulation",
+  "bias",
+  "timescale"
+ ],
+ "author": "agent",
+ "created": 1797731578.7424788,
+ "updated": 1797731578.7424788,
+ "updates": []
+}

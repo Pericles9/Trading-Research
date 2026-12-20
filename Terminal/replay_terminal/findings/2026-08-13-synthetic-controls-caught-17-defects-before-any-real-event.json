@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-13-synthetic-controls-caught-17-defects-before-any-real-event",
+ "date": "2026-08-13",
+ "title": "Synthetic controls with known answers caught 6 implementation and 11 specification defects across three runs, none visible to outcome thresholds",
+ "kind": "other",
+ "status": "observation",
+ "looked_at": "What the Phase 10b control gate caught, and what it says about how to gate a measurement method.",
+ "data": "Three control runs; no real events read. Eleven specification defects are tabulated in the report.",
+ "found": "Run 1 failed all four controls from four implementation defects: an intensity fitted in sample (would have produced tight confident wrong bands), an integrated intensity snapped to grid nodes (mean rescaled interval 0.027 instead of 1.0), a grid unable to represent the held-out block structure, and a missing edge correction that halved the intensity at the widest bandwidths. Run 2 passed magnitude checks but not scale recovery; one required outcome (recovering a 10 microsecond scale by time-rescaling) was arithmetically impossible, its target 10.61 rungs below the sweep floor. Run 3, after an amendment replaced the crossing statistic with a knee, fired a block-length rule that left less of the sweep testable (0.381) than the rule it replaced (0.524), no rule (0.762) or the rejected alternative (0.429). Across the runs, 6 implementation and 11 specification defects were caught. Lessons the report draws: parameter stability is not correctness (the knee interval is 0-1 rung and wrong on every control); pre-register the failure mode, not only the threshold (the width criterion passed and a second criterion caught the bias); a repair can create a new impossibility, so audit the amended criteria for satisfiability before running; correlated rungs counted as independent evidence (four contiguous upward excursions were one excursion at one scale); state offline constraints at drafting time.",
+ "not_tried": "A satisfiability audit as a standing step before every amendment (recommended, not implemented as a tool).",
+ "evidence": [
+  "results/reports/phase_10b_report.md",
+  "results/phase_10b/diagnostic_1/artifacts/d2_excursion_map.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "method",
+  "controls",
+  "lessons"
+ ],
+ "author": "agent",
+ "created": 1797731578.7424788,
+ "updated": 1797731578.7424788,
+ "updates": []
+}
