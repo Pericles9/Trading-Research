@@ -99,7 +99,11 @@ def read(path: str, root: Path | None = None) -> dict:
         except Exception as e:                                                       # an unreadable parquet is reported, not hidden
             return {**base, "type": "other", "note": f"could not read this parquet file: {e}"}
     if ext in RAW_EXT:
-        return {**base, "type": "html" if ext in (".html", ".htm") else ("pdf" if ext == ".pdf" else "image"), "raw": f"/api/file/raw?path={rel}"}
+        out = {**base, "type": "html" if ext in (".html", ".htm") else ("pdf" if ext == ".pdf" else "image"), "raw": f"/api/file/raw?path={rel}"}
+        if out["type"] == "html":                                                    # an older chart that loads plotly.js from the internet stays blank offline (D14): say so
+            with open(p, "rb") as f:
+                out["needs_network"] = b"cdn.plot.ly" in f.read(20_000)
+        return out
     if ext in TEXT_EXT or p.name == ".gitignore":
         with open(p, "rb") as f:
             data = f.read(MAX_TEXT + 1)

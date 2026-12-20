@@ -123,6 +123,7 @@ export async function show(env, path) {
   }
   if (d.type === 'html') {
     head.append(mk('a', { href: d.raw, target: '_blank', rel: 'noopener', textContent: 'open the chart in its own tab' }));
+    if (d.needs_network) m.append(mk('div', { className: 'err', textContent: 'This older chart loads its plotting library from the internet, so it stays blank while the Terminal is offline. The numbers behind it are in the report and the .json files in the same phase folder.' }));
     m.append(mk('iframe', { src: d.raw, sandbox: 'allow-scripts', style: 'width:100%;height:80vh;border:1px solid #2a2c30;background:#fff' })); return;
   }
   if (d.type === 'image') { m.append(mk('img', { src: d.raw, style: 'max-width:100%;border:1px solid #2a2c30' })); return; }
