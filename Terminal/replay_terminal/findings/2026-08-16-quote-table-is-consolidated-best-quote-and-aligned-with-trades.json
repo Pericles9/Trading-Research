@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-16-quote-table-is-consolidated-best-quote-and-aligned-with-trades",
+ "date": "2026-08-16",
+ "title": "The quote table is the consolidated best quote, aligned with the trade table; 11% of its rows carry indicator codes that have no dictionary",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Whether the quotes can be trusted as an instrument before costs are built on them: identity, usable-state census, spread and price behaviour across sessions, and time alignment with trades (Phase 11, Stage A).",
+ "data": "50 development events (dev sample v4 primary), RTH T=0 segment; 7,061,655 source quote rows read for the indicator count.",
+ "found": "Identity: consolidated best quote, not per venue (RTH median 13 distinct bid venues; the bid and ask exchanges differ on a median 0.884 of rows, minimum 0.618; 0 single-venue events; 0 null-exchange rows; the sip timestamp is never null or zero; resolution minimum 49 ns, median 80 ns; quotes per minute jump from 2,808 to 12,835 at the open minute and fall from 6,949 to 878 at the close, 0 rows on non-session dates). The indicator column is populated on 88.85% of rows (6,274,517 of 7,061,655), contradicting the two-row sample in the prompt; no code dictionary exists on disk so the codes stay opaque. The source file is stored newest first (timestamp decreases across 99.97% of consecutive rows at the median event). Hard-unusable quote state: median clock-time share 1.3e-08 (limit 0.25). Median time-weighted quoted spread across T-3, T-1, T=0: 165.0, 127.6, 83.9 bp (-49.1%), but 3.64, 3.43, 3.79 cents (+4.1%), with implied price 2.505, 2.820, 3.796 dollars (+51.5%): the basis-point figure falls because the price rises while the cents figure does not. Alignment: the trade-to-quote offset curve peaks at zero or immediately before it and decays smoothly, so the contemporaneous quote is the reference midpoint. Tie dependence (a pre-registered row, fired and accepted by Cooper as a stated caveat): on 643 of 317,225 bars (0.203%) feeding the detection-time and entry or exit prices, the extremum timestamp is shared by prints at different prices, bounded ambiguity p50 14.3 bp / 1.0 cent, p95 123 bp / 18.9 cents, max 676 bp / 162 cents; the detection minute itself is unaffected. Quote-trade tick rule was the simple tick test (a conservative choice) and the participant-basis robustness check is dev-tier only.",
+ "not_tried": "A condition and indicator code dictionary (an attempt failed, see the halt entry); a full-tier participant-basis check.",
+ "evidence": [
+  "results/reports/phase_11_report.md",
+  "results/phase_11/artifacts/t7_cost_vs_capture.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "quotes",
+  "instrument-validation",
+  "dev-sample"
+ ],
+ "author": "agent",
+ "created": 1797731677.7038019,
+ "updated": 1797731677.7038019,
+ "updates": []
+}

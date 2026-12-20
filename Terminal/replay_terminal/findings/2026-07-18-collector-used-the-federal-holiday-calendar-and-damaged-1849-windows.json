@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-18-collector-used-the-federal-holiday-calendar-and-damaged-1849-windows",
+ "date": "2026-07-18",
+ "title": "The collection script used the federal holiday calendar, which missed or shifted sessions: 142 events lost their event day and 1,849 windows (8.89%) are damaged",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Why 150 events had zero trades on their own event day and how widely the same defect damaged the seven-session windows (Phase 1b, third amendment).",
+ "data": "The collection script's window function; session calendar pinned to the exchange's own (XNYS) via pinned calendar libraries; 20,802 in-scope events.",
+ "found": "The collector built the T-3 to T+3 windows with pandas' federal holiday calendar, which disagrees with the actual exchange sessions. A liquid example: MSTR on 2024-11-11 (Veterans Day, a trading day) has 2,747,522 rows tagged to the event spanning 2024-11-06 to 2024-11-14 but none on 2024-11-11. Phantom holidays: Set A, 14 dates 2020-2025 (Columbus Day 6, Veterans Day 6, the first Juneteenth observance, the observed New Year shift); Set B, 7 dates (Good Friday 6 and the 2025-01-09 special closure). All 12 distinct dates behind the 142 calendar-bug events are inside Set A. Blast radius: 1,849 of 20,802 in-scope events (8.89%, limit 3,000) have window damage; outer offsets (T-3 500 events, T+3 557) are missing-session damage and inner offsets mix missing-session and short-window damage; a 20-event corroboration sample found an extra T-4 or T+4 session in 9 (45%) and the rest trace to a second sub-mechanism (a Set B date consuming one of the collector's three stepping moves). The 8 unknowns were later shown to be collection failures. Surprise: 33 events anchored on Columbus Day 2025 have anchor-day trades, because the collector's date range never contained a non-business-day centre; they were flagged but not root-caused. The decision was to flag and quantify only, with targeted re-collection in the next phase, and the collection script remains never-to-be-run.",
+ "not_tried": "Root-causing the 33 anchor-on-Set-A events (the next phase found they carried no real damage).",
+ "evidence": [
+  "results/reports/phase_1b_report.md",
+  "results/phase_1b/artifacts/t5r3_window_damage_summary.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-0-to-1c",
+  "calendar",
+  "collection-bug",
+  "holidays",
+  "windows"
+ ],
+ "author": "agent",
+ "created": 1797731766.7523212,
+ "updated": 1797731766.7523212,
+ "updates": []
+}

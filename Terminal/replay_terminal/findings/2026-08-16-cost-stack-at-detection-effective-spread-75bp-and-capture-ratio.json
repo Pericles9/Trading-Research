@@ -1,0 +1,28 @@
+{
+ "id": "2026-08-16-cost-stack-at-detection-effective-spread-75bp-and-capture-ratio",
+ "date": "2026-08-16",
+ "title": "Effective spread at the detection anchor is about 76 bp (2.4 cents) at 5-minute latency, falling to 60 bp at 30 minutes; round trip about 71 bp",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "The cost stack on the detection cell: effective spread (not quoted) at the detection anchor by latency, cost against realised capture, and print classification (Phase 11, Stage B). Effective spread measures the cost of the average print, not of a specific order; depth, queue position and fill probability are not measured.",
+ "data": "Detection universe 15,369 events; 15,252 with quotes ingested (117 excluded, 0.7613%, limit 20%); named cell is fixed horizon, regular hours, latency 5 minutes, hold 30 minutes, n = 10,544; spread read at offset zero on the sip timestamp basis, size-weighted per bar.",
+ "found": "Effective spread (bp / cents / share of detection price) by latency: 0 min (impossible upper bound) 97.07 / 3.060 / 0.956% (n 10,408); 1 min 90.29 / 2.803 / 0.904%; 5 min 75.80 / 2.385 / 0.757% (n 10,087); 15 min 65.69 / 2.096 / 0.656%; 30 min 60.50 / 1.958 / 0.605% (n 9,384). Median round-trip cost in the named cell 70.98 bp and 2.512 cents (always both units). Cost against capture: median ratio 0.1608 at one times cost, 0.2412 at 1.5 times, 0.3216 at 2 times, but realised capture is non-positive on 52.86% of the cell (only 3,363 of 10,544 rows have a defined ratio, so the median ratio describes the complement), and round-trip cost exceeds capture outright on 12.64% of events. So the headline ratio is small because the denominator is the favourable subset; the later markout studies show the median capture is negative. Unclassifiable print share was 5.98% overall (reported per cell, never dropped); distributions only, no fitted impact model. The pre-registered kill threshold of 0.5 did not fire. Other rows: the full-tier pass projected 8.10 hours against a 6.00 hour ceiling and a one-off exception was accepted; the dev-tier time extrapolation (2,271 s) did not predict the full-tier pass. Phase 11's 2.4-cent figure and 71 bp stack are the cost assumed in the later barrier and markout entries.",
+ "not_tried": "Depth, queue position and fill probability; a measured per-order impact exponent (no regression was run).",
+ "evidence": [
+  "results/reports/phase_11_report.md",
+  "results/phase_11/artifacts/t7_cost_vs_capture.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-10-to-13",
+  "costs",
+  "effective-spread",
+  "latency"
+ ],
+ "author": "agent",
+ "created": 1797731677.7048023,
+ "updated": 1797731677.7048023,
+ "updates": []
+}

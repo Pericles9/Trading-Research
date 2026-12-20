@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-16-event-to-folder-join-17203-joinable-and-5911-with-no-date",
+ "date": "2026-07-16",
+ "title": "Event-to-folder reconciliation: 17,203 of 23,268 events join to complete folders, 5,911 have no date at all, and 7,252 folders have no event",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "A two-way reconciliation of the event table against the filtered-data folders, with failure classes and samples (Phase 0c).",
+ "data": "23,268 events; 24,723 classified folders (3 stray files excluded); a folder inventory built before and after a parser fix.",
+ "found": "Folders: 23,003 with trades and quotes, 1,606 trades only, 0 quotes only, 114 neither (all 114 are folders with a literal None date, confirmed empty), 0 unparseable after the fix. The first pass had 526 unparseable names (limit 50) from three causes: 194 dotted tickers (warrants), 215 lowercase-suffix tickers (preferreds), 114 None-date folders, plus 3 stray files; Cooper's three-part fix cleared it. Events to folders: 17,203 joinable and 6,065 not (5,911 folder absent, 154 missing quotes, 0 missing trades, 0 format mismatch, 0 duplicate collision). Folders to events: 17,357 matched, 7,252 orphans, 114 unresolved None-date, 0 unparseable. Both directions agree exactly (17,203 + 154 = 17,357). Beyond scope: the event table's date column is null for 5,911 of 23,268 rows (25.4%), exactly the folder-absent count, which is why later work uses a canonical event date; and two documents (a prompt-standard version and the strategy research programme) appeared in docs/ without having been found by the previous phase's exhaustive search.",
+ "not_tried": "Interpreting why the date is null (explicitly out of scope; later phases resolved it with a canonical date).",
+ "evidence": [
+  "results/reports/phase_0c_report.md",
+  "results/phase_0c/artifacts/join_reconciliation.json",
+  "results/phase_0c/artifacts/folder_inventory_summary.json",
+  "results/phase_0c/artifacts/failure_samples.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-0-to-1c",
+  "join",
+  "folders",
+  "event-table"
+ ],
+ "author": "agent",
+ "created": 1797731725.9556546,
+ "updated": 1797731725.9556546,
+ "updates": []
+}

@@ -1,0 +1,30 @@
+{
+ "id": "2026-07-18-instrument-types-and-event-flags-gave-an-in-scope-universe-of-20802",
+ "date": "2026-07-18",
+ "title": "Vendor instrument types settled scope (2,717 common stocks and 227 ADRs in; warrants, preferreds, funds out) and the waterfall reached 20,802 events",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Classifying all 3,377 tickers, building the canonical event view and its flags, re-ingesting recovered folders, and a balanced accounting of which events are in the universe (Phase 1b, with three amendments).",
+ "data": "3,377 tickers matched 100% to 36,282 rows from the vendor reference endpoint; 23,268 events; 24,609 folders; a development sample drawn after the universe was fixed (version 2).",
+ "found": "Classes: common stock 2,717 and ADR 227 in scope; warrants 191, preferred 95, ETFs 91, funds 23, structured products 13, units 13, rights 7 out of scope; 0 unresolved. The earlier rule-based heuristic had left 174 tickers (5.15%) unresolved and disagreed with the vendor on 159 of the rest (4.71%; 94% of those because its catch-all common rule absorbed 114 funds and 27 preferreds); the advisory broker file had no per-ticker rows. Ticker reuse conflicts 0 of 3,366. The canonical view has exactly 23,268 rows and no ambiguous folder matches. Flags: bad denominator 8 (0.034%; the 53,799,900% row is caught), bivariate momentum-versus-trades outlier 105 of 20,907 (0.50%), missing event day 150 of 21,057 (0.71%, 142 attributed to a calendar bug and 8 unknown). Re-ingestion: 7 of the 409 recovered folders are in scope (+109,370 trade and +91,784 quote rows; one has no quotes file); the others were not ingested. Coverage became per side (trades ingested and quotes ingested) rather than one folder flag. Trades-only folders 1,606 (66 more than the roughly 1,540 expected). Waterfall: 23,268, minus 1,897 non-common (excluding funds), minus 307 funds, minus 7 bad denominators, minus 105 outliers, minus 150 zero-trade events = 20,802 in scope, with 20,623 having both sides and 179 trades-only (residual 0). Folder side: 24,609 = 23,268 matched plus 1,341 genuine orphans. The first development sample (version 1) had been materialised from a source other than the main tables (AHTpG and BHRpB had 0 rows in the main tables but data in the sample) because the production ingest still used a ticker pattern without dots or lowercase; version 2 drew 50 events (5 per decile, seed 42) from 18,787 eligible events and matched the main tables for 50 of 50.",
+ "not_tried": "Repairing the production ingest's ticker pattern; classifying preferreds or warrants in scope (out of scope by rule).",
+ "evidence": [
+  "results/reports/phase_1b_report.md",
+  "results/phase_1b/artifacts/t6_waterfall_summary.json",
+  "results/phase_1b/artifacts/t7_dev_sample_v2_summary.json",
+  "config/dev_sample_v2.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-0-to-1c",
+  "universe",
+  "classification",
+  "flags",
+  "waterfall"
+ ],
+ "author": "agent",
+ "created": 1797731766.751322,
+ "updated": 1797731766.751322,
+ "updates": []
+}

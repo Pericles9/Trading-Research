@@ -1,0 +1,29 @@
+{
+ "id": "2026-07-15-repo-inventory-950-files-and-live-d-drive-paths-in-code",
+ "date": "2026-07-15",
+ "title": "Repository inventory: 950 files in scope, 11 live code files with hardcoded D: paths, and the data-access source code missing from the checkout",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "A first inventory and library map of the research repository before any new measurement (Phase 0a): what files exist, what references the failing D: drive, and whether the data-access layer the schema document describes is present.",
+ "data": "947 files unmoved plus 3 new (950 final) across the research notes, results folders, notebooks and archive; two nested independent repositories read but not modified; an AST and regular-expression scan of 15 Python files.",
+ "found": "The scope limit of 300 files was exceeded (940 at start) with an explicit user override; the approved reorganisation moved 0 files; 0 files were of unknown purpose. Deletion candidates were listed and not acted on (3 byte-identical inventory copies, 2 identical momentum files, a probably superseded notebook, and a standalone validator copy of a module that no longer exists). Live D: hardcodes: 8 Python files (the scanner-context, signal-forge, alpha-hunter and campaign builds and two rebuild scripts) and 3 notebooks; about 39 archived output files carry D: paths as inert metadata. The schema document describes src/data/db.py, ingest.py and paths.py as the live data layer that ingested 4.9 billion rows, and about 50 research notes describe a wider src/ codebase, but no src/ directory nor any file with those names existed anywhere in the checkout or nested repositories. This was reported and left for the next phase to resolve. The inventory diff showed 0 unexplained missing files.",
+ "not_tried": "Fixing any D: path (barred by the hardware rule); the deletion candidates.",
+ "evidence": [
+  "results/reports/phase_0a_report.md",
+  "results/phase_0a/artifacts/reference_map.json",
+  "results/phase_0a/artifacts/inventory_diff.json",
+  "docs/Research-Library-Map.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-0-to-1c",
+  "inventory",
+  "hardware",
+  "d-drive"
+ ],
+ "author": "agent",
+ "created": 1797731725.9536567,
+ "updated": 1797731725.9536567,
+ "updates": []
+}
