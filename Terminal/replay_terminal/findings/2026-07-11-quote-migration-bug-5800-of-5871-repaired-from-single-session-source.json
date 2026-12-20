@@ -1,0 +1,30 @@
+{
+ "id": "2026-07-11-quote-migration-bug-5800-of-5871-repaired-from-single-session-source",
+ "date": "2026-07-11",
+ "title": "A path bug in the 2025 quote migration broke 5,871 events; 5,800 were repaired from a single-session capture and 71 stayed unfixed with documented reasons",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Repairing the quotes that the 2025 gap-fill migration had put in the wrong folder, working out why the repair source seemed to hold only 16-41% of the quote rows, and what stayed unfixed (quotes migration fix).",
+ "data": "5,871 target events (the bug's signature); quote_data/ as the source (19,136 files); a 600-event comparison sample; three verification events (AACG); 5,813 events matched to a quote_data source.",
+ "found": "Column mapping verified by exact row join: quote_data timestamp is sip_timestamp (100% exact) and quote_data exchange is participant_timestamp (a mislabel; unused by any downstream code, only 5 of the 12 quote columns are read: sip_timestamp, bid and ask price and size), so the repair wrote a five-column subtractive schema. Coverage: 5,813 of 5,871 matched, 58 had no source. The apparent thinness was a scope difference, not loss: quote_data is a fixed 960-minute window (4:00-20:00 ET, 954.7 / 959.9 / 960.9 minutes at p25 / median / p75) written in one campaign (2026-01-11 to 01-15, 17,140 files on one day) while filtered/'s quote files carry about 8.7 days of surrounding context (median 12,480 minutes), so the raw coverage ratio had median 0.33 but within the same session window it is 1.00 (p10 to p75), with 543 of 595 events (91.3%) within 10% of parity; no correlation with event size (-0.004) or year (-0.027); no pagination signature (2 of 600 start-at-open-and-stop-early); filtered/'s own counts are not inflated (median unique-timestamp ratio 1.0; 18 of 600 events over 5% duplicates). Consequence the report states: every one of the 5,800 recovered files is single-session only, so a pre-event window (T-3 to T-1) has no quote data for those events. Result: 5,800 fixed (15-file spot check exact), 71 unfixed: 58 no source, 12 flagged as anomalous (over 2,000,000 quote rows in a session against a clean maximum of 1,630,662 and a median of about 20,000: DNOW 2025-02-13 81,628,164, ENTA 28,230,812, AREB 5,143,253 (the same three tickers whose trades were corrupted), TQQQ 8,484,210, TSLL, NVDL, NVDU, TSLQ, OPEN, BYND twice and INTC), and 1 corrupt source (PLRZ 2025-07-23, a checksum error). A prior audit of two other anomalous files (EDUC, PNBK) has no overlap. Related outliers: AUR 2021-11-19 had 41,075,031 distinct-timestamp quote rows (the known corruption class), and a 2-3 times cluster on the COVID crash week (2020-03-17/19/24) in the opposite direction, left unexplained. Placeholder cleanup: 5,791 empty 'None' folders deleted, and a key collision (5 pairs) had silently removed the marker for 4 unfixed events (SSII, VBIX, WLDSW twice), caught by a full marker check and recreated. Final quote-file coverage in filtered/: 22,660 folders with quotes of 24,200 (from 16,860), 1,540 missing (1,469 from a separate gap and 71 left here), plus 409 special-character-ticker folders outside the loader's pattern. This is the origin of the later finding that flanking quotes were never collected rather than unloaded.",
+ "not_tried": "A fresh API pull for the 58 sources-missing and 12 anomalous events; the 2020-03 cluster; the 1,469 other-cause gap.",
+ "evidence": [
+  "results/quotes_fix/fix_report.md",
+  "results/quotes_fix/row_count_gap_investigation.md",
+  "results/quotes_fix/timestamp_mapping_verification.md",
+  "results/quotes_fix/flagged_anomalies.csv"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-infrastructure-2026-07",
+  "quotes",
+  "migration",
+  "single-session",
+  "repair"
+ ],
+ "author": "agent",
+ "created": 1797732164.6731532,
+ "updated": 1797732164.6731532,
+ "updates": []
+}

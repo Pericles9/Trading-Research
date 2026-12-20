@@ -1,0 +1,28 @@
+{
+ "id": "2026-07-11-event-curation-reproduced-exactly-and-recovered-events-all-fail-it",
+ "date": "2026-07-11",
+ "title": "The event-selection filter reproduced exactly on current inputs; none of the 7,252 recovered events passes it, and the loader skips four of five files by design",
+ "kind": "data",
+ "status": "supported",
+ "looked_at": "Whether the curated event file predates the data recovery and omits 7,252 events that would now pass, and whether the database loaders skip files they should read (momentum curation validation and the ingestion code review).",
+ "data": "The filter script (quantile regression of log volume on log momentum, q = 0.05, trained on at most the 99.5th momentum percentile), its two scan inputs, the curated output (23,268 rows, 19,170 unique ticker-date pairs), and the loader code.",
+ "found": "Run A (script as is, current inputs, no exclusions) reproduced the curated file exactly: 19,170 pairs, 23,268 rows, 0 additions, 0 omissions. Run B (the 7,252 recovered events excluded before fitting, as literally instructed) did not (22,122 kept; slope 0.981 against 0.585; intercept 2.252 against 2.126), which showed that the premise was wrong: the scan files were unchanged since November 2025, the curated file's modified date (2026-01-19) was after both, so all 7,252 recovered candidates had already been evaluated and none passed (0 of 5,902 migrated 2025 events, 0 of 47, 0 of 1,303 minute-trades 2020-24 events). Loader review (code fixes only, no ingestion run): the minute loader's nested fallback was dead code (3,376 of 3,376 ticker folders hold direct files; 24,590 files traced and matching the candle inventory); the event-table loader reads only the curated file by design (zero overlap with the 2025 scan file, 17,357 of 18,660 overlap with the 2020-24 scan; the csv is a redundant export); the metadata loader reads two parquet files not json (documentation was wrong); and the raw trade folder list was reduced to the one populated subfolder (enhanced, 5 files), with 58 files in rebuild_validation_sample deliberately not added. Doc-versus-code table-name mismatches (daily, minute, second10, quote_data, filtered_*) were noted and left.",
+ "not_tried": "Regenerating the curated file with fresh scans; adding the rebuild-validation sample to the loader.",
+ "evidence": [
+  "results/momentum_curation/validation_report.md",
+  "results/ingestion_fixes/investigation_and_fixes.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "data-infrastructure-2026-07",
+  "event-selection",
+  "curation",
+  "loader",
+  "reproduction"
+ ],
+ "author": "agent",
+ "created": 1797732137.977858,
+ "updated": 1797732137.977858,
+ "updates": []
+}
