@@ -1,0 +1,30 @@
+{
+ "id": "2026-08-30-causal-kernel-reversed-the-lead-result-from-3-of-19-to-19-of-19",
+ "date": "2026-08-30",
+ "title": "A one-sided causal kernel reverses the result: the field leads a level detector on 19 of 19 events (paired p 1.9e-05), but only 19 of 100 contribute",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Discharging the earlier caveat: re-deriving the scale-space field and the level comparison with a one-sided (causal) half-Gaussian kernel, since the earlier result assumed both detectors cheat equally by reading about one kernel into the future (scale-space field, causal re-derivation).",
+ "data": "78 of 100 cohort events ran (13 too few prints, 4 too few defined cells, 3 no ladder scale clearing twice the floor, 2 no anchor); same cohort, anchors, ladder, debounce, tolerance rule and 200-draw null; one-sided path by FFT with no pyramid, about 10 times the cost (515 s for 78 events); a second forward read found and fixed in the rate estimator used to choose the scale.",
+ "found": "Algebra: the one-sided kernel halves the effective sample (n_eff = root-pi s rate), so the floor doubles to 4.514 over the rate (median chosen scale moved 1.567 to 2.506 s), and the lower bound of -1 still holds so saturation (the first structural fact) survives untouched. Result, centred against causal: events contributing a matched onset 45 against 19; matched onsets 239 against 58; per-event median lead -0.204 against +1.515 scale units (+1.180 s); events with a positive median lead 12 of 45 against 19 of 19 (sign test p 0.0025 and 3.8e-06; dropping the largest contributor 12/44 and 18/18); Jaccard against the level detector 0.263 and 0.180; ridge R-squared on log rate 0.180 and 0.077. Premarket 11 events median +1.180 s all positive; regular hours 8 events +1.460 s all positive. Paired control: the 19 causal contributors are a strict subset of the centred 45; within them centred leads on 3 of 19 (median -0.187), causal 19 of 19 (+1.515); paired difference median +1.906, 18 of 19 positive, Wilcoxon p 1.9e-05; the 19 are not special (centred median -0.187 against -0.209 on the other 26, Mann-Whitney p 0.954), so the reversal is the kernel. Reason: a level statistic sees burst mass from the future under a centred kernel and rises early, while the field cannot go negative until the burst is centred; removing the forward read costs the level detector its head start. The D channel's kill condition fired again (median D 1.284 decades below the Poisson identity, 3 onsets across 78 events). Operational: the centred field is not computable until T plus 4 scale widths (median 6.27 s, upper quartile 12.72 s, 63% of a 10 s horizon), and the one-sided field is 100% defined at every scale to 240 s on a 60 s window where the centred one is undefined above 7.5 s; the old W/8 ceiling on usable scale was the cost of needing the future. What it does not establish: saturation untouched (ON 23.4% of the window against 11.9% for the level detector); only 19 of 100 events contribute and the matched share of level onsets is 20.0% against a 65.1% null, so the booleans are mostly temporally apart; a causal field is a faster statistic at the same nominal scale (centroid 0.80 of a scale in the past against the lead of 1.52), so part of the lead is an asymmetry that only a fixed-kernel control can separate; no forward-return claim is made. A recorded general lesson: a causal re-run has to be audited rather than declared (a forward read inside the k-nearest-neighbour rate estimator would have left the re-run cheating).",
+ "not_tried": "The fixed-kernel control arm (decisive); a causal level detector with a matched effective kernel; forward returns after pre-registration.",
+ "evidence": [
+  "results/reports/scale_field_report.md",
+  "results/scale_field/artifacts/t1_paired_control.json",
+  "results/scale_field/artifacts/t1_lead_time.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "scale-space",
+  "causality",
+  "paired-control",
+  "lead-time"
+ ],
+ "author": "agent",
+ "created": 1797731957.7890465,
+ "updated": 1797731957.7890465,
+ "updates": []
+}

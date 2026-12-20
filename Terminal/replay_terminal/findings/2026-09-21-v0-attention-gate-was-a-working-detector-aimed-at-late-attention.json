@@ -1,0 +1,30 @@
+{
+ "id": "2026-09-21-v0-attention-gate-was-a-working-detector-aimed-at-late-attention",
+ "date": "2026-09-21",
+ "title": "The earlier attention gate was a working relative-volume detector aimed at a population where attention arrives late; an absolute floor targets only 4 events",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Why the earlier relative-volume gate degraded outcomes (an illiquidity filter, or entering deep into the move), and whether an absolute-activity floor ahead of a cross-sectional rank is testable (Relative momentum v2, which stopped at its power gate).",
+ "data": "903 events from the gap-gated population (5.7% of D1, 2023-11-17 to 2024-07-22), 49 s measurement of floor quantities; the earlier gate's own committed output for the mechanism check (250 pass and 749 fail of 999).",
+ "found": "Mechanism check: the earlier gate's passes were not thinner (10.28 times the notional, 14.93 times the print count of the fails) and not cheaper (entry price ratio 0.995, p 0.73), but sat 3.65 times deeper into the move (move at decision 0.519 against 0.142); the 169 times score ratio decomposes as about 10.3 times more notional and a 16.6 times smaller baseline, so it selected names that are normally quiet and are now loud, which relative volume is designed to find. Together with two earlier results on different trade definitions, more move already achieved predicts a worse outcome. Floor calibration: all six absolute-floor rungs sit at or below the 3rd percentile (rejecting 2.55% by prints, 2.99% by notional, 0.89% by venues, 1.44% by quotes, 0.78% by spread, 0.11% by depth; the price filter separately rejects 54.37%), 5.4% of candidates rejected in all. Median candidate in the measured window: 1,599 prints, $618,818 notional, 10 venues, spread 121 bp / 2.00 cents, price $2.15. The pathology the floor targets (a dead-tape winner holding all relative attention) is present but small: 91 low-activity candidates, 47 contested rank winners of which only 4 (8.5%) were low-activity, and low-activity names score lower not higher (median 14.2 against 36.0); a recorded prediction that the binding case would be premarket failed (regular hours 67 low-activity candidates to premarket 23). Power gate failed on the price-filter-on arm: 9 contested trades projected against a readable floor of 20 (price-off arm 47, readable), so the evaluation was not run. Defects: stored entry times were float64 (256 ns grid) and two candidates (BENF 2024-07-05, JL 2024-01-29) were rounded past their own trigger print so their score windows read empty; the same two zero-volume windows sit in the earlier score. D17 quote exclusions removed 1.38% of quote rows.",
+ "not_tried": "The policy table (five floor-and-rank policies), diagnostics and price-decile charts; three routes were left open: price-off only, a looser price rung (200 bp reaches exactly 20 contested), or reading the price-on arm as underpowered. The lever the mechanism points to is entry timing or exit, not qualification.",
+ "evidence": [
+  "results/reports/relative_momentum_v2_report.md",
+  "results/relative_momentum/v2/artifacts/t3_v0_mechanism.json",
+  "results/relative_momentum/v2/artifacts/t1b_calibration.json",
+  "results/relative_momentum/v2/artifacts/t1_measure.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "attention-score",
+  "absolute-floor",
+  "power",
+  "relative-momentum"
+ ],
+ "author": "agent",
+ "created": 1797731859.9491968,
+ "updated": 1797731859.9491968,
+ "updates": []
+}

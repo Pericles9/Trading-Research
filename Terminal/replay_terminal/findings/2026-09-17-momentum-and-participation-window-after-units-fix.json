@@ -1,0 +1,30 @@
+{
+ "id": "2026-09-17-momentum-and-participation-window-after-units-fix",
+ "date": "2026-09-17",
+ "title": "Momentum magnitude and high-participation duration: duration headline withdrawn (a units defect), corrected median 66.9 minutes with 16.0% exactly zero",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Describing two responses for each event: the day-high momentum and the length of a high-participation window (until trailing 10-minute dollar volume stays at or below 3 times a baseline of the three prior regular sessions for 10 minutes), by fundamentals, time of day and price decile (Fundamental exploration E2, with a later units fix).",
+ "data": "D1 15,763 events (no 2025 event by construction), baseline built for 15,742 (21 have none; 15,495 have all three prior sessions); baseline spans six orders of magnitude (p1 $122, median $22,781, p90 $1.36M, max $1.48B per 10 minutes); distance to the selection boundary overall median 2.95 decades (about 891 times) and no split below half of it.",
+ "found": "Momentum: median 42.37%, p75 62.0%, p90 104.1%, max 861.5%; median by price decile starts at 46.25% for the cheapest and falls across deciles. The first-run duration results were wrong: the rule compared a per-minute average with a per-10-minute baseline, so it ran at 30 times the baseline instead of 3 times. As run: median 0, 52.2% exactly zero, 0 censored. After the fix (trailing 10-minute sum): median 66.9 min (p25 16.0, p75 214.2, p90 506.9, max 9,599.8), 16.0% exactly zero (2,521), 4 censored; no event shorter, 13,031 longer, 2,711 equal. By segment the corrected median is premarket 87.3 min, regular 65.1, after hours 10.2; by price decile 83.2 (cheapest) down to 39.0 (dearest). Positive-only median 95.1 min. A worked event (CBRL 2020-03-24) went from 0.00 to 13.96 minutes. The momentum results were checked and are unaffected. The sweep marked the as-run duration results withdrawn in the report, the copy, the library map and charts; documents outside the repository that quote the old figures are flagged for Cooper and not edited. Momentum and duration are mechanically coupled (a longer window allows a higher high) and were reported separately.",
+ "not_tried": "Any duration or momentum split against an outcome; the baseline floor for thin baselines was deferred and is not computed.",
+ "evidence": [
+  "results/reports/fundamental_exploration_e2_report.md",
+  "results/reports/fundamental_exploration_e2_units_fix_report.md",
+  "results/fundamental_exploration/e2/UNITS_FIX.md",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "fundamentals",
+  "momentum",
+  "participation-window",
+  "units-defect"
+ ],
+ "author": "agent",
+ "created": 1797731859.9501376,
+ "updated": 1797731859.9501376,
+ "updates": []
+}

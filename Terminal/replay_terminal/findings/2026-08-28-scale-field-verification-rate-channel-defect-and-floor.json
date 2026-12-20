@@ -1,0 +1,29 @@
+{
+ "id": "2026-08-28-scale-field-verification-rate-channel-defect-and-floor",
+ "date": "2026-08-28",
+ "title": "Verifying the scale-space field found a rate-channel data-floor defect, derived the resolution floor (s of at least 2.26 over rate) and withdrew a 200 s break",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Independent adversarial verification of the scale-space field code (8 new tests on top of 16 acceptance tests) and the follow-up run on whether a rate-channel break near 200 s was real.",
+ "data": "Two charted events: AEHL (regular hours, 2.5 prints/s) and CREX (premarket, 18 prints/s); the shipped field module after an interval-arithmetic fix; one reconciliation gate against the earlier Allan result (2,166 of 2,166 cells bit-exact, max relative difference 0).",
+ "found": "Seven of eight verification assertions passed (bit-identical for a tape at time zero and a real 2020 timestamp; cross-channel identity m + lograte/ln10 = -0.2507 at every scale; a closed-form check dL/dln s = k squared s squared with max error under 0.02; fast-path effective count within 15%; collapsing ties changes the burst by +0.0% while removing 40.2% of prints; stationary lognormal intervals give zero change; response monotone in amplitude 4 to 32 times). One real defect: the rate channel masked only on a positive count, while the interval channel required an effective count of at least 8, so windows holding 0.14 to 0.55 of a print returned magnitudes near 14 (against 0.4 to 1.1 where data exist) and set the colour scale; both channels now share the gate. The proposed extremum-preserving rendering fix was tested and rejected (peak over background 1.0 against 2.4 at 150 ms). The real limit is arithmetic: the effective count 2 root-pi times s times rate must be at least 8, so s must be at least 2.26 divided by the rate (903 ms for a median regular-hours event at 2.5 prints/s, 125 ms for a median premarket event at 18 prints/s; resolving 50 ms needs 45 prints/s sustained). The suggested decimation-boundary test did not test anything (sigma_lo cancels out of the boundaries). Two tests that do were run: the break at 200 s did not survive. CREX held at 215-256 s across four configurations (including no pyramid) with consistent slopes; AEHL ranged 64, 215, 279 and 1,290 s with a BIC gain as low as 8.4, so the claim of a break near 200 s on both events regardless of segment was withdrawn. Mechanism: AEHL's resolution floor is 0.919 s so its coarse band's first three octaves are unresolved and 52% of coarse cells masked, whereas CREX (floor 0.127 s) is clear. The floor governs whether a coarse-band break is identifiable at all. After the change masks match (AEHL coarse rate 0.24 to 0.52 masked; CREX 0.13 to 0.33). The floor line is now plotted on every chart. 43 assertions pass.",
+ "not_tried": "A larger set of events for the break; the causal-kernel form of the floor (twice the coefficient, 4.51 over the rate) is recorded in the register entries.",
+ "evidence": [
+  "results/reports/scale_field_verification.md",
+  "results/scale_field/",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "scale-space",
+  "resolution-floor",
+  "verification",
+  "defect"
+ ],
+ "author": "agent",
+ "created": 1797731905.2614558,
+ "updated": 1797731905.2614558,
+ "updates": []
+}

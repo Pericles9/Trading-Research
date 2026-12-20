@@ -1,0 +1,30 @@
+{
+ "id": "2026-08-27-threshold-from-trough-evidence-and-what-was-carried-forward",
+ "date": "2026-08-27",
+ "title": "Interval-trough method did not work: no privileged valley exists (99.8% multimodal); the interval representation survives; eight items carried forward",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "The mechanics and evidence index for closing the line of work that derived a burst boundary by choosing a trough in the locally normalised log-interval histogram (versions 4, 10c, 10d and the boundary-through-time diagnostic), after Cooper's tape review rejected it.",
+ "data": "Artifacts of Phase 10d and its diagnostic; all figures re-verified (13 of 13 matched) before the decision was recorded.",
+ "found": "Evidence: 99.8% of frames with a boundary hold three or more peaks (median 8; only 4 of 2,308 are two-peak); the median location rises 35 times from rank 0 to rank 8 (4.449 ms to 153.887 ms) while void falls 0.893 to 0.488; the winner moves more than 0.5 decades in 27.3% and more than 1.0 in 17.5% of adjacent frames that share 87.5% of data; candidates reach 100 ms 26.53% against 6.73% for winners; cross-kernel slope about 0.48; 99.24% of 170,592 run breaks are real above-threshold gaps; merge tolerance effect +0.0838 decades. A correction: the draft's 'about 3,700 times' scale change (349 ns to 1.75 ms) mixed unmatched pairs; matched figures are 349 ns to 1.294 ms (3,707 times; 114,074 sub-bursts of the 100-event cohort against 170,722 of the 56-event sample) and to 1.751 ms (5,017 times), across different cohorts, and either way the result is four orders of magnitude short of a tradeable scale. What is not closed: the locally normalised log-interval representation (legible, persistent, with band structure that moves through the session); only collapsing it to a single boundary per event is closed; the register decision blocks no phase, and an earlier claim that the burst-hazard phase was blocked was withdrawn the same day. Carried forward as still citable: the clock-time centred window; the assembly attribution result (the floor's apparent 7.17 times was deletion of trivial objects); the break-cause census; the frame pipeline reconciled exactly (16 of 16 cells, 9,605 frames); a reusable boundary-through-time plot; the interval field itself (108 event charts); three open hash-reproducibility defects; and the open divergence in the earlier animation's docstring. Options recorded for Cooper, none chosen: a latent-state (hidden semi-Markov) point-process model, using the field directly as a state descriptor tested against forward returns with existing markout machinery (Cooper's stated read), or stopping.",
+ "not_tried": "A hidden semi-Markov burst model; the field as a state descriptor against forward returns (the 'use the field directly' option); both remain open as new approaches.",
+ "evidence": [
+  "results/reports/d9_lineage_closeout_report.md",
+  "results/phase_10d_diag1/artifacts/t4_tables.json",
+  "results/phase_10d/artifacts/t5_attribution.json",
+  "docs/Universe-Decisions.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "bursts",
+  "closeout",
+  "interval-field",
+  "new-approach-options"
+ ],
+ "author": "agent",
+ "created": 1797731905.2614558,
+ "updated": 1797731905.2614558,
+ "updates": []
+}

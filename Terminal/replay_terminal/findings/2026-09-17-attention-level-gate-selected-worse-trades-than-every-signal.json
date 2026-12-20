@@ -1,0 +1,30 @@
+{
+ "id": "2026-09-17-attention-level-gate-selected-worse-trades-than-every-signal",
+ "date": "2026-09-17",
+ "title": "A relative-volume attention gate on the earlier gate's trades selected worse trades (median -218 bp against 0 bp), and the cross-sectional half barely ran",
+ "kind": "strategy_run",
+ "status": "not_supported_here",
+ "looked_at": "Whether a qualification layer (relative dollar volume in the 10 minutes before entry over a 3-session baseline, a level gate at the in-sample 75th percentile and a cross-sectional gate among simultaneous candidates) improves on taking every signal of the earlier participation gate (Relative momentum v0).",
+ "data": "1,027 first-window trades from the scanner project's validation run (2023-11-17 to 2024-07-22, 168 session dates), 999 in D1 and scorable, 997 evaluable: 6.32% of D1. Policy A takes all; Policy B applies both gates (244 trades). Costs: 70.98 bp flat and 2.512 cents per share (129.5 bp at the median price of $1.94).",
+ "found": "Gross median (window-close exit): Policy A 0.0 bp (mean +194, win rate 49.6%, like-for-like base 999); level gate alone 250 trades -231.3 bp; cross-sectional gate alone 892 trades 0.0; both gates 244 trades -217.5 bp (mean +213.6, win rate 40.57%); trades where the cross-sectional gate actually decided, 42, median -162 bp and the only cell with a negative mean (-12.9). Net median is -71 bp at best (flat cost) and -185 bp (per-share). Qualification widens the distribution in both directions (p1 -3,501 against -2,559; p99 +8,855 against +5,396), so a mean or profit-factor read calls it neutral while a median or win-rate read calls it clearly worse; only 4.5% of trades are exactly 0. Mechanism: the score is largely a restatement of how far the name has already moved (Spearman 0.692 with the causal move at entry; 0.687 versus 0.697 with and without the cross-session flag), and by score decile the median gross outcome is about +60 to +85 bp in deciles 3 to 5 then -200.5 and -388.0 bp in deciles 8 and 9, exactly where the 75th-percentile gate selects; a second instrument (different trade, 540 s median hold) reproduces the earlier direction: more move already made predicts a worse outcome. The cross-sectional gate barely ran: 79.5% of 999 candidate moments had no competitor (median live set 1), gate 2 passed 892 of which 794 were uncontested, and only 42 of the 244 Policy B trades came from a contested moment (contested ratio of top score to runner-up has median 28.2 times). Population facts: the gap gate was off in the original run (gap_gate_enabled false on all 1,027), the median intraday move at entry was +11.25% (p25 -23.4%), so these were rising-edge entries not +30% crossers; the median hold on the first window is 540 s not 52 s; 644 of 999 moments are pre-market scored against a regular-hours baseline; the gate's own move measure correlates only 0.314 with the tick-derived one. The threshold is in sample by construction.",
+ "not_tried": "A causal threshold and corrected population (done in the next entry); a re-run of the gate over all of D1.",
+ "evidence": [
+  "results/reports/relative_momentum_v0_report.md",
+  "results/relative_momentum/v0/artifacts/t3_evaluate.json",
+  "results/relative_momentum/v0/artifacts/t4_diagnostic.json",
+  "results/relative_momentum/v0/artifacts/t2_gates.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "attention-score",
+  "qualification",
+  "relative-volume",
+  "relative-momentum"
+ ],
+ "author": "agent",
+ "created": 1797731822.943959,
+ "updated": 1797731822.943959,
+ "updates": []
+}

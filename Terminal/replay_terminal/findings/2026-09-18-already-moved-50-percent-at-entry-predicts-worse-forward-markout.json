@@ -1,0 +1,31 @@
+{
+ "id": "2026-09-18-already-moved-50-percent-at-entry-predicts-worse-forward-markout",
+ "date": "2026-09-18",
+ "title": "Sliced on the move already made at entry time, the forward markout is negative everywhere and worsens with the move; the day-high slice flipped it by hindsight",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Re-slicing the earlier cost-versus-capture cell by the gate's momentum floor, first on the event's day-high momentum and then (after an erratum) on the causal measure, the move from the prior close to the entry price at entry time (relative-momentum scoping, R0 addendum).",
+ "data": "Phase 11's named cell (regular hours, 5 minute latency, 30 minute hold), n = 10,544, all in D1; prior session close built from the last regular-hours minute bar (15,721 of 15,763 events, 99.73%; 42 cannot); the cross-session magnitude flag carried with and without.",
+ "found": "First pass (day-high momentum of 50% or more, from 2023-11-17): median markout +66 bp gross and -57 bp net (n 1,061), a flip from -164 bp for the whole cell, driven by the momentum floor alone (+134 bp; date boundary alone -204 bp). That slicing variable is not known at decision time. Causal re-run: of the 2,904 events the first slice selected, 2,577 (88.7%) had not moved 50% at decision time, leaving 337 (3.2%). On the causal measure the sign reverses: moved 50% or more from 2023-11-17 on has median -1,054 bp gross and -966 bp net (n 123); before that date -1,026 and -1,230 (n 214); nothing in the causal table has a positive median. Response curve by decile of the move at entry (n about 1,055 each): net median -315, -217, -213, -166, -169, -129, -219, -289, -518, -883 bp from decile 0 to 9, every decile negative, monotone in the wrong direction above decile 5 (-129 to -883, a factor of 6.8); round-trip cost median rises 43.6 to 107.7 bp across the top half; deciles 1-8 span only +21% to +39%, the detection threshold's own neighbourhood. Cross-session flag: the entire positive result sits in 39 flagged events (net +863 bp); the 84 unflagged in that slice net -1,659 bp and are negative 87.5% of the time; the maximum move at entry is 2,043%, which is not a price move. The report calls the flagged lead a candidate artifact. The earlier erroneous slice stays in the report as a record. Limits: the gate's own trade is a rising-edge entry with a 52-second median hold, while this cell is 30 minutes, so nothing here tests or reconciles the gate; closing-print handling follows the minute-bar timestamp rule not the auction-code rule (291 near-close prints in 25.2 million).",
+ "not_tried": "The gate's own trade; a corporate-action source to separate the flagged 39; a tick-exact prior close.",
+ "evidence": [
+  "results/reports/relative_momentum_r0_report.md",
+  "results/relative_momentum/r0/artifacts/t0c2_move_at_reslice.json",
+  "results/relative_momentum/r0/artifacts/t0c_phase11_reslice.json",
+  "results/relative_momentum/r0/artifacts/t0a2_prior_close.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "backfilled-2026-12-19",
+  "phases-14-onward",
+  "causal",
+  "lookahead",
+  "momentum",
+  "cost",
+  "relative-momentum"
+ ],
+ "author": "agent",
+ "created": 1797731822.9429584,
+ "updated": 1797731822.9429584,
+ "updates": []
+}
