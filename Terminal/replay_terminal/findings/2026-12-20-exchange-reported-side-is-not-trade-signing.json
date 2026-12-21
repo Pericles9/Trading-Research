@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-20-exchange-reported-side-is-not-trade-signing",
+ "date": "2026-12-20",
+ "title": "An exchange's own reported side, read against its own book, may be used as signed flow",
+ "kind": "other",
+ "status": "observation",
+ "looked_at": "Whether the standing ban on trade signing covers Nasdaq's own reported fill side (feed.mbo fill_b / fill_a).",
+ "data": "Ruling, not data. Cooper, 2026-12-20: 'trade signing was banned bc we only had nbbo not l3 data, signing ok as long as same exchange, it will be more accurate'.",
+ "found": "The ban stands for the consolidated tape, where the side would be guessed against the NBBO. The side an exchange reports, read against that same exchange's book, is allowed. On this data that is feed.mbo's fill_b / fill_a against the Nasdaq book. It is never mixed with consolidated prints and is labelled Nasdaq-only. Earlier book studies (config/book_cost_risk.json and others) were run under the old wording and stay as written.",
+ "not_tried": "Nothing has yet been measured with this flow; the first use is the pre-registered bid-absorption study.",
+ "evidence": [
+  "Terminal/replay_terminal/AGENTS.md",
+  "CLAUDE.md",
+  "config/mbo_absorption.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "trade-signing",
+  "ruling"
+ ],
+ "author": "agent",
+ "created": 1797818969.488467,
+ "updated": 1797818969.488467,
+ "updates": []
+}

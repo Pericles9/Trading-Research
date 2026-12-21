@@ -48,7 +48,7 @@
   studies as Terminal strategies, indicators and datasets, and record them there. `docs/Findings-Log.md` is only a pointer.
 - **What does NOT change (these are guards against fooling ourselves and standing instructions, not closed doors):** pre-register
   before reading outcomes; the sealed-2025 rule (read once, after every component is frozen) and "2024 is spent" as a statement
-  of what has been read; ticker-clustered uncertainty and the replication rule; never best-of-many; no trade signing; the data
+  of what has been read; ticker-clustered uncertainty and the replication rule; never best-of-many; no trade signing on the consolidated tape (an exchange's own reported side against its own book is allowed, Cooper 2026-12-20); the data
   quarantine and D4; offline; never write to D:; long-only (D5) stays Cooper's stated surface until Cooper changes it. If a
   study seems to need one of these lifted, say so in plain words and ask - do not work around it.
 - **How to talk about it:** in messages to Cooper, never cite a bare decision number or study code; say what it was (see the

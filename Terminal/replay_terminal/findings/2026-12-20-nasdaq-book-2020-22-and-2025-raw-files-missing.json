@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-20-nasdaq-book-2020-22-and-2025-raw-files-missing",
+ "date": "2026-12-20",
+ "title": "The 2020-22 and 2025 Nasdaq book raw files are not on disk; only 2023-24 remain",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "Which raw Nasdaq book files (data/databento_mbo/raw_csv_zst) exist against manifest.jsonl's bought rows.",
+ "data": "E:/Trading Research/data/databento_mbo/manifest.jsonl and raw_csv_zst/, checked 2026-12-20.",
+ "found": "On disk: 2,973 files for 2023 and 5,041 for 2024, nothing else. The manifest lists 4,769 bought event-days for 2020-22 and 2025 (bought 2026-12-15/16) whose files are absent; a search of E: (depth 6) and the main checkout found only cached feed builds (Terminal cache/mbo, older feed version) and study caches. The 2026-12-18 unread-pool finding said the 2020-22 files were on disk then. The raw_csv_zst folder was last modified 2026-12-19 22:26, during the run that bought all of 2023-24. Cause not established.",
+ "not_tried": "Checking the recycle bin, other drives, or the purchase driver's --data-root handling; re-downloading (a purchase, Cooper's call).",
+ "evidence": [
+  "E:/Trading Research/data/databento_mbo/manifest.jsonl",
+  "docs/data/databento_mbo.md",
+  "Terminal/replay_terminal/findings/2026-12-18-unread-nasdaq-book-event-days.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "data",
+  "unread-pool"
+ ],
+ "author": "agent",
+ "created": 1797818969.488467,
+ "updated": 1797818969.488467,
+ "updates": []
+}
