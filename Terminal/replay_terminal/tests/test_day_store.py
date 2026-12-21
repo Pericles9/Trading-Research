@@ -1,7 +1,10 @@
 """Acceptance test 3 (PLAN_chart_engine.md): dedupe + repair union, against DuckDB as an independent oracle."""
 import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
-from Terminal.replay_terminal.day_store import session_window
+from Terminal.replay_terminal import config as C
+from Terminal.replay_terminal.day_store import _read_side, session_window
 
 CASES = [("CYCN", "2024-07-17"), ("ABOS", "2023-05-05"), ("GME", "2021-01-28"), ("AMC", "2021-06-02")]
 
@@ -53,3 +56,26 @@ def test_conditions_decoded(store):
 def test_degenerate_folder_does_not_crash(store):
     d = store.get("CAPS", "2022-04-08")          # 1-trade, trades-only, reduced columns
     assert d.trades.n == 1 and d.quotes.n == 0
+
+
+def test_repair_file_with_a_different_size_type_loads(tmp_path, monkeypatch):
+    """NCMI 2023-04-12: trades.parquet stores size as double, the repair file as int64."""
+    d = tmp_path / "X"
+    d.mkdir()
+    for fn, ts, size in (("trades.parquet", 1, pa.array([100.0])), ("trades_repair_1c.parquet", 2, pa.array([7]))):
+        pq.write_table(pa.table({"sip_timestamp": [ts], "size": size}), d / fn)
+    monkeypatch.setattr(C, "FILTERED_DIR", str(tmp_path))
+    t, used = _read_side("X", "trades", ["sip_timestamp", "size"], 0, 10)
+    assert len(used) == 2 and t["size"].to_pylist() == [100.0, 7.0]
+
+
+def test_repair_file_with_a_float_timestamp_loads(tmp_path, monkeypatch):
+    """MKZR 2024-11-11: participant_timestamp is double in one file, int64 in the other (ns values do not fit a double)."""
+    d = tmp_path / "X"
+    d.mkdir()
+    ns = 1_731_372_537_160_000_000
+    for fn, ts, pts in (("trades.parquet", 1, pa.array([float(ns)])), ("trades_repair_1c.parquet", 2, pa.array([ns + 1]))):
+        pq.write_table(pa.table({"sip_timestamp": [ts], "participant_timestamp": pts}), d / fn)
+    monkeypatch.setattr(C, "FILTERED_DIR", str(tmp_path))
+    t, _ = _read_side("X", "trades", ["sip_timestamp", "participant_timestamp"], 0, 10)
+    assert t["participant_timestamp"].to_pylist() == [ns, ns + 1]

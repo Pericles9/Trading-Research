@@ -420,7 +420,7 @@ def build_panel(date: str, catalog_df=None, folders=None) -> PanelData:
                 if t.num_rows:
                     tabs.append(t)
         if tabs:
-            t = pa.concat_tables(tabs, promote_options="default") if len(tabs) > 1 else tabs[0]
+            t = pa.concat_tables(tabs, promote_options="permissive") if len(tabs) > 1 else tabs[0]
             ts = t["sip_timestamp"].to_numpy().astype(np.int64)
             px = t["price"].fill_null(np.nan).to_numpy(zero_copy_only=False).astype(np.float64)
             sz = t["size"].fill_null(0).to_numpy(zero_copy_only=False).astype(np.float64)

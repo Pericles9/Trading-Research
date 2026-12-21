@@ -137,11 +137,14 @@ def _read_side(folder: str, side: str, want: list[str], lo: int, hi: int) -> tup
         for c in want:                       # tolerate degenerate files with a reduced column set
             if c not in t.column_names:
                 t = t.append_column(c, pa.nulls(t.num_rows))
+        i = t.schema.get_field_index("participant_timestamp")
+        if i >= 0 and pa.types.is_floating(t.schema.field(i).type):     # some files store ns times as double, which will not merge with int64 ones
+            t = t.set_column(i, "participant_timestamp", t.column(i).cast(pa.int64(), safe=False))
         tables.append(t.select(want))
         used.append(fn)
     if not tables:
         return None, used
-    t = pa.concat_tables(tables, promote_options="default") if len(tables) > 1 else tables[0]
+    t = pa.concat_tables(tables, promote_options="permissive") if len(tables) > 1 else tables[0]
     return t, used
 
 
