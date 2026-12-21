@@ -1,0 +1,31 @@
+{
+ "id": "2026-12-20-nasdaq-bid-absorption-registered-read",
+ "date": "2026-12-20",
+ "title": "Nasdaq bid absorption is not followed by higher prices: per event-day the 60 s markout is 20-28 bp LOWER than after a broken bid, driven by sparse days; buying after it loses about 110 bp",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether a Nasdaq best bid that absorbs a full queue of selling (Nasdaq-reported fills >= the bid's starting dollars in 10 s, >= 100 shares) and holds is followed by higher consolidated prices than the same selling that breaks the bid. Pre-registered in config/mbo_absorption.json (hash 21b402fc140c).",
+ "data": "2023 Nasdaq-book event-days bought 2026-12-20 (2,045; 2,015 with a crossing, 2,012 with a book), firings 0-1800 s after the +30% crossing, 1 s rows, lag 500 ms. H1 Jan-Jun (800 paired event-days, 390 tickers), H2 Jul-Dec (749, 399), H2 first-seen (322, 199).",
+ "found": "Per-event-day contrast (absorption minus broken) of the 60 s mid markout: H1 -28.0 bp [-38.8, -17.3], H2 -19.7 [-31.3, -8.3], H2 first-seen -29.1 [-48.1, -11.6]; within-day permutation p 0.002 / 0.010; -86 / -61 bp at 300 s; +5 / +1 bp at 5 s. 900 s time-shift placebo about 0 (-2.8 [-8.5, 2.7]; -6.7 [-14.7, 1.2]); planted +30 recovered; oracle +228 bp. All 9 sweep cells and all lags 0.5-5 s negative. Weighted by firings rather than event-days the difference is about 0 (pooled +1.6 / +8.2 bp); the negative is carried by event-days with few firings (about -46 bp on the third with a median of 8-9 firings; -4.5 / +7.9 on the busiest third) - exploratory, added after the read. Trading gate fails: buy at the ask 500 ms later, sell at the bid 60 s later, -116.8 bp [-129.9, -104.3] (H1, 14,897 firings, 395 tickers), -107.4 [-122.4, -93.9] (H2); mid minus the 70.98 bp stack -85 / -78.",
+ "not_tried": "What separates few-firing from many-firing event-days; a within-day match on time since the crossing; the sub-$1 and extended-hours strata (firing-weighted +24 to +29 bp and +5 to +13 bp) as their own registered questions; the ask-side mirror as an exit input; 2020-22 (on the desktop); queue run-out.",
+ "evidence": [
+  "results/databento_mbo/absorption/REPORT.md",
+  "results/databento_mbo/absorption/read.json",
+  "results/databento_mbo/absorption/exploratory_weighting.json",
+  "results/databento_mbo/absorption/charts/01_day_contrast_by_slice.html",
+  "results/databento_mbo/absorption/charts/04_controls.html",
+  "results/databento_mbo/absorption/charts/07_contrast_by_firings_per_day.html",
+  "config/mbo_absorption.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "absorption",
+  "signed-flow",
+  "registered"
+ ],
+ "author": "agent",
+ "created": 1797827565.4727795,
+ "updated": 1797827565.4727795,
+ "updates": []
+}

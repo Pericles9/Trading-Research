@@ -356,6 +356,9 @@ def decide(rep: dict) -> dict:
         verdict = "measurement supported"
     elif cross_zero or disagree:
         verdict = "measurement not supported"
+    elif all(c[s]["hi"] < 0 for s in ("H1", "H2")):
+        verdict = ("measurement not supported: the contrast is NEGATIVE in both halves (both intervals below 0), the opposite of the registered direction; "
+                   "the registration names no outcome for this case, so it is reported as observed")
     else:
         verdict = "measurement not supported (the interval excludes 0 but the effect is below the +10 bp minimum or the first-seen repeat disagrees)"
     return {"hard_stops": stops, "verdict": verdict, "trading_gate_passes": bool(gate and not stops)}
