@@ -12,7 +12,9 @@ and the size. It never sees prices after the decision time: the arrays come from
 simulator (`engine.simulate`) plays the market (fills at the quote, halts, latency) and the load-time self-test (`selftest.py`) runs the whole strategy on a tape cut at a clock and on
 the full tape and requires the same trades: a look-ahead anywhere in the strategy shows up there, however the plug-in is written.
 
-LONG ONLY (D5): there is no short side in this API and none will be added here.
+SIDES: `Plan(side="short")` sells at the bid and covers at the ask; every exit rule is mirrored (a stop fires when the ASK rises stop_bp above the entry, a target when it falls,
+the trail follows the lowest ask). Short positions pay Settings.locate_cents per share and, when held across a session, Settings.borrow_apr. Resting orders (limit / take_*) are long only.
+(Long only was the D5 surface; Cooper voided it 2026-12-21 for the moonshot signal search.)
 """
 from __future__ import annotations
 
@@ -166,6 +168,7 @@ class Plan:
     min_gap_s: float = 0.0
     max_trades: int | None = None
     limit: Limit | None = None
+    side: str = "long"
 
     def validate(self, n: int) -> "Plan":
         out = []
@@ -185,6 +188,10 @@ class Plan:
                 with np.errstate(invalid="ignore"):
                     a = np.where(np.isfinite(a.astype(float)), a.astype(float) != 0, False)
             setattr(self, name, a.astype(bool))
+        if self.side not in ("long", "short"):
+            out.append(f"Plan.side must be 'long' or 'short' (got {self.side!r})")
+        elif self.side == "short" and (self.limit is not None or (isinstance(self.exits, Exits) and self.exits.take is not None)):
+            out.append("short plans use marketable orders only: no Plan.limit and no exits.take_* (resting orders are long only)")
         if not isinstance(self.exits, Exits):
             out.append("Plan.exits must be an Exits object")
         else:

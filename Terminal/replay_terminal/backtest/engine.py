@@ -1,7 +1,7 @@
 """The execution simulator: the market side of a backtest. It takes a Plan (arrays over the decision grid plus exit rules) and plays it against the event's quotes and prints.
 
 What it is, and what it is not (KNOWN_LIMITS.md): fills are at the TOUCH of the last valid quote at the moment an order arrives (decision time + order latency), the spread is always crossed (buy at the
-ask, sell at the bid), and nothing about depth, queue position, partial fills or fill probability is modelled (D11: not measured), so every number is a LOWER BOUND on cost. Long only (D5).
+ask, sell at the bid), and nothing about depth, queue position, partial fills or fill probability is modelled (D11: not measured), so every number is a LOWER BOUND on cost. Long by default; Plan.side="short" sells at the bid, covers at the ask, mirrors every exit rule and pays locate / borrow (Settings).
 
 Rules, in the order they bite:
   entry    A decision at grid time g is made with information up to g - signal_lag. It is acted on only while flat (the last exit has FILLED), at least `min_gap_s` after it, inside the session window, not while a
@@ -50,7 +50,7 @@ FEES = {                                                        # per share, $: 
     "retail": dict(comm=0.0035, take=0.0030, rebate=0.0, sec=27.8e-6, taf=0.000166, taf_cap=8.30),
     "retail_high": dict(comm=0.0050, take=0.0030, rebate=0.0, sec=27.8e-6, taf=0.000166, taf_cap=8.30),
 }
-NEW_SETTINGS_DEFAULTS = {"limit_fill": "through", "fees": "none"}   # settings added after runs were saved: left out of the config hash at their defaults, so old runs keep their names
+NEW_SETTINGS_DEFAULTS = {"limit_fill": "through", "fees": "none", "locate_cents": 0.0, "borrow_apr": 0.0}   # settings added after runs were saved: left out of the config hash at their defaults, so old runs keep their names
 SESSIONS = {"rth": (RTH_OPEN, RTH_CLOSE), "all": (0.0, 16.0 * H), "pre": (0.0, RTH_OPEN), "post": (RTH_CLOSE, 16.0 * H)}
 SPIKE = 0.03                                                    # a print more than 3% from both neighbours, which are within 3% of each other, is a V-shaped spike (never filled at)
 _PRIO = {"stop": 0, "trail": 1, "giveback": 2, "target": 3, "signal": 4, "max_hold": 5, "flat_at": 6, "session_end": 7}
@@ -79,12 +79,14 @@ class Settings:
     round_trip_cents: float | None = None
     limit_fill: str = "through"         # resting orders: through | queue | touch (module docstring)
     fees: str = "none"                  # none | retail | retail_high (FEES)
+    locate_cents: float = 0.0           # short only: locate fee per share (cents), charged once per trade
+    borrow_apr: float = 0.0             # short only: borrow rate per year (1.0 = 100%), charged per calendar day for a position held across a session
 
     def problems(self) -> list[str]:
         out = []
         if not (isinstance(self.step_s, (int, float)) and 1.0 <= self.step_s <= 60.0):
             out.append("step_s must be between 1 and 60 seconds")
-        for k in ("signal_lag_ms", "order_latency_ms", "max_stale_ms", "eff_window_s"):
+        for k in ("signal_lag_ms", "order_latency_ms", "max_stale_ms", "eff_window_s", "locate_cents", "borrow_apr"):
             v = getattr(self, k)
             if not (isinstance(v, (int, float)) and np.isfinite(v) and v >= 0):
                 out.append(f"{k} must be a number >= 0")
@@ -323,7 +325,7 @@ def _enter(plan: Plan, i: int, gi: float, market: Market, st: Settings, clock_ms
     if lim is None:
         if clock_ms is not None and t_send > clock_ms:
             return {"status": "pending"}
-        f = market.fill(t_send, "buy", st, entry=True)
+        f = market.fill(t_send, "sell" if plan.side == "short" else "buy", st, entry=True)
         if f is None or f.get("pending"):
             if f is not None and clock_ms is not None:
                 return {"status": "pending"}
@@ -444,14 +446,26 @@ def _run_trade(plan, g, i, gi, t_send, f, mk: Market, st: Settings, clock, flat_
     cap = t_lim if clock is None else min(t_lim, clock)
     a = int(np.searchsorted(mk.qt, t_fill, "right"))
     b = int(np.searchsorted(mk.qt, cap, "right"))
-    qb, qtt = mk.bid[a:b], mk.qt[a:b]
+    short = plan.side == "short"
+    qb, qtt = (mk.ask[a:b] if short else mk.bid[a:b]), mk.qt[a:b]     # the side a position is closed at: the bid for a long, the ask for a short
     trig = []                                                    # (T, priority, reason, absolute quote index or None)
 
     def quote_trigger(reason, mask):
         k = _first(mask)
         if k is not None:
             trig.append((float(qtt[k]), _PRIO[reason], reason, a + k))
-    if qb.size:
+    if qb.size and short:
+        if ex.stop_bp:
+            quote_trigger("stop", qb >= entry_px * (1.0 + ex.stop_bp / 1e4))
+        if ex.target_bp:
+            quote_trigger("target", qb <= entry_px * (1.0 - ex.target_bp / 1e4))
+        if ex.trail_bp or ex.giveback:
+            trough = np.minimum(entry_px, np.minimum.accumulate(qb))
+            if ex.trail_bp:
+                quote_trigger("trail", qb >= trough * (1.0 + ex.trail_bp / 1e4))
+            if ex.giveback:
+                quote_trigger("giveback", (trough < entry_px) & (qb >= entry_px - (1.0 - ex.giveback) * (entry_px - trough)))
+    elif qb.size:
         if ex.stop_bp:
             quote_trigger("stop", qb <= entry_px * (1.0 - ex.stop_bp / 1e4))
         if ex.target_bp:
@@ -472,7 +486,8 @@ def _run_trade(plan, g, i, gi, t_send, f, mk: Market, st: Settings, clock, flat_
         if np.isfinite(T) and (clock is None or T <= clock):
             trig.append((float(T), _PRIO[reason], reason, None))
     base = {"i": i, "t_dec": gi, "t_send": t_send, "entry_t": t_fill, "entry_px": entry_px, "entry_bid": float(mk.bid[j0]), "entry_ask": float(mk.ask[j0]),
-            "entry_stale_ms": f["stale_ms"], "entry_asz": float(mk.asz[j0]), "fill_model": st.fill_model, "entry_reopen": f["reopen"]}
+            "entry_stale_ms": f["stale_ms"], "entry_asz": float(mk.bsz[j0] if short else mk.asz[j0]), "fill_model": st.fill_model, "entry_reopen": f["reopen"],
+            "side": plan.side}
     req = plan.size.shares if plan.size.shares is not None else max(1, int(plan.size.notional // entry_px))
     shares = int(req)
     first = min(trig) if trig else None
@@ -529,14 +544,14 @@ def _run_trade(plan, g, i, gi, t_send, f, mk: Market, st: Settings, clock, flat_
                 open_trade = True
                 base["exit_trigger_t"], base["exit_pending"] = T, reason
             else:
-                fx = mk.fill(t_x, "sell", st, entry=False)
+                fx = mk.fill(t_x, "buy" if short else "sell", st, entry=False)
                 if fx is None or fx.get("pending"):
                     if clock is not None:                        # the reopen (or the next print) is not in the cut market: the exit has not filled
                         open_trade = True
                         base["exit_trigger_t"], base["exit_pending"] = T, reason
                     else:                                        # the data ends inside a halt, or has no print after: leave at the last bid there is
                         jl = int(np.searchsorted(mk.qt, t_x, "right")) - 1
-                        fx = {"price": float(mk.bid[max(jl, 0)]), "t": float(mk.qt[max(jl, 0)]), "qi": max(jl, 0), "stale_ms": t_x - float(mk.qt[max(jl, 0)]), "reopen": False}
+                        fx = {"price": float((mk.ask if short else mk.bid)[max(jl, 0)]), "t": float(mk.qt[max(jl, 0)]), "qi": max(jl, 0), "stale_ms": t_x - float(mk.qt[max(jl, 0)]), "reopen": False}
                         reason = "data_end"
                 if not open_trade and clock is not None and fx["t"] > clock:
                     open_trade = True
@@ -559,14 +574,25 @@ def _finish(base, fx, reason, jx, mk: Market, st: Settings, shares, a, trigger_t
     """Fill in the numbers of a trade. fx None: an open trade, marked at the bid of quote jx."""
     entry_px = base["entry_px"]
     jx = max(jx, 0)
+    short = base.get("side") == "short"
+    sgn = -1.0 if short else 1.0
     mid_in = (base["entry_bid"] + base["entry_ask"]) / 2.0
     closed = fx is not None
-    exit_px = fx["price"] if closed else float(mk.bid[jx])
+    exit_px = fx["price"] if closed else float((mk.ask if short else mk.bid)[jx])
     mid_out = float((mk.bid[jx] + mk.ask[jx]) / 2.0)
-    bids = mk.bid[a:jx + 1] if jx >= a else np.zeros(0)
-    gross_bp = (mid_out / mid_in - 1.0) * 1e4
+    side_q = mk.ask if short else mk.bid
+    bids = side_q[a:jx + 1] if jx >= a else np.zeros(0)
+    gross_bp = sgn * (mid_out / mid_in - 1.0) * 1e4
     t_end = fx["t"] if closed else float(mk.qt[jx])
-    fee = fees_per_share(st, exit_px, shares, base.get("entry_liquidity", "taker") == "taker", passive if closed else 0.0)
+    if short:                                                    # the sale is the entry: SEC fee on the entry value; plus locate and (across a session) borrow
+        fee = fees_per_share(st, entry_px, shares, True, 0.0) + st.locate_cents / 100.0
+        crosses = bool(slot_start(base["entry_t"]) != slot_start(t_end))
+        if crosses and st.borrow_apr:
+            days = max(1.0, np.ceil((t_end - base["entry_t"]) / 86_400_000.0))
+            fee += st.borrow_apr * entry_px * days / 365.0
+    else:
+        fee = fees_per_share(st, exit_px, shares, base.get("entry_liquidity", "taker") == "taker", passive if closed else 0.0)
+    pnl_ps = sgn * (exit_px - entry_px) - fee                    # per share, after fees
     out = dict(base)
     out.update({
         "status": "closed" if closed else "open", "exit_reason": reason if closed else None,
@@ -574,13 +600,25 @@ def _finish(base, fx, reason, jx, mk: Market, st: Settings, shares, a, trigger_t
         "exit_px": exit_px if closed else None, "mark_px": None if closed else exit_px,
         "exit_stale_ms": fx["stale_ms"] if closed else None, "exit_reopen": fx["reopen"] if closed else None,
         "hold_s": (t_end - base["entry_t"]) / 1000.0,
-        "gross_bp": gross_bp, "net_bp": (exit_px / entry_px - 1.0) * 1e4 - fee / entry_px * 1e4, "net_stack_bp": gross_bp - st.round_trip_bp,
-        "gross_cents": (mid_out - mid_in) * 100.0, "net_cents": (exit_px - entry_px - fee) * 100.0, "net_stack_cents": (mid_out - mid_in) * 100.0 - st.round_trip_cents,
-        "pnl_usd": shares * (exit_px - entry_px - fee),
+        "gross_bp": gross_bp, "net_bp": pnl_ps / entry_px * 1e4, "net_stack_bp": gross_bp - st.round_trip_bp,
+        "gross_cents": sgn * (mid_out - mid_in) * 100.0, "net_cents": pnl_ps * 100.0, "net_stack_cents": sgn * (mid_out - mid_in) * 100.0 - st.round_trip_cents,
+        "pnl_usd": shares * pnl_ps,
         "fees_bp": fee / entry_px * 1e4, "fees_cents": fee * 100.0, "fees_usd": shares * fee,
-        "mfe_bp": (float(bids.max()) / entry_px - 1.0) * 1e4 if bids.size else (base["entry_bid"] / entry_px - 1.0) * 1e4,
-        "mae_bp": (float(bids.min()) / entry_px - 1.0) * 1e4 if bids.size else (base["entry_bid"] / entry_px - 1.0) * 1e4,
+        "mfe_bp": _excursion(bids, entry_px, base, short, best=True),
+        "mae_bp": _excursion(bids, entry_px, base, short, best=False),
         "spans_halt": mk.spans_halt(base["entry_t"], t_end), "crosses_session": bool(slot_start(base["entry_t"]) != slot_start(t_end)),
         "size_vs_ask": shares / base["entry_asz"] if base["entry_asz"] > 0 else None,
     })
     return out
+
+
+def _excursion(q: np.ndarray, entry_px: float, base: dict, short: bool, best: bool) -> float:
+    """Best (mfe) or worst (mae) open return in bp on the closing side of the book (bids for a long, asks for a short)."""
+    if not q.size:
+        ref = base["entry_ask"] if short else base["entry_bid"]
+        return ((entry_px / ref - 1.0) if short else (ref / entry_px - 1.0)) * 1e4
+    if short:
+        x = float(q.min()) if best else float(q.max())
+        return (1.0 - x / entry_px) * 1e4
+    x = float(q.max()) if best else float(q.min())
+    return (x / entry_px - 1.0) * 1e4

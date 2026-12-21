@@ -89,7 +89,7 @@ GUIDE = [
     ("Known limits", [
         "MARKETABLE orders: no depth, queue or partial fills; a fill is at the touch at the order's arrival. RESTING orders: the fill is inferred from a tape that does not contain our order (our bid absorbing selling, "
         "or sitting in the queue, is not modelled), between the conservative `through` and the optimistic `queue` readings. Latency is a parameter, not a model of the network. The decision grid has a one-second floor (stops and targets are still per quote). "
-        "No shorting, no portfolio or capital model (a fixed size per trade; the equity curve is a sequence of independent bets). Strategies see only what the indicators expose: the vendor float and the spine's price and "
+        "Shorts (Plan.side='short') model locate and borrow as settings, not borrow availability or the short-sale rule (SSR uptick restriction after a 10% fall): a short is assumed always available at the bid. No portfolio or capital model (a fixed size per trade; the equity curve is a sequence of independent bets). Strategies see only what the indicators expose: the vendor float and the spine's price and "
         "volume columns are not available (D4, D27). Trade signing is not offered anywhere (unreliable).",
     ]),
 ]
@@ -106,6 +106,8 @@ SETTINGS_DOC = {
     "round_trip_cents": "The cost stack of record, cents per share.",
     "limit_fill": "Resting orders (Plan.limit, Exits.take_*): through (default: exchange prints through the price, their volume), queue (plus at-price volume beyond the displayed queue, optimistic), touch (naive control).",
     "fees": "none (default) | retail ($0.0035/sh commission each side, $0.003/sh taker fee, SEC, TAF) | retail_high ($0.005/sh commission). Net is after fees when set.",
+    "locate_cents": "Short plans only: a locate fee in cents per share, charged once per trade (hard-to-borrow small caps commonly cost 1-5 cents). Default 0.",
+    "borrow_apr": "Short plans only: the borrow rate per year (1.0 = 100%), charged per calendar day for a short held across a session; intraday shorts pay none. Default 0.",
 }
 
 PLAN_DOC = {
@@ -117,9 +119,10 @@ PLAN_DOC = {
     "min_gap_s": "seconds that must pass after the last exit fill before the next entry.",
     "max_trades": "cap on trades per event (None = no cap).",
     "limit": "optional Limit (below): enter with a resting buy limit instead of buying at the ask.",
+    "side": "'long' (default) or 'short': a short sells at the bid, covers at the ask, and every exit rule is mirrored onto the ask (stop when it rises, target when it falls, trail off its low). Shorts take no limit / take_*.",
 }
 
-PLAN_DEFAULT = {"enter": "required", "exits": "Exits()", "exit": "None", "size": "Size()", "edge": "True", "min_gap_s": "0", "max_trades": "None", "limit": "None"}
+PLAN_DEFAULT = {"enter": "required", "exits": "Exits()", "exit": "None", "size": "Size()", "edge": "True", "min_gap_s": "0", "max_trades": "None", "limit": "None", "side": "'long'"}
 
 LIMIT_DOC = {
     "ref": "'bid' (default) | 'ask' | 'mid': the quote known at the decision the price is set from",

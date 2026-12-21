@@ -385,7 +385,7 @@ def test_next_print_skips_a_v_shaped_spike_and_the_effective_spread_model_runs_o
 
 
 # ---------------------------------------------------------------------------------------------------------- the strategy contract and the self-test
-def test_a_plan_is_validated_and_there_is_no_short_side():
+def test_a_plan_is_validated_and_defaults_to_long():
     ok = Plan(enter=np.array([True, False])).validate(2)
     assert ok.enter.dtype == bool
     with pytest.raises(StrategyError, match="one value per decision point"):
@@ -398,7 +398,7 @@ def test_a_plan_is_validated_and_there_is_no_short_side():
         Plan(enter=np.zeros(2, bool), exits=Exits(flat_at="25:99")).validate(2)
     with pytest.raises(StrategyError, match="size"):
         Plan(enter=np.zeros(2, bool), size=Size(notional=-1)).validate(2)
-    assert not hasattr(Plan(enter=np.zeros(1, bool)), "short") and "short" not in Exits.__dataclass_fields__ and "side" not in Plan.__dataclass_fields__
+    assert Plan(enter=np.zeros(1, bool)).side == "long"            # long by default; the short side (Cooper voided long-only 2026-12-21) is tested in test_backtest_short.py
     nan = Plan(enter=np.array([np.nan, 1.0, 0.0])).validate(3)
     assert list(nan.enter) == [False, True, False]
     assert flat_at_ms("15:55") == (11 * 3600 + 55 * 60) * 1000.0 and flat_at_ms("03:00") is None
