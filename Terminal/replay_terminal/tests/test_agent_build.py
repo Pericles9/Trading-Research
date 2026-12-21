@@ -344,6 +344,36 @@ def test_the_take_profit_label_matches_a_plain_loop_over_the_quotes(app):
     assert n_checked > 500
 
 
+
+def test_a_windowed_dataset_is_the_full_days_rows_inside_the_crossing_window(app):
+    """window {"anchor": "tau", start_s, end_s}: exactly the unwindowed rows with tau + start <= g <= tau + end, every column equal (the window drops rows, it changes
+    no value); a window that would start before the crossing is refused, and an event with no crossing gives no row."""
+    from Terminal.replay_terminal.indicators._feed import DAY_MS
+    from Terminal.replay_terminal.models import ModelError, _dataset as DS
+    base = {"name": "agent_win", "features": ["spread_bps", "rz(trades_per_min, 600)"], "step_s": 5, "session": "all",
+            "labels": [{"kind": "fwd_mid_bp", "horizon_s": 60}, {"kind": "fwd_take_bp", "horizon_s": 30, "take_bp": 10000}]}
+    full = DS.clean_spec(base)
+    win = DS.clean_spec({**base, "window": {"anchor": "tau", "start_s": 0, "end_s": 1800}})
+    assert win["window"] == {"anchor": "tau", "start_s": 0.0, "end_s": 1800.0} and "window" not in full
+    for bad in ({"anchor": "tau", "start_s": -60, "end_s": 600}, {"anchor": "open", "end_s": 600}, {"anchor": "tau", "start_s": 600, "end_s": 600}, {"start_s": 0}):
+        with pytest.raises(ModelError):
+            DS.clean_spec({**base, "window": bad})
+    ctx = app.event_context(TK, DATE)
+    tau = ctx.get("tau_ms")
+    assert tau is not None, "the test event needs a crossing time"
+    lay = app.multi.layout(TK, DATE)
+    src = app.indicator_source(lay, 0.0, DAY_MS, 1, ())
+    a = DS.event_rows(full, src, ctx, {"ticker": TK, "date": DATE})
+    b = DS.event_rows(win, src, ctx, {"ticker": TK, "date": DATE})
+    keep = (a["t_ms"] >= tau) & (a["t_ms"] <= tau + 1800 * 1000.0)
+    assert keep.sum() > 100 and np.array_equal(b["t_ms"], a["t_ms"][keep])
+    for col in a:
+        if col in ("ticker", "date"):
+            continue
+        np.testing.assert_array_equal(np.asarray(b[col], float), np.asarray(a[col], float)[keep], err_msg=col)
+    none = DS.event_rows(win, src, {**ctx, "tau_ms": None}, {"ticker": TK, "date": DATE})
+    assert none["t_ms"].size == 0
+
 THROUGH = '''"""Ridge on a dataset that ends in 2022, predicting through 2023 (agent test)."""
 from .base import model
 

@@ -132,7 +132,7 @@ TOOLS = [
     # ---------------------------------------------------------------- datasets and models
     ("build_dataset", "Build a model dataset in the background (a task: poll task_status): rows every step_s of each event day, FEATURES (expressions, computed causally exactly as a strategy "
                       "sees them) and LABELS that look forward (kinds fwd_mid_bp, fwd_max_bp, fwd_min_bp, fwd_cross_bp (+ cents), fwd_trade_bp, with horizon_s). Default events: the dev sample.",
-     _schema({"spec": _d(O, "{name, features: [expr, ...] (1-64), labels: [{kind, horizon_s}, ...], step_s: 1-60 (default 5), session: rth|all|pre|post, lag_ms (default the engine's signal lag), doc}"),
+     _schema({"spec": _d(O, "{name, features: [expr, ...] (1-64), labels: [{kind, horizon_s}, ...], step_s: 1-60 (default 5), session: rth|all|pre|post, lag_ms (default the engine's signal lag), window: {anchor: 'tau', start_s >= 0, end_s} (optional: only rows from the event's +30% crossing + start_s to + end_s), doc}"),
               "events": EVENTS, "workers": _d(I, "Worker processes (0 = in this process; default up to 4)."), "overwrite": _d(B, "Rebuild an existing dataset.", default=False),
               "wait_s": _d(N, "Wait up to this many seconds (max 600).", default=0)}, ("spec",))),
     ("list_datasets", "Every dataset: name, hash, rows, events, tier, features and labels; and the label kinds.", _schema({})),

@@ -188,6 +188,7 @@ def compute(feed, grid, p):
 ## 6. Datasets and models
 
 **Datasets.** `build_dataset({name, features, labels, step_s, session, lag_ms}, events)` writes one row per decision time (every `step_s` from 04:00 of each event day, in the session).
+- **`window`** (optional): `{anchor: "tau", start_s, end_s}` keeps only the rows from the event's +30% crossing + `start_s` to + `end_s` (`start_s >= 0`, so the row choice is causal). Values are those of the full-day build; only rows are dropped. Use it when full days at a fine `step_s` would exceed the 5M-row cap.
 - **Features** are expressions, computed through the same machinery as composites and strategies: causal, as of the decision time minus `lag_ms`.
 - **Labels** look forward from the decision time. They are targets, never features:
   - `fwd_mid_bp`: the mid after the horizon;
