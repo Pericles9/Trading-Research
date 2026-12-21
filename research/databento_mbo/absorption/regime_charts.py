@@ -33,6 +33,10 @@ OUT = R.OUT / "charts"
 SL = ("H1", "H2", "H2_first_seen")
 
 
+def esc(t):
+    return str(t).replace("<", "&lt;").replace(">", "&gt;").replace("$", "&#36;")
+
+
 def save(fig, name):
     fig.update_xaxes(tickangle=0, tickfont=dict(size=10))
     fig.write_html(OUT / f"{name}.html", include_plotlyjs="directory", full_html=True)
@@ -71,7 +75,7 @@ def main():
                 pdd = R._per_day(sl[s][sl[s][a] == lv], R.Y)
                 t = rep["levels"][a][s][lv]
                 cd = t["C_day"]["mean"]
-                lab = f"{lv}<br>{t['n_days']} d, {t['n_tickers']} t<br>{t['n_absorb']}/{t['n_broken']} f"
+                lab = f"{esc(lv)}<br>{t['n_days']} d, {t['n_tickers']} t<br>{t['n_absorb']}/{t['n_broken']} f"
                 g.append((lab, pdd["d"].to_numpy(), t["C_fe"], C.COL[s]))
                 allv.append(pdd["d"].to_numpy())
             C.boxes(fig, g, 1, ci, showlegend=(ci == 1))
@@ -80,8 +84,8 @@ def main():
         fig.update_yaxes(range=rng, title_text="absorption minus broken, 60 s mid markout (bp)", row=1, col=1)
         rule = rep["heterogeneity"][a]
         fig.update_layout(template="plotly_white", height=650, margin=dict(t=90, b=270),
-                          title=f"{i:02d} {a}: contrast by level (diamond = event-day fixed-effect weight). H1-chosen pair {rule.get('pair_hi_lo')}; "
-                                f"replicates: {rule.get('replicates')}")
+                          title=f"{i:02d} {a}: contrast by level (diamond = event-day fixed-effect weight)<br><sup>H1-chosen pair {esc(rule.get('pair_hi_lo'))}; "
+                                f"replicates on H2: {rule.get('replicates')}</sup>")
         C.caption(fig, tag + f"<br>Points: each paired event-day's unweighted contrast inside the level (d = days, t = tickers, f = absorption/broken firings). "
                              f"{n_out} points outside the opening view.")
         save(fig, f"{i:02d}_level_{a}")
@@ -94,15 +98,16 @@ def main():
             r = rep["heterogeneity"][a]
             if not r.get("pair_hi_lo") or r[s]["diff"] is None:
                 continue
-            xs.append(f"{a}<br>{r['pair_hi_lo'][0]} - {r['pair_hi_lo'][1]}")
+            xs.append(f"{a.split('_')[0]}<br>{esc(r['pair_hi_lo'][0])}<br>minus<br>{esc(r['pair_hi_lo'][1])}")
             ys.append(r[s]["diff"]); lo.append(r[s]["diff"] - r[s]["lo"]); hi.append(r[s]["hi"] - r[s]["diff"])
         fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers", name=s, marker=dict(size=10, color=C.COL[s]),
                                  error_y=dict(type="data", symmetric=False, array=hi, arrayminus=lo, thickness=2, width=6)))
     fig.add_hline(y=0, line_dash="dot", line_color="grey")
-    fig.update_layout(template="plotly_white", height=650, margin=dict(t=80, b=300), scattermode="group",
+    fig.update_layout(template="plotly_white", height=760, margin=dict(t=80, b=380), scattermode="group",
                       title=f"13 H1-chosen extreme-pair difference per axis, and its replication ({rep['n_replicating_axes']} of {len(family)} axes replicate)",
                       yaxis_title="difference in fixed-effect contrast, higher minus lower H1 level (bp)")
-    C.caption(fig, tag + "<br>Pair chosen on H1 (largest |difference|), so H1 is biased away from 0 by construction; H2 and H2 first-seen are the test.")
+    cap13 = (tag + "<br>A1 trend, A2 off high, A3 activity, A4 volatility, A5 attention, A6 session, A7 since crossing, A8 price, A9 spread, A10 Nasdaq share, A11 prior halt, A12 firings so far today. Pair chosen on H1 (largest |difference|), so H1 is biased away from 0 by construction; H2 and H2 first-seen are the test.")
+    fig.add_annotation(text=C.wrap(cap13), xref="paper", yref="paper", x=0, y=-0.62, showarrow=False, align="left", font=dict(size=10), xanchor="left")
     save(fig, "13_replication")
 
     # 14
@@ -125,7 +130,7 @@ def main():
             for lv in R.AXES[a][1]:
                 v = asl[s].loc[asl[s][a] == lv, A.CROSS[A.PRIMARY_H]].dropna().to_numpy()
                 t = rep["trading"][f"{a}|{lv}"][s]["cross"]
-                lab = f"{a} | {lv}"
+                lab = f"{a} | {esc(lv)}"
                 fig.add_trace(go.Box(x=v, y=[lab] * len(v), name=s, orientation="h", boxpoints="outliers", marker=dict(size=2, color=C.COL[s]), line=dict(color=C.COL[s]),
                                      legendgroup=s, showlegend=s not in shown, offsetgroup=s,
                                      hovertext=f"{s} {lab}: n={t.get('n_firings')} firings, {t.get('n_tickers')} tickers, mean {t.get('mean')}"))
