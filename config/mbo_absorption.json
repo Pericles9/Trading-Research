@@ -40,7 +40,7 @@
     },
     "split_rule": "D38: no parameter is fitted or chosen on this data, so chronological slices with repeat tickers are allowed, with ticker-clustered intervals and the first-seen repeat.",
     "dev_pipeline_check": "The 25 dev-sample v3 events that have Nasdaq book files (12 in 2023, 13 in 2024) run first, to check counts, gating and the self-tests. Their outcomes carry no weight and change nothing in this file.",
-    "data_note": "The manifest lists 4,769 bought event-days for 2020-22 and 2025 whose raw files are not on E: as of 2026-12-20; only cached feed builds of an older version remain. Not explained; reported to Cooper. If they are restored, a 2020-22 replication is a separate, later read with its own committed draw."
+    "data_note": "The manifest lists 4,769 bought event-days for 2020-22 and 2025 whose raw files are not on E: as of 2026-12-20; only cached feed builds of an older version remain. Cooper, 2026-12-20: this machine (the laptop) holds part of the dataset; the full set is on the desktop. The pool above is fixed as written whichever machine runs it. If they are restored, a 2020-22 replication is a separate, later read with its own committed draw."
   },
 
   "unit_and_window": {

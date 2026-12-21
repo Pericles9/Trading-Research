@@ -40,7 +40,7 @@ is in the config's `what_is_different` block.
   read. None of these event-days was.
 - **Not read:** 2024 (already read), 2025 (sealed).
 - **2020-22 is missing from disk.** The manifest lists 4,769 bought event-days for 2020-22 and 2025 whose raw files are not
-  on E: today; only older cached feed builds remain. This is unexplained and has been reported. If the files come back, a
+  on E: today; only older cached feed builds remain. Cooper: this laptop holds part of the dataset, and the desktop has the rest. If the files come back, a
   2020-22 replication is a separate read with its own committed draw.
 - **Pipeline check first:** the 25 dev-sample events with book files. Their outcomes carry no weight.
 
