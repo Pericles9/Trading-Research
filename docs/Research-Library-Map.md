@@ -2910,3 +2910,33 @@ The record of what has been looked at, found and not tried; replaces the numbere
 - Regime re-read of both studies (measurement only; 12 axes, 72 declared tests; 8 pass BH on the bootstrap p, 0 on the permutation p, 3 meet the replication rule): `config/regimes.json` (pre-registration), code `research/databento_mbo/regimes/` (`labels.py`, `build_labels.py`, `a_*.py` resting orders, `b_*.py` level crossings, `pooled_bh.py`), results `results/databento_mbo/regimes/` (start at `REPORT.md`; `LABELS.md`, `STAGE2_BRIEF.md` rulings, `REPORT_A.md`, `REPORT_B.md`, `POOLED_BH.md`, charts in `charts_A/` and `charts_B/`; label tables are untracked parquet under `artifacts/`, regenerable with `build_labels.py`); copies in `results/reports/databento_mbo_regimes{,_A,_B}_report.md`.
 - Non-directional cost and risk studies (exit cost, thinning as a risk flag, the 09:25 premarket book; 14 declared tests; no result is a trading input): `config/book_cost_risk.json` (pre-registration), code `research/databento_mbo/book_cost_risk/` (`e1_*`, `e2_*`, `e3_*`, `pooled_bh.py`), results `results/databento_mbo/book_cost_risk/` (`POOLED_BH.md`, `REPORT_E1.md`, `REPORT_E2.md` with `E2_FROZEN.md`, `REPORT_E3.md`; E1 and E2 charts; E3's 13 charts are regenerable with `e3_charts.py`); copies in `results/reports/databento_mbo_book_cost_risk_E{1,2,3}_report.md`.
 Session isolation (one git worktree per Claude Code session, 2026-12-16): `tools/session_worktree.py` (`new` / `list` / `remove` for worktrees under `.claude/worktrees/` with `.venv` and the Terminal's `cache/` and `user/` linked as junctions, `status` and `guard` as the hook entry points), `.claude/settings.json` (the SessionStart and PreToolUse hooks that call them), the rule in `CLAUDE.md` (Code & repo layout), `tests/test_session_worktree.py` (a throwaway-repo test of the worktree, the junction-safe removal and the guard modes).
+
+## Attention and the excursion -- rebuilt design v3, filed as a reasoning document (2026-09-23)
+
+**Branch `claude/attention-and-the-excursion-v3`, cut from `master`; merged into `master` 2026-12-20 at Cooper's request, unchanged.** `claude/attention_and_the_
+excursion.md` -- Cooper's design document (dated 2026-09-22, v3) reframing the attention line from an
+entry/exit mechanism to a measurement of attention against a tick-built excursion vector (volume-clock
+position, bipower-variation-scaled rise/fall/terminal heights), with turnover, a re-anchored
+scale-field acceleration reader, and filing/news catalysts as the three attention measures, read on
+absolute and cross-sectional axes side by side. **Not a phase, not a brief, not authorised** -- its own
+status line forbids any code or run against it, and this filing does not change that; six items in its
+own section 9 remain open (bucket ladder, open-adjacent boundary, liveness ladder, split boundaries,
+session-end definition, news-pull authorization).
+
+Filed with two corrections surfaced while checking it, neither acted on:
+
+1. **E2's brief and config exist**, committed 2026-09-17 on `origin/explore/fundamental-e2`
+   (`prompts/fundamental_exploration_e2.md`, `config/fundamental_exploration_e2.json`) -- a branch
+   never merged into the `explore/relative-momentum-*` / `explore/participation-exit-overlay` lineage.
+   This contradicts `results/participation_exit_overlay/REPORT.md` (commit `4e806d2`), which states
+   E2's brief and code were never committed. E2's real declared `C`, censoring rule and window
+   construction are therefore recoverable and may bear on that report's own rebuilt `C = 10 min` --
+   not revisited here.
+2. **Appendix A's numbers, checked against the cited artifact**
+   (`results/relative_momentum/v2/artifacts/t1b_enriched.parquet`): the variance decomposition
+   reproduces almost exactly (0.155/0.845 vs. cited 0.155/0.846). The contested-pair win-rate direction
+   and magnitude corroborate (37.25% vs. cited 37.6%) but the pair count does not (51 vs. cited 101) --
+   flagged as unreconciled, not confirmed or refuted.
+
+v1 and v2 of this document, and the companion `claude/relative_momentum_findings_log.md` it cites, do
+not exist in this checkout.
