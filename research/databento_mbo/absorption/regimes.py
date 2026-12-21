@@ -308,7 +308,7 @@ def read(reg: str, reg_lag2000: str) -> dict:
         hh = heterogeneity(sh, boots, family)
         counts.append(sum(h["rule"].get("replicates", False) for h in hh.values()))
     rep["control_label_shuffle"] = {"runs": N_SHUFFLE, "mean_replicating": float(np.mean(counts)), "p95": float(np.percentile(counts, 95)),
-                                    "max": int(max(counts)), "share_runs_with_any": float(np.mean(np.array(counts) > 0))}
+                                    "max": int(max(counts)), "share_runs_with_any": float(np.mean(np.array(counts) > 0)), "counts": [int(c) for c in counts]}
     rep["hard_stop_shuffle"] = bool(np.mean(counts) >= 2)
 
     # control: time-shift placebo (regime read from the outcome row, as registered)
