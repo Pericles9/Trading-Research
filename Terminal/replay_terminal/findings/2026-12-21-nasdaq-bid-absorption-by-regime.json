@@ -17,7 +17,9 @@
   "results/databento_mbo/absorption/regimes/charts/14_shuffle_null.html",
   "config/mbo_absorption_regimes.json"
  ],
- "strategies": [],
+ "strategies": [
+  "agent_mbo_absorption_entry"
+ ],
  "tags": [
   "mbo",
   "absorption",
@@ -27,6 +29,11 @@
  ],
  "author": "agent",
  "created": 1797867591.4018176,
- "updated": 1797867591.4018176,
- "updates": []
+ "updated": 1797869940.8559837,
+ "updates": [
+  {
+   "date": "2026-12-21",
+   "text": "The rule is now the Terminal strategy agent_mbo_absorption_entry (defaults = the registered rule; regime filters optional, off). Cross-check on NVVE 2023-08-02: 10 candidates = the study's 10 gated absorption firings; 6 traded (4 inside an open 60 s hold), mean net -188 bp."
+  }
+ ]
 }

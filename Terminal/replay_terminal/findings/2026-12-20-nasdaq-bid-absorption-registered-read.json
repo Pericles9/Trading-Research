@@ -17,7 +17,9 @@
   "results/databento_mbo/absorption/charts/07_contrast_by_firings_per_day.html",
   "config/mbo_absorption.json"
  ],
- "strategies": [],
+ "strategies": [
+  "agent_mbo_absorption_entry"
+ ],
  "tags": [
   "mbo",
   "absorption",
@@ -26,6 +28,11 @@
  ],
  "author": "agent",
  "created": 1797827565.4727795,
- "updated": 1797827565.4727795,
- "updates": []
+ "updated": 1797869940.8559837,
+ "updates": [
+  {
+   "date": "2026-12-21",
+   "text": "The rule is now the Terminal strategy agent_mbo_absorption_entry (defaults = the registered rule; regime filters optional, off). Cross-check on NVVE 2023-08-02: 10 candidates = the study's 10 gated absorption firings; 6 traded (4 inside an open 60 s hold), mean net -188 bp."
+  }
+ ]
 }
