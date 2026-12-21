@@ -1,0 +1,39 @@
+{
+ "id": "2026-12-21-nasdaq-bid-absorption-by-regime",
+ "date": "2026-12-21",
+ "title": "Bid absorption by regime: no regime makes a held Nasdaq bid a buy; it is least bad late in the move and under $1, worst in the first 5 minutes after the crossing and at the open",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether the bid-absorption contrast (held vs broken Nasdaq bid after a full queue of selling, 60 s consolidated mid) and the trade after an absorption firing change with the state at decision time, over 12 pre-registered regime axes (config/mbo_absorption_regimes.json, hash ebc1a22565bc): 5-min trend, distance below the day's high, 5-min activity, volatility, market attention, session, time since the crossing, price, spread, Nasdaq share, earlier halt, firings so far that day. Event-day fixed-effect weight (chosen after the weighting finding, disclosed).",
+ "data": "2023 Nasdaq-book pool (2,045 event-days); H1 Jan-Jun 14,897 absorption / 23,473 broken gated firings, H2 13,584 / 21,420, H2 first-seen 5,479 / 8,782. Tercile cuts from H1 firings without outcomes; H1 chooses, H2 replicates.",
+ "found": "0 regime levels meet support (>= +10 bp, interval above 0 in both halves); 0 pass the trading gate (best: low spread, -63.8 bp [-77.5, -50.6] H1, -54.8 H2 round trip at 60 s; worst high spread about -190). 4 of 12 axes replicate their H1 ordering on H2 and first-seen, against 0.31 on average with shuffled labels (95th pct 1, max 2 of 200 runs) and 0 for the 900 s placebo: time since crossing (0-5 min -44.3 / -37.5 / -60.4 bp vs 15-30 min -13.0 / -0.4 / +3.1), firings so far (few -32.8 / -25.6; largely the same effect: 93% of 0-5 min firings are 'few'), session (open 09:30-10:00 -29.8 / -21.7 vs premarket -4.6 / +5.5), price (<$1 +14.8 / +14.9, intervals include 0, vs $1-5 -16.2 / -11.0). All four overlap cuts already seen on this pool; the five fresh axes (trend, off-high, activity, attention, Nasdaq share) replicate none; the 'held bid on a pullback in a rising move' cell flips -5.3 to +17.8 between halves. Planted +30 on 'rising' recovered; activity replicates only at a 2 s lag (fragile, not counted).",
+ "not_tried": "Within-day matching on time since the crossing to separate session and price from the first-minutes effect; under-$1 at 30 s (+27.1 bp H1) as its own registered question; any other year (2020-22 on the desktop, 2024 not read, 2025 sealed); absorption as an exit or stand-aside input in the first 5 minutes; interactions beyond trend x off-high.",
+ "evidence": [
+  "results/databento_mbo/absorption/regimes/REPORT.md",
+  "results/databento_mbo/absorption/regimes/regimes.json",
+  "results/databento_mbo/absorption/regimes/charts/13_replication.html",
+  "results/databento_mbo/absorption/regimes/charts/07_level_A7_since_crossing.html",
+  "results/databento_mbo/absorption/regimes/charts/15_trading_by_level.html",
+  "results/databento_mbo/absorption/regimes/charts/14_shuffle_null.html",
+  "config/mbo_absorption_regimes.json"
+ ],
+ "strategies": [
+  "agent_mbo_absorption_entry"
+ ],
+ "tags": [
+  "mbo",
+  "absorption",
+  "signed-flow",
+  "regimes",
+  "registered"
+ ],
+ "author": "agent",
+ "created": 1797867591.4018176,
+ "updated": 1797869940.8559837,
+ "updates": [
+  {
+   "date": "2026-12-21",
+   "text": "The rule is now the Terminal strategy agent_mbo_absorption_entry (defaults = the registered rule; regime filters optional, off). Cross-check on NVVE 2023-08-02: 10 candidates = the study's 10 gated absorption firings; 6 traded (4 inside an open 60 s hold), mean net -188 bp."
+  }
+ ]
+}

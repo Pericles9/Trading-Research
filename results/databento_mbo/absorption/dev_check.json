@@ -1,0 +1,298 @@
+{
+ "dataset": "mbo_absorption_dev",
+ "config_sha": "801b23b3837a",
+ "event_days": 50,
+ "event_days_with_book": 25,
+ "rows": 2880000,
+ "rows_in_window": 87679,
+ "cells": {
+  "w5_r0.5": {
+   "absorb": {
+    "firings": 647,
+    "removed_book": 0,
+    "removed_venue": 75,
+    "removed_halt": 33,
+    "kept": 541,
+    "event_days": 22,
+    "tickers": 22
+   },
+   "broken": {
+    "firings": 925,
+    "removed_book": 0,
+    "removed_venue": 132,
+    "removed_halt": 44,
+    "kept": 756,
+    "event_days": 22,
+    "tickers": 22
+   },
+   "paired_event_days": 22,
+   "paired_tickers": 22,
+   "label_blank_share": {
+    "fwd_mid_bp_5": 0.0,
+    "fwd_mid_bp_30": 0.0,
+    "fwd_mid_bp_60": 0.0,
+    "fwd_mid_bp_300": 0.0,
+    "fwd_take_bp_5_t10000": 0.0,
+    "fwd_take_bp_30_t10000": 0.0,
+    "fwd_take_bp_60_t10000": 0.0,
+    "fwd_take_bp_300_t10000": 0.0
+   }
+  },
+  "w5_r1": {
+   "absorb": {
+    "firings": 454,
+    "removed_book": 0,
+    "removed_venue": 54,
+    "removed_halt": 29,
+    "kept": 373,
+    "event_days": 18,
+    "tickers": 18
+   },
+   "broken": {
+    "firings": 788,
+    "removed_book": 0,
+    "removed_venue": 108,
+    "removed_halt": 43,
+    "kept": 644,
+    "event_days": 22,
+    "tickers": 22
+   },
+   "paired_event_days": 18,
+   "paired_tickers": 18,
+   "label_blank_share": {
+    "fwd_mid_bp_5": 0.0,
+    "fwd_mid_bp_30": 0.0,
+    "fwd_mid_bp_60": 0.0,
+    "fwd_mid_bp_300": 0.0,
+    "fwd_take_bp_5_t10000": 0.0,
+    "fwd_take_bp_30_t10000": 0.0,
+    "fwd_take_bp_60_t10000": 0.0,
+    "fwd_take_bp_300_t10000": 0.0
+   }
+  },
+  "w5_r2": {
+   "absorb": {
+    "firings": 284,
+    "removed_book": 0,
+    "removed_venue": 34,
+    "removed_halt": 23,
+    "kept": 228,
+    "event_days": 16,
+    "tickers": 16
+   },
+   "broken": {
+    "firings": 432,
+    "removed_book": 0,
+    "removed_venue": 58,
+    "removed_halt": 29,
+    "kept": 350,
+    "event_days": 19,
+    "tickers": 19
+   },
+   "paired_event_days": 15,
+   "paired_tickers": 15,
+   "label_blank_share": {
+    "fwd_mid_bp_5": 0.0,
+    "fwd_mid_bp_30": 0.0,
+    "fwd_mid_bp_60": 0.0,
+    "fwd_mid_bp_300": 0.0,
+    "fwd_take_bp_5_t10000": 0.0,
+    "fwd_take_bp_30_t10000": 0.0,
+    "fwd_take_bp_60_t10000": 0.0,
+    "fwd_take_bp_300_t10000": 0.0
+   }
+  },
+  "w10_r0.5": {
+   "absorb": {
+    "firings": 540,
+    "removed_book": 0,
+    "removed_venue": 60,
+    "removed_halt": 20,
+    "kept": 461,
+    "event_days": 22,
+    "tickers": 22
+   },
+   "broken": {
+    "firings": 739,
+    "removed_book": 0,
+    "removed_venue": 111,
+    "removed_halt": 28,
+    "kept": 603,
+    "event_days": 22,
+    "tickers": 22
+   },
+   "paired_event_days": 22,
+   "paired_tickers": 22,
+   "label_blank_share": {
+    "fwd_mid_bp_5": 0.0,
+    "fwd_mid_bp_30": 0.0,
+    "fwd_mid_bp_60": 0.0,
+    "fwd_mid_bp_300": 0.0,
+    "fwd_take_bp_5_t10000": 0.0,
+    "fwd_take_bp_30_t10000": 0.0,
+    "fwd_take_bp_60_t10000": 0.0,
+    "fwd_take_bp_300_t10000": 0.0
+   }
+  },
+  "w10_r1": {
+   "absorb": {
+    "firings": 408,
+    "removed_book": 0,
+    "removed_venue": 48,
+    "removed_halt": 19,
+    "kept": 342,
+    "event_days": 20,
+    "tickers": 20
+   },
+   "broken": {
+    "firings": 658,
+    "removed_book": 0,
+    "removed_venue": 97,
+    "removed_halt": 28,
+    "kept": 536,
+    "event_days": 21,
+    "tickers": 21
+   },
+   "paired_event_days": 19,
+   "paired_tickers": 19,
+   "label_blank_share": {
+    "fwd_mid_bp_5": 0.0,
+    "fwd_mid_bp_30": 0.0,
+    "fwd_mid_bp_60": 0.0,
+    "fwd_mid_bp_300": 0.0,
+    "fwd_take_bp_5_t10000": 0.0,
+    "fwd_take_bp_30_t10000": 0.0,
+    "fwd_take_bp_60_t10000": 0.0,
+    "fwd_take_bp_300_t10000": 0.0
+   }
+  },
+  "w10_r2": {
+   "absorb": {
+    "firings": 274,
+    "removed_book": 0,
+    "removed_venue": 37,
+    "removed_halt": 17,
+    "kept": 221,
+    "event_days": 17,
+    "tickers": 17
+   },
+   "broken": {
+    "firings": 422,
+    "removed_book": 0,
+    "removed_venue": 59,
+    "removed_halt": 22,
+    "kept": 343,
+    "event_days": 20,
+    "tickers": 20
+   },
+   "paired_event_days": 17,
+   "paired_tickers": 17,
+   "label_blank_share": {
+    "fwd_mid_bp_5": 0.0,
+    "fwd_mid_bp_30": 0.0,
+    "fwd_mid_bp_60": 0.0,
+    "fwd_mid_bp_300": 0.0,
+    "fwd_take_bp_5_t10000": 0.0,
+    "fwd_take_bp_30_t10000": 0.0,
+    "fwd_take_bp_60_t10000": 0.0,
+    "fwd_take_bp_300_t10000": 0.0
+   }
+  },
+  "w30_r0.5": {
+   "absorb": {
+    "firings": 350,
+    "removed_book": 0,
+    "removed_venue": 44,
+    "removed_halt": 14,
+    "kept": 292,
+    "event_days": 21,
+    "tickers": 21
+   },
+   "broken": {
+    "firings": 457,
+    "removed_book": 0,
+    "removed_venue": 51,
+    "removed_halt": 13,
+    "kept": 394,
+    "event_days": 22,
+    "tickers": 22
+   },
+   "paired_event_days": 21,
+   "paired_tickers": 21,
+   "label_blank_share": {
+    "fwd_mid_bp_5": 0.0,
+    "fwd_mid_bp_30": 0.0,
+    "fwd_mid_bp_60": 0.0,
+    "fwd_mid_bp_300": 0.0,
+    "fwd_take_bp_5_t10000": 0.0,
+    "fwd_take_bp_30_t10000": 0.0,
+    "fwd_take_bp_60_t10000": 0.0,
+    "fwd_take_bp_300_t10000": 0.0
+   }
+  },
+  "w30_r1": {
+   "absorb": {
+    "firings": 287,
+    "removed_book": 0,
+    "removed_venue": 40,
+    "removed_halt": 14,
+    "kept": 234,
+    "event_days": 21,
+    "tickers": 21
+   },
+   "broken": {
+    "firings": 424,
+    "removed_book": 0,
+    "removed_venue": 50,
+    "removed_halt": 11,
+    "kept": 364,
+    "event_days": 22,
+    "tickers": 22
+   },
+   "paired_event_days": 21,
+   "paired_tickers": 21,
+   "label_blank_share": {
+    "fwd_mid_bp_5": 0.0,
+    "fwd_mid_bp_30": 0.0,
+    "fwd_mid_bp_60": 0.0,
+    "fwd_mid_bp_300": 0.0,
+    "fwd_take_bp_5_t10000": 0.0,
+    "fwd_take_bp_30_t10000": 0.0,
+    "fwd_take_bp_60_t10000": 0.0,
+    "fwd_take_bp_300_t10000": 0.0
+   }
+  },
+  "w30_r2": {
+   "absorb": {
+    "firings": 226,
+    "removed_book": 0,
+    "removed_venue": 30,
+    "removed_halt": 11,
+    "kept": 185,
+    "event_days": 18,
+    "tickers": 18
+   },
+   "broken": {
+    "firings": 324,
+    "removed_book": 0,
+    "removed_venue": 35,
+    "removed_halt": 10,
+    "kept": 279,
+    "event_days": 20,
+    "tickers": 20
+   },
+   "paired_event_days": 17,
+   "paired_tickers": 17,
+   "label_blank_share": {
+    "fwd_mid_bp_5": 0.0,
+    "fwd_mid_bp_30": 0.0,
+    "fwd_mid_bp_60": 0.0,
+    "fwd_mid_bp_300": 0.0,
+    "fwd_take_bp_5_t10000": 0.0,
+    "fwd_take_bp_30_t10000": 0.0,
+    "fwd_take_bp_60_t10000": 0.0,
+    "fwd_take_bp_300_t10000": 0.0
+   }
+  }
+ }
+}

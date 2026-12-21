@@ -89,7 +89,7 @@ to keep.
 | **Costs in bp and cents.** Report net in both. Each trade carries both, and a separate "stack of record" reading. Dataset labels have `fwd_cross_bp` with `fwd_cross_cents`. | D19 | The numbers are always there. |
 | **Uncertainty clustered by ticker.** Quote the ticker-clustered interval, never a trade-level one, and report n (trades, events, tickers) with every number. | D38, Evidence Standard | Intervals are clustered. |
 | **Newest, not best.** Never report the best of many runs, sweep points or grid cells as the result. Picking the best is selection and its mean is optimistic. Report every configuration you tried; use `walk_forward` for an honest read of choosing. | Methodology | `list_runs` and `library` show newest first. |
-| **No trade signing.** Do not build buy/sell-classified flow, CVD or OFI features. Signing on this tape is unreliable. | Standing feedback | No. |
+| **No trade signing on the consolidated tape.** Do not build buy/sell-classified flow, CVD or OFI from consolidated trades and quotes: the side would be guessed against the NBBO, and that guess is unreliable. **Allowed (Cooper, 2026-12-20): the side an exchange reports itself, read against that same exchange's own book** (here `feed.mbo`'s `fill_b` / `fill_a`, Nasdaq's side against Nasdaq's book). Never mix it with consolidated prints; label it Nasdaq-only. | Standing feedback; Cooper, 2026-12-20 | No. |
 | **Sensitivity yes, counterfactual re-selection no.** Asking "how much would the result move if this input were wrong?" is fine. Asking "which events would a different selection rule have picked?" needs discarded data the archive does not have. | CLAUDE.md methodology | No. |
 | **The human's files are the human's.** Agents replace only files and composites an agent wrote (`user/agent/authored.json`). | Governance | Yes: `human_file` (the human can allow it with `RT_AGENT_EDIT_HUMAN=1`). |
 | **The human decides.** Status, verdict, tags and free notes in the library are the human's. You add dated log entries and run notes. | Program governance | Yes: `record_note` only writes those. |
@@ -188,6 +188,7 @@ def compute(feed, grid, p):
 ## 6. Datasets and models
 
 **Datasets.** `build_dataset({name, features, labels, step_s, session, lag_ms}, events)` writes one row per decision time (every `step_s` from 04:00 of each event day, in the session).
+- **`window`** (optional): `{anchor: "tau", start_s, end_s}` keeps only the rows from the event's +30% crossing + `start_s` to + `end_s` (`start_s >= 0`, so the row choice is causal). Values are those of the full-day build; only rows are dropped. Use it when full days at a fine `step_s` would exceed the 5M-row cap.
 - **Features** are expressions, computed through the same machinery as composites and strategies: causal, as of the decision time minus `lag_ms`.
 - **Labels** look forward from the decision time. They are targets, never features:
   - `fwd_mid_bp`: the mid after the horizon;

@@ -1,0 +1,139 @@
+{
+  "phase": "databento_mbo_absorption",
+  "written": "2026-12-20",
+  "authority": "Cooper, 2026-12-20: asked for an evaluation of an order-level signal proposal (11 signals) and then: 'Allowed, write spec'. Ruling the same day: 'trade signing was banned bc we only had nbbo not l3 data, signing ok as long as same exchange, it will be more accurate'.",
+  "status": "pre-registration; committed before any outcome of this study is read. No outcome has been computed on any event for this study.",
+  "spec": "research/databento_mbo/absorption/SPEC.md (the prose version of this file; where they differ, this file wins)",
+  "what_is_different": {
+    "statement": "Earlier Nasdaq-book studies read resting size, order age and book imbalance WITHOUT the side that traded (fill_b / fill_a were barred as signed flow). This study reads flow at the best bid -- Nasdaq-reported fills against Nasdaq's own bid -- against whether that bid held. No earlier study conditioned on traded flow at the touch.",
+    "cites": {
+      "results/databento_mbo/resting_orders/REPORT.md": "orders are pulled mostly young (34% per 10 s under 10 s old, 0.24% over an hour); large orders are pulled LESS on approach, so 'pulled on approach' was dropped; aged bid depth is -2 to -8 bp per SD, a descriptive control only",
+      "results/databento_mbo/level_crossings/REPORT.md": "heavy levels stall price but a placebo using the size from 900 s earlier reproduces the stall; the share of size leaving by trade vs cancel is unstable (16% / 44% / 24%)",
+      "results/databento_mbo/decisions_2026-12-16.md": "the round-number strategy lost -107 bp (n = 98, CI [-136, -83]); exit-only tests need an entry with positive gross expectancy first",
+      "Terminal/replay_terminal/findings/2026-12-17-nasdaq-book-findings-across-twelve-regimes.json": "0 of 72 regime tests pass on the permutation p",
+      "Terminal/replay_terminal/findings/2026-12-17-nasdaq-book-exit-cost-thinning-alarm-and-0925-book.json": "the thinning alarm is at chance (AUC 0.4955-0.5032)",
+      "results/databento_mbo/decisions_2026-12-18.md": "the 09:25 range lift is largely a volatility proxy -- hence the trailing-volatility strata below",
+      "research/agent_passive_liquidity/REPORT.md": "a bid joined at the bid loses -20.7 bp at +1 s and -45.8 bp at +60 s under the through rule; 0 of 252 configurations positive; test -69.1 bp [-96, -45]",
+      "docs/Universe-Decisions.md D24 / D25 / D26": "fixed cost against sqrt(H) movement; the long thesis failed intraday and day-scale; above 10 ms within-session timing returned only the session envelope"
+    }
+  },
+  "scope_rules": [
+    "Measurement only. Nothing in this file is a strategy. The trading gate below decides only whether a later, separately pre-registered stage may be written.",
+    "Long only (D5). Only the entry side (proposal's entry 4) is tested here. Its mirror on the ask (exit 1) waits for an entry with positive gross expectancy.",
+    "Signed flow: ONLY fill_b from feed.mbo -- Nasdaq-reported fills of resting bids, read against Nasdaq's own bid. Never combined with consolidated prints, never a Lee-Ready or NBBO-inferred side. Every number is labelled Nasdaq-only, with the event-day's Nasdaq share of consolidated prints beside it.",
+    "Built as Terminal objects: an indicator on feed.mbo (category Agent) passing write_indicator's look-ahead self-test, and a dataset (build_dataset) for outcomes. No Terminal engine change is needed for this stage. Analysis code goes under research/databento_mbo/absorption/.",
+    "Default lags unchanged: signal lag 500 ms, order latency 500 ms. A lag sweep (0.5, 1, 2, 5 s) is reported in full, every point drawn.",
+    "Costs in bp and cents (D19); the stack of record (config/phase_10e.json, about 71 bp / 2.5 cents) beside every net number.",
+    "Uncertainty: ticker-clustered bootstrap (10,000 resamples of tickers, seed 20261220). Never a trade-level interval.",
+    "2024 is spent and is not read. 2025 is sealed (D40). The 2020-22 raw files are not on disk today (see data_note) and are not part of this read."
+  ],
+  "data": {
+    "pool": "Manifest rows (E:/Trading Research/data/databento_mbo/manifest.jsonl) with status 'bought', date in 2023, bought_utc >= 2026-12-20. Bought after every earlier Nasdaq-book study finished, so no study has read these event-days. 2,045 event-days, 698 tickers, all on disk (counted 2026-12-20).",
+    "exclude": "dev-sample v3 events (config/dev_sample_v3.json), which have been read; any event-day not in scope on momentum_events_canonical (in_scope = TRUE join, CLAUDE.md universe rule); 2025 by the feed's own SEALED_FROM guard.",
+    "slices": {
+      "H1": "event dates 2023-01-01 .. 2023-06-30 (1,016 event-days, 438 tickers before exclusions)",
+      "H2": "event dates 2023-07-01 .. 2023-12-31 (1,029 event-days, 500 tickers before exclusions)",
+      "H2_first_seen": "H2 restricted to tickers with no event-day in H1 (about 260 tickers). This is the D38 first-seen repeat. Disclosed: every pool ticker has OTHER event-days that earlier studies bought, and some of those were read; none of THESE event-days were."
+    },
+    "split_rule": "D38: no parameter is fitted or chosen on this data, so chronological slices with repeat tickers are allowed, with ticker-clustered intervals and the first-seen repeat.",
+    "dev_pipeline_check": "The 25 dev-sample v3 events that have Nasdaq book files (12 in 2023, 13 in 2024) run first, to check counts, gating and the self-tests. Their outcomes carry no weight and change nothing in this file.",
+    "data_note": "The manifest lists 4,769 bought event-days for 2020-22 and 2025 whose raw files are not on E: as of 2026-12-20; only cached feed builds of an older version remain. Cooper, 2026-12-20: this machine (the laptop) holds part of the dataset; the full set is on the desktop. The pool above is fixed as written whichever machine runs it. If they are restored, a 2020-22 replication is a separate, later read with its own committed draw."
+  },
+  "unit_and_window": {
+    "clock": "feed.mbo rows: one per second, stamped at the end of the second, causal under the feed's cut (rows at or before g - lag).",
+    "anchor": "Burst-relative (D5): decision times from the event's crossing time (the Terminal's crossing time) to crossing + 1,800 s. No session or day anchor.",
+    "lattice": "1 s decision grid within that window."
+  },
+  "detector": {
+    "name": "bid_absorption",
+    "window_s": 10,
+    "definition": "At second t, with the window being seconds t-9 .. t and the start being the row stamped t-10: (a) S = sum of fill_b over the window (dollars of resting bids filled); B0 = bid1 * bq1 at the start (dollars at the Nasdaq best bid); (b) bq1 at the start >= 100 shares; (c) S >= 1.0 * B0; (d) bid1 never below its start value at any row in the window.",
+    "fires_at": "the end of second t; the decision time g is the first grid time at which row t is visible after the 500 ms signal lag",
+    "comparison_detector": "bid_broken: (a), (b), (c) identical; (d) replaced by bid1 at t strictly below its start value. Same selling, the opposite outcome.",
+    "deduplication": "After a firing (of either detector) on an event-day, the next firing of that same detector is no earlier than t + 10 s (non-overlapping windows).",
+    "why_these_numbers": "10 s: the resting-order study's own pull-rate unit; 1.0: the whole queue that was there traded and the price still held, which needs no tuning; 100 shares: one round lot. No value here was chosen by looking at outcomes; the sweep below shows how much they matter."
+  },
+  "gating": {
+    "valid_book": "Nasdaq bid1 and ask1 both present and bid1 < ask1 at the start and at t",
+    "venue_alignment": "Nasdaq mid within 1% of the consolidated mid at g (as in config/book_cost_risk.json)",
+    "halts": "no halt, no book clear (action R) and no LULD pause between t-10 and g + 300 s",
+    "report": "the n removed by each gate, per slice"
+  },
+  "outcomes": {
+    "horizons_s": [
+      5,
+      30,
+      60,
+      300
+    ],
+    "primary_horizon_s": 60,
+    "M_mid": "consolidated (NBBO) mid at g + h over mid at g, bp (fwd_mid_bp)",
+    "M_cross": "buy at the NBBO ask at g + order latency, sell at the NBBO bid at g + h, bp and cents (fwd_cross_bp / fwd_cross_cents); and net of the stack of record",
+    "M_nasdaq_mid": "the same as M_mid on the Nasdaq mid, secondary, labelled Nasdaq-only",
+    "horizon_outside_window": "blank, not truncated"
+  },
+  "primary_statistic": {
+    "name": "within-event-day absorption minus broken contrast of M_mid at 60 s",
+    "how": "Per event-day with at least one absorption and one broken firing: mean M_mid(absorption) - mean M_mid(broken). Average over event-days; 95% ticker-clustered bootstrap interval. Event-days with only one kind are reported by count, not used.",
+    "why_within_day": "Momentum days carry strong day-level drift; pairing within the event-day removes it."
+  },
+  "secondary_reads": [
+    "M_mid at 5, 30, 300 s for the same contrast",
+    "absorption firings against all lattice seconds of the same event-day at the same minutes since crossing (unconditional baseline)",
+    "the trading gate (below)",
+    "strata, descriptive only, no p-values: minutes since crossing (0-5, 5-15, 15-30); trailing 60 s realised mid volatility tercile; event-day Nasdaq print share tercile; price < $1 vs >= $1 (sub-dollar quotes in $0.0001 make the queue thin); RTH vs extended hours; NBBO spread tercile at g",
+    "firing rate per event-day, and how often the queue was refilled vs. hidden-size executed: count of Nasdaq non-displayed trade messages (action T) at the bid price inside absorption windows. feed.mbo does not carry this today; it is read from the raw messages for firing windows only, or reported as not measured -- it is descriptive and gates nothing"
+  ],
+  "decision_rules": {
+    "measurement_supported": "In BOTH H1 and H2: the 95% interval of the primary contrast excludes 0 and the point estimate is >= +10 bp; and H2_first_seen has the same sign. 10 bp is one fifth of the median spread; anything smaller cannot matter at a 71 bp stack.",
+    "measurement_not_supported": "Either half's interval includes 0, or the halves disagree in sign.",
+    "inconclusive": "A hard stop below, or the negative controls fail.",
+    "trading_gate": "Absorption firings' M_cross at 60 s, net of the stack of record: mean > 0 with the ticker-clustered 95% lower bound > 0, in BOTH halves. Only if this passes may a stage-2 pre-registration (passive entry under an order-book fill model) be written. If it fails, the study ends with a finding; nothing is tuned.",
+    "no_rescue": "No horizon, window, ratio or stratum is promoted after the read. The sweep and strata are reported whole."
+  },
+  "controls": {
+    "negative": [
+      "time-shift placebo: the detector run on the book from 900 s earlier, outcomes from the real time (the level-crossings study's placebo); the contrast should vanish",
+      "within-event-day label derangement: absorption/broken labels shuffled among that day's firings, 1,000 times; the primary contrast's permutation p is reported beside the bootstrap interval"
+    ],
+    "positive": [
+      "synthetic: write_indicator's synthetic sessions plus a planted +30 bp mid drift over 60 s after every absorption firing; the pipeline must recover 30 bp within its interval",
+      "oracle: the same contrast where (d) also requires bid1 at g + 60 s >= bid1 at t (reads the future on purpose); it must be large and positive, or the outcome plumbing is broken"
+    ],
+    "null_parameter_sweep": "window_s in {5, 10, 30} x ratio in {0.5, 1.0, 2.0}: all 9 cells drawn with intervals, primary cell marked, none chosen",
+    "blindness": "this file is committed before any outcome is computed; the dev pipeline check runs first and changes nothing here; the analysis code reads the committed config hash and refuses to run on a different one"
+  },
+  "hard_stops": [
+    "fewer than 100 tickers with a paired event-day in either half",
+    "the positive synthetic control does not recover the planted drift within its interval",
+    "gating removes more than 50% of firings in either half",
+    "the indicator fails write_indicator's look-ahead self-test",
+    "any outcome computed on pool event-days before this file's commit hash exists"
+  ],
+  "later_families_not_registered_here": {
+    "note": "Each needs its own committed pre-registration, citing this study's result, before any outcome is read. Order is conditional.",
+    "exit_absorption": "the ask-side mirror (proposal exit 1), only after an entry with positive gross expectancy exists (decisions_2026-12-16.md)",
+    "queue_run_out": "entry 1 / exit 2, written as a first-passage probability (queue size against the depletion rate), not a ratio whose denominator can be zero or negative; scored against queue imbalance at the touch and order-flow imbalance as baselines",
+    "dropped": "fake depth (exit 5) and sticky bids (entry 3) are not re-tested: the resting-order study already measured them; a re-test needs a new approach stated in writing"
+  },
+  "stage_2_fill_replay_rules_if_the_gate_passes": [
+    "A new Terminal fill model, limit_fill = 'mbo_queue', built on a branch with a plain-loop reference over raw messages and the replay-equivalence self-test.",
+    "Our bid arrives at g + order latency and joins the BACK of the Nasdaq queue at its price (all displayed size at that price ahead of it).",
+    "It moves forward only when orders ahead of it are filled or cancelled; it fills only from Nasdaq fills at its price once the size ahead is zero; partial fills allowed; our order never changes anyone else's behaviour (stated as a limit).",
+    "Every signal is counted, filled or not: the unfilled signals' markout is reported beside the filled ones, so a fill rate conditioned on the bad outcome is visible.",
+    "The SIP 'through' fill model is run beside it as the cross-check of record; 'touch' is never a result.",
+    "The proposal's queue tactics (cancel when the queue ahead shrinks by cancels; pre-post a sell one tick above the ask) are tested only inside this model, each declared before its read."
+  ],
+  "amendments_before_any_read": {
+    "date": "2026-12-20",
+    "note": "Implementation details settled after the dev pipeline check (counts only) and before any outcome of this study was computed on any event.",
+    "pool_file": "results/databento_mbo/absorption/pool.json (2,045 event-days; none in the dev sample). Events the Terminal cannot run (not in scope, or trades/quotes not ingested) are dropped by its own resolver and counted.",
+    "dataset": "Terminal dataset with window {anchor: tau, start_s: 0, end_s: 2100}, 1 s rows, lag 500 ms, session all; features and labels as research/databento_mbo/absorption/analysis.py DATASET_SPEC. Firings are taken only where 0 <= since_tau_s <= 1800; rows to 2100 s serve the time-shift placebo.",
+    "trading_gate_clarified": "The stack of record (70.98 bp / 2.512 cents, Phase 11) already includes the spread, and the engine subtracts it from the MID-to-mid gross. The gate passes only if BOTH hold in both halves, each mean > 0 with ticker-clustered 95% lower bound > 0: (a) the realised crossing round trip (buy at the ask 500 ms after g, sell at the bid 60 s later; fwd_take_bp_60 with an unreachable 10,000 bp take, no fees); (b) the 60 s mid markout minus 70.98 bp. Cents are reported beside (bp x price / 100).",
+    "time_shift_placebo": "Firing decided on the row 900 s earlier on the same event-day, outcome from the real row. Because rows start at the crossing, it uses decision rows in [tau, tau + 1200 s] and outcome rows in [tau + 900, tau + 2100 s].",
+    "positive_synthetic": "Implemented on real rows: absorption/broken labels deranged within each event-day (destroying any real contrast), then +30 bp added to the 60 s mid label of the deranged absorption firings. The read's 95% interval must contain 30 in each half (hard stop if not). This is also the power check. The oracle control keeps absorption firings whose own 60 s mid label is >= 0 and must come out large and positive.",
+    "derangement": "1,000 within-event-day label permutations; p = share with |contrast| >= |observed|.",
+    "lag_sweep": "Primary cell rebuilt at signal lag 1, 2 and 5 s (0.5 s is the main build); every point reported.",
+    "bootstrap": "10,000 resamples of tickers with replacement, seed 20261220, statistic = mean over the resampled tickers' event-day contrasts (event-days weighted equally)."
+  }
+}

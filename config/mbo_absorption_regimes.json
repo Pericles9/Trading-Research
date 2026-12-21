@@ -1,0 +1,63 @@
+{
+ "phase": "databento_mbo_absorption_regimes",
+ "written": "2026-12-21",
+ "authority": "Cooper, 2026-12-21: 'now do it but consider regimes' (after the registered bid-absorption read); standing instruction to work autonomously (2026-12-20).",
+ "status": "pre-registration; committed before any regime-split outcome is read",
+ "what_is_different": [
+  "The registered read (config/mbo_absorption.json, hash 21b402fc140c; results/databento_mbo/absorption/REPORT.md) pooled every firing into one per-event-day contrast. It was negative in both halves (-28.0 / -19.7 bp at 60 s), and an exploratory check showed the sign depends on weighting: event-days with few firings carry the negative, busy days are near zero (exploratory_weighting.json). This study asks whether the absorption contrast, and the trade after an absorption firing, change with the market state at decision time, with each state measured causally at the firing.",
+  "Primary weighting changes from event-days-equal to the event-day fixed-effect weight (each event-day weighted by n_absorb * n_broken / (n_absorb + n_broken) inside a regime level), the weight of a regression of the markout on an absorption dummy with event-day fixed effects. Disclosed as chosen AFTER the weighting finding; the event-days-equal contrast is reported beside it in every cell.",
+  "Twelve regime axes, two of them new to the Nasdaq-book work: the trend over the last 5 minutes and the distance below the day's high so far, the tape-reading setting in which absorption is supposed to matter (a held bid on a pullback in an up-move).",
+  "Earlier regime work (config/regimes.json; results/databento_mbo/regimes/REPORT.md) found the ticker bootstrap p too optimistic (13.7-20% of tests under 0.10 with shuffled labels). So no per-cell p-value decides anything here: a regime finding must be chosen on H1 and replicate on H2, and the same pipeline is run on shuffled regime labels and on the 900 s time-shift placebo to count how often it 'replicates' by chance."
+ ],
+ "already_seen": "On this same 2023 pool, firing-weighted descriptive strata were read in the registered read for: minutes since the crossing (0-5/5-15/15-30), trailing 60 s volatility terciles, whole-day Nasdaq share terciles (not causal), spread terciles, price < $1 vs >= $1, and extended vs regular hours (read.json 'strata'). The few-firing / many-firing split was read on whole-day counts (not causal). Axes A4, A6, A7, A8, A9 and A12 below overlap those cuts and are NOT fresh; the report says so beside each.",
+ "scope_rules": [
+  "Measurement study, then a trading check. Nothing is fitted except tercile cut points, which are taken from H1 firings of both kinds WITHOUT outcomes and applied unchanged to H2.",
+  "Data: the 2023 Nasdaq-book pool of the registered read (results/databento_mbo/absorption/pool.json, 2,045 event-days), H1 = before 2023-07-01 (discovery), H2 = from 2023-07-01 (replication), H2 first-seen = H2 tickers with no H1 event-day. 2020-22 are not on this machine; 2024 is not read (a seen slice); 2025 is sealed.",
+  "Firings, gates, horizons, lag and labels are exactly the registered read's (analysis.py firings/gates; 10 s window, ratio 1, firings 0-1800 s after the crossing, lag 500 ms, 60 s primary). Regime states are read on the firing's own row (the decision row), which carries values as of decision time minus 500 ms.",
+  "Signed flow only from Nasdaq's own reported side against Nasdaq's own book. Long-only: the trading check buys only.",
+  "Every interval is a ticker-clustered bootstrap (10,000 resamples, seed 20261221)."
+ ],
+ "regime_axes": {
+  "A1_trend": "ret300: consolidated mid log return over the last 300 s (agent_mbo_absorption_regime.ret300); H1 terciles: falling / flat / rising",
+  "A2_off_high": "dd_high: consolidated mid vs the day's highest valid mid since 04:00 (agent_mbo_absorption_regime.dd_high); H1 terciles: deep below / pullback / near the high",
+  "A3_activity": "usd300: consolidated traded $ over the last 300 s; H1 terciles: quiet / mid / busy",
+  "A4_volatility": "vol60 (registered indicator); H1 terciles; overlaps a seen stratum",
+  "A5_attention": "n_names: other momentum names in the Terminal market panel by decision time (causal membership rule; conditional on the archive's selection, D4 A13); H1 terciles",
+  "A6_session": "clock of the decision row: pre 04:00-09:30 / open 09:30-10:00 / regular 10:00-16:00 / post 16:00-20:00; overlaps the seen extended-vs-regular stratum",
+  "A7_since_crossing": "since_tau_s: 0-5 / 5-15 / 15-30 min; same cut as the seen stratum",
+  "A8_price": "price feature on the decision row: < $1 / $1-5 / >= $5; overlaps the seen < $1 stratum",
+  "A9_spread": "spread_bps on the decision row; H1 terciles; overlaps a seen stratum",
+  "A10_nasdaq_share": "nq_share300: Nasdaq fills (both sides) / consolidated $ over the last 300 s; H1 terciles (causal replacement for the seen whole-day share)",
+  "A11_prior_halt": "whether the event-day had a halt (Terminal halt logic: the registered `live` blank after the book started) before the decision row: none so far / earlier halt",
+  "A12_day_density": "firings of either kind (before gates) on the same event-day strictly before this one, H1 terciles: few / mid / many so far (causal version of the seen whole-day count)"
+ },
+ "statistics": {
+  "C_fe": "PRIMARY. Inside one regime level: per event-day with >= 1 absorption and >= 1 broken firing in that level, d = mean 60 s consolidated mid markout of absorption minus broken; the level's contrast is the sum of w*d over sum of w with w = n_a*n_b/(n_a+n_b). Interval: ticker-clustered bootstrap.",
+  "C_day": "The same with every event-day weighted equally (the registered read's weighting). Reported beside C_fe, decides nothing.",
+  "T_cross": "Absorption firings in the level: realised round trip at 60 s, buy at the ask 500 ms after the decision, sell at the bid (fwd_take_bp_60_t10000), mean per firing, ticker-clustered interval; also in cents.",
+  "T_mid": "Absorption firings in the level: 60 s mid markout minus the 70.98 bp stack of record, mean per firing.",
+  "horizons": "60 s decides; 5, 30 and 300 s are reported for C_fe and T_cross."
+ },
+ "decision_rules": {
+  "heterogeneity": "Per axis, the level pair with the largest |C_fe difference| on H1 is chosen on H1 (direction recorded). The axis 'replicates' if on H2 the same pair's difference has the same sign with its 95% ticker interval excluding 0, AND the sign holds on H2 first-seen (sign check only if under 20 tickers). The 12 axes are the whole family; nothing is added after a read.",
+  "absorption_supported_in_a_regime": "A regime level supports the absorption hypothesis only if its C_fe is >= +10 bp with the 95% interval above 0 on BOTH H1 and H2, and positive on H2 first-seen.",
+  "trading_gate": "A regime level passes only if T_cross AND T_mid each have mean > 0 and 95% lower bound > 0 on BOTH H1 and H2 (no level is chosen on H1 alone), and both are positive on H2 first-seen. If no level passes, no regime-gated strategy or fill model is written.",
+  "joint_cell": "The 9 cells of A1 x A2 (trend x off-high) are reported descriptively with n and intervals, including the 'rising or flat trend, pullback' cells; they decide nothing."
+ },
+ "controls": {
+  "label_shuffle": "200 runs: regime labels permuted across firings inside each half (both kinds together), the whole heterogeneity rule re-applied; report how many axes 'replicate' per run (mean and 95th percentile). Built to give about 0.6 of 12 axes at most.",
+  "time_shift_placebo": "The registered 900 s placebo firings (detection 900 s earlier, outcome from the real row, decision rows tau..tau+1200 s), regime read from the outcome row; the heterogeneity rule re-applied. Built to replicate on about 0 axes.",
+  "planted_positive": "Inside A1 only: +30 bp added to absorption markouts in the 'rising' level on H1 and H2 after deranging labels within event-day; the rule must select a pair involving 'rising' and replicate it. Power check.",
+  "lag": "The A1, A2 and A3 C_fe per level re-read at lag 2 s (mbo_absorption_pool_lag2000 for the markouts; regime states rebuilt at lag 2 s)."
+ },
+ "hard_stops": [
+  "Regime coverage: any axis with more than 20% of gated firings unlabelled in either half is reported and dropped from the family (the family shrinks, it is not replaced).",
+  "Label shuffle replicates on 2 or more axes on average: the rule is too loose; report and stop before interpreting any axis."
+ ],
+ "outputs": {
+  "indicator": "Terminal/replay_terminal/indicators/agent_mbo_absorption_regime.py",
+  "dataset": "mbo_absorption_regime_pool (and mbo_absorption_regime_pool_lag2000): the regime indicator's outputs on the registered pool and window, joined to the registered datasets on (ticker, date, t_ms)",
+  "code": "research/databento_mbo/absorption/regimes.py, regime_charts.py",
+  "results": "results/databento_mbo/absorption/regimes/ (regimes.json, charts, REPORT.md) and a copy results/reports/databento_mbo_absorption_regimes_report.md"
+ }
+}

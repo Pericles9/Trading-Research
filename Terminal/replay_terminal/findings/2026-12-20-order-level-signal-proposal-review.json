@@ -1,0 +1,27 @@
+{
+ "id": "2026-12-20-order-level-signal-proposal-review",
+ "date": "2026-12-20",
+ "title": "Review of an 11-signal order-level proposal: most of it was already measured; bid absorption is pre-registered as the one new test",
+ "kind": "panel",
+ "status": "observation",
+ "looked_at": "A proposal of six order-level entries, five exits and two queue tactics for passive long trading on momentum events, reviewed by four read-only agents (data, prior findings, literature, research rules).",
+ "data": "Repo reports and findings; no outcome was computed.",
+ "found": "Sticky bids and fake depth were already measured by the resting-order study (age dominates pulling; large orders are pulled less on approach). Passive bids were already measured as losing (-20.7 bp at +1 s, -45.8 bp at +60 s under the through rule; 0 of 252 configurations positive). The proposal's '240 event-days' understated the data (12,784 bought). Its queue run-out ratio has a denominator that can be zero or negative; its splitting citation (Toth et al.) concerns market-order signs identified by broker IDs, which Nasdaq ITCH lacks. New: flow at the touch against whether the price held, now usable under the 2026-12-20 signing ruling. Pre-registered as config/mbo_absorption.json.",
+ "not_tried": "Every signal; this is a review. Queue run-out, exit absorption, splitting and refill-after-sweep are listed as later families.",
+ "evidence": [
+  "config/mbo_absorption.json",
+  "research/databento_mbo/absorption/SPEC.md",
+  "research/agent_passive_liquidity/REPORT.md",
+  "results/databento_mbo/resting_orders/REPORT.md"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "absorption",
+  "review"
+ ],
+ "author": "agent",
+ "created": 1797818969.488467,
+ "updated": 1797818969.488467,
+ "updates": []
+}

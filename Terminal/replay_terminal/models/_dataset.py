@@ -14,6 +14,9 @@ or before g - lag_ms (the signal lag), through the composite-indicator machinery
                   e = g + entry_delay_ms; if the BID reaches ask * (1 + take_bp) in (e, e + h] the label is +take_bp (the bid crossing the limit, stricter than the
                   mid or a print touching it), otherwise (bid at e + h) / (ask at e) - 1. fees=retail|retail_high subtracts the engine's per-share fees (taker on entry and on a
                   time-stop exit, none on the passive take), in bp of the entry ask. Column fwd_take_bp_<h>_t<take>[_<fees>].
+Window (optional): {"anchor": "tau", "start_s": a, "end_s": b} keeps only the rows with tau + a <= g <= tau + b, tau being the event's first +30% crossing
+(feed.context["tau_ms"]); an event with no crossing gives no row. a >= 0, so a row exists only once the crossing has happened: the row selection is itself causal.
+Features and labels are computed exactly as without the window (the window only drops rows), so a windowed dataset is a row subset of the unwindowed one.
 Mids and quotes are the last VALID quote (0 < bid <= ask). A label whose horizon leaves the session is blank. Labels are targets, never features: they read the future by design.
 The window of fwd_max / fwd_min is active time (a halt does not count toward h)."""
 from __future__ import annotations
@@ -99,7 +102,19 @@ def clean_spec(spec: dict) -> dict:
     session = spec.get("session", "rth")
     if session not in SESSIONS:
         raise ModelError(f"session must be one of {sorted(SESSIONS)}")
-    return {"name": name, "features": feats, "labels": out_l, "step_s": step, "lag_ms": lag, "session": session, "doc": str(spec.get("doc") or "")[:500]}
+    out = {"name": name, "features": feats, "labels": out_l, "step_s": step, "lag_ms": lag, "session": session, "doc": str(spec.get("doc") or "")[:500]}
+    w = spec.get("window")
+    if w not in (None, {}):
+        try:
+            if not isinstance(w, dict) or w.get("anchor", "tau") != "tau":
+                raise ValueError
+            a, b = float(w.get("start_s", 0.0)), float(w["end_s"])
+        except (TypeError, ValueError, KeyError):
+            raise ModelError('window must be {"anchor": "tau", "start_s": seconds >= 0, "end_s": seconds}') from None
+        if not 0.0 <= a < b <= 16 * 3600.0:
+            raise ModelError("window needs 0 <= start_s < end_s <= 57600 (a row before the crossing would be chosen by something not yet known)")
+        out["window"] = {"anchor": "tau", "start_s": a, "end_s": b}
+    return out
 
 
 def feature_cols(spec: dict) -> list[str]:
@@ -117,6 +132,13 @@ def event_rows(spec: dict, src, context: dict, ev: dict) -> dict:
     g = np.asarray(lat.grid, dtype=np.float64)
     lo, hi = SESSIONS[spec["session"]]
     g = g[(g / H >= lo) & (g / H < hi) & (g < 16 * H)]
+    w = spec.get("window")
+    if w:
+        tau = (context or {}).get("tau_ms")
+        if tau is None or not np.isfinite(tau):
+            g = g[:0]
+        else:
+            g = g[(g >= tau + w["start_s"] * 1000.0) & (g <= tau + w["end_s"] * 1000.0)]
     out = {"ticker": np.array([ev["ticker"]] * g.size, dtype=object), "date": np.array([ev["date"]] * g.size, dtype=object), "t_ms": g}
     if not g.size:
         return out
@@ -229,7 +251,10 @@ def build(spec: dict, es: dict, workers: int = 0, progress=None, cancel=None, ap
     comps = feature_composites(spec["features"], spec["step_s"])              # validated here, before any work: a bad expression fails at once
     events = es["events"]
     lo, hi = SESSIONS[spec["session"]]
-    most = int(len(events) * (hi - lo) * 3600.0 / spec["step_s"])                # known before any work: a full-tier build that cannot be saved must not run for hours first
+    span = (hi - lo) * 3600.0
+    if spec.get("window"):
+        span = min(span, spec["window"]["end_s"] - spec["window"]["start_s"] + spec["step_s"])
+    most = int(len(events) * span / spec["step_s"])                # known before any work: a full-tier build that cannot be saved must not run for hours first
     if most > MAX_ROWS:
         raise ModelError(f"{len(events):,} events at step_s={spec['step_s']:g} is up to {most:,} rows, more than the {MAX_ROWS:,} a dataset may hold: use step_s of at least "
                          f"{int(np.ceil(len(events) * (hi - lo) * 3600.0 / MAX_ROWS))}, a narrower session, or fewer events")

@@ -1,0 +1,27 @@
+{
+ "id": "2026-12-20-bid-absorption-dev-pipeline-check",
+ "date": "2026-12-20",
+ "title": "Bid absorption: the Terminal indicator passes its look-ahead checks and the pipeline fires on the dev sample (counts only, no outcome read)",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Whether the pre-registered bid-absorption detector (config/mbo_absorption.json) runs end to end in the Terminal: indicator self-test, dataset build, firing selection, gates and labels.",
+ "data": "Dev sample v3 (50 events; 25 have a Nasdaq book file, 12 in 2023 and 13 in 2024), dataset mbo_absorption_dev (1 s rows, 2,880,000 rows; 87,679 inside crossing to crossing + 30 min). Indicator agent_mbo_absorption version 58bd7e8e9aef.",
+ "found": "Primary cell (10 s, ratio 1): 408 absorption firings, 342 after gates on 20 event-days / 20 tickers; 658 broken-bid firings, 536 after gates; 19 event-days (19 tickers) have both. Gates removed: book 0, venue (Nasdaq mid more than 1% from the consolidated mid) 48, halt 19. Every label is populated. All 9 sweep cells fire (paired event-days 15-22). The first build found a bug: the crossing time was read as an attribute of feed.context (a dict), so no row was inside the window; fixed and rebuilt. No outcome statistic was computed; the dev outcomes carry no weight.",
+ "not_tried": "The registered read on the 2,045-event-day 2023 pool. Building it at 1 s rows over whole days is about 118M rows (about 45 min at the dev rate); a dataset option that keeps only crossing to crossing + 35 min is the likely next Terminal extension. The positive (planted drift, oracle) and negative (900 s shift, derangement) controls are not yet coded.",
+ "evidence": [
+  "results/databento_mbo/absorption/dev_check.json",
+  "Terminal/replay_terminal/indicators/agent_mbo_absorption.py",
+  "research/databento_mbo/absorption/analysis.py",
+  "config/mbo_absorption.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "absorption",
+  "dev-check"
+ ],
+ "author": "agent",
+ "created": 1797823291.7970054,
+ "updated": 1797823291.7970054,
+ "updates": []
+}
