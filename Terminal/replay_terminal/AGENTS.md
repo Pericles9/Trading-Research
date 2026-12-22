@@ -11,8 +11,8 @@ fit, an online learner, a cross-name attention measure, a model trained on other
 3. **It runs backtests.**
 4. **It runs robustness tests.**
 
-The research program behind this tool is phase-gated and has a human approving authority (Cooper). You can build, test and record. You do not decide what a result means, and you do not
-widen what anything is run on. Those calls are the human's.
+Work autonomously: build, test, decide what to try next and record what you found, without asking for approval between steps. What still needs the
+human: opening 2025, lifting a rule below, spending money, and deleting their work.
 
 ## 1. Connecting
 
@@ -49,7 +49,7 @@ The server speaks protocol versions 2025-06-18, 2025-03-26 and 2024-11-05, and i
 | **A composite** (an expression over indicators) | `user/composites.json` (`save_composite`) | The composite checks and the self-test | The same |
 | **A dataset** (features + forward labels on many events) | `user/datasets/<name>/` (`build_dataset`) | Features through the causal machinery; 2025 sealed; tiers | Training data for models |
 | **A model** (Python: `fit(X, y, info)`) | `models/<id>.py` (`write_model`), fits in `user/models/<id>/` (`fit_model`) | Walk-forward, ticker-blocked folds chosen by the harness; rowwise / determinism checks | The indicator `model_<id>` (self-tested) |
-| **A strategy** (Python: `signals(ctx, p) -> Plan`) | `strategies/<id>.py` (`write_strategy`) | Replay equivalence, the crossing-time check, long only | Backtests, sweeps, grids, walk-forward, Monte Carlo |
+| **A strategy** (Python: `signals(ctx, p) -> Plan`) | `strategies/<id>.py` (`write_strategy`) | Replay equivalence, the crossing-time check | Backtests, sweeps, grids, walk-forward, Monte Carlo |
 
 ### Data an indicator can read at time `u` (= the grid time minus the lag)
 
@@ -71,15 +71,14 @@ Ask the human if you need any of them.
 
 ## 3. The rules
 
-These are the project's standing rules (`CLAUDE.md`, `docs/Universe-Decisions.md`). The ones marked **enforced** are checked by the tools; you cannot switch them off. The others are yours
+These are the project's standing rules (`CLAUDE.md`, `docs/data/Data-Rules.md`; codes such as D40 are history in `docs/Universe-Decisions.md`). The ones marked **enforced** are checked by the tools; you cannot switch them off. The others are yours
 to keep.
 
 | Rule | Where it comes from | Enforced? |
 |---|---|---|
-| **Long only.** There is no short side, no fade variant and no borrow logic. Do not build one by other means. | D5 | Yes: the engine has no short side. |
+| **Long or short.** `Plan(side="short")` sells at the bid and covers at the ask. Set `locate_cents` and `borrow_apr` (0 by default), respect the short-sale restriction, and check the squeeze days the universe filter drops. Resting orders are long only. | Cooper, 2026-12-21 | No. |
 | **2025 is sealed.** Never read, probe, run, chart, train on or filter into 2025. It is read once, by the human, after the whole book is frozen. | D40 | Yes: every date, list and filter is refused with `sealed`, whatever the terminal's own setting; the market panel and the model folds stop at 2024. |
-| **Dev sample first.** All development runs on the dev sample v3 (`{kind: "dev"}`, 50 events, seed 42). A short explicit list (≤ 50 events) is exploration (`adhoc`). | CLAUDE.md two-tier execution | Partly: a full-tier run needs a dev run of the same configuration first. |
-| **Full tier when it is needed.** Anything bigger than the dev sample or a short list, and any filter, is full tier: batches, sweeps, grids, datasets and charts alike. The human has switched it on (`RT_AGENT_FULL_TIER=1` in `.mcp.json` and `run_terminal.bat`, 2026-12-07); you decide when a question needs it. Follow the full-tier protocol below. A run also needs a finished dev run of the same configuration and `ack_frozen`. | CLAUDE.md; Cooper, 2026-12-07 | The switch, the dev run and `ack_frozen` are: `full_tier_human_only`, `full_tier_needs_dev_run`, `full_tier_needs_freeze`. The protocol is yours to keep. |
+| **Sample size.** The dev sample (`{kind: "dev"}`, 50 events) is for catching bugs. Anything bigger than it or a list of 50, and any filter, is full tier; the human has switched it on (`RT_AGENT_FULL_TIER=1`) and you decide when a question needs it. | Cooper, 2026-12-07 and 2026-12-22 | The switch is: `full_tier_human_only`. |
 | **No look-ahead.** In an indicator, read data only through the feed helpers, which stop at `g - lag`. In a strategy, only through `ctx.value` / `ctx.ind` / `ctx.regime` / `ctx.model` / `ctx.market`. Never take a whole-day statistic (`x.max()`, `x[-1]`, `np.roll(x, -k)`, sorting). `fwd`, `z` and `rank` are refused outside charts. | CLAUDE.md "lag every feature" | Yes: indicators by the self-test and the real-event check, strategies by replay equivalence, models by walk-forward folds and the rowwise check. |
 | **Every feature is lagged.** The default signal lag is 500 ms and the order latency 500 ms. Lowering them below a realistic pipeline is not a finding. | CLAUDE.md, D5 | No. Report any change you make. |
 | **Ticker-blocked fits.** A model never trains on a ticker that has an event in the period it predicts. | CLAUDE.md splits | Yes: the harness chooses the training rows. |
@@ -93,30 +92,20 @@ to keep.
 | **Sensitivity yes, counterfactual re-selection no.** Asking "how much would the result move if this input were wrong?" is fine. Asking "which events would a different selection rule have picked?" needs discarded data the archive does not have. | CLAUDE.md methodology | No. |
 | **The human's files are the human's.** Agents replace only files and composites an agent wrote (`user/agent/authored.json`). | Governance | Yes: `human_file` (the human can allow it with `RT_AGENT_EDIT_HUMAN=1`). |
 | **The human decides.** Status, verdict, tags and free notes in the library are the human's. You add dated log entries and run notes. | Program governance | Yes: `record_note` only writes those. |
-| **Nothing is closed (Cooper, 2026-12-19).** An earlier "closed" (D24, D25, D26, D43 and the others) means the approach tried did not work on that data, with the evidence on record. A new approach to the same question needs no decision: state in the plan what is different from the earlier attempt, cite the earlier findings (`findings`), pre-register, and run it. A positive backtest is reported with its controls like any other. | `CLAUDE.md` "Findings, not closed doors" | No. |
+| **Nothing is closed (Cooper, 2026-12-19).** An earlier "closed" (D24, D25, D26, D43 and the others) means the approach tried did not work on that data, with the evidence on record. A new approach to the same question needs no decision: say what is different from the earlier attempt, cite the earlier findings (`findings`), and run it. A positive backtest is reported with its controls like any other. | `CLAUDE.md` "Findings, not closed doors" | No. |
 | **Keep the findings library current.** `findings` before you start, `record_finding` as you learn: after every run, read, check or surprise, not at the end. Plain words; a code goes in parentheses after what it means. | Cooper, 2026-12-19 | No. |
 | **Say what you are thinking.** `record_thought` at every turning point: the question, a hunch and why, a surprise, what a result taught you, why you changed your mind or dropped an idea, what is left open. One or two plain sentences with the number that moved you. Your private reasoning is not kept, and the human reads your thinking before your actions. | Cooper, 2026-12-22 | No. |
 
-### Full-tier protocol
+### Exploration and confirmation
 
-Use full tier when the dev sample cannot answer the question, for example when 10-20 trades decide the result. Nothing in the tools enforces these steps except where noted.
-
-1. **Write the plan first.** Before the first full-tier run, put it in the library with `record_note`: the hypothesis, the parameters or grid you will try, the criterion, the date slices, and what result would
-   count as a failure. Do not change it after seeing results; a change is a new plan, logged as one.
-2. **Split by date, and keep the last slice untouched.** Develop on 2020-2022, select on an early part of 2023-2024, and leave a final slice that no run, sweep, grid, dataset, fit or chart reads until everything
-   is fixed. Name the exact dates in the plan. Check the library first: a slice an earlier plan has read is no longer fresh. About half of the dev sample's events fall in 2023-2024 and have been seen many times.
-3. **Read the final slice once**, with one frozen configuration, and report it whatever it shows.
-4. **Freeze before each run.** `ack_frozen: true` is your statement that the configuration is fixed and committed. Commit the strategy, indicator and model files it uses first, by named path (never `git add -A`),
-   on a branch other than `master`.
-5. **Models.** The folds keep training rows earlier than the period they predict, but choosing a model by its scores on the final slice still spends that slice.
-6. **Read it as clustered.** Quote the ticker-clustered interval and the first-seen slice (D38). Thousands of trades in a few names are still a few names.
-7. **Cost.** The first run over new events is slow, because days and market panels are read and cached; repeats are fast. Measured on 4 workers: about 0.5 s per event without the market panel (300 events, 158 s), about 4 s per event for a strategy that reads it when every event is on a new date (49 events, 192 s). The caches
-   take about 6 MB per event. An interrupted run continues from its finished events. Start with one year, and run one job at a time.
-
-Describe what the results show: shape, location, spread, where groups separate or don't, each with its n. Do not assert a mechanism, a verdict or a next step as settled; offer them as
-options for the human.
+- **Exploration** needs no plan or approval. Use whatever sample answers the question (the dev sample is for catching bugs and is too small to judge most ideas) and label the result exploration.
+- **Confirmation** (claiming an effect is real): before reading outcomes, record the hypothesis, parameters and pass/fail line with `record_note`, commit the strategy, indicator and model files (by named path, on a branch other than `master`), run with `ack_frozen: true` on data the idea has not seen, and report it whatever it shows. Check `findings` and `library` first: a slice something earlier has read is not fresh. Choosing a model by its scores on a slice spends that slice.
+- **Read it as clustered.** Quote the ticker-clustered interval and the first-seen slice. Thousands of trades in a few names are still a few names.
+- **Cost.** The first run over new events is slow (days and market panels are read and cached). Measured on 4 workers: about 0.5 s per event without the market panel, about 4 s when a strategy reads it and every event is a new date; the caches take about 6 MB per event. An interrupted run continues from its finished events.
 
 ## 4. Workflow
+
+When you report: describe what the results show (shape, location, spread, n), then say what you think it means and what you would try next.
 
 1. **`guide`** (this file), then **`indicator_docs`** and **`strategy_docs`**: the contracts, the feed and ctx APIs, the settings and their defaults.
 2. **`findings`** and **`library`**: what has already been looked at and tried. `findings` is the record of every study and observation, including what has not been tried yet (that list is where new approaches come from); `library` is every strategy with its status and newest run. Do not rebuild something that is there; read its log (`get_strategy`).
@@ -350,7 +339,6 @@ A refused call returns `{error: CODE, detail: "...", data?: {...}}`. Over MCP it
 | `sealed` | 403 | A 2025 date, list entry or filter (D40). |
 | `full_tier_human_only` | 403 | A full-tier event set without the human's `RT_AGENT_FULL_TIER=1`. |
 | `human_file` | 403 | Replacing an indicator, model or composite the human made. |
-| `full_tier_needs_dev_run`, `full_tier_needs_freeze` | 409 | The engine's own full-tier gate. |
 | `selftest_failed` | 422 | The file or composite failed its checks; `data.problems` says why. Nothing was installed. |
 | `real_event_failed` | 422 | `write_indicator`: look-ahead or a crash on the real event; `data.problems`. Nothing was installed. |
 | `syntax_error`, `import_error`, `not_one_strategy`, `not_one_model`, `no_indicator`, `id_mismatch`, `bad_model`, `bad_spec`, `bad_definition` | 422 | The file or definition could not be loaded as what it should be. |
@@ -384,8 +372,7 @@ A dataset build or fit that fails ends its task with status `error` and the reas
   - remove a composite in the terminal's composite menu;
   - delete `user/models/<id>/` to drop a fit and its `model_` indicator.
 - **`RT_AGENT_FULL_TIER=1`** in the environment of the MCP / CLI process (or of the terminal server, for HTTP) lets an agent start full-tier runs, sweeps, grids, datasets and charts.
-  It is **on** in `.mcp.json` and `run_terminal.bat`; remove the line there and restart to switch it off. From the CLI, set it in the shell. Runs still need a dev run of the same configuration and
-  `ack_frozen: true`. The held-back final slice is the agent's discipline: only 2025 is refused by the tools.
+  It is **on** in `.mcp.json` and `run_terminal.bat`; remove the line there and restart to switch it off. From the CLI, set it in the shell. Keeping a final slice unread is the agent's discipline: only 2025 is refused by the tools.
 - **`RT_AGENT_EDIT_HUMAN=1`** lets an agent replace indicator, model and composite files it did not write. Leave it unset by default.
 - **`RT_RESULTS_BASE`** (default `http://127.0.0.1:8765`) is the address used in `results_url`.
 - **These guardrails are procedural, not a security boundary.** An indicator, model or strategy file is Python and runs with your permissions when it is loaded, and an agent with shell access could edit files directly. The tools make the right path the easy one and keep a record of what was done.

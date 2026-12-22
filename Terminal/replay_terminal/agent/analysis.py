@@ -34,8 +34,8 @@ class AnalysisMixin:
     def _full_gate(self, events, what: str):
         es = self._events(events)
         if es["tier"] == "full" and os.environ.get("RT_AGENT_FULL_TIER") != "1":
-            raise ToolError("full_tier_human_only", f"This {what} is FULL tier: agents may start it only when the human has set RT_AGENT_FULL_TIER=1 (and the engine's own gate still needs a dev run "
-                                                    f"of each configuration and ack_frozen). Use the dev sample.", 403, {"tier": "full", "n_events": len(es["events"])})
+            raise ToolError("full_tier_human_only", f"This {what} is FULL tier: agents may start it only when the human has set RT_AGENT_FULL_TIER=1. "
+                                                    f"Use the dev sample.", 403, {"tier": "full", "n_events": len(es["events"])})
         return es
 
     # ------------------------------------------------------------------ sweeps and grids

@@ -56,24 +56,17 @@ def test_event_sets_resolve_to_a_tier_and_refuse_what_they_must(store, runs_dir)
     _with_client(body)
 
 
-def test_a_full_tier_run_needs_a_finished_dev_run_of_the_same_configuration_and_the_freeze(store, runs_dir, monkeypatch):
-    from Terminal.replay_terminal.backtest import store as bstore
+def test_a_full_tier_run_needs_no_dev_run_and_records_whether_it_was_frozen(store, runs_dir):
 
     async def body(cl):
         full = {"kind": "filter", "date_from": "2023-01-01", "date_to": "2023-02-28", "sample": 2}
-        r = await cl.post("/api/backtest/jobs", json={**REQ, "events": full})
-        assert r.status == 409 and (await r.json())["error"] == "full_tier_needs_dev_run"
         r = await cl.post("/api/backtest/jobs", json={**REQ, "strategy": "nope", "events": full})
         assert r.status == 404
         r = await cl.post("/api/backtest/jobs", json={**REQ, "events": {"kind": "list", "events": [f"{TK}:2025-03-03"]}})
         assert r.status == 403
         r = await cl.post("/api/backtest/jobs", json={**REQ, "settings": {"fill_model": "magic"}, "events": full})
         assert r.status == 400
-        # with a dev run of the same config on record the freeze acknowledgement is the next gate; with it the job starts and is labelled full
-        monkeypatch.setattr(bstore, "has_dev_run", lambda chash: True)
-        r = await cl.post("/api/backtest/jobs", json={**REQ, "events": full, "workers": 0})
-        assert r.status == 409 and (await r.json())["error"] == "full_tier_needs_freeze"
-        r = await cl.post("/api/backtest/jobs", json={**REQ, "events": {**full, "sample": 1}, "workers": 0, "ack_frozen": True})
+        r = await cl.post("/api/backtest/jobs", json={**REQ, "events": {**full, "sample": 1}, "workers": 0})      # no dev run, not frozen: exploration
         j = await r.json()
         assert r.status == 200 and j["tier"] == "full" and j["n_total"] == 1
         assert (await _wait(cl, j["id"]))["status"] in ("done", "error")

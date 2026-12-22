@@ -7,11 +7,10 @@
  "looked_at": "Whether the standing list of files with D: paths in CLAUDE.md was complete.",
  "data": "tools/verify_claude_md_indices.py regenerating the list from the code.",
  "found": "The regenerated list found 24 live D: paths against 11 listed. Seven of the unlisted files write (collect_massive_data.py, filter_events_power_law.py, fetch_pair.py, t1_d4_sweep.py and three notebooks), so anyone running one writes onto known-bad hardware. The list is now generated and verified by the script, and a later regeneration (2026-09-10) reduced it to 22 after two files turned out to mention D: only in docstrings. Reported, not modified; remediation of the scripts was not done.",
- "not_tried": "Remediating or removing the writers.",
+ "not_tried": "Remediating or removing the writers. (2026-12-22: the list and the script that checked it were removed; the script is in git history as tools/verify_claude_md_indices.py. CLAUDE.md now says to search a script for D: before running it.)",
  "evidence": [
   "docs/Open-Items-Register.md",
-  "tools/verify_claude_md_indices.py",
-  "CLAUDE.md"
+    "CLAUDE.md"
  ],
  "strategies": [],
  "tags": [

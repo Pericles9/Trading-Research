@@ -6,13 +6,13 @@ saved runs (user/backtests/, which the results page and the strategy library rea
 
 Rules an agent cannot switch off here (they are checked in this file, whatever the terminal's own settings say):
   * 2025 is sealed (D40). Every date, list and filter is checked with show_sealed = False, even when the terminal shows 2025 to its user.
-  * Full-tier runs (more than the dev sample / a short list) need, besides the engine's own gate (a dev run of the same configuration and an explicit freeze), the human switch
+  * Full-tier runs (more than the dev sample / a short list) need the human switch
     RT_AGENT_FULL_TIER=1 in the environment of the process serving the agent. It is ON in .mcp.json and run_terminal.bat (Cooper, 2026-12-07): the agent judges when a full-tier run is
-    necessary, by the protocol in AGENTS.md section 3.
-  * A strategy is written to a staging file first, imported and self-tested there (replay equivalence, long only, ...), and only installed into strategies/ when it passes. A file that already
+    necessary, as in AGENTS.md section 3.
+  * A strategy is written to a staging file first, imported and self-tested there (replay equivalence, the crossing-time check, ...), and only installed into strategies/ when it passes. A file that already
     exists is replaced only with overwrite=true, and the previous version is kept under user/agent/strategy_backups/.
   * The library's status, verdict, tags and notes are the human's. An agent adds dated log entries (prefixed "[agent]") and run notes, nothing else.
-  * Long only (D5): the engine has no short side, so there is nothing to refuse.
+  * Long and short plans are both allowed; resting orders are long only.
   * Indicators, composites and models follow the same pattern (build.py): staged, checked (an indicator also on a real event), installed only when they pass; an agent replaces only what an
     agent wrote. Sweeps, grids, datasets and charts obey the same tiers as batches (analysis.py, build.py)."""
 from __future__ import annotations
@@ -289,7 +289,7 @@ class _Core:
         return clean({"kind": es["kind"], "tier": es["tier"], "n": len(ev), "n_tickers": len({e["ticker"] for e in ev}), "n_first_seen": sum(1 for e in ev if e["first_seen"]), "years": years,
                       "description": es["description"], "hash": es["hash"], "n_excluded": es["n_excluded"], "excluded": es["excluded"], "events": ev[:lim],
                       "tiers": "dev = every event is in the dev sample v3 (where all development runs); adhoc = an explicit list of up to 50 others (exploration); full = anything bigger or any filter "
-                               "(a run needs a dev run of the same configuration and ack_frozen=true; the human's switch must be on: see full_tier_enabled, and the protocol in the guide)",
+                               "(the human's switch must be on: see full_tier_enabled; ack_frozen=true marks a confirmation run)",
                       "full_tier_enabled": os.environ.get("RT_AGENT_FULL_TIER") == "1"})
 
     def probe(self, ticker: str, date: str, exprs: list, step_s: float = 5.0, session: str = "rth", points: int = 40, sessions_back: int = 1) -> dict:
@@ -435,7 +435,7 @@ class _Core:
         s = self._strategy(strategy)
         fails, info = selftest.check(s)
         return clean({"id": s.id, "passed": not fails, "problems": fails, "trades_on_synthetic_tape": info.get("trades"), "ms": info.get("ms"),
-                      "what_is_checked": "determinism, empty days, replay equivalence (trades on a tape cut at a clock equal the full run's, at two lags, with and without halts), long only"})
+                      "what_is_checked": "determinism, empty days, replay equivalence (trades on a tape cut at a clock equal the full run's, at two lags, with and without halts), positive size and prices"})
 
     # ------------------------------------------------------------------ running
     def run_event(self, strategy: str, ticker: str, date: str, params: dict | None = None, settings: dict | None = None, clock_ms: float | None = None, trades_limit: int = 50) -> dict:
@@ -494,8 +494,8 @@ class _Core:
         p = self._params(s, params)
         es = self._events(events)                                       # sealed and malformed sets are refused here, before the engine's own checks
         if es["tier"] == "full" and os.environ.get("RT_AGENT_FULL_TIER") != "1":
-            raise ToolError("full_tier_human_only", "This event set is FULL tier. Full-tier runs need a reviewed dev-sample run and a frozen, committed configuration (CLAUDE.md two-tier rule), "
-                                                    "and agents may start one only when the human has set RT_AGENT_FULL_TIER=1 for the process serving them. Run the dev sample ({kind: dev}) "
+            raise ToolError("full_tier_human_only", "This event set is FULL tier. Agents may start one "
+                                                    "only when the human has set RT_AGENT_FULL_TIER=1 for the process serving them. Run the dev sample ({kind: dev}) "
                                                     "and ask the human.", 403, {"tier": "full", "n_events": len(es["events"])})
         try:
             cr = int(control_reps or 0)

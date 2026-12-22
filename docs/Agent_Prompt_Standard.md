@@ -1,4 +1,6 @@
 <!-- fullWidth: false tocVisible: false tableWrap: true -->
+> **Historical (2026-12-22).** Retired: research no longer runs through phase prompts, approval gates, digests or escalation tables. The standing rules are in `CLAUDE.md`. Kept as the record of how earlier phases were run.
+
 # Agent Prompt Standard
 
 **Version:** 1.4 (adopted 2026-09-12)

@@ -1,7 +1,7 @@
 """Strategy registry. Every `*.py` in Terminal/replay_terminal/strategies/ whose name does not start with `_` is a plug-in file; every Strategy object at module level in it is registered.
 
 Files are re-imported when they change (no restart). On every (re)load each strategy is checked (`Strategy.problems()`) and self-tested on synthetic sessions (`selftest.py`: determinism, empty days, replay
-equivalence, halts, long only). Only strategies that pass are offered; the others are listed by `status()` / `errors()`. A file that fails to IMPORT keeps serving its last good version, with the error shown.
+equivalence, halts, sane trades). Only strategies that pass are offered; the others are listed by `status()` / `errors()`. A file that fails to IMPORT keeps serving its last good version, with the error shown.
 Two strategies may not share an id (the second one found, in file-name order, is rejected). See strategy.py for the contract and README.md ("Backtesting")."""
 from __future__ import annotations
 

@@ -7,6 +7,8 @@ tags:
 created: 2026-07-14
 ---
 
+> **Historical (2026-12-22).** Retired along with the phase process. The standing rules are in `CLAUDE.md`.
+
 # Claude Code Operating Plan
 
 **How architecture decisions in this project become executed, auditable work in the repo — with zero code written by hand and zero conclusions drawn by the agent.**

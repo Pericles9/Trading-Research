@@ -169,14 +169,14 @@ def test_a_sweep_queues_one_run_per_value_and_draws_all_of_them_and_a_refused_po
         assert s["key"] == "order_latency_ms" and s["n_saved"] == 3 and sorted(p["value"] for p in s["points"]) == [250, 1000, 3000] and s["card"]["id"] == "sweep" and not s["pending"]
         run = await (await cl.get(f"/api/backtest/runs/{j['jobs'][0]['run_hash']}")).json()
         assert run["config"]["sweep"]["id"] == j["sweep"] and run["config"]["settings"]["order_latency_ms"] in (250.0, 1000.0, 3000.0)
-        # a parameter sweep; and the full-tier gate refuses the whole sweep before anything is queued
+        # a parameter sweep; and a sealed event refuses the whole sweep before anything is queued
         p = await (await cl.post("/api/backtest/sweeps", json={**REQ, "vary": {"kind": "param", "key": "z", "values": [0.4, 0.8]}})).json()
         assert len(p["jobs"]) == 2
         for x in p["jobs"]:
             await _wait(cl, x["id"])
         before = len((await (await cl.get("/api/backtest/jobs")).json())["jobs"])
-        full = {"kind": "filter", "date_from": "2023-01-01", "date_to": "2023-02-28", "sample": 2}
-        g = await cl.post("/api/backtest/sweeps", json={**REQ, "events": full, "vary": {"kind": "param", "key": "z", "values": [0.4, 0.8]}})
-        assert g.status == 409 and len((await (await cl.get("/api/backtest/jobs")).json())["jobs"]) == before
+        sealed = {"kind": "list", "events": [f"{TK}:2025-03-03"]}
+        g = await cl.post("/api/backtest/sweeps", json={**REQ, "events": sealed, "vary": {"kind": "param", "key": "z", "values": [0.4, 0.8]}})
+        assert g.status == 403 and len((await (await cl.get("/api/backtest/jobs")).json())["jobs"]) == before
         assert (await cl.get("/api/backtest/sweeps/nosuch")).status == 404
     _with_client(body)

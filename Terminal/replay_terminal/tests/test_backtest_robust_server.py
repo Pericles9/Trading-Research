@@ -128,9 +128,7 @@ def test_grid_requests_are_validated_before_anything_is_queued(store, runs_dir):
             assert (await cl.post("/api/backtest/grids", json={**base, "axes": axes})).status == 400, axes
         assert (await cl.post("/api/backtest/grids", json={**base, "strategy": "nope", "axes": ok})).status == 404
         assert (await cl.post("/api/backtest/grids", json={**base, "events": {"kind": "list", "events": [f"{TK}:2025-03-03"]}, "axes": ok})).status == 403
-        full = {"kind": "filter", "date_from": "2023-01-01", "date_to": "2023-02-28", "sample": 2}
-        r = await cl.post("/api/backtest/grids", json={**base, "events": full, "axes": ok})
-        assert r.status == 409 and (await (await cl.get("/api/backtest/jobs")).json())["jobs"] == []         # the gate refuses the whole grid before a cell is queued
+        assert (await (await cl.get("/api/backtest/jobs")).json())["jobs"] == []                             # a refused grid queues no cell
     _with_client(body)
 
 

@@ -206,9 +206,5 @@ def partial_clear(rh: str) -> None:
     shutil.rmtree(partial_dir(rh), ignore_errors=True)
 
 
-def has_dev_run(chash: str) -> bool:
-    return any(r["config_hash"] == chash and r["tier"] == "dev" and not r.get("single") for r in listing())      # a one-event chart run on a dev event is not "the dev sample" run the full tier needs
-
-
 def now() -> float:
     return time.time()

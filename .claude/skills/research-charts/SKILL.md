@@ -1,5 +1,7 @@
 # Research charts
 
+Use this for charts that support a reported result. Exploratory charts need no contract; show n and do not hide outliers. References to phases below are from the old process.
+
 Charts are a deliverable spec, not something you invent at the end. Every chart is specified **before any code runs**, and every finding in a report must point at the chart that supports it.
 
 ## 0. Before writing chart code

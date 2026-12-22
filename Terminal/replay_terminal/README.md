@@ -383,7 +383,7 @@ axis. In Replay the sessions before the clock are shown in full and everything a
 ## Backtesting (strategies that run on the indicator files)
 
 A strategy is one Python file in `strategies/`, like an indicator in `indicators/`: it reads any indicator, composite, expression or regime through `ctx`, and returns a `Plan` (where to enter, the exit rules, the size).
-The engine (`backtest/`) plays the Plan against the event's quotes and prints. **Long only** (D5: there is no short side in the API). Open **Panels > Backtest**, or the **Backtest** built-in layout (events | chart | Backtest panel),
+The engine (`backtest/`) plays the Plan against the event's quotes and prints. Plans are long by default and can be short (`Plan(side='short')`). Open **Panels > Backtest**, or the **Backtest** built-in layout (events | chart | Backtest panel),
 and press **Docs ?** for the full documentation: the contract, how a trade happens, what the numbers mean, tiers, controls, limits, and the example sources.
 
 - **Everything is saved; nothing is re-run to be shown.** A finished batch is saved under `user/backtests/<hash>/` and the same configuration is never computed twice. A one-event run from the chart is filed as a saved run too (the second
@@ -406,8 +406,7 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
   clock: what it would have done by now and nothing after (an unfilled exit is an OPEN trade marked at the bid).
 - **Many events (Batch).** The same strategy and settings on the dev sample v3 (50 events, seed 42), on a list, or on a filter (dates, momentum, +30% crossing session, a seeded random sample), in worker processes; progress
   is polled, Cancel stops it. Runs are saved under `user/backtests/<hash>/` (git-ignored) and open on the **results page** (`/backtest`, also linked from the panel).
-  **Tiers (CLAUDE.md two-tier execution):** *dev* = every event is in the dev sample; *ad hoc* = an explicit list of up to 50 other events (labelled exploration); *full* = anything bigger or any filter, allowed only for a configuration with a
-  finished dev run (same strategy source, parameters, settings) and a 'config is frozen' acknowledgement. 2025 is sealed (D40): a filter never reaches it and a list naming a 2025 day is refused.
+  **Tiers (labels):** *dev* = every event is in the dev sample; *ad hoc* = an explicit list of up to 50 other events (labelled exploration); *full* = anything bigger or any filter; 'config is frozen' marks a confirmation run. 2025 is sealed (D40): a filter never reaches it and a list naming a 2025 day is refused.
 - **The results page** has the saved runs on the left and, for the chosen run: its configuration (every hash), summary tiles (mean net bp with a ticker-clustered interval, median, stack of record, win rate with a Wilson interval,
   P&L, drawdown, halt and session-crossing flags), figure cards (equity and drawdown; net bp and cents distributions; by exit reason; holding time; MFE / MAE; time of day; year and first-seen tickers; realised cost against the stack of record;
   cost-multiple sensitivity; P&L concentration), the events and the trades. Each card states its question, what a failing hypothesis looks like, n per bucket, and a caption with the run and config hash. Outliers are never clipped.
@@ -452,7 +451,7 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
 
 **Enforced for agents:**
 - 2025 is refused whatever the terminal shows.
-- Full-tier runs, sweeps, grids, datasets and charts need `RT_AGENT_FULL_TIER=1` for the process serving the agent. It is **on** in `.mcp.json` and `run_terminal.bat` (2026-12-07), so agents start them when they judge it necessary; remove the line to switch it off. The engine's own dev-run and freeze gates still apply.
+- Full-tier runs, sweeps, grids, datasets and charts need `RT_AGENT_FULL_TIER=1` for the process serving the agent. It is **on** in `.mcp.json` and `run_terminal.bat` (2026-12-07), so agents start them when they judge it necessary; remove the line to switch it off.
 - An indicator file is installed only after the synthetic self-test and a look-ahead check on a real event.
   - The self-test also moves and removes the event's crossing time, and checks the market panel's membership.
   - The same crossing-time check now runs on every indicator and strategy.

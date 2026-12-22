@@ -38,7 +38,7 @@ export class BacktestPanel extends Panel {
     const libBtn = mk('button', { className: 'addind libLink', title: 'the strategy library: this strategy\'s saved runs, your notes and log, and every other strategy\'s latest result (opens in a new tab)' }, withIcon('library', 'Library'), icon('external', 'after'));
     libBtn.onclick = () => { const sid = this.sel.value || this.state.strategy; window.open(sid ? `/backtest#library/${sid}` : '/backtest#library', '_blank'); };       // this strategy's page; the overview before the list has loaded
     this.top.append(this.sel, this.runBtn, fl, libBtn, docBtn, this.status);
-    this.banner = mk('div', { className: 'btbanner', textContent: 'Research tool, long only. Fills are at the touch after the order latency (the spread is crossed both ways); depth, queue position and partial fills are not modelled, so costs are a lower bound (D11). A backtest here does not reopen D24 / D25. 2025 is sealed (D40).' });
+    this.banner = mk('div', { className: 'btbanner', textContent: 'Research tool. Fills are at the touch after the order latency (the spread is crossed both ways); depth, queue position and partial fills are not modelled, so costs are a lower bound (D11). A backtest here does not reopen D24 / D25. 2025 is sealed (D40).' });
     this.form = mk('div', { className: 'btform' });
     this.res = mk('div', { className: 'btres' });
     this.batch = mk('details', { className: 'btbatch' });
@@ -129,7 +129,7 @@ export class BacktestPanel extends Panel {
     const kind = mk('select');
     for (const [v, t] of [['dev', 'Dev sample v3 (50 events, seed 42)'], ['list', 'A list of events'], ['filter', 'A filter on the catalog (full tier)']]) kind.add(new Option(t, v));
     kind.value = b.kind; kind.onchange = () => { b.kind = kind.value; this.saveState(); this.drawBatch(); };
-    row('Events', kind, 'all development runs on the dev sample; a filter is a full-tier run and needs a finished dev run of this configuration plus the freeze');
+    row('Events', kind, 'the dev sample is for catching bugs; a filter is a full-tier run');
     const inp = (key, ph, w = 100, type = 'text') => { const i = mk('input', { type, value: b.f[key] ?? '', placeholder: ph, style: `width:${w}px` }); i.onchange = () => { b.f[key] = i.value; this.saveState(); this.checkSet(); }; return i; };
     if (b.kind === 'list') {
       const ta = mk('textarea', { value: b.list || '', placeholder: 'TICKER:YYYY-MM-DD, one per line or comma separated', spellcheck: false });
@@ -184,7 +184,7 @@ export class BacktestPanel extends Panel {
     const yrs = Object.entries(j.years).sort().map(([y, n]) => `${y}: ${n}`).join('  ');
     box.append(mk('span', { className: `badge ${j.tier}`, textContent: `${j.tier} tier` }), `${j.n} events · ${j.n_tickers} tickers · ${j.n_first_seen} first-seen`, mk('br'), mk('span', { className: 'dim', textContent: yrs }));
     if (j.n_excluded) box.append(mk('br'), mk('span', { style: 'color:#c9a04e', textContent: `${j.n_excluded} left out: ${Object.entries(j.excluded).map(([k, v]) => `${v} ${k}`).join('; ')}` }));
-    if (j.tier === 'full') box.append(mk('br'), mk('span', { style: 'color:#c9a04e', textContent: 'Full tier: needs a finished dev-sample run of this exact configuration, and the config frozen.' }));
+    if (j.tier === 'full') box.append(mk('br'), mk('span', { style: 'color:#c9a04e', textContent: 'Full tier. Tick 'config is frozen' only for a confirmation run.' }));
     if (j.tier === 'adhoc') box.append(mk('br'), mk('span', { style: 'color:#a79bd8', textContent: 'Ad hoc: exploration. Not the dev sample, not comparable with a dev or full run.' }));
     this.frozenRow.hidden = j.tier !== 'full';
   }
