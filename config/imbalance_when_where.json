@@ -1,0 +1,46 @@
+{
+ "study": "imbalance_when_where",
+ "written": "2026-12-22, before any imbalance measure was set against any forward move in this study.",
+ "question": "When and where does net order imbalance on the Nasdaq book say something about what the price does next: the next second, the next minutes, the start of a leg up, and how far and how long a leg runs?",
+ "asked_by_cooper": "It does not have to work every second; we have to know when and where it works.",
+ "different_from_before": "The leg study (finding 2026-12-22-one-minute-into-a-pause...) read imbalance once per pause against the way the pause broke. The moonshot signed-flow screen (2026-12-21) guessed the side on the consolidated tape and read 60-900 s. moon_mbo (2026-12-21) read Nasdaq signals at 60-300 s in the first 35 minutes after the crossing. The absorption studies conditioned on one book event. None read the exchange-reported side at 1-30 s, none mapped the effect over conditions, none asked about the start or the length of a leg, and none separated the use for someone who already holds.",
+ "data": {
+  "pool": "every 2023 event-day with an order file on disk and in_scope TRUE",
+  "discovery": ["2023-01-01", "2023-06-30"], "replication": ["2023-07-01", "2023-12-31"], "first_seen": "replication rows of tickers with no discovery event-day",
+  "not_read": "2024 (not opened), 2025 (sealed)",
+  "caveats": "Every day had a +30% move, so all numbers are conditional on that. 2023 was read by earlier studies on other questions. Nasdaq only."
+ },
+ "rows": {"session_et": ["08:00", "16:00"], "every_s": 10, "clock": "ts_recv", "gate": "Nasdaq bid < ask, spread <= 5% of mid, at least one Nasdaq order message in the last 10 s"},
+ "signals": {
+  "take1": "(asks lifted $ - bids hit $) / both, last 1 s; undefined with no fill",
+  "take10": "same, last 10 s", "take60": "same, last 60 s",
+  "flow10": "((bid $ placed - pulled - moved - hit) - (ask $ placed - pulled - moved - lifted)) / all of it, within 1% of the touch, last 10 s",
+  "flow60": "same, last 60 s",
+  "depth": "(bid $ - ask $) / both, resting within 1% of the touch, now"
+ },
+ "bins": [-1, -0.6, -0.2, 0.2, 0.6, 1], "strong": "the outer two bins: at or below -0.6 (selling) and above +0.6 (buying)",
+ "horizons_s": [1, 5, 30, 60, 300],
+ "outcomes": {
+  "mid": "Nasdaq mid from s to s+h, bp (does it say anything)",
+  "enter": "buy at the ask at s+1, sell at the bid at s+1+h, bp, no fees (can a long trade be opened on it)",
+  "hold": "bid at s+1+h against bid at s+1, bp (someone who already holds: what waiting h seconds is worth)"
+ },
+ "conditions": {
+  "spread_bp": [0, 25, 50, 100, 200, 500], "price": [0, 1, 3, 10, 1000], "tod_h_after_0400": [4, 5.5, 6, 7.5, 10, 12],
+  "phase": "none / leg / pause / pullback, as known at s (legs.py defaults)", "fills60_usd": [0, 2000, 10000, 50000, 1e12],
+  "from_high_pct": "mid below the session's high so far, percent: [0, 1, 5, 15, 100]"
+ },
+ "read_1_predicts": "strong-buying mean minus strong-selling mean of 'mid', per signal x horizon, overall and in every one-way condition cell. Interval: 1,000 bootstraps of whole tickers. Discovery passes Benjamini-Hochberg 5% over all cells; it holds if replication has the same sign with a 95% interval excluding 0. First-seen tickers reported beside. A cell needs 300 rows and 30 tickers on each side in each half.",
+ "read_2_pays": "mean of 'enter' and of 'hold' in the strong bins (enter: both; hold: both), in every one-way cell and every two-way cell of the conditions. Enter counts if the discovery mean is > 0 after BH 5% (one-sided, ticker bootstrap normal approximation) and replication's 95% interval is above 0. Hold after strong selling counts if below 0 by the same rule. All that pass discovery are carried to replication and all are reported, never the best one alone.",
+ "read_3_legs": {
+  "start": "rows not in a leg: does a leg get confirmed within the next 300 s? Strong buying against strong selling, within 1-point-wide steps of how far the mid already is above its 10-minute low (the label's own ingredient), equal weights over discovery's row shares.",
+  "length": "at each leg's confirmation: Spearman correlation of take10, take60, flow10, flow60, depth with the further rise to the leg's high (bp) and the seconds to it, ticker bootstrap."
+ },
+ "controls": {
+  "placebo": "the same read_1 with the signal taken 1,800 s earlier the same day: how many cells pass both halves (differences between days survive this, prediction should not)",
+  "planted": "5 bp added to the 60 s mid move after strong take10 buying must come back as +5 on top of the real number",
+  "lag": "read_1 overall with the signal read 1 s and 2 s late",
+  "bounce": "read_1 with rows whose mid changed in the last second left out"
+ },
+ "seed": 20261223
+}
