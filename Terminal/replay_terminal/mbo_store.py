@@ -384,6 +384,11 @@ def read_mbo_csv(path) -> dict:
     return {k: t[k].to_numpy(zero_copy_only=False) for k in ("ts_event", "action", "side", "price", "size", "order_id")}
 
 
+def raw_file(row: dict):
+    """The purchased file of a manifest row, under the data root (in a git worktree the checkout itself has no data folder)."""
+    return MBO_DIR / "raw_csv_zst" / str(row["file"]).replace("\\", "/").rsplit("/", 1)[-1]
+
+
 class MboStore:
     def __init__(self, max_tracks: int = 4):
         self._inv: dict = {}
@@ -407,7 +412,7 @@ class MboStore:
                     if not line.strip():
                         continue
                     r = json.loads(line)
-                    if r.get("status") == "bought" and (C.REPO / r["file"]).exists():
+                    if r.get("status") == "bought" and raw_file(r).exists():
                         inv[(r["ticker"], r["date"])] = r
                 self._inv, self._inv_mtime = inv, m
             return self._inv
@@ -453,7 +458,7 @@ class MboStore:
                 except Exception:                                # a half-written or damaged cache file: rebuild it
                     tr = None
             if tr is None:
-                d = read_mbo_csv(C.REPO / r["file"])
+                d = read_mbo_csv(raw_file(r))
                 px = np.where(d["price"] == UNDEF_PRICE, 0, d["price"])
                 tr = build_track(d["action"], d["side"], px, d["size"], d["order_id"], d["ts_event"])
                 tmp = f.with_suffix(f".{threading.get_ident()}.tmp.npz")

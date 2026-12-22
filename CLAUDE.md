@@ -38,6 +38,17 @@ negative results are evidence about one approach on one dataset, not bans.
 - **The archive kept only selected events.** It can answer "how much would this change if an input were wrong?", not "which
   events would another selection rule have picked?".
 
+## A signal never has to work everywhere (Cooper, 2026-12-22)
+The question is when and where it has predictive power. A weak or zero average is not an answer by itself.
+- Before reporting "no predictive power", look at the conditions it might depend on (phase of the move, horizon, time of
+  day, spread, price, activity, size of the signal, halts). Report where it works, where it does not, how often those
+  conditions occur, and whether the edge there clears costs.
+- Write the list of conditions down before reading outcomes, and report every one looked at, not only the winners.
+- Find the conditions on one period and confirm them on another that was not used to pick them. With enough slices, some
+  will look good by luck.
+- Conditions must be knowable at decision time.
+- Say exactly what was tested. "Did not predict X at time Y" is never written as "has no predictive power".
+
 ## How we work
 - **The Replay Terminal is where research happens.** Its guide is `Terminal/replay_terminal/AGENTS.md` (the `guide` tool). If
   it cannot do what a study needs, extend it, with tests, rather than working around it in a side script.

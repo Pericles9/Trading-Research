@@ -31,6 +31,8 @@ from . import iconset
 from . import plotting as PL
 from .meta import Catalog, SEALED_FROM, session_start, conditions_dictionary, markers_for, prior_close_for, rth_bounds, session_window
 from .mbo_store import MboStore
+from .order_life import OrderStore
+from .pause_calls import PauseCalls
 
 STATIC = C.APP_DIR / "static"
 VENDOR = C.APP_DIR / "vendor"
@@ -70,6 +72,8 @@ class App:
         self.minute_bars = dayinfo.MinuteBars()
         self.tracks = TrackBuilder(self.store.folders)
         self.mbo = MboStore()                                   # purchased Nasdaq MBO event-days (data/databento_mbo); a chart layer, display only
+        self.orders = OrderStore(self.mbo)                      # the same days order by order: the order map, the queue and the leg / pause strip (order_life.py)
+        self.pause_calls = PauseCalls()
         self._fcache: OrderedDict = OrderedDict()              # (ticker, date, codes) -> (source Day, filtered Day); print filters, 2 kept
         self._flock = threading.Lock()
         self._isrc: OrderedDict = OrderedDict()                # indicator Sources (see indicator_source)
@@ -372,6 +376,69 @@ def make_app() -> web.Application:
             h["req"] = q(req, "seq", int)
             return lod.pack(h, a), (time.perf_counter() - t_start) * 1000
         return gz(await run(work))
+
+    @routes.get("/api/mbo/orders")
+    async def mbo_orders(req):
+        """The order map: every displayed Nasdaq order that rested in [t0, t1] ms x [p0, p1], as it stood at `clock` (one that ended later is still resting),
+        plus the prints that met no displayed order (order_life.OrderStore.orders). Over `budget`, the ones with the most shares x time; the header says n of n_match."""
+        tk, date = day_args(req)
+
+        def work():
+            t_start = time.perf_counter()
+            p0, p1 = q(req, "p0", float), q(req, "p1", float)
+            show = q(req, "show", default="all")
+            if p0 is None or p1 is None or not p1 > p0:
+                raise web.HTTPBadRequest(text="p0 < p1 required")
+            if show not in ("all", "filled", "pulled", "moved", "resting"):
+                raise web.HTTPBadRequest(text="show is all, filled, pulled, moved or resting")
+            h, a = A.orders.orders(tk, date, q(req, "t0", float, 0.0), q(req, "t1", float, DAY_MS), p0, p1, q(req, "clock", float), budget=min(max(q(req, "budget", int, 20000), 1), 60000),
+                                   min_sz=q(req, "min_sz", int, 0), min_life_ms=q(req, "min_life", float, 0.0), show=show)
+            return lod.pack(h, a), (time.perf_counter() - t_start) * 1000
+        return gz(await run(work))
+
+    @routes.get("/api/mbo/flow")
+    async def mbo_flow(req):
+        """Per-bin order flow near the touch, split into added / filled / moved / pulled by side, with the touch and the resting depth (order_life.OrderStore.flow)."""
+        tk, date = day_args(req)
+
+        def work():
+            t_start = time.perf_counter()
+            h, a = A.orders.flow(tk, date, q(req, "t0", float, 0.0), q(req, "t1", float, DAY_MS), q(req, "clock", float), bins=min(max(q(req, "bins", int, 400), 10), 2000))
+            return lod.pack(h, a), (time.perf_counter() - t_start) * 1000
+        return gz(await run(work))
+
+    @routes.get("/api/mbo/queue")
+    async def mbo_queue(req):
+        """The orders resting at time `t` (clipped at `clock`), front of the queue first, for the best `depth` levels of each side (order_life.OrderStore.queue)."""
+        tk, date = day_args(req)
+
+        def work():
+            t_start = time.perf_counter()
+            h, a = A.orders.queue(tk, date, q(req, "t", float, 0.0), min(max(q(req, "depth", int, 10), 1), 60), q(req, "clock", float), recent_ms=min(max(q(req, "recent", float, 5000.0), 100.0), 600000.0))
+            return lod.pack(h, a), (time.perf_counter() - t_start) * 1000
+        return gz(await run(work))
+
+    @routes.get("/api/mbo/legs")
+    async def mbo_legs(req):
+        """Leg up / pause / pullback as known at `clock` (legs.py; the definition the leg study uses)."""
+        tk, date = day_args(req)
+        return _json(await run(lambda: A.orders.legs(tk, date, q(req, "clock", float))))
+
+    @routes.get("/api/mbo/pauses")
+    async def mbo_pauses(req):
+        """Random pauses to call by eye, without how they ended, and the score so far (pause_calls.py)."""
+        return _json(await run(lambda: A.pause_calls.listing(A.sealed_blocked)))
+
+    @routes.post("/api/mbo/pauses/call")
+    async def mbo_pause_call(req):
+        """{id, call: up | down, clock_ms}: records the call (the first one stands) and only then says how the pause ended."""
+        try:
+            b = await req.json()
+            return _json(await run(lambda: A.pause_calls.call(str(b["id"]), b["call"], float(b["clock_ms"]))))
+        except KeyError as e:
+            raise web.HTTPNotFound(text=f"unknown or missing: {e}")
+        except (ValueError, TypeError) as e:
+            raise web.HTTPBadRequest(text=str(e))
 
     @routes.get("/api/mbo/events")
     async def mbo_events(req):

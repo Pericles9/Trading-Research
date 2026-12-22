@@ -1,0 +1,29 @@
+{
+ "id": "2026-12-22-buying-the-other-names-when-the-leader-goes-quiet-loses-money",
+ "date": "2026-12-22",
+ "title": "Buying the other live names when the scanner leader goes quiet on a fading day loses money, and makes nothing even before costs",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether price follows the small volume shift found on fading days. Long only, regular hours, bought after the 10-minute quiet window at the minute's midpoint plus half the spread, sold the same way. Names counted only after printing +30% in regular hours.",
+ "data": "Fading-day quiet moments: 476 in 2020-22, 553 in 2023-24. Per-minute quotes and minute bars. 2025 not read.",
+ "found": "Basket of the other names, 30-minute hold, after costs: -147 bp [-176, -117] and -259 bp [-291, -228]. Before costs: -3 [-30, +27] and -35 [-61, -8]. The next most-traded name and the name whose volume rose most also lost, as did 10-minute, 60-minute and to-the-close holds, hot days, and every year. The comparison with steady moments was thrown off in 2023-24 by one corrupt quote (2024-08-29, a 746,114 bp return); without returns beyond 3,000 bp it is +9 [-20, +38] and -17 [-43, +10].",
+ "not_tried": "Using a quiet leader as an exit or stay-out signal rather than an entry; premarket (left out because the archive's selection gives fake upside there); second-level entries; the leader itself after it goes quiet.",
+ "evidence": [
+  "results/volume_rotation/REPORT.md",
+  "config/volume_rotation_price.json",
+  "research/volume_rotation/price.py",
+  "research/volume_rotation/price_check.py"
+ ],
+ "strategies": [],
+ "tags": [
+  "cross-name",
+  "volume",
+  "rotation",
+  "regime",
+  "long"
+ ],
+ "author": "agent",
+ "created": 1797982343.2804081,
+ "updated": 1797982343.2804081,
+ "updates": []
+}

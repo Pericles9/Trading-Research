@@ -1,0 +1,32 @@
+{
+ "id": "2026-12-22-one-minute-into-a-pause-after-a-leg-up-nasdaq-s-orders-add-a",
+ "date": "2026-12-22",
+ "title": "One minute into a pause after a leg up, Nasdaq's orders add almost nothing to where the price sits; buying the pause loses about 1.4%",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "What individual Nasdaq orders (placed, filled, moved, pulled, and their age) do in a leg up, the pause after it and the pullback; and whether, one minute into a pause, they tell pauses that break up from pauses that break down. Pre-registered in config/leg_orders.json before any outcome was read.",
+ "data": "2023 in-scope event-days with a bought Nasdaq order file, 08:00-16:00 ET: 33,113 pauses, 2,916 event-days, 1,027 tickers; 20,538 tested (10,564 Jan-Jun, 9,974 Jul-Dec, 4,150 of those on tickers not seen before). 2024 and 2025 not opened.",
+ "found": "Phases (median event-day, both halves alike): net buying +55/+58% in legs, -5/-5% in pauses, -39/-41% in pullbacks; in legs 59-61% of near-touch asks but 27-28% of bids had rested over a minute (partly built into the definitions). Prediction: 3 of 12 order measures passed the registered rule, in points of chance per 1 s.d.: net buying +1.9 / +1.4, share of departing bids that were hit rather than pulled -2.1 / -2.5, more resting on the bid +1.8 / +1.4. The within-day shuffle was NOT clean (1.6 of 12 pass on average, 76% of runs at least one); checks added after the read leave net buying clear of its shuffle, the other two partly differences between days. On new tickers net buying is +1.0 and its interval includes 0. Ranking score in Jul-Dec .687 with price and size only, .688 with all 12 order measures. Buy at the Nasdaq ask, sell at the bid when it breaks, no fees: -141 bp [-150, -132] (n 10,635) and -146 bp [-155, -138] (n 10,036); best fifth -121 bp [-135, -105] (n 1,900).",
+ "not_tried": "Reading the orders later in the pause or continuously; shapes such as one order being refilled, bids stepping up or a wall being eaten; human calls (Terminal, layout Order flow, Call the pause: 300 random pauses, answers hidden); other exits, passive entry, other exchanges; 2024.",
+ "evidence": [
+  "results/databento_mbo/leg_orders/REPORT.md",
+  "results/databento_mbo/leg_orders/results.json",
+  "results/databento_mbo/leg_orders/charts/01_phases.html",
+  "results/databento_mbo/leg_orders/charts/04_registered_read.html",
+  "results/databento_mbo/leg_orders/charts/06_position.html",
+  "results/databento_mbo/leg_orders/charts/07_money.html",
+  "config/leg_orders.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "legs",
+  "pause",
+  "order-flow",
+  "registered"
+ ],
+ "author": "agent",
+ "created": 1797979685.3193614,
+ "updated": 1797979685.3193614,
+ "updates": []
+}

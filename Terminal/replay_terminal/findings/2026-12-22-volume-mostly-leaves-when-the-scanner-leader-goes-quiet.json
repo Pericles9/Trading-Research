@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-22-volume-mostly-leaves-when-the-scanner-leader-goes-quiet",
+ "date": "2026-12-22",
+ "title": "When the most-traded scanner name goes quiet, most of its volume leaves; a small rotation to the other live names shows only when the day's pool is already fading",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Cooper's idea that the day has a limited amount of volume that shifts between names. Moments when the leading live name's dollar rate falls to a third or less, and the other live names' volume over the 30 minutes starting with the quiet window, against matched moments with a steady leader. Volume only, no price outcome.",
+ "data": "Minute bars, names already past +30%, 2020-22 (1,354 quiet moments) and 2023-24 (1,689). 2025 not read.",
+ "found": "Others' volume against matched moments, log ratio: +0.024 [-0.010, +0.060] in 2020-22 and +0.026 [-0.000, +0.052] in 2023-24, so not clear of zero. Pool already below half its best earlier 30 minutes: +0.064 [+0.017, +0.110] (n 564) and +0.054 [+0.017, +0.089] (n 664), the only one of ten regime rows clear in both. No reliable rise in the chance that one other name triples its volume. The registered 30-minute matching failed its null control in 2023-24 (-0.067), so these use exact 5-minute matching, changed after the first read. Exploratory: per-name volume falls with the number of names, slope -0.24 [-0.39, -0.08] and -0.36 [-0.55, -0.16], where a fixed pool would be -1.",
+ "not_tried": "Whether price follows the small rotation in the fading regime; stocks outside the archive, which would look like volume leaving; exchange halts of the leader as a natural experiment (only 23 and 30 cases here); second-level timing; which name receives the volume (same price, sector or float).",
+ "evidence": [
+  "results/volume_rotation/REPORT.md",
+  "config/volume_rotation.json",
+  "research/volume_rotation/run.py",
+  "research/volume_rotation/amend1.py"
+ ],
+ "strategies": [],
+ "tags": [
+  "cross-name",
+  "volume",
+  "rotation",
+  "regime"
+ ],
+ "author": "agent",
+ "created": 1797982122.7132957,
+ "updated": 1797982122.7132957,
+ "updates": []
+}

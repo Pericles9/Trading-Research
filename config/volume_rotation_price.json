@@ -1,0 +1,23 @@
+{
+ "study": "volume_rotation_price",
+ "written_before_any_return_was_read": "2026-12-22",
+ "question": "On days when the pool is already fading, if the leading name goes quiet, does buying the other live names make money after the spread?",
+ "follows": "results/volume_rotation/REPORT.md: others trade about 6% more in the fading regime, in both periods",
+ "different_from_earlier_work": "research/agent_wave1_search/b_panel.md bought other names when the leader stalled (2020-22, -124 to -566 bp). This is limited to the fading-pool regime, uses a volume definition of quiet, and is read on 2020-22 and 2023-24.",
+ "moments": "quiet and steady leader moments, pool heat and the 60-minute dedupe exactly as in config/volume_rotation.json, regular hours only",
+ "long_only": true,
+ "name_rule": {"live": "crossed +30% before the pre window", "regular_hours_qualified": "a regular-hours minute high of at least 1.3x the prior close before the decision minute (the archive selects on this, so earlier entry would borrow the selection)", "min_pre_dollars_per_min": 5000, "max_entry_spread_bp": 200},
+ "decision": "minute t, when the 10-minute quiet window has ended",
+ "entry": "average midpoint of minute t+1 plus half that minute's average spread",
+ "exit": "average midpoint minus half spread H minutes after entry, no later than 15:55; if there is no quote, the next minute that has one (forced hold)",
+ "fees_dollars_per_share_round_trip": 0.013,
+ "holds_min": [10, 30, 60, 999], "primary_hold": 30, "last_exit_minute": 715, "last_decision_minute": 680,
+ "arms": {"basket": "equal weight in every eligible other name", "runner_up": "the eligible other with the largest pre-window dollar rate", "receiver": "the eligible other whose quiet-window rate rose most against its own pre-window rate"},
+ "primary": "net return of the basket, 30-minute hold, fading pool",
+ "excess": "midpoint return minus the mean at steady-leader moments with the same period, exact minute and pool state (at least 10 of them)",
+ "reading": {"works": "primary mean above 0 with the interval clear of 0 in both periods", "price_follows_but_cost_eats_it": "midpoint excess clear above 0 in both periods while the primary is not", "does_not_work": "neither"},
+ "controls": {"null": "returns borrowed from a different date at the same minute and pool state; must be near 0 as excess", "positive": "20, 50 and 100 bp added to the quiet moments' midpoint return"},
+ "uncertainty": "95% interval from resampling dates and, separately, leader tickers; the wider is reported",
+ "slices": {"A": [2020, 2021, 2022], "B": [2023, 2024]}, "bootstrap_reps": 2000, "seed": 42,
+ "limits": ["2024 has been read by earlier return studies, so it is not a fresh year", "the universe drops whole-day outliers using end-of-day information", "minute-average quotes, not tick fills"]
+}

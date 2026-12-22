@@ -1,0 +1,48 @@
+{
+ "study": "volume_rotation",
+ "written_before_any_result_was_read": "2026-12-22",
+ "question": "When the day's most-traded scanner name goes quiet, does its dollar volume move to the other names already live that day (rotation), or does the whole group go quiet with it (volume went home)? At which hours and in which kinds of day?",
+ "different_from_earlier_work": [
+  "The attention/excursion competition check (results/attention_excursion/b2/REPORT.md section 7) asked whether live names lose volume when a NEW name crosses. This conditions on the LEADER going quiet and follows the volume of the others.",
+  "The 2020-22 cross-name panel (research/agent_wave1_search/b_panel.md) tested buying after another name moved or stalled, on returns. This reads volume only. No price outcome is read and nothing is fitted or selected."
+ ],
+ "data": {
+  "bars": "event_minute_bars_v2, session_offset 0, dollars = volume * vwap (tick-derived)",
+  "crossings": "results/attention_excursion/b2/artifacts/t0_population.parquet (tau = first +30% crossing)",
+  "excluded": "2025 (sealed), early-close days, events without a crossing time"
+ },
+ "slices": {"A": [2020, 2021, 2022], "B": [2023, 2024]},
+ "grid_step_min": 5,
+ "pre_min": 30, "quiet_min": 10, "after_min": 20, "profile_after_min": 60,
+ "segments_minute_index": {"premarket": [0, 330], "regular": [331, 720]},
+ "live_rule": "crossed the +30% mark before the start of the pre window",
+ "leader": {"rule": "largest dollar rate in the pre window", "min_dollars_per_min": 20000},
+ "others_min_dollars_per_min": 2000,
+ "quiet_ratio_max": 0.3333, "steady_ratio": [0.5, 2.0],
+ "quiet_dedupe_min": 60,
+ "halt_like_zero_minutes": 5,
+ "match_cells": "year x 30-minute clock bin x live-count band",
+ "live_bands": [[2, 3], [4, 7], [8, 999]],
+ "min_controls_per_cell": 10,
+ "regimes": {
+  "clock_bins_minute_index": {"premarket": [0, 330], "to 11:00": [331, 420], "11:00-12:00": [420, 480], "12:00-14:00": [480, 600], "14:00-close": [600, 720]},
+  "pool_heat": "pool dollar rate in the pre window / highest earlier 30-minute pool rate that day; hot >= 0.5, fading < 0.5"
+ },
+ "wake": {"ratio_min": 3.0, "min_dollars_per_min": 10000, "leader_back_ratio": 0.667},
+ "primary": "mean over quiet moments of log(others' combined dollar rate in [t-10, t+20) / their rate in [t-40, t-10)) minus the mean over steady-leader moments in the same match cell",
+ "reading": {
+  "rotation": "primary > 0 with the interval above 0 in both slices",
+  "went_home": "primary < 0 with the interval below 0 in both slices",
+  "mixed": "anything else",
+  "regime": "a regime counts only if it has the same sign with the interval clear of 0 in both slices; all regimes are reported"
+ },
+ "secondary": ["share of quiet moments where another live name wakes, minus matched steady moments", "average correlation of volume changes between names of the same day", "halt-like leader pauses as a separate row", "first-seen leader tickers only"],
+ "controls": {
+  "null": "others taken from a random different date in the same year at the same clock minute: must be near 0",
+  "positive": "a share of the leader's lost dollars added to one other name: must move the primary up",
+  "injected_shares": [0.1, 0.25, 0.5]
+ },
+ "uncertainty": "95% interval from resampling dates and, separately, leader tickers; the wider one is reported",
+ "bootstrap_reps": 2000, "seed": 42,
+ "limits": ["Only names that reached +30% that day are in the archive. Volume moving to any other stock looks like it went home."]
+}

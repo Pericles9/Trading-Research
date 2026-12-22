@@ -62,6 +62,14 @@ have several of each.
   Changed levels flash briefly when the clock moves in small steps (blue = size added, amber = removed; a seek flashes nothing). ⚙: levels per side (fit the panel, or
   5-50), priced levels only or every tick, bars by size (log / linear) or running total, the orders and total columns, flashing. It is Nasdaq's displayed book only, not the
   consolidated market; a day with no bought MBO file shows an empty state. The built-in *MBO* layout carries it as a tab beside the Tape.
+- **Order map** (built-in layout **Order flow**, bought MBO days only): every displayed Nasdaq order as a line at its price, from when it was placed to when it left. Green = bid, red = ask,
+  thicker = more shares, bright = still resting or traded, faint = pulled, faintest = moved (cancelled and replaced at the same nanosecond). Yellow dot = its last fill, hollow diamond = a
+  print that met no displayed order. The strip on top names the leg up / pause / pullback (`legs.py`). The panes below show dollars placed, filled, moved and pulled within 1% of the touch,
+  per side, and what rests there (dashed = over a minute old). Wheel = zoom time, shift+wheel = zoom price, drag = move, double-click = back to the clock; hover an order for its size, age and place in the queue. In
+  Replay the server clips at the clock, so an order pulled in five seconds is still drawn as resting (`/api/mbo/orders`, `/api/mbo/flow`, `/api/mbo/legs`).
+- **Order queue:** the book at the clock with one box per order, first in line at the left, lighter = newer, and the shares added, filled, moved and pulled at each price in the last seconds.
+- **Call the pause:** opens random pauses in Replay one minute after the high; you say up or down, then it tells you and keeps score against always saying the same thing. The first call stands, and a call made
+  after the break is not scored. Calls are saved in `user/pause_calls.json`; the answers are never sent before the call. Browser check: `scripts/order_flow_check.py`.
 - **⚙ settings** on a panel (chart: dot size, line width, colours, dots per pixel column, spread unit; events: scope and
   session; timeline: colouring; tape: rows) save with the layout.
 - **Layouts ▾:** two built-ins (*Single event*, *Market day*), save by name, load, ★ default (loaded at startup), delete,
