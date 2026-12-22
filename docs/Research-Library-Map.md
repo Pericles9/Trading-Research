@@ -11,6 +11,16 @@ This map covers `archive/`, `config/`, `docs/`, `notebooks/`, `prompts/`, `resea
 
 ---
 
+## Volume rotation addendum (branch `agent/volume-rotation`, 2026-12-22)
+
+Whether a quiet leader's dollar volume moves to the other live scanner names. Volume only.
+- `config/volume_rotation.json`: registered plan. `research/volume_rotation/run.py`: panel and registered run;
+  `amend1.py`: exact 5-minute matching after the null control failed; `charts.py`.
+- `results/volume_rotation/REPORT.md` (copy `results/reports/volume_rotation_report.md`), `artifacts/*.json` summaries, `charts/`.
+  The `.npy` / `.parquet` artifacts are regenerable and not committed.
+
+---
+
 ## Phase 13 addendum — fundamental partition test (folder-level; branch `phase/13`, 2026-09-13)
 
 Cut from `master` once Build F1's PR #5 merged. Executes D32 Amendment A1's gating sentence
