@@ -7,7 +7,7 @@
 A pause ends 'up' (mid >= high + break_ext x height), 'down' (mid <= high - fail_retrace x height), 'timeout', or 'open' (still going at the last second read).
 The height is the leg's, floored at leg_pct of its low, so a short push out of a pause cannot make the exits collapse onto the price.
 
-The study (research/databento_mbo/leg_orders), the order map's phase strip and the indicator `agent_leg_phase` all call this one definition."""
+The study (research/databento_mbo/leg_orders) and the order map's phase strip both call this one definition."""
 from __future__ import annotations
 
 import numba as nb

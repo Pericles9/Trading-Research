@@ -5,7 +5,7 @@ mbo_store.py sums the orders at a price (the heat map, the L2 ladder). This modu
   lives     one row per displayed order: side, price, size, t0, t1, shares filled, how it ended, shares ahead of it in the queue when it was placed
   removals  one row per message that took shares off an order: time, order, shares, kind (filled / moved / pulled)
   seconds   one row per second that had messages, stamped at the second's END: the touch, near-touch flows split by kind, near-touch depth and how much
-            of it is old. This is `feed.orders` (indicators/_orders.py) and what the leg study reads.
+            of it is old. This is what the leg study reads.
 
 Message semantics (checked on 24 random 2023 files, 1.68M messages): a fill (F) names the resting order and is always followed by the cancel (C) that takes the
 shares off, so a C after an F is a FILL. Nasdaq's replace arrives as a C and then an A at the same nanosecond on the same side: that C is a MOVE (30% of the
