@@ -32,7 +32,7 @@ function inline(text, from, into) {
 }
 const cells = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
 const isSep = (l) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l || '') && (l || '').includes('-');
-function markdown(src, from) {
+export function markdown(src, from) {
   const root = mk('div', { style: 'max-width:980px;line-height:1.5' });
   let L = src.replace(/\r\n?/g, '\n').split('\n');
   if (L[0] === '---') { const e = L.indexOf('---', 1); if (e > 0) L = L.slice(e + 1); }
@@ -61,7 +61,8 @@ function markdown(src, from) {
       const ol = /^\s*\d/.test(l), ul = mk(ol ? 'ol' : 'ul', { style: 'margin:6px 0;padding-left:22px' });
       while (i < L.length && /^\s*([-*+]|\d+[.)])\s+/.test(L[i])) {
         const ind = L[i].match(/^\s*/)[0].length;
-        const li = mk('li', { style: ind >= 2 ? `margin-left:${Math.min(ind, 12) * 6}px` : '' });
+        const li = mk('li', { style: ind >= 2 ? `margin-left:${Math.min(ind, 12) * 6}px` : '' }), no = /^\s*(\d+)/.exec(L[i]);
+        if (ol && no) li.value = +no[1]; else if (ol) li.style.listStyleType = 'disc';                      // keep the numbers as written; a bullet nested under one stays a bullet
         inline(L[i].replace(/^\s*([-*+]|\d+[.)])\s+/, ''), from, li); i++;
         while (i < L.length && L[i].trim() && !/^\s*([-*+]|\d+[.)])\s+/.test(L[i]) && /^\s{2,}/.test(L[i])) { li.append(' '); inline(L[i++].trim(), from, li); }
         ul.append(li);

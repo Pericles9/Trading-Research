@@ -1,0 +1,154 @@
+"""Agent runs (agent/runs.py, /api/agent-runs): transcripts in, a record of every step out. Everything runs on made-up transcripts in a temporary directory, never the real ~/.claude or user/agent_runs."""
+import asyncio
+import datetime as dt
+import json
+import os
+
+import pytest
+
+T0 = 1_790_000_000
+SID = "0a1b2c3d-1111-2222-3333-444455556666"
+H1, H2 = "aaaaaaaaaaa1", "bbbbbbbbbbb2"
+
+
+def _iso(s):
+    return dt.datetime.fromtimestamp(T0 + s, dt.timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _user(s, text, uid, **kw):
+    return {"type": "user", "uuid": uid, "timestamp": _iso(s), "message": {"role": "user", "content": text}, **kw}
+
+
+def _say(s, uid, *blocks):
+    return {"type": "assistant", "uuid": uid, "timestamp": _iso(s), "message": {"model": "m", "content": list(blocks)}}
+
+
+def _use(i, name, **inp):
+    return {"type": "tool_use", "id": i, "name": name, "input": inp}
+
+
+def _result(s, uid, i, text, err=False):
+    return _user(s, [{"type": "tool_result", "tool_use_id": i, "content": [{"type": "text", "text": text}], "is_error": err}], uid)
+
+
+def _dump(p, recs, tail=""):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("\n".join(json.dumps(r) for r in recs) + "\n" + tail, encoding="utf-8")
+
+
+@pytest.fixture()
+def world(tmp_path, monkeypatch):
+    """One session that moved into a worktree half way (two main transcripts), a workflow with a finished hunter and one stopped by the limit, and a plain subagent."""
+    from Terminal.replay_terminal.agent import runs as R
+    repo, projects = tmp_path / "repo", tmp_path / "projects"
+    monkeypatch.setattr(R, "DIR", tmp_path / "store")
+    monkeypatch.setattr(R.C, "REPO", repo)
+    assert R._slug(r"C:\MomDB\Trading Research") == "C--MomDB-Trading-Research"
+    slug = "R"                                                                                 # the real name of a temporary folder is too long a path for Windows
+    monkeypatch.setattr(R, "_slug", lambda p: slug)
+    main, wt = projects / slug, projects / f"{slug}--claude-worktrees-x"
+    first = [_user(0, "find signals", "u1", cwd=str(repo)), _say(1, "u2", {"type": "text", "text": "Starting."})]
+    _dump(main / f"{SID}.jsonl", first)
+    _dump(wt / f"{SID}.jsonl", [*first, {"type": "custom-title", "customTitle": "Signals"}, _user(500, "also show the work", "u3"), _user(501, "<task-notification>x</task-notification>", "u4")], tail='{"type": "assi')
+    sub = wt / SID / "subagents"
+    chart = repo / "research" / "c.html"
+    chart.parent.mkdir(parents=True)
+    chart.write_text("<script>1</script>")
+    os.utime(chart, (T0 + 60, T0 + 60))
+    _dump(sub / "workflows" / "wf_1" / "agent-aaaaaaaa1.jsonl", [
+        _user(0, "[Workflow harness — user request] relayed", "h0"), _user(10, "[Workflow harness — computed task] follows:\n  \n  Hunt for shorts.", "h1"),
+        _say(12, "h2", {"type": "thinking", "thinking": ""}, _use("t1", "Bash", command="python x.py --api_key=ABCDEFGHIJKLMNOPQRST", description="Screen fades")),
+        _result(20, "h3", "t1", "boom" + "x" * 20_000, err=True),
+        _say(30, "h4", _use("t2", "Write", file_path=str(repo / ".claude" / "worktrees" / "x" / "research" / "s.py"), content="print(1)")), _result(31, "h5", "t2", "ok"),
+        _say(40, "h6", _use("t3", "mcp__replay-terminal__start_batch", strategy="moon_a")), _result(70, "h7", "t3", f"runs {H1} and {H2}; chart c.html"),
+        _say(80, "h8", _use("t4", "StructuredOutput", summary="nothing"))])
+    _dump(sub / "workflows" / "wf_1" / "agent-aaaaaaaa2.jsonl", [_user(100, "Try to refute.", "v1"), _say(120, "v2", {"type": "text", "text": "You've hit your 5-hour limit · resets 2pm"})])
+    res = {"summary": f"best was {H1}", "candidates": [{"strategy_id": "moon_a", "status": "abandoned", "description": "d"}]}
+    _dump(sub / "workflows" / "wf_1" / "journal.jsonl", [{"type": "started", "agentId": "aaaaaaaa1", "label": "hunt:fade", "phase": "Hunt"}, {"type": "started", "agentId": "aaaaaaaa2", "label": "verify:fade", "phase": "Verify"},
+                                                        {"type": "result", "agentId": "aaaaaaaa1", "result": res}])
+    _dump(sub / "agent-aaaaaaaa3.jsonl", [_user(200, "Read only.", "s1"), _say(210, "s2", {"type": "text", "text": "All good."})])
+    (sub / "agent-aaaaaaaa3.meta.json").write_text(json.dumps({"description": "Data check"}))
+    _dump(main / "ffffffff-0000.jsonl", [_user(0, "a session without agents", "z")])
+    _dump(projects / "C--Other" / f"{SID}.jsonl", first)
+    listing = [{"hash": H1, "strategy": "moon_a", "created": T0 + 50, "n": 5, "mean_net_bp": 3.0}, {"hash": H2, "strategy": "moon_a", "created": T0 + 60, "n": 9, "mean_net_bp": -4.0},
+               {"hash": "cccccccccccc", "strategy": "moon_a", "created": T0 + 900, "n": 1}, {"hash": "dddddddddddd", "strategy": "other", "created": T0 + 50, "n": 1}]
+    return R, repo, projects, listing, sub
+
+
+def _sync(w):
+    R, repo, projects, listing, _ = w
+    return R.sync(repo, projects, listing)
+
+
+def test_import(world):
+    R = world[0]
+    assert _sync(world) == {"imported": [SID[:8]], "failed": {}}                              # the session without agents and the other project are not runs
+    (row,) = R.listing_rows()
+    assert row["title"] == "Signals" and row["n_agents"] == 3 and row["n_backtests"] == 2
+    run = R.get(SID[:8])
+    ag = {a["label"]: a for a in run["agents"]}
+    assert run["request"] == "find signals"
+    assert {k: a["state"] for k, a in ag.items()} == {"coordinator": "session", "hunt:fade": "finished", "verify:fade": "stopped by the usage limit", "Data check": "finished"}
+    m = R.get_agent(SID[:8], "main")["steps"]
+    assert [(s["k"], s["text"]) for s in m] == [("said", "Starting."), ("user", "also show the work")]      # both halves, the repeated part once, the half-written line skipped
+    h = ag["hunt:fade"]
+    assert {k: a["parent"] for k, a in ag.items()} == {"coordinator": None, "hunt:fade": "main", "verify:fade": h["id"], "Data check": "main"}
+    assert h["marks"][0] == [T0 + 12, "screened", 1, 8] and all(len(a["marks"]) == a["n_steps"] for a in run["agents"])
+    assert [(b["hash"], b["reported"]) for b in h["backtests"]] == [(H1, True), (H2, False)]     # H2 was run and left out of the report
+    assert h["candidates"][0]["status"] == "abandoned" and h["files"] == ["research/s.py"] and h["n_errors"] == 1
+    assert [c["name"] for c in h["charts"]] == ["c.html"] and R.chart_path(SID[:8], h["charts"][0]["file"]).read_text() == "<script>1</script>"
+
+
+def test_steps_keep_the_command_and_say_what_was_cut(world):
+    R = world[0]
+    _sync(world)
+    a = R.get_agent(SID[:8], "aaaaaaaa1")
+    s = a["steps"][0]
+    assert a["brief"].strip() == "Hunt for shorts." and a["start"] == T0 + 10 and [x["k"] for x in a["steps"][:3]] == ["screened", "wrote", "backtest"]
+    assert s["title"] == "Screen fades" and s["err"] is True and s["secs"] == 8 and s["out"].startswith("boom") and s["cut"] >= 20_004 - R.MAX_OUT
+    assert "ABCDEFGHIJ" not in json.dumps(a) and "[hidden]" in s["in"]
+
+
+def test_only_changes_are_read_and_nothing_is_lost(world):
+    R, _, _, _, sub = world
+    _sync(world)
+    assert _sync(world) == {"imported": [], "failed": {}}
+    (sub / "agent-aaaaaaaa3.jsonl").unlink()                                                   # Claude Code cleaned a transcript up
+    assert _sync(world)["imported"] == [SID[:8]]
+    kept = R.get_agent(SID[:8], "aaaaaaaa3")
+    assert kept["gone"] and kept["steps"][-1]["text"] == "All good."
+
+
+def test_refusals(world):
+    R = world[0]
+    _sync(world)
+    for call in (lambda: R.get("../x"), lambda: R.get("99999999"), lambda: R.get_agent(SID[:8], "../run"), lambda: R.get_agent(SID[:8], "abbbbbbbb"), lambda: R.chart_path(SID[:8], "..\\run.json"),
+                 lambda: R.chart_path(SID[:8], "run.json")):
+        with pytest.raises(R.RunError):
+            call()
+
+
+def test_routes(world):
+    from aiohttp import web
+    from aiohttp.test_utils import TestClient, TestServer
+
+    from Terminal.replay_terminal.backtest import routes as BR
+    _sync(world)
+
+    async def go():
+        table = web.RouteTableDef()
+
+        async def run(fn):
+            return fn()
+        BR.add_routes(table, None, run, lambda o, status=200: web.json_response(o, status=status))
+        app = web.Application()
+        app.add_routes(table)
+        async with TestClient(TestServer(app)) as c:
+            assert len((await (await c.get("/api/agent-runs")).json())["runs"]) == 1
+            r = await (await c.get(f"/api/agent-runs/{SID[:8]}")).json()
+            f = next(a["charts"][0]["file"] for a in r["agents"] if a["charts"])
+            got = await c.get(f"/api/agent-runs/{SID[:8]}/files/{f}")
+            assert got.status == 200 and "sandbox" in got.headers["Content-Security-Policy"]
+            assert (await (await c.get(f"/api/agent-runs/{SID[:8]}/agents/aaaaaaaa1")).json())["label"] == "hunt:fade"
+            assert (await c.get("/api/agent-runs/99999999")).status == 404
+    asyncio.run(go())
