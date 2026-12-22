@@ -1,0 +1,36 @@
+{
+ "id": "2026-12-22-nasdaq-order-imbalance-predicts-the-next-second-to-five-minu",
+ "date": "2026-12-22",
+ "title": "Nasdaq order imbalance predicts the next second to five minutes, most in wide-spread, sub-$1 stocks and during legs; never enough to pay the spread",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "When and where net buying, order flow and resting-order imbalance on the Nasdaq book say something about the next 1-300 s, the start of a leg up, and how far and long a leg runs. Pre-registered in config/imbalance_when_where.json.",
+ "data": "2023 in-scope event-days with a bought Nasdaq order file, 08:00-16:00 ET, one moment every 10 s: 4,254,735 moments, 2,970 event-days (Jan-Jun 657 tickers, Jul-Dec 731, 390 of them not seen before). 2024 and 2025 not opened.",
+ "found": "Mid move after strong buying minus after strong selling (over 60% one-sided): net buying over 10 s +9 bp at 5 s, +21/+22 at 30 s, +26/+26 at 60 s (Jan-Jun/Jul-Dec); 777 of 810 signal x condition x horizon cells hold in both halves; the same signal 30 minutes early holds in 0 of 810. Net buying is strongest with spreads over 200 bp (+49/+49 at 30 s), under $1 (+39/+37) and 09:30-10:00 (+30/+30), and nearly gone when over $50k trades in a minute (+4/+5). Leg start within 5 minutes: 30% against 18-19% when already 3-4% above the 10-minute low, 51% against 35-36% at 4-5%, no difference at 0-1% (finer steps added after the read). Leg length: rank correlations all within 0.07. Buying on it at the ask and selling at the bid: 0 of 18,036 cells pass. For a holder, bid 60 s later against bid now: +11/+10 bp after strong buying, -10/-13 after strong selling; with three signals agreeing (added after the read) +32/+34 and -52/-51.",
+ "not_tried": "Using it inside a real exit rule; resting a bid instead of paying the ask; imbalance at the best price only; how long it has leaned one way; 2024.",
+ "evidence": [
+  "results/databento_mbo/imbalance/REPORT.md",
+  "results/databento_mbo/imbalance/results.json",
+  "results/databento_mbo/imbalance/cells.csv",
+  "results/databento_mbo/imbalance/agree.json",
+  "results/databento_mbo/imbalance/start_check.json",
+  "results/databento_mbo/imbalance/charts/01_horizons.html",
+  "results/databento_mbo/imbalance/charts/03_where.html",
+  "results/databento_mbo/imbalance/charts/04_worth.html",
+  "results/databento_mbo/imbalance/charts/05_leg_start.html",
+  "config/imbalance_when_where.json"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "imbalance",
+  "order-flow",
+  "legs",
+  "exit-timing",
+  "registered"
+ ],
+ "author": "agent",
+ "created": 1797982166.1726236,
+ "updated": 1797982166.1726236,
+ "updates": []
+}

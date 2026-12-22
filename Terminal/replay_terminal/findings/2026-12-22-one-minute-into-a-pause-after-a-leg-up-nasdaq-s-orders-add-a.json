@@ -27,6 +27,12 @@
  ],
  "author": "agent",
  "created": 1797979685.3193614,
- "updated": 1797979685.3193614,
- "updates": []
+ "updated": 1797982166.1726236,
+ "updates": [
+  {
+   "t": 1797982166.1726236,
+   "author": "agent",
+   "text": "This was one moment (60 s into a pause) and one outcome (which way it breaks). Read at every moment, the same Nasdaq imbalance does predict the next 1-300 s and leg starts, though never by more than the spread: see 2026-12-22-nasdaq-order-imbalance-predicts-the-next-second-to-five-minu."
+  }
+ ]
 }
