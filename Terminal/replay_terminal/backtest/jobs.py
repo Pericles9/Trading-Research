@@ -20,6 +20,7 @@ import pandas as pd
 from concurrent.futures.process import BrokenProcessPool
 
 from . import events as EV, metrics, store
+from . import moon_md_sessions as _MS
 from .engine import ENGINE_VERSION, Settings, cost_stack
 
 _L = None                                                          # the worker process's Loader
@@ -100,6 +101,10 @@ def _run_in_worker(task: dict) -> dict:
             raise RuntimeError(f"strategy source changed during the job (job {task['sha']}, file now {strat.source_sha})")
         if task.get("deps_hash") and strategy_deps(strat)[0] != task["deps_hash"]:
             raise RuntimeError("an indicator, composite or model the strategy uses changed during the job (its version no longer matches the job's)")
+        st = Settings.from_dict(task["settings"])
+        if _MS.uses(st):                                            # a later session / an overnight hold (moon_md_sessions); unused, nothing below changes
+            r = _MS.run(_loader(task.get("exclude_halts")).app, strat, task["ticker"], task["date"], task["params"], st, {"ticker": task["ticker"], "date": task["date"]}, task.get("control"))
+            return {"ok": True, "error": None, "trades": r["trades"], "diag": r["diag"], "n_grid": r["n_grid"], "compute_ms": r["compute_ms"], "control": r.get("control")}
         src, ctx = _loader(task.get("exclude_halts")).source(task["ticker"], task["date"], strat.sessions_back)
         return _do(strat, src, ctx, task["params"], Settings.from_dict(task["settings"]), {"ticker": task["ticker"], "date": task["date"]}, task.get("control"))
     except Exception as e:                                          # noqa: BLE001  (a strategy may raise anything; the job goes on)
@@ -284,6 +289,10 @@ class Jobs:
                 raise RuntimeError("strategy changed or was removed during the job")
             from ..indicators._feed import DAY_MS
             A = self.A
+            st = Settings.from_dict(task["settings"])
+            if _MS.uses(st):
+                r = _MS.run(A, strat, task["ticker"], task["date"], task["params"], st, {"ticker": task["ticker"], "date": task["date"]}, task.get("control"))
+                return {"ok": True, "error": None, "trades": r["trades"], "diag": r["diag"], "n_grid": r["n_grid"], "compute_ms": r["compute_ms"], "control": r.get("control")}
             lay = A.multi.layout(task["ticker"], task["date"])
             src = A.indicator_source(lay, 0.0, DAY_MS, strat.sessions_back, ())
             return _do(strat, src, A.event_context(task["ticker"], task["date"]), task["params"], Settings.from_dict(task["settings"]), {"ticker": task["ticker"], "date": task["date"]}, task.get("control"))

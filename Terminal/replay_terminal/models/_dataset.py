@@ -14,6 +14,10 @@ or before g - lag_ms (the signal lag), through the composite-indicator machinery
                   e = g + entry_delay_ms; if the BID reaches ask * (1 + take_bp) in (e, e + h] the label is +take_bp (the bid crossing the limit, stricter than the
                   mid or a print touching it), otherwise (bid at e + h) / (ask at e) - 1. fees=retail|retail_high subtracts the engine's per-share fees (taker on entry and on a
                   time-stop exit, none on the passive take), in bp of the entry ask. Column fwd_take_bp_<h>_t<take>[_<fees>].
+  fwd_short_cross_bp  a SHORT round trip crossing the spread (moonshot, 2026-12-21): sold at the bid at e = g + entry_delay_ms (default the engine's order latency),
+                  covered at the ask at e + h: (bid at e - ask at e + h) / (bid at e), in bp; fwd_short_cross_cents in cents per share. fees=retail|retail_high
+                  subtracts the engine's per-share fees (commission both sides, taker both legs, TAF and SEC on the sale). No locate or borrow cost is in the label.
+                  Column fwd_short_cross_bp_<h>[_<fees>].
 Window (optional): {"anchor": "tau", "start_s": a, "end_s": b} keeps only the rows with tau + a <= g <= tau + b, tau being the event's first +30% crossing
 (feed.context["tau_ms"]); an event with no crossing gives no row. a >= 0, so a row exists only once the crossing has happened: the row selection is itself causal.
 Features and labels are computed exactly as without the window (the window only drops rows), so a windowed dataset is a row subset of the unwindowed one.
@@ -38,7 +42,8 @@ DIR = C.USER_DIR / "datasets"
 _NAME = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
 LABEL_KINDS = {"fwd_mid_bp": "mid at g+h over mid at g, bp", "fwd_max_bp": "highest mid in (g, g+h] over mid at g, bp", "fwd_min_bp": "lowest mid in (g, g+h] over mid at g, bp",
                "fwd_cross_bp": "bid at g+h over ask at g, bp (round trip crossing the spread; fwd_cross_cents in cents per share)", "fwd_trade_bp": "last print at g+h over last print at g, bp",
-               "fwd_take_bp": "buy at the ask at g + entry_delay_ms; +take_bp if the bid reaches ask * (1 + take_bp) within h, else bid at the horizon over the entry ask, bp (needs take_bp)"}
+               "fwd_take_bp": "buy at the ask at g + entry_delay_ms; +take_bp if the bid reaches ask * (1 + take_bp) within h, else bid at the horizon over the entry ask, bp (needs take_bp)",
+               "fwd_short_cross_bp": "short: sell at the bid at g + entry_delay_ms, cover at the ask h later, bp of the entry bid (optional fees; fwd_short_cross_cents in cents)"}
 SESSIONS = {"rth": (5.5, 12.0), "all": (0.0, 16.0), "pre": (0.0, 5.5), "post": (12.0, 16.0)}
 MAX_FEATURES, MAX_LABELS = 64, 16
 MAX_ROWS = 5_000_000
@@ -86,6 +91,19 @@ def clean_spec(spec: dict) -> dict:
                 raise ModelError("fwd_take_bp fees must be none, retail or retail_high (the engine's schedules)")
             extra = {"take_bp": take, "entry_delay_ms": delay, "fees": fees}
             col = f"{col}_t{take:g}".replace(".", "p") + ("" if fees == "none" else f"_{fees}")
+        elif lb["kind"] == "fwd_short_cross_bp":
+            try:
+                from ..backtest.engine import Settings
+                delay = float(lb.get("entry_delay_ms", Settings().order_latency_ms))
+            except (TypeError, ValueError):
+                raise ModelError("fwd_short_cross_bp entry_delay_ms must be a number") from None
+            if not 0.0 <= delay <= 60_000.0:
+                raise ModelError("entry_delay_ms must be between 0 and 60000")
+            fees = lb.get("fees", "none")
+            if fees not in ("none", "retail", "retail_high"):
+                raise ModelError("fwd_short_cross_bp fees must be none, retail or retail_high (the engine's schedules)")
+            extra = {"entry_delay_ms": delay, "fees": fees}
+            col = col + ("" if fees == "none" else f"_{fees}")
         out_l.append({"kind": lb["kind"], "horizon_s": h, "col": col, **extra})
     if len({x["col"] for x in out_l}) != len(out_l):
         raise ModelError("two labels are the same")
@@ -174,6 +192,23 @@ def event_rows(spec: dict, src, context: dict, ev: dict) -> dict:
                     per_sh = 2 * f["comm"] + f["take"] + np.where(hit, 0.0, f["take"]) + f["taf"] + f["sec"] * exit_px
                     v = v - per_sh / ask_e * 1e4
                 v[~np.isfinite(ask_e)] = np.nan
+            elif k == "fwd_short_cross_bp":
+                ge = g + lb["entry_delay_ms"]
+                geh = ge + h
+                bad = bad | (np.floor(geh / (16 * H)) != np.floor(g / (16 * H)))
+                bid_e = q.last("bid", ge, where="valid")
+                ask_h = q.last("ask", geh, where="valid")
+                v = (bid_e - ask_h) / bid_e * 1e4
+                cents = (bid_e - ask_h) * 100.0
+                if lb.get("fees", "none") != "none":
+                    from ..backtest.engine import FEES
+                    f = FEES[lb["fees"]]
+                    per_sh = 2 * f["comm"] + 2 * f["take"] + f["taf"] + f["sec"] * bid_e
+                    v = v - per_sh / bid_e * 1e4
+                    cents = cents - per_sh * 100.0
+                cents = np.asarray(cents, dtype=np.float64)
+                cents[bad | ~np.isfinite(cents)] = np.nan
+                out[lb["col"].replace("fwd_short_cross_bp", "fwd_short_cross_cents")] = cents
             elif k == "fwd_cross_bp":
                 ask0 = q.last("ask", g, where="valid")
                 bidh = q.last("bid", gh, where="valid")

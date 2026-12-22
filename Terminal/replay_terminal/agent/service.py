@@ -459,11 +459,15 @@ class _Core:
             trades = [{k: v for k, v in row.items()} for row in sv["trades"].to_dict("records")]
             summ, diag, n_grid, ms = metrics.with_execution(sv["summary"], sv["trades"]), {}, int(sv["events"].iloc[0]["n_grid"]), float(sv["events"].iloc[0]["compute_ms"])
         else:
-            lay = A.multi.layout(tk, d)
-            hi = DAY_MS if clock_ms is None else min(DAY_MS, float(clock_ms))
-            src = A.indicator_source(lay, 0.0, hi, s.sessions_back, ())
+            from ..backtest import moon_md_sessions as _MS
             try:
-                r = run_event(src, s, p, st, context=A.event_context(tk, d), clock_ms=None if clock_ms is None else float(clock_ms), meta={"ticker": tk, "date": d})
+                if _MS.uses(st):                                         # a later session / an overnight hold
+                    r = _MS.run(A, s, tk, d, p, st, {"ticker": tk, "date": d}, None, None if clock_ms is None else float(clock_ms))
+                else:
+                    lay = A.multi.layout(tk, d)
+                    hi = DAY_MS if clock_ms is None else min(DAY_MS, float(clock_ms))
+                    src = A.indicator_source(lay, 0.0, hi, s.sessions_back, ())
+                    r = run_event(src, s, p, st, context=A.event_context(tk, d), clock_ms=None if clock_ms is None else float(clock_ms), meta={"ticker": tk, "date": d})
             except Exception as e:                                       # noqa: BLE001  (a strategy may raise anything: say where)
                 raise ToolError("strategy_error", _where(e), 422) from None
             trades, diag, n_grid, ms = r["trades"], r["diag"], r["n_grid"], r["compute_ms"]

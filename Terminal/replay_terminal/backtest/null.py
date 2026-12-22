@@ -51,7 +51,7 @@ def random_entries(plan: Plan, g: np.ndarray, market: Market, st: Settings, k: i
         if any(a - gap_ms <= f["t"] <= b + gap_ms for a, b in spans):
             tries += 1
             continue
-        tr = _run_trade(plan, g, int(i), gi, r["t_send"], f, market, st, None, flat_ms, hi)
+        tr = _run_trade(plan, g, int(i), gi, r["t_send"], f, market, st, None, flat_ms, st.trade_hi(hi))
         tries += 1
         if tr["status"] != "closed":
             continue

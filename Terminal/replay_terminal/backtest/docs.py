@@ -107,6 +107,9 @@ SETTINGS_DOC = {
     "limit_fill": "Resting orders (Plan.limit, Exits.take_*): through (default: exchange prints through the price, their volume), queue (plus at-price volume beyond the displayed queue, optimistic), touch (naive control).",
     "fees": "none (default) | retail ($0.0035/sh commission each side, $0.003/sh taker fee, SEC, TAF) | retail_high ($0.005/sh commission). Net is after fees when set.",
     "locate_cents": "Short plans only: a locate fee in cents per share, charged once per trade (hard-to-borrow small caps commonly cost 1-5 cents). Default 0.",
+    "day_offset": "Trade the session this many XNYS sessions AFTER the event day (0 = the event day, 1..3 = T+1..T+3). The event day becomes an earlier session the indicators can read. Default 0.",
+    "hold_sessions": "A position may be held overnight into this many later sessions (0..3, day_offset + hold_sessions <= 3); stops and targets are watched only inside each day's session window. Default 0.",
+    "hold_exit": "'HH:MM' Eastern: the exit time in the last held session (hold_sessions > 0 only). Default: the end of the session window.",
     "borrow_apr": "Short plans only: the borrow rate per year (1.0 = 100%), charged per calendar day for a short held across a session; intraday shorts pay none. Default 0.",
 }
 

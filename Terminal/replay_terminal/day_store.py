@@ -38,6 +38,7 @@ def session_window(date: str) -> tuple[int, int, int, int]:
 
 
 # ---------------------------------------------------------------- folder index
+COVER_DAYS = 6                          # T-3..T+3 XNYS sessions span at most 6 calendar days either side of the event date (a weekend plus one holiday)
 class FolderIndex:
     """ticker -> [(event_date, folder_name)] from one listdir of data/filtered (non-directories skipped)."""
 
@@ -71,6 +72,10 @@ class FolderIndex:
         for ed, name in cands:
             if ed == date and os.path.exists(os.path.join(self.root, name, f"{side}.parquet")):
                 return name
+        d0 = datetime.strptime(date, "%Y-%m-%d")                 # moon_md fix (2026-12-21): a folder holds T-3..T+3 of ITS event, so prefer folders whose event is within COVER_DAYS calendar days;
+        near = [(ed, name) for ed, name in cands if abs((datetime.strptime(ed, "%Y-%m-%d") - d0).days) <= COVER_DAYS]   # the largest file 7+ days away cannot hold the date (LVRO 2023-03-21)
+        if near:
+            cands = near
         best, best_sz = None, -1
         for _, name in cands:
             p = os.path.join(self.root, name, f"{side}.parquet")

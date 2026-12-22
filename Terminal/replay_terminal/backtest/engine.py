@@ -39,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..indicators._feed import H, RTH_CLOSE, RTH_OPEN, slot_start
+from ..indicators._feed import DAY_MS, H, RTH_CLOSE, RTH_OPEN, slot_start
 from .strategy import Plan, flat_at_ms
 
 ENGINE_VERSION = "1"                                            # unchanged for plans that use no resting order and no fees (their trades are identical); see Settings.hash_dict
@@ -50,7 +50,8 @@ FEES = {                                                        # per share, $: 
     "retail": dict(comm=0.0035, take=0.0030, rebate=0.0, sec=27.8e-6, taf=0.000166, taf_cap=8.30),
     "retail_high": dict(comm=0.0050, take=0.0030, rebate=0.0, sec=27.8e-6, taf=0.000166, taf_cap=8.30),
 }
-NEW_SETTINGS_DEFAULTS = {"limit_fill": "through", "fees": "none", "locate_cents": 0.0, "borrow_apr": 0.0}   # settings added after runs were saved: left out of the config hash at their defaults, so old runs keep their names
+NEW_SETTINGS_DEFAULTS = {"limit_fill": "through", "fees": "none", "locate_cents": 0.0, "borrow_apr": 0.0, "day_offset": 0, "hold_sessions": 0, "hold_exit": None}
+MAX_SESSIONS_AHEAD = 3                                          # the collection window ends at T+3   # settings added after runs were saved: left out of the config hash at their defaults, so old runs keep their names
 SESSIONS = {"rth": (RTH_OPEN, RTH_CLOSE), "all": (0.0, 16.0 * H), "pre": (0.0, RTH_OPEN), "post": (RTH_CLOSE, 16.0 * H)}
 SPIKE = 0.03                                                    # a print more than 3% from both neighbours, which are within 3% of each other, is a V-shaped spike (never filled at)
 _PRIO = {"stop": 0, "trail": 1, "giveback": 2, "target": 3, "signal": 4, "max_hold": 5, "flat_at": 6, "session_end": 7}
@@ -81,6 +82,9 @@ class Settings:
     fees: str = "none"                  # none | retail | retail_high (FEES)
     locate_cents: float = 0.0           # short only: locate fee per share (cents), charged once per trade
     borrow_apr: float = 0.0             # short only: borrow rate per year (1.0 = 100%), charged per calendar day for a position held across a session
+    day_offset: int = 0                 # trade the session this many XNYS sessions AFTER the event day (0 = the event day; 1..3 = T+1..T+3), see backtest/moon_md_sessions.py
+    hold_sessions: int = 0              # a position may be held overnight into this many later sessions; it is closed at `hold_exit` (or the end of the `session` window) of the last one
+    hold_exit: str | None = None        # 'HH:MM' Eastern in the last held session (hold_sessions > 0 only); None = the end of the `session` window
 
     def problems(self) -> list[str]:
         out = []
@@ -98,7 +102,24 @@ class Settings:
             out.append(f"limit_fill must be one of {LIMIT_FILL_MODELS}")
         if self.fees not in FEES:
             out.append(f"fees must be one of {tuple(FEES)}")
+        for k in ("day_offset", "hold_sessions"):
+            v = getattr(self, k)
+            if not (isinstance(v, (int, np.integer)) and not isinstance(v, bool) and 0 <= v <= MAX_SESSIONS_AHEAD):
+                out.append(f"{k} must be an integer 0..{MAX_SESSIONS_AHEAD}")
+        if isinstance(self.day_offset, (int, np.integer)) and isinstance(self.hold_sessions, (int, np.integer)) and self.day_offset + self.hold_sessions > MAX_SESSIONS_AHEAD:
+            out.append(f"day_offset + hold_sessions must be <= {MAX_SESSIONS_AHEAD} (the archive ends at T+3)")
+        if self.hold_exit is not None:
+            if not self.hold_sessions:
+                out.append("hold_exit needs hold_sessions > 0")
+            elif flat_at_ms(self.hold_exit) is None:
+                out.append(f"hold_exit must be 'HH:MM' or 'HH:MM:SS' Eastern (got {self.hold_exit!r})")
         return out
+
+    def trade_hi(self, hi: float) -> float:
+        """The axis time a trade entered on slot 0 is closed by ('session_end'): the entry window's end, or with hold_sessions the hold_exit (or window end) of slot hold_sessions."""
+        if not self.hold_sessions:
+            return float(hi)
+        return float(self.hold_sessions * DAY_MS + (flat_at_ms(self.hold_exit) if self.hold_exit is not None else hi))
 
     def hash_dict(self) -> dict:
         """The settings as the config hash sees them: a setting added later is left out while it has its default, so a configuration that does not use it keeps its old hash (and its saved run)."""
@@ -142,6 +163,7 @@ class Market:
         h = np.asarray(halts if halts is not None else [], dtype=np.float64).reshape(-1, 3)
         h = h[np.argsort(h[:, 0], kind="stable")] if len(h) else h
         self.hs, self.he, self.hk = h[:, 0], h[:, 1], h[:, 2]
+        self.slot_dates: dict[int, str] = {}                        # slot index -> session date (set by moon_md_sessions for overnight holds: borrow is charged per calendar day)
 
     @staticmethod
     def _ev(feed, name, default, n):
@@ -196,10 +218,16 @@ class Market:
         return float(v[0]) / 2.0 if np.isfinite(v[0]) else float("nan")
 
     def fill(self, t_send: float, side: str, st: Settings, entry: bool):
-        """A fill for an order arriving at t_send: dict(price, t, qi, stale_ms, reopen) or None (no quote, a stale quote on entry, or no print)."""
+        """A fill for an order arriving at t_send: dict(price, t, qi, stale_ms, reopen) or None (no quote, a stale quote on entry, or no print).
+        With hold_sessions > 0 an EXIT whose prevailing quote is from an EARLIER session (last night's book at the next morning) waits for the first quote after it arrives instead."""
         j, reopen = self._prevailing(t_send)
         if j is None:
             return {"pending": True} if reopen else None            # the reopen is not in the data (yet): in Replay the order simply has not filled
+        if not entry and not reopen and st.hold_sessions and float(slot_start(self.qt[j])) < float(slot_start(t_send)):
+            jn = int(np.searchsorted(self.qt, t_send, "right"))
+            if jn >= self.qt.size:
+                return {"pending": True}
+            j, reopen = jn, True                                     # filled at the first fresh quote, like a reopen
         tq = float(self.qt[j])
         stale = 0.0 if reopen else t_send - tq
         if entry and stale > st.max_stale_ms:
@@ -419,7 +447,7 @@ def simulate(plan: Plan, g: np.ndarray, market: Market, st: Settings, clock_ms: 
             continue
         if plan.limit is not None:
             diag["limit_posted"] += 1
-        tr = _run_trade(plan, g, int(i), gi, r["t_send"], r["f"], market, st, clock_ms, flat_ms, hi)
+        tr = _run_trade(plan, g, int(i), gi, r["t_send"], r["f"], market, st, clock_ms, flat_ms, st.trade_hi(hi))
         trades.append(tr)
         if tr["status"] == "open":
             break
@@ -450,7 +478,16 @@ def _run_trade(plan, g, i, gi, t_send, f, mk: Market, st: Settings, clock, flat_
     qb, qtt = (mk.ask[a:b] if short else mk.bid[a:b]), mk.qt[a:b]     # the side a position is closed at: the bid for a long, the ask for a short
     trig = []                                                    # (T, priority, reason, absolute quote index or None)
 
+    if st.hold_sessions and qtt.size:                            # overnight: price exits are watched only inside the `session` window of each session (no stop fills on a thin night book)
+        wlo, whi = SESSIONS[st.session]
+        loc = qtt - slot_start(qtt)
+        in_win = (loc >= wlo) & (loc < whi)
+    else:
+        in_win = None
+
     def quote_trigger(reason, mask):
+        if in_win is not None:
+            mask = mask & in_win
         k = _first(mask)
         if k is not None:
             trig.append((float(qtt[k]), _PRIO[reason], reason, a + k))
@@ -588,7 +625,12 @@ def _finish(base, fx, reason, jx, mk: Market, st: Settings, shares, a, trigger_t
         fee = fees_per_share(st, entry_px, shares, True, 0.0) + st.locate_cents / 100.0
         crosses = bool(slot_start(base["entry_t"]) != slot_start(t_end))
         if crosses and st.borrow_apr:
-            days = max(1.0, np.ceil((t_end - base["entry_t"]) / 86_400_000.0))
+            d0, d1 = (mk.slot_dates.get(int(round(float(slot_start(x)) / DAY_MS))) for x in (base["entry_t"], t_end))
+            if d0 and d1:                                        # calendar days held (a weekend costs three)
+                import datetime as _dt
+                days = max(1.0, float((_dt.date.fromisoformat(d1) - _dt.date.fromisoformat(d0)).days))
+            else:
+                days = max(1.0, np.ceil((t_end - base["entry_t"]) / 86_400_000.0))
             fee += st.borrow_apr * entry_px * days / 365.0
     else:
         fee = fees_per_share(st, exit_px, shares, base.get("entry_liquidity", "taker") == "taker", passive if closed else 0.0)
