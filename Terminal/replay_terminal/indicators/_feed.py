@@ -1391,7 +1391,7 @@ class Feed:
         self.bid, self.ask, self.bsz, self.asz = (self.quotes.col(k) for k in ("bid", "ask", "bsz", "asz"))
         self._src = src
         self._market = None
-        self._mbo = None
+        self._mbo = self._orders = None
         self._models: dict = {}
 
     @property
@@ -1409,20 +1409,32 @@ class Feed:
         trades (see _mbo.py for the columns and what NASDAQ ONLY means). Empty on a day the archive did not buy."""
         if self._mbo is None:
             from . import _mbo as MB
-            src = self._src
-            base = getattr(src, "_mbo_base", None)
-            if base is None:
-                prov = getattr(src, "mbo", None)
-                rows = prov.rows() if prov is not None else {"t": np.zeros(0), **{c: np.zeros(0) for c in MB.COLS}}
-                if src.warp.n:
-                    rows = _drop_inside(rows, src.warp)
-                base = _Base(rows["t"], {c: rows[c] for c in MB.COLS}, {}, ("t",) + MB.COLS)
-                if src.warp.n:
-                    base.ta = src.warp.A(base.t)
-                src._mbo_base = base
-            k = base.n if self.as_of_ms is None else int(np.searchsorted(base.t, self.as_of_ms, "right"))
-            self._mbo = Stream(base, k, self.lag_ms, src.slots, self.as_of_ms, self.warp)
+            self._mbo = self._book_stream("mbo", MB.COLS)
         return self._mbo
+
+    @property
+    def orders(self):
+        """The same Nasdaq messages read order by order (order_life.py): one row per second that had messages, with the flow near the best price split into placed / filled / moved / pulled
+        by side, in $, and the resting $ within 1% of it. Stamped at the second's end and cut exactly like feed.mbo. Empty on a day the archive did not buy."""
+        if self._orders is None:
+            from . import _orders as OR
+            self._orders = self._book_stream("orders", OR.COLS)
+        return self._orders
+
+    def _book_stream(self, name: str, cols: tuple):
+        src = self._src
+        base = getattr(src, f"_{name}_base", None)
+        if base is None:
+            prov = getattr(src, name, None)
+            rows = prov.rows() if prov is not None else {"t": np.zeros(0), **{c: np.zeros(0) for c in cols}}
+            if src.warp.n:
+                rows = _drop_inside(rows, src.warp)
+            base = _Base(rows["t"], {c: rows[c] for c in cols}, {}, ("t",) + tuple(cols))
+            if src.warp.n:
+                base.ta = src.warp.A(base.t)
+            setattr(src, f"_{name}_base", base)
+        k = base.n if self.as_of_ms is None else int(np.searchsorted(base.t, self.as_of_ms, "right"))
+        return Stream(base, k, self.lag_ms, src.slots, self.as_of_ms, self.warp)
 
     def model(self, model_id: str):
         """A fitted model (models/), chosen for this event's date and ticker so that it was trained only on earlier dates and other tickers; see models/__init__.py."""

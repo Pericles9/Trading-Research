@@ -84,6 +84,8 @@ def synthetic(slots=SLOTS, seed=11, rows=True, one_row=False, halts=False) -> So
     src.market = SyntheticProvider(slots, rows=rows)                         # feed.market: fake other names joining before and after the clocks
     from ._mbo import SyntheticProvider as MboProvider
     src.mbo = MboProvider(slots)                                             # feed.mbo: a fake Nasdaq book, one row per second with messages
+    from ._orders import SyntheticProvider as OrdersProvider
+    src.orders = OrdersProvider(slots)                                       # feed.orders: the same, with flows split by kind
     return src
 
 
