@@ -1,0 +1,47 @@
+{
+ "id": "2026-12-22-moon-fade-v-verify-open-and-crack-shorts-lose-their-edge-onc",
+ "date": "2026-12-22",
+ "title": "moon_fade_v verify: open and crack shorts lose their edge once SSR and borrow costs are counted; parabolic short negative in 2024",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Adversarial re-check of the fade family's three short candidates: moon_fade_open (short a 100%+ premarket gapper at 09:30:05 and hold to 15:55), moon_fade_crack (short the first 10% drop below the regular-hours high of a 60%+ gapper and hold to 15:55), and moon_fade_para (short a parabolic leg, 30-minute hold). Checks: the strategies and indicators were read for look-ahead; the confirmation runs were checked to be single reads that match get_run; the robustness tool was run (by ticker, slippage +10/+25 bp, leave-out); latency was varied (signal lag 500/1000/2000/5000 ms, order latency 1500 ms); SSR and borrow were split post hoc; the frozen parabolic cells were read on 2024 for the first time.",
+ "data": "2023 discovery runs 02e07b6010f1 (open) and 896a58dbcb47 (crack); 2024 confirmation runs 9ab0448b152e (open) and 9d3cbac6b2b3 (crack); all 2024 events (5,043). Touch fills, retail fees, 2c locate, $5,000 a trade. The latency runs used each strategy's traded 2024 events as a list: 374 events for the open short and 1,090 for the crack. SSR state at entry was taken from each event's own filtered/ trades.parquet, reading two columns. SSR carry-over means the T-1 regular-hours low (3rd-lowest print) was at most 0.9 x the T-2 last regular-hours print. Same-day SSR means the entry bid was at most 0.9 x the prior close. Shares outstanding and reverse splits come from data/fundamentals/event_fundamentals.parquet. Scripts: research/moonshot/moon_fade_v/v01_ssr_borrow.py, v02_lag.sh, v03_stress.py, v04_para_confirm.sh.",
+ "found": "LOOK-AHEAD: none found. moon_fade_state and agent_rth_state read only as-of reductions (last, max, mean) up to the lagged grid time. The prior close is the tick-derived B1 close (listing cross, official, or last regular-hours print), not the spine. Neither strategy reads tau_ms. Survivorship remains: the event universe is days whose regular-hours high reached +30% and that cleared the spine's full-day volume floor. That is hindsight on the day, and its direction is not measurable from disk. A premarket gapper whose regular session never got back above +30% is missing from the universe, which probably biases against the short rather than for it. SINGLE READ: list_runs shows exactly three 2024 runs per strategy: the confirmation and the 0c and 5c locate reruns. Numbers match get_run (open +291.1 [-103, 658], n=374/275; crack +112.6 [-71, 294], n=1090/580). A list-event rerun at lag 500 reproduces both exactly (bd3c89632ce1, 6d35d260264d). ROBUSTNESS (2024): cluster P(mean>0) is 0.91 for the open short and 0.88 for the crack. Extra slippage barely matters: open +281 at +10 bp and +266 at +25 bp; crack +102 and +87. Concentration is the problem. Dropping the top 5 tickers leaves open +162 and crack +53; dropping the top 10 leaves open +63 and crack +3. LATENCY is flat, so execution speed is not what drives this. Open: lag 1000 +288 [-108, 655], 2000 +282, 5000 +289, order latency 1500 +285 (78511d776d31, d55c14259df9, 9f6836534453, e3bf48f3b443). Crack: +113, +106, +106, and +108 at latency 1500 (e7c22c48bcab, e746c52c08df, 7fe6f55771a3, eba2b0b86435). SSR: no entry was in same-day SSR, as the gap gates guarantee. But 31% of open-2024 entries (116/374) and 31% of crack-2024 entries (336/1090) were made under SSR carried over from a 10% drop on T-1. In that state a short cannot be sold at the bid, and the engine sells at the bid. Those entries carry 58% of open-2024 P&L ($31.4k of $54.4k) and 61% of crack-2024 P&L ($37.5k of $61.3k); in crack-2023 the share is 53%. Without them: open 2024 +179 [-240, 597], n=258/209; crack 2024 +63 [-141, 277], n=754/486; crack 2023 +230 [-37, 526] (the discovery interval no longer clears zero); open 2023 +955 [544, 1398]. BORROW, replacing the 2c locate with a locate fee as a share of price: at 2% of price, crack 2024 is -12.5 [-201, 185] and open 2024 +164 [-221, 543]. With SSR removed and a 1% locate: open 2024 +151 [-267, 569], crack 2024 +38 [-167, 249]. On the crack, more-borrowable names (entry >= $2 and market cap >= $20M) earn +3.7 bp [-278, 303] in 2024, n=474; the profit sits in micro-floats that are probably hard to borrow. HALTS: 2024 trades held through a halt lose (open -307, crack -185), and those trades cannot be identified at entry. PARABOLIC LEG, first 2024 read of the two frozen 2023 cells: r_min 0.15 gives -110 bp [-250, +33], n=972 / 527 tickers, total -$53.3k (4c69f198f808); VWAP +30% gives -27 bp [-231, +168], n=443 / 318, total -$6.0k (c3983c0e8825); control p 0.005 in both. VERDICTS: open short weakened, crack short refuted at realistic short-side frictions, parabolic short refuted.",
+ "not_tried": "No SSR-compliant engine fill, such as posting a sell above the bid under SSR and waiting for a fill. SSR state on T-1 comes from the T-1 regular-hours low only, not the official listing-market trigger. No real hard-to-borrow or locate-availability data. A full-year rerun of the latency sweep, rather than the traded-event list (events that did not trigger at a 500 ms lag could trigger at a longer lag). No check of the 2020-22 tapes (not on disk). Not a multi-day strategy, so the multi-day engine extension does not apply; its diff (day_offset and hold_sessions default to 0, and the old hashes are kept) leaves these intraday runs unchanged, as the exact reproduction shows.",
+ "evidence": [
+  "run:9ab0448b152e",
+  "run:9d3cbac6b2b3",
+  "run:02e07b6010f1",
+  "run:896a58dbcb47",
+  "run:bd3c89632ce1",
+  "run:6d35d260264d",
+  "run:78511d776d31",
+  "run:d55c14259df9",
+  "run:9f6836534453",
+  "run:e3bf48f3b443",
+  "run:e7c22c48bcab",
+  "run:e746c52c08df",
+  "run:7fe6f55771a3",
+  "run:eba2b0b86435",
+  "run:4c69f198f808",
+  "run:c3983c0e8825",
+  "research/moonshot/moon_fade_v/v01_ssr_borrow.py",
+  "research/moonshot/moon_fade_v/v03_stress.py",
+  "research/moonshot/moon_fade_v/lag.log"
+ ],
+ "strategies": [
+  "moon_fade_open",
+  "moon_fade_crack",
+  "moon_fade_para"
+ ],
+ "tags": [
+  "moonshot",
+  "verify",
+  "moon_fade_v",
+  "short"
+ ],
+ "author": "agent",
+ "created": 1797920261.4428954,
+ "updated": 1797920261.4428954,
+ "updates": []
+}

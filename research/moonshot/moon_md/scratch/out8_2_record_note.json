@@ -1,0 +1,11 @@
+{
+ "ok": true,
+ "result": {
+  "strategy": "moon_md_gapfade",
+  "entry": {
+   "id": "7c6ab2f0eb62",
+   "t": 1797899106.1834095,
+   "text": "[agent] Runs: dev d7784d639bca; 2023 G1 fa031592b8f1 (+104 bp, n 119), G2 stop2000 8ffe55b4dcfd (-127), G3 T+2 eaa10f3e5f50 (+249, n 49); 2024 CONFIRMATION G1 1e47a02a37e0 (+93 [-217, 379], n 241, control p 0.005, fails leave-out), G3 8c5792b3cfe1 (-766); locate 0 / 5 sensitivity 7faaff06f086 6a425050c082 / 2ae039fb8002 73ac3818dd10; POST-HOC min_px 5: 2023 e8c50431756a (+1182, n 45), 2024 47222619cf8d (+367 [-109, 848], n 96)."
+  }
+ }
+}

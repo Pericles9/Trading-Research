@@ -1,0 +1,379 @@
+{
+ "ok": true,
+ "result": {
+  "run_hash": "47222619cf8d",
+  "settings": {
+   "reps": 1000,
+   "seed": 7,
+   "skip_frac": 0.2,
+   "slip_bp": 25.0,
+   "limit_usd": null
+  },
+  "summary": {
+   "n": 96,
+   "n_tickers": 76,
+   "seed": 7,
+   "skip_frac": 0.2,
+   "slip_bp": 25.0,
+   "actual": {
+    "final": 6982.912827166004,
+    "maxdd": -2578.0021847399985,
+    "mean_bp": 367.1984301803091
+   },
+   "modes": {
+    "iid": {
+     "p_final_lt0": 0.082,
+     "p_mean_gt0": 0.919,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      -1311.6880155780975,
+      6983.93121927,
+      15208.439297535697
+     ],
+     "q_dd": [
+      -3173.5206848949992,
+      -1862.0136079361987,
+      -1559.9868268981013,
+      -1221.0777197959997
+     ],
+     "reps": 1000
+    },
+    "cluster": {
+     "p_final_lt0": 0.081,
+     "p_mean_gt0": 0.92,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      -1307.0202585127977,
+      6996.974431006998,
+      14699.8027738694
+     ],
+     "q_dd": [
+      -3182.300333228999,
+      -1851.8557328802021,
+      -1553.5630944596999,
+      -1208.2393476851605
+     ],
+     "reps": 1000,
+     "n_tickers": 76
+    },
+    "shuffle": {
+     "p_final_lt0": 0.0,
+     "p_mean_gt0": 1.0,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      6982.912827165998,
+      6982.912827166001,
+      6982.912827166004
+     ],
+     "q_dd": [
+      -3184.1226828930003,
+      -2288.04383225,
+      -2127.9058590163004,
+      -2046.93828549
+     ],
+     "reps": 1000
+    },
+    "skip": {
+     "p_final_lt0": 0.001,
+     "p_mean_gt0": 0.999,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      2588.807026458902,
+      5553.321332062002,
+      8891.9041322925
+     ],
+     "q_dd": [
+      -2487.3254549799985,
+      -2046.93828549,
+      -1924.355702926,
+      -1446.8683867437594
+     ],
+     "reps": 1000
+    },
+    "slippage": {
+     "p_final_lt0": 0.0,
+     "p_mean_gt0": 1.0,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      6428.082507079308,
+      6506.611330395946,
+      6580.11284942889
+     ],
+     "q_dd": [
+      -2616.3606362493565,
+      -2601.478828471622,
+      -2598.2830390752183,
+      -2593.72462990612
+     ],
+     "reps": 1000
+    }
+   },
+   "mean_net_bp": 367.19843018030923,
+   "drop_tickers": [
+    {
+     "k": 0,
+     "dropped": [],
+     "n_trades": 96,
+     "n_units": 76,
+     "mean_net_bp": 367.19843018030923,
+     "total_pnl_usd": 6982.912827166001
+    },
+    {
+     "k": 1,
+     "dropped": [
+      "JL"
+     ],
+     "n_trades": 94,
+     "n_units": 75,
+     "mean_net_bp": 263.7155491721952,
+     "total_pnl_usd": 4909.201637266003
+    },
+    {
+     "k": 2,
+     "dropped": [
+      "CRVO"
+     ],
+     "n_trades": 92,
+     "n_units": 74,
+     "mean_net_bp": 222.07978686419474,
+     "total_pnl_usd": 4042.9028272940013
+    },
+    {
+     "k": 3,
+     "dropped": [
+      "TNON"
+     ],
+     "n_trades": 91,
+     "n_units": 73,
+     "mean_net_bp": 184.63583007801967,
+     "total_pnl_usd": 3318.222732164001
+    },
+    {
+     "k": 4,
+     "dropped": [
+      "BTCT"
+     ],
+     "n_trades": 89,
+     "n_units": 72,
+     "mean_net_bp": 148.15325747987416,
+     "total_pnl_usd": 2598.661085268002
+    },
+    {
+     "k": 5,
+     "dropped": [
+      "HKIT"
+     ],
+     "n_trades": 88,
+     "n_units": 71,
+     "mean_net_bp": 112.36363702915841,
+     "total_pnl_usd": 1939.3969250280015
+    },
+    {
+     "k": 6,
+     "dropped": [
+      "LUNR"
+     ],
+     "n_trades": 84,
+     "n_units": 70,
+     "mean_net_bp": 79.67690441721038,
+     "total_pnl_usd": 1300.9338645200012
+    },
+    {
+     "k": 7,
+     "dropped": [
+      "CREV"
+     ],
+     "n_trades": 83,
+     "n_units": 69,
+     "mean_net_bp": 42.7347964440334,
+     "total_pnl_usd": 673.2128840840012
+    },
+    {
+     "k": 8,
+     "dropped": [
+      "GOVX"
+     ],
+     "n_trades": 82,
+     "n_units": 68,
+     "mean_net_bp": 5.15006787652416,
+     "total_pnl_usd": 49.87621374800051
+    },
+    {
+     "k": 9,
+     "dropped": [
+      "VVPR"
+     ],
+     "n_trades": 81,
+     "n_units": 67,
+     "mean_net_bp": -32.31967107656711,
+     "total_pnl_usd": -556.0050296319977
+    },
+    {
+     "k": 10,
+     "dropped": [
+      "SPAI"
+     ],
+     "n_trades": 80,
+     "n_units": 66,
+     "mean_net_bp": -69.58776501697233,
+     "total_pnl_usd": -1144.6037612799987
+    }
+   ],
+   "drop_events": [
+    {
+     "k": 0,
+     "dropped": [],
+     "n_trades": 96,
+     "n_units": 96,
+     "mean_net_bp": 367.19843018030923,
+     "total_pnl_usd": 6982.912827166001
+    },
+    {
+     "k": 1,
+     "dropped": [
+      "JL 2024-02-28"
+     ],
+     "n_trades": 95,
+     "n_units": 95,
+     "mean_net_bp": 273.23233678188814,
+     "total_pnl_usd": 5142.705321166001
+    },
+    {
+     "k": 2,
+     "dropped": [
+      "GDC 2024-08-22"
+     ],
+     "n_trades": 94,
+     "n_units": 94,
+     "mean_net_bp": 232.85507911330214,
+     "total_pnl_usd": 4330.964138668002
+    },
+    {
+     "k": 3,
+     "dropped": [
+      "TNON 2024-09-12"
+     ],
+     "n_trades": 93,
+     "n_units": 93,
+     "mean_net_bp": 196.33223206714266,
+     "total_pnl_usd": 3606.2840435380026
+    },
+    {
+     "k": 4,
+     "dropped": [
+      "HKIT 2024-02-07"
+     ],
+     "n_trades": 92,
+     "n_units": 92,
+     "mean_net_bp": 162.62236657718927,
+     "total_pnl_usd": 2947.019883298001
+    },
+    {
+     "k": 5,
+     "dropped": [
+      "CREV 2024-12-23"
+     ],
+     "n_trades": 91,
+     "n_units": 91,
+     "mean_net_bp": 129.83940504297266,
+     "total_pnl_usd": 2319.298902862002
+    },
+    {
+     "k": 6,
+     "dropped": [
+      "GOVX 2024-08-16"
+     ],
+     "n_trades": 90,
+     "n_units": 90,
+     "mean_net_bp": 96.56337022145243,
+     "total_pnl_usd": 1695.9622325260011
+    },
+    {
+     "k": 7,
+     "dropped": [
+      "VVPR 2024-04-02"
+     ],
+     "n_trades": 89,
+     "n_units": 89,
+     "mean_net_bp": 63.48881344779548,
+     "total_pnl_usd": 1090.0809891460021
+    },
+    {
+     "k": 8,
+     "dropped": [
+      "SPAI 2024-11-20"
+     ],
+     "n_trades": 88,
+     "n_units": 88,
+     "mean_net_bp": 30.69746082611312,
+     "total_pnl_usd": 501.482257498002
+    },
+    {
+     "k": 9,
+     "dropped": [
+      "LUNR 2024-02-20"
+     ],
+     "n_trades": 87,
+     "n_units": 87,
+     "mean_net_bp": -1.7589681598935787,
+     "total_pnl_usd": -68.37151258199845
+    },
+    {
+     "k": 10,
+     "dropped": [
+      "CRVO 2024-12-06"
+     ],
+     "n_trades": 86,
+     "n_units": 86,
+     "mean_net_bp": -31.339115727555615,
+     "total_pnl_usd": -573.3867136579979
+    }
+   ],
+   "drop_trades": [
+    {
+     "pct": 0,
+     "k": 0,
+     "n_trades": 96,
+     "mean_net_bp": 367.19843018030923,
+     "total_pnl_usd": 6982.912827166002
+    },
+    {
+     "pct": 1,
+     "k": 1,
+     "n_trades": 95,
+     "mean_net_bp": 273.2323367818883,
+     "total_pnl_usd": 5142.705321166002
+    },
+    {
+     "pct": 2,
+     "k": 2,
+     "n_trades": 94,
+     "mean_net_bp": 232.85507911330214,
+     "total_pnl_usd": 4330.964138668003
+    },
+    {
+     "pct": 5,
+     "k": 5,
+     "n_trades": 91,
+     "mean_net_bp": 129.83940504297263,
+     "total_pnl_usd": 2319.298902862001
+    },
+    {
+     "pct": 10,
+     "k": 10,
+     "n_trades": 86,
+     "mean_net_bp": -31.459036834572206,
+     "total_pnl_usd": -567.461672129999
+    }
+   ],
+   "leave_one_ticker_out": {
+    "n": 76,
+    "min_mean_net_bp": 263.71554917219527,
+    "max_mean_net_bp": 478.8215163008286
+   },
+   "modes_note": "iid = trades resampled; cluster = whole tickers resampled (D38); shuffle = order only; skip = a share of trades missed; slippage = extra cost per trade"
+  },
+  "results_url": "http://127.0.0.1:8765/backtest#47222619cf8d",
+  "reading": "cluster resampling (whole tickers) is the interval to quote (D38); leave-out says whether a few names or events carry the mean"
+ }
+}

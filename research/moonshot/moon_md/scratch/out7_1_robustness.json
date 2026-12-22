@@ -1,0 +1,379 @@
+{
+ "ok": true,
+ "result": {
+  "run_hash": "e8c50431756a",
+  "settings": {
+   "reps": 1000,
+   "seed": 0,
+   "skip_frac": 0.2,
+   "slip_bp": 10.0,
+   "limit_usd": null
+  },
+  "summary": {
+   "n": 45,
+   "n_tickers": 36,
+   "seed": 0,
+   "skip_frac": 0.2,
+   "slip_bp": 10.0,
+   "actual": {
+    "final": 10564.010343376,
+    "maxdd": -1489.8417890699998,
+    "mean_bp": 1182.0623824346317
+   },
+   "modes": {
+    "iid": {
+     "p_final_lt0": 0.002,
+     "p_mean_gt0": 0.998,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      4431.436255780001,
+      10302.251643438001,
+      16629.530300999104
+     ],
+     "q_dd": [
+      -1327.7668371500004,
+      -661.60719608,
+      -528.760324742,
+      -396.34978500000034
+     ],
+     "reps": 1000
+    },
+    "cluster": {
+     "p_final_lt0": 0.0,
+     "p_mean_gt0": 1.0,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      5610.496388373802,
+      10413.867839839,
+      16055.879963529202
+     ],
+     "q_dd": [
+      -1383.2787164420006,
+      -661.60719608,
+      -528.2162432712,
+      -396.34978500000034
+     ],
+     "reps": 1000,
+     "n_tickers": 36
+    },
+    "shuffle": {
+     "p_final_lt0": 0.0,
+     "p_mean_gt0": 1.0,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      10564.010343375998,
+      10564.010343376001,
+      10564.010343376005
+     ],
+     "q_dd": [
+      -1460.1773768920002,
+      -1327.7668371500001,
+      -1327.7668371500001,
+      -1327.7668371500001
+     ],
+     "reps": 1000
+    },
+    "skip": {
+     "p_final_lt0": 0.0,
+     "p_mean_gt0": 1.0,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      5809.7986428204,
+      8544.63959858,
+      10865.0236901627
+     ],
+     "q_dd": [
+      -1489.84178907,
+      -661.60719608,
+      -661.60719608,
+      -432.9492203519999
+     ],
+     "reps": 1000
+    },
+    "slippage": {
+     "p_final_lt0": 0.0,
+     "p_mean_gt0": 1.0,
+     "p_dd_limit": 0.0,
+     "q_final": [
+      10452.085922794919,
+      10475.348240365533,
+      10496.071585281052
+     ],
+     "q_dd": [
+      -1493.177223668569,
+      -1490.9762074433731,
+      -1490.668691714747,
+      -1490.1992491904775
+     ],
+     "reps": 1000
+    }
+   },
+   "mean_net_bp": 1182.0623824346317,
+   "drop_tickers": [
+    {
+     "k": 0,
+     "dropped": [],
+     "n_trades": 45,
+     "n_units": 36,
+     "mean_net_bp": 1182.0623824346317,
+     "total_pnl_usd": 10564.010343376001
+    },
+    {
+     "k": 1,
+     "dropped": [
+      "MLGO"
+     ],
+     "n_trades": 44,
+     "n_units": 35,
+     "mean_net_bp": 1017.4045628434995,
+     "total_pnl_usd": 8880.294455776002
+    },
+    {
+     "k": 2,
+     "dropped": [
+      "LUNR"
+     ],
+     "n_trades": 43,
+     "n_units": 34,
+     "mean_net_bp": 855.8419884708001,
+     "total_pnl_usd": 7341.5346513760005
+    },
+    {
+     "k": 3,
+     "dropped": [
+      "VSME"
+     ],
+     "n_trades": 42,
+     "n_units": 33,
+     "mean_net_bp": 738.4262051558067,
+     "total_pnl_usd": 6185.717268424001
+    },
+    {
+     "k": 4,
+     "dropped": [
+      "HLP"
+     ],
+     "n_trades": 41,
+     "n_units": 32,
+     "mean_net_bp": 631.5025349512091,
+     "total_pnl_usd": 5161.923830284
+    },
+    {
+     "k": 5,
+     "dropped": [
+      "DBGI"
+     ],
+     "n_trades": 39,
+     "n_units": 31,
+     "mean_net_bp": 539.3109123996547,
+     "total_pnl_usd": 4192.773729774
+    },
+    {
+     "k": 6,
+     "dropped": [
+      "CMND"
+     ],
+     "n_trades": 38,
+     "n_units": 30,
+     "mean_net_bp": 454.63310054933334,
+     "total_pnl_usd": 3443.5392765340007
+    },
+    {
+     "k": 7,
+     "dropped": [
+      "LION"
+     ],
+     "n_trades": 37,
+     "n_units": 29,
+     "mean_net_bp": 373.9393209205389,
+     "total_pnl_usd": 2760.7217088620005
+    },
+    {
+     "k": 8,
+     "dropped": [
+      "UK"
+     ],
+     "n_trades": 36,
+     "n_units": 28,
+     "mean_net_bp": 307.7264687238872,
+     "total_pnl_usd": 2210.1664695620007
+    },
+    {
+     "k": 9,
+     "dropped": [
+      "CXAI"
+     ],
+     "n_trades": 35,
+     "n_units": 27,
+     "mean_net_bp": 252.1027539323139,
+     "total_pnl_usd": 1761.1174359340002
+    },
+    {
+     "k": 10,
+     "dropped": [
+      "TOP"
+     ],
+     "n_trades": 32,
+     "n_units": 26,
+     "mean_net_bp": 204.57382572346,
+     "total_pnl_usd": 1339.7721251400005
+    }
+   ],
+   "drop_events": [
+    {
+     "k": 0,
+     "dropped": [],
+     "n_trades": 45,
+     "n_units": 45,
+     "mean_net_bp": 1182.0623824346317,
+     "total_pnl_usd": 10564.010343376001
+    },
+    {
+     "k": 1,
+     "dropped": [
+      "MLGO 2023-12-06"
+     ],
+     "n_trades": 44,
+     "n_units": 44,
+     "mean_net_bp": 1017.4045628434995,
+     "total_pnl_usd": 8880.294455776002
+    },
+    {
+     "k": 2,
+     "dropped": [
+      "TOP 2023-05-03"
+     ],
+     "n_trades": 43,
+     "n_units": 43,
+     "mean_net_bp": 853.1018739081804,
+     "total_pnl_usd": 7311.011752256001
+    },
+    {
+     "k": 3,
+     "dropped": [
+      "LUNR 2023-02-22"
+     ],
+     "n_trades": 42,
+     "n_units": 42,
+     "mean_net_bp": 683.7806027900522,
+     "total_pnl_usd": 5772.251947856001
+    },
+    {
+     "k": 4,
+     "dropped": [
+      "VSME 2023-10-04"
+     ],
+     "n_trades": 41,
+     "n_units": 41,
+     "mean_net_bp": 559.3044007190649,
+     "total_pnl_usd": 4616.4345649040015
+    },
+    {
+     "k": 5,
+     "dropped": [
+      "HLP 2023-04-28"
+     ],
+     "n_trades": 40,
+     "n_units": 40,
+     "mean_net_bp": 445.22959364843393,
+     "total_pnl_usd": 3592.6411267640005
+    },
+    {
+     "k": 6,
+     "dropped": [
+      "CMND 2023-11-29"
+     ],
+     "n_trades": 39,
+     "n_units": 39,
+     "mean_net_bp": 360.310666236551,
+     "total_pnl_usd": 2843.4066735240012
+    },
+    {
+     "k": 7,
+     "dropped": [
+      "LION 2023-02-28"
+     ],
+     "n_trades": 38,
+     "n_units": 38,
+     "mean_net_bp": 279.25823780028315,
+     "total_pnl_usd": 2160.589105852
+    },
+    {
+     "k": 8,
+     "dropped": [
+      "DBGI 2023-08-21"
+     ],
+     "n_trades": 37,
+     "n_units": 37,
+     "mean_net_bp": 208.51202321731705,
+     "total_pnl_usd": 1582.7508105120005
+    },
+    {
+     "k": 9,
+     "dropped": [
+      "UK 2023-11-29"
+     ],
+     "n_trades": 36,
+     "n_units": 36,
+     "mean_net_bp": 137.70396830668705,
+     "total_pnl_usd": 1032.1955712120002
+    },
+    {
+     "k": 10,
+     "dropped": [
+      "CXAI 2023-04-13"
+     ],
+     "n_trades": 35,
+     "n_units": 35,
+     "mean_net_bp": 77.22246778890806,
+     "total_pnl_usd": 583.146537584
+    }
+   ],
+   "drop_trades": [
+    {
+     "pct": 0,
+     "k": 0,
+     "n_trades": 45,
+     "mean_net_bp": 1182.0623824346317,
+     "total_pnl_usd": 10564.010343376
+    },
+    {
+     "pct": 1,
+     "k": 0,
+     "n_trades": 45,
+     "mean_net_bp": 1182.0623824346317,
+     "total_pnl_usd": 10564.010343376
+    },
+    {
+     "pct": 2,
+     "k": 1,
+     "n_trades": 44,
+     "mean_net_bp": 1017.4045628434997,
+     "total_pnl_usd": 8880.294455775998
+    },
+    {
+     "pct": 5,
+     "k": 2,
+     "n_trades": 43,
+     "mean_net_bp": 853.1018739081804,
+     "total_pnl_usd": 7311.011752256001
+    },
+    {
+     "pct": 10,
+     "k": 4,
+     "n_trades": 41,
+     "mean_net_bp": 559.304400719065,
+     "total_pnl_usd": 4616.434564904001
+    }
+   ],
+   "leave_one_ticker_out": {
+    "n": 36,
+    "min_mean_net_bp": 1017.4045628434997,
+    "max_mean_net_bp": 1284.3514292756786
+   },
+   "modes_note": "iid = trades resampled; cluster = whole tickers resampled (D38); shuffle = order only; skip = a share of trades missed; slippage = extra cost per trade"
+  },
+  "results_url": "http://127.0.0.1:8765/backtest#e8c50431756a",
+  "reading": "cluster resampling (whole tickers) is the interval to quote (D38); leave-out says whether a few names or events carry the mean"
+ }
+}

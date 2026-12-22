@@ -1,0 +1,9 @@
+{
+ "ok": true,
+ "result": {
+  "created": "2026-12-21-moonshot-the-2020-22-tick-folders-are-not-on-disk-on-2026-12",
+  "status": "supported",
+  "path": "Terminal/replay_terminal/findings/2026-12-21-moonshot-the-2020-22-tick-folders-are-not-on-disk-on-2026-12.json",
+  "next": "a new tracked file: commit it by named path; amend it with record_finding(id=..., note=...) as more is learned"
+ }
+}

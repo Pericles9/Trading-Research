@@ -1,0 +1,72 @@
+
+### gap [0.6,100) {'label': 'all', 'n': 418, 'tick': 294, 'mean_bp': np.float64(742.8), 'med_bp': np.float64(1392.6), 'lo': np.float64(413.2), 'hi': np.float64(1057.3), 'win': np.float64(0.73)}
+  pc                       (0.0, 1.0]             n=  90 tick=  73 mean=    -27 med=   1218 ci=[-1047.7,779.0] win=0.622
+  pc                       (1.0, 2.0]             n= 108 tick=  87 mean=   1403 med=   1594 ci=[1038.2,1754.0] win=0.815
+  pc                       (2.0, 5.0]             n= 121 tick= 105 mean=    463 med=   1454 ci=[-133.1,1101.5] win=0.711
+  pc                       (5.0, 10.0]            n=  54 tick=  44 mean=   1146 med=   1271 ci=[336.8,1823.6] win=0.796
+  pc                       (10.0, 10000.0]        n=  45 tick=  42 mean=    966 med=   1163 ci=[241.3,1686.2] win=0.711
+  shs_shares_outstanding   (0.0, 5000000.0]       n=  30 tick=  24 mean=    762 med=   1874 ci=[-889.0,2097.1] win=0.7
+  shs_shares_outstanding   (5000000.0, 20000000.0] n= 116 tick=  78 mean=   1248 med=   1611 ci=[753.1,1675.5] win=0.802
+  shs_shares_outstanding   (20000000.0, 100000000.0] n= 133 tick= 104 mean=    245 med=   1149 ci=[-324.3,769.0] win=0.692
+  shs_shares_outstanding   (100000000.0, 1000000000000.0] n=  37 tick=  29 mean=   -295 med=    753 ci=[-1987.4,1037.1] win=0.622
+  n_prior                  (-1, 0]                n=  83 tick=  83 mean=    326 med=    963 ci=[-449.6,978.3] win=0.663
+  n_prior                  (0, 2]                 n= 114 tick= 103 mean=    563 med=   1342 ci=[-71.3,1137.0] win=0.702
+  n_prior                  (2, 10]                n= 183 tick= 143 mean=   1138 med=   1568 ci=[702.6,1539.6] win=0.798
+  n_prior                  (10, 500]              n=  38 tick=  28 mean=    292 med=   1111 ci=[-1040.9,1212.2] win=0.632
+  tau_min                  (0, 120]               n=  71 tick=  67 mean=     25 med=   1064 ci=[-983.3,864.2] win=0.704
+  tau_min                  (120, 240]             n= 135 tick= 124 mean=    727 med=   1208 ci=[237.2,1180.6] win=0.711
+  tau_min                  (240, 300]             n=  70 tick=  59 mean=   1122 med=   1772 ci=[368.8,1869.3] win=0.757
+  tau_min                  (300, 330]             n=  18 tick=  18 mean=    686 med=   1684 ci=[-1265.6,2136.5] win=0.722
+  n_pre_cross              (-1, 0]                n=  30 tick=  30 mean=    714 med=   1095 ci=[-137.3,1411.9] win=0.767
+  n_pre_cross              (0, 2]                 n= 155 tick= 135 mean=    454 med=   1198 ci=[-65.7,951.3] win=0.703
+  n_pre_cross              (2, 5]                 n= 147 tick= 121 mean=   1085 med=   1758 ci=[620.8,1434.8] win=0.762
+  n_pre_cross              (5, 100]               n=  86 tick=  77 mean=    689 med=   1213 ci=[-275.7,1505.3] win=0.709
+  days_since_prior         (0.0, 3.0]             n=  74 tick=  68 mean=    809 med=   1203 ci=[-32.7,1519.2] win=0.743
+  days_since_prior         (3.0, 30.0]            n=  91 tick=  78 mean=    737 med=   1758 ci=[-56.7,1367.1] win=0.769
+  days_since_prior         (30.0, 365.0]          n= 160 tick= 128 mean=   1006 med=   1543 ci=[554.4,1461.2] win=0.762
+  days_since_prior         (365.0, 100000.0]      n=  10 tick=  10 mean=   -453 med=   -215 ci=[-1232.4,187.4] win=0.3
+  dow                      0                      n=  78 tick=  70 mean=    397 med=    773 ci=[-188.9,968.1] win=0.615
+  dow                      1                      n=  86 tick=  79 mean=    670 med=   1301 ci=[-78.4,1347.5] win=0.733
+  dow                      2                      n=  91 tick=  87 mean=    854 med=   1454 ci=[192.9,1513.1] win=0.736
+  dow                      3                      n=  79 tick=  75 mean=    568 med=   1499 ci=[-407.0,1454.5] win=0.747
+  dow                      4                      n=  84 tick=  76 mean=   1181 med=   1548 ci=[560.3,1723.8] win=0.81
+  si                       (0.0, 0.02]            n= 191 tick= 143 mean=    725 med=   1476 ci=[158.0,1179.6] win=0.754
+  si                       (0.02, 0.05]           n=  48 tick=  42 mean=    918 med=   1579 ci=[210.1,1680.6] win=0.771
+  si                       (0.05, 0.1]            n=  45 tick=  40 mean=    -61 med=    784 ci=[-1093.8,867.9] win=0.644
+  si                       (0.1, 10.0]            n=  29 tick=  24 mean=    251 med=    891 ci=[-861.3,978.8] win=0.586
+
+### gap [0.3,0.6) {'label': 'all', 'n': 769, 'tick': 511, 'mean_bp': np.float64(73.9), 'med_bp': np.float64(446.6), 'lo': np.float64(-90.8), 'hi': np.float64(241.5), 'win': np.float64(0.628)}
+  pc                       (0.0, 1.0]             n= 139 tick=  96 mean=     65 med=    369 ci=[-243.3,376.1] win=0.583
+  pc                       (1.0, 2.0]             n= 150 tick= 129 mean=   -133 med=    636 ci=[-647.2,271.6] win=0.653
+  pc                       (2.0, 5.0]             n= 209 tick= 183 mean=    204 med=    615 ci=[-71.7,506.0] win=0.67
+  pc                       (5.0, 10.0]            n= 115 tick=  97 mean=     43 med=    514 ci=[-432.3,447.3] win=0.687
+  pc                       (10.0, 10000.0]        n= 156 tick= 137 mean=    129 med=    149 ci=[-133.2,378.2] win=0.545
+  shs_shares_outstanding   (0.0, 5000000.0]       n=  39 tick=  30 mean=    396 med=    775 ci=[-657.6,1247.7] win=0.615
+  shs_shares_outstanding   (5000000.0, 20000000.0] n= 150 tick= 106 mean=    115 med=    666 ci=[-309.9,469.8] win=0.673
+  shs_shares_outstanding   (20000000.0, 100000000.0] n= 281 tick= 200 mean=    -47 med=    381 ci=[-290.0,185.4] win=0.601
+  shs_shares_outstanding   (100000000.0, 1000000000000.0] n= 109 tick=  83 mean=    269 med=    474 ci=[15.8,511.0] win=0.633
+  n_prior                  (-1, 0]                n= 177 tick= 177 mean=    322 med=    427 ci=[13.6,591.3] win=0.65
+  n_prior                  (0, 2]                 n= 209 tick= 195 mean=   -157 med=    279 ci=[-568.6,176.1] win=0.579
+  n_prior                  (2, 10]                n= 314 tick= 226 mean=    -29 med=    428 ci=[-284.8,224.8] win=0.615
+  n_prior                  (10, 500]              n=  69 tick=  46 mean=    606 med=    796 ci=[172.1,973.8] win=0.783
+  tau_min                  (0, 120]               n= 170 tick= 148 mean=   -107 med=    308 ci=[-526.6,271.0] win=0.594
+  tau_min                  (120, 240]             n= 228 tick= 196 mean=     68 med=    422 ci=[-237.1,345.6] win=0.623
+  tau_min                  (240, 300]             n= 141 tick= 115 mean=     67 med=    617 ci=[-421.5,473.3] win=0.674
+  tau_min                  (300, 330]             n=  82 tick=  77 mean=     30 med=    414 ci=[-519.2,505.7] win=0.561
+  n_pre_cross              (-1, 0]                n=  59 tick=  55 mean=   -191 med=    585 ci=[-1364.7,631.8] win=0.695
+  n_pre_cross              (0, 2]                 n= 277 tick= 231 mean=    386 med=    516 ci=[173.5,568.2] win=0.671
+  n_pre_cross              (2, 5]                 n= 253 tick= 205 mean=     93 med=    462 ci=[-169.8,334.2] win=0.628
+  n_pre_cross              (5, 100]               n= 180 tick= 150 mean=   -347 med=    117 ci=[-693.1,-1.7] win=0.539
+  days_since_prior         (0.0, 3.0]             n= 132 tick= 107 mean=    -13 med=    468 ci=[-494.6,483.2] win=0.621
+  days_since_prior         (3.0, 30.0]            n= 177 tick= 147 mean=    -96 med=    490 ci=[-559.2,286.9] win=0.621
+  days_since_prior         (30.0, 365.0]          n= 249 tick= 210 mean=    160 med=    494 ci=[-79.9,374.9] win=0.651
+  days_since_prior         (365.0, 100000.0]      n=  34 tick=  34 mean=   -627 med=   -226 ci=[-1485.8,11.6] win=0.412
+  dow                      0                      n= 174 tick= 150 mean=   -463 med=    287 ci=[-996.7,5.2] win=0.586
+  dow                      1                      n= 181 tick= 160 mean=    166 med=    586 ci=[-127.9,443.6] win=0.657
+  dow                      2                      n= 134 tick= 122 mean=    260 med=    615 ci=[-50.8,566.8] win=0.649
+  dow                      3                      n= 129 tick= 120 mean=    147 med=    299 ci=[-280.4,507.1] win=0.597
+  dow                      4                      n= 151 tick= 139 mean=    354 med=    564 ci=[91.7,608.8] win=0.649
+  si                       (0.0, 0.02]            n= 265 tick= 204 mean=    155 med=    555 ci=[-190.5,444.8] win=0.657
+  si                       (0.02, 0.05]           n= 119 tick= 101 mean=    326 med=    533 ci=[-35.1,603.8] win=0.647
+  si                       (0.05, 0.1]            n=  94 tick=  77 mean=   -274 med=    317 ci=[-721.0,112.6] win=0.585
+  si                       (0.1, 10.0]            n=  96 tick=  74 mean=    -39 med=    427 ci=[-398.1,359.1] win=0.583

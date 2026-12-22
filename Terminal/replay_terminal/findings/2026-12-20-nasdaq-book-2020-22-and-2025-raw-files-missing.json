@@ -9,7 +9,6 @@
  "found": "On disk: 2,973 files for 2023 and 5,041 for 2024, nothing else. The manifest lists 4,769 bought event-days for 2020-22 and 2025 (bought 2026-12-15/16) whose files are absent; a search of E: (depth 6) and the main checkout found only cached feed builds (Terminal cache/mbo, older feed version) and study caches. The 2026-12-18 unread-pool finding said the 2020-22 files were on disk then. The raw_csv_zst folder was last modified 2026-12-19 22:26, during the run that bought all of 2023-24. Explained by Cooper, 2026-12-20: this work is on the laptop, which holds only part of the dataset; the full set is on the desktop. Not a deletion.",
  "not_tried": "A count of the desktop's files against the manifest.",
  "evidence": [
-  "E:/Trading Research/data/databento_mbo/manifest.jsonl",
   "docs/data/databento_mbo.md",
   "Terminal/replay_terminal/findings/2026-12-18-unread-nasdaq-book-event-days.json"
  ],

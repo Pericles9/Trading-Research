@@ -1,0 +1,23 @@
+[
+ [
+  "record_finding",
+  {
+   "title": "moonshot: the 2020-22 tick folders are not on disk on 2026-12-21; every 2020-22 Terminal read returns empty days",
+   "kind": "observation",
+   "looked_at": "Why a 2,000-event 2020-22 dataset (moon_ml_flow_2022) came back with features and labels on 0.2% of rows: the data root's filtered/ folder and the day cache.",
+   "data": "C:/MomDB/Trading Research/data/filtered (resolve_data_root), E:/Trading Research/data/filtered, Terminal/replay_terminal/cache/days, events_catalog.parquet; 2026-12-21.",
+   "found": "filtered/ holds 9,544 event folders: 3,674 dated 2023 and 5,753 dated 2024 (plus 114 NULL-date), none dated 2020-2022 (same count on E:). The catalog still lists 7,650 in-scope 2020-22 events (3,439 / 1,932 / 2,279), so a 2020-22 filter resolves events whose days load with 0 trades and 0 quotes: only 4 of 2,000 sampled events had data (late-December 2022 days carried by 2023 folders). The day cache still holds processed parquet files for 2020-22 days (756 dates), but its validity check compares against the source folder, which is gone, so the cache is ignored and the empty day is written back over its meta file. Today 3,345 of 13,912 cached 2020-22 day metas were rewritten as empty (1,801 around 12:10-12:20 by another moonshot build, 1,544 at 14:40-14:47 by this one); their trades/quotes parquet files are untouched. Consequence: any 2020-22 dataset, run or chart made today is empty, not a result. moon_ml moved its discovery slice to 2023 and its confirmation slice to 2024.",
+   "status": "supported",
+   "not_tried": "Restoring the 2020-22 folders (where they went, and whether the move was intended, is Cooper's to say); rebuilding the cache metas so the cached parquet days load again (not done: shared cache, and the lost metas' spill fields are not recoverable from the parquet files).",
+   "evidence": [
+    "Terminal/replay_terminal/user/datasets/moon_ml_flow_2022/meta.json",
+    "research/moonshot/moon_ml/dbg_load2.py"
+   ],
+   "tags": [
+    "moonshot",
+    "moon_ml",
+    "data"
+   ]
+  }
+ ]
+]

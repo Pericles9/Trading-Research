@@ -1,0 +1,26 @@
+{
+ "ok": true,
+ "result": {
+  "id": "790dcb7ebc",
+  "key": "order_latency_ms",
+  "kind": "setting",
+  "values": [
+   500,
+   1500
+  ],
+  "n_saved": 1,
+  "points": [
+   {
+    "value": 1500,
+    "hash": "a3336f636ab0",
+    "n": 630,
+    "mean_net_bp": 303.0461441669318,
+    "ci_lo": -6.431963703011785,
+    "ci_hi": 577.9582983413583,
+    "results_url": "http://127.0.0.1:8765/backtest#a3336f636ab0"
+   }
+  ],
+  "pending": 0,
+  "reading": "every point is a separate saved run on the same events; read the whole curve (and each point's n and interval), not its best point"
+ }
+}

@@ -1,0 +1,11 @@
+[0] record_note ok=True 0s -> research/moonshot/moon_ml/out_dev_0_record_note.json 
+[1] record_note ok=True 0s -> research/moonshot/moon_ml/out_dev_1_record_note.json 
+  [15:27:00] job j1: running 45/50 ev, 0 trades
+  [15:27:05] job j1: done 50/50 ev, 5 trades
+[2] start_batch ok=True 41s -> research/moonshot/moon_ml/out_dev_2_start_batch.json 
+  [15:27:30] job j2: done 50/50 ev, 8 trades
+[3] start_batch ok=True 25s -> research/moonshot/moon_ml/out_dev_3_start_batch.json 
+  [15:27:36] job j3: done 50/50 ev, 50 trades
+[4] start_batch ok=True 6s -> research/moonshot/moon_ml/out_dev_4_start_batch.json 
+  [15:27:41] job j4: done 50/50 ev, 39 trades
+[5] start_batch ok=True 6s -> research/moonshot/moon_ml/out_dev_5_start_batch.json 

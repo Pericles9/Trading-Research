@@ -1,0 +1,3 @@
+=== moon_fade_open {"kind":"setting","key":"signal_lag_ms","values":[1000,2000,5000]}
+{"ok": false, "error": "full_tier_needs_dev_run", "detail": "A full-tier run needs a finished dev-sample run of this exact configuration first (same strategy source, parameters and settings): all development runs on the dev sample (CLAUDE.md two-tier execution). Run it on the dev sample and review it."}
+

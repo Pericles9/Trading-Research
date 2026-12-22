@@ -1,0 +1,136 @@
+{
+ "ok": true,
+ "result": {
+  "sweep_start": {
+   "sweep": "fbe870448a",
+   "key": "signal_lag_ms",
+   "jobs": [
+    {
+     "id": "j17",
+     "run_hash": "a063dbfbaac0",
+     "status": "queued",
+     "message": "",
+     "n_total": 513,
+     "n_done": 0,
+     "n_err": 0,
+     "n_trades": 0,
+     "elapsed_s": 0.0,
+     "eta_s": null,
+     "tier": "full",
+     "strategy": "moon_md_gapfade",
+     "workers": 1,
+     "reused": false,
+     "resumed": 0,
+     "errors": []
+    },
+    {
+     "id": "j18",
+     "run_hash": "d82434dbc02e",
+     "status": "queued",
+     "message": "",
+     "n_total": 513,
+     "n_done": 0,
+     "n_err": 0,
+     "n_trades": 0,
+     "elapsed_s": 0.0,
+     "eta_s": null,
+     "tier": "full",
+     "strategy": "moon_md_gapfade",
+     "workers": 1,
+     "reused": false,
+     "resumed": 0,
+     "errors": []
+    },
+    {
+     "id": "j19",
+     "run_hash": "574fd46429aa",
+     "status": "queued",
+     "message": "",
+     "n_total": 513,
+     "n_done": 0,
+     "n_err": 0,
+     "n_trades": 0,
+     "elapsed_s": 0.0,
+     "eta_s": null,
+     "tier": "full",
+     "strategy": "moon_md_gapfade",
+     "workers": 1,
+     "reused": false,
+     "resumed": 0,
+     "errors": []
+    },
+    {
+     "id": "j20",
+     "run_hash": "4e387f37f1f1",
+     "status": "queued",
+     "message": "",
+     "n_total": 513,
+     "n_done": 0,
+     "n_err": 0,
+     "n_trades": 0,
+     "elapsed_s": 0.0,
+     "eta_s": null,
+     "tier": "full",
+     "strategy": "moon_md_gapfade",
+     "workers": 1,
+     "reused": false,
+     "resumed": 0,
+     "errors": []
+    }
+   ],
+   "poll": "sweep_status(sweep_id) once the jobs finish (job_status on any of them)"
+  },
+  "status": {
+   "id": "fbe870448a",
+   "key": "signal_lag_ms",
+   "kind": "setting",
+   "values": [
+    500.0,
+    1000.0,
+    2000.0,
+    5000.0
+   ],
+   "n_saved": 4,
+   "points": [
+    {
+     "value": 5000.0,
+     "hash": "4e387f37f1f1",
+     "n": 96,
+     "mean_net_bp": 374.0881151056751,
+     "ci_lo": -103.65111387987919,
+     "ci_hi": 851.4620617655767,
+     "results_url": "http://127.0.0.1:8765/backtest#4e387f37f1f1"
+    },
+    {
+     "value": 2000.0,
+     "hash": "574fd46429aa",
+     "n": 96,
+     "mean_net_bp": 368.94778515182014,
+     "ci_lo": -108.18700632541353,
+     "ci_hi": 850.572670236902,
+     "results_url": "http://127.0.0.1:8765/backtest#574fd46429aa"
+    },
+    {
+     "value": 1000.0,
+     "hash": "d82434dbc02e",
+     "n": 96,
+     "mean_net_bp": 365.6530150241089,
+     "ci_lo": -109.86832818546911,
+     "ci_hi": 846.8576960854559,
+     "results_url": "http://127.0.0.1:8765/backtest#d82434dbc02e"
+    },
+    {
+     "value": 500.0,
+     "hash": "a063dbfbaac0",
+     "n": 96,
+     "mean_net_bp": 367.19843018030923,
+     "ci_lo": -109.42608672356022,
+     "ci_hi": 847.6387123661947,
+     "results_url": "http://127.0.0.1:8765/backtest#a063dbfbaac0"
+    }
+   ],
+   "pending": 0,
+   "reading": "every point is a separate saved run on the same events; read the whole curve (and each point's n and interval), not its best point"
+  }
+ }
+}

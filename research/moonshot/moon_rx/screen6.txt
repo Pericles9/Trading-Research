@@ -1,0 +1,39 @@
+
+== short {'label': 'all', 'n': 4690, 'tick': 1603, 'mean_bp': np.float64(-125.0), 'med_bp': np.float64(80.6), 'lo': np.float64(-185.8), 'hi': np.float64(-71.1), 'win': np.float64(0.535)}
+  ft (-5.0, -0.3] {'label': '', 'n': 34, 'tick': 33, 'mean_bp': np.float64(-675.9), 'med_bp': np.float64(66.7), 'lo': np.float64(-1726.8), 'hi': np.float64(150.7), 'win': np.float64(0.588)}
+  ft (-0.3, -0.15] {'label': '', 'n': 230, 'tick': 201, 'mean_bp': np.float64(-109.4), 'med_bp': np.float64(161.5), 'lo': np.float64(-410.3), 'hi': np.float64(184.2), 'win': np.float64(0.57)}
+  ft (-0.15, -0.05] {'label': '', 'n': 1116, 'tick': 666, 'mean_bp': np.float64(-106.6), 'med_bp': np.float64(71.9), 'lo': np.float64(-176.9), 'hi': np.float64(-9.9), 'win': np.float64(0.53)}
+  ft (-0.05, 0.05] {'label': '', 'n': 2466, 'tick': 1236, 'mean_bp': np.float64(-94.8), 'med_bp': np.float64(82.1), 'lo': np.float64(-174.9), 'hi': np.float64(-24.0), 'win': np.float64(0.539)}
+  ft (0.05, 0.15] {'label': '', 'n': 612, 'tick': 465, 'mean_bp': np.float64(-189.4), 'med_bp': np.float64(20.0), 'lo': np.float64(-351.1), 'hi': np.float64(-59.9), 'win': np.float64(0.51)}
+  ft (0.15, 5.0] {'label': '', 'n': 176, 'tick': 163, 'mean_bp': np.float64(-492.4), 'med_bp': np.float64(59.5), 'lo': np.float64(-899.5), 'hi': np.float64(-182.6), 'win': np.float64(0.511)}
+  nft (-1, 0] {'label': '', 'n': 56, 'tick': 53, 'mean_bp': np.float64(301.6), 'med_bp': np.float64(704.2), 'lo': np.float64(-254.5), 'hi': np.float64(772.2), 'win': np.float64(0.679)}
+  nft (0, 2] {'label': '', 'n': 543, 'tick': 405, 'mean_bp': np.float64(-172.0), 'med_bp': np.float64(134.3), 'lo': np.float64(-373.0), 'hi': np.float64(-14.7), 'win': np.float64(0.558)}
+  nft (2, 5] {'label': '', 'n': 1283, 'tick': 726, 'mean_bp': np.float64(-135.0), 'med_bp': np.float64(142.2), 'lo': np.float64(-274.2), 'hi': np.float64(-31.6), 'win': np.float64(0.572)}
+  nft (5, 10] {'label': '', 'n': 1265, 'tick': 730, 'mean_bp': np.float64(-156.2), 'med_bp': np.float64(85.3), 'lo': np.float64(-269.6), 'hi': np.float64(-46.1), 'win': np.float64(0.539)}
+  nft (10, 500] {'label': '', 'n': 1543, 'tick': 960, 'mean_bp': np.float64(-90.2), 'med_bp': np.float64(-27.7), 'lo': np.float64(-147.1), 'hi': np.float64(-30.9), 'win': np.float64(0.489)}
+
+== long {'label': 'all', 'n': 4690, 'tick': 1603, 'mean_bp': np.float64(-380.9), 'med_bp': np.float64(-363.8), 'lo': np.float64(-412.7), 'hi': np.float64(-340.9), 'win': np.float64(0.27)}
+  ft (-5.0, -0.3] {'label': '', 'n': 34, 'tick': 33, 'mean_bp': np.float64(-344.6), 'med_bp': np.float64(-302.1), 'lo': np.float64(-901.1), 'hi': np.float64(218.5), 'win': np.float64(0.235)}
+  ft (-0.3, -0.15] {'label': '', 'n': 230, 'tick': 201, 'mean_bp': np.float64(-504.2), 'med_bp': np.float64(-434.7), 'lo': np.float64(-666.6), 'hi': np.float64(-368.8), 'win': np.float64(0.243)}
+  ft (-0.15, -0.05] {'label': '', 'n': 1116, 'tick': 666, 'mean_bp': np.float64(-364.2), 'med_bp': np.float64(-407.3), 'lo': np.float64(-441.6), 'hi': np.float64(-297.3), 'win': np.float64(0.271)}
+  ft (-0.05, 0.05] {'label': '', 'n': 2466, 'tick': 1236, 'mean_bp': np.float64(-381.8), 'med_bp': np.float64(-344.1), 'lo': np.float64(-421.7), 'hi': np.float64(-347.6), 'win': np.float64(0.266)}
+  ft (0.05, 0.15] {'label': '', 'n': 612, 'tick': 465, 'mean_bp': np.float64(-405.8), 'med_bp': np.float64(-361.9), 'lo': np.float64(-494.7), 'hi': np.float64(-305.5), 'win': np.float64(0.283)}
+  ft (0.15, 5.0] {'label': '', 'n': 176, 'tick': 163, 'mean_bp': np.float64(-239.1), 'med_bp': np.float64(-340.2), 'lo': np.float64(-427.6), 'hi': np.float64(-19.4), 'win': np.float64(0.307)}
+  nft (-1, 0] {'label': '', 'n': 56, 'tick': 53, 'mean_bp': np.float64(-363.2), 'med_bp': np.float64(-391.3), 'lo': np.float64(-693.1), 'hi': np.float64(-73.1), 'win': np.float64(0.286)}
+  nft (0, 2] {'label': '', 'n': 543, 'tick': 405, 'mean_bp': np.float64(-311.7), 'med_bp': np.float64(-323.1), 'lo': np.float64(-401.9), 'hi': np.float64(-211.2), 'win': np.float64(0.298)}
+  nft (2, 5] {'label': '', 'n': 1283, 'tick': 726, 'mean_bp': np.float64(-388.6), 'med_bp': np.float64(-407.3), 'lo': np.float64(-456.6), 'hi': np.float64(-312.5), 'win': np.float64(0.257)}
+  nft (5, 10] {'label': '', 'n': 1265, 'tick': 730, 'mean_bp': np.float64(-415.0), 'med_bp': np.float64(-433.2), 'lo': np.float64(-469.7), 'hi': np.float64(-353.9), 'win': np.float64(0.247)}
+  nft (10, 500] {'label': '', 'n': 1543, 'tick': 960, 'mean_bp': np.float64(-371.7), 'med_bp': np.float64(-296.2), 'lo': np.float64(-415.2), 'hi': np.float64(-321.3), 'win': np.float64(0.288)}
+
+== short30 {'label': 'all', 'n': 4690, 'tick': 1603, 'mean_bp': np.float64(-199.7), 'med_bp': np.float64(-58.3), 'lo': np.float64(-240.4), 'hi': np.float64(-162.2), 'win': np.float64(0.457)}
+  ft (-5.0, -0.3] {'label': '', 'n': 34, 'tick': 33, 'mean_bp': np.float64(-436.3), 'med_bp': np.float64(-24.7), 'lo': np.float64(-983.1), 'hi': np.float64(-24.0), 'win': np.float64(0.5)}
+  ft (-0.3, -0.15] {'label': '', 'n': 230, 'tick': 201, 'mean_bp': np.float64(-162.5), 'med_bp': np.float64(-42.1), 'lo': np.float64(-314.0), 'hi': np.float64(-7.1), 'win': np.float64(0.478)}
+  ft (-0.15, -0.05] {'label': '', 'n': 1116, 'tick': 666, 'mean_bp': np.float64(-232.0), 'med_bp': np.float64(-39.4), 'lo': np.float64(-300.8), 'hi': np.float64(-154.1), 'win': np.float64(0.47)}
+  ft (-0.05, 0.05] {'label': '', 'n': 2466, 'tick': 1236, 'mean_bp': np.float64(-173.3), 'med_bp': np.float64(-65.1), 'lo': np.float64(-210.1), 'hi': np.float64(-134.3), 'win': np.float64(0.453)}
+  ft (0.05, 0.15] {'label': '', 'n': 612, 'tick': 465, 'mean_bp': np.float64(-221.7), 'med_bp': np.float64(-91.8), 'lo': np.float64(-311.7), 'hi': np.float64(-129.6), 'win': np.float64(0.44)}
+  ft (0.15, 5.0] {'label': '', 'n': 176, 'tick': 163, 'mean_bp': np.float64(-359.7), 'med_bp': np.float64(-69.9), 'lo': np.float64(-577.6), 'hi': np.float64(-163.7), 'win': np.float64(0.443)}
+  nft (-1, 0] {'label': '', 'n': 56, 'tick': 53, 'mean_bp': np.float64(15.7), 'med_bp': np.float64(71.3), 'lo': np.float64(-278.2), 'hi': np.float64(337.0), 'win': np.float64(0.554)}
+  nft (0, 2] {'label': '', 'n': 543, 'tick': 405, 'mean_bp': np.float64(-230.2), 'med_bp': np.float64(-58.6), 'lo': np.float64(-342.5), 'hi': np.float64(-128.3), 'win': np.float64(0.46)}
+  nft (2, 5] {'label': '', 'n': 1283, 'tick': 726, 'mean_bp': np.float64(-168.0), 'med_bp': np.float64(-10.5), 'lo': np.float64(-244.2), 'hi': np.float64(-106.3), 'win': np.float64(0.49)}
+  nft (5, 10] {'label': '', 'n': 1265, 'tick': 730, 'mean_bp': np.float64(-204.4), 'med_bp': np.float64(-37.7), 'lo': np.float64(-273.2), 'hi': np.float64(-142.6), 'win': np.float64(0.476)}
+  nft (10, 500] {'label': '', 'n': 1543, 'tick': 960, 'mean_bp': np.float64(-219.3), 'med_bp': np.float64(-116.7), 'lo': np.float64(-267.4), 'hi': np.float64(-175.1), 'win': np.float64(0.41)}

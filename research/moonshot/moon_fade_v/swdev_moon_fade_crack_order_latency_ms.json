@@ -1,0 +1,1 @@
+{"strategy": "moon_fade_crack", "params": {"hold_s": 23400}, "settings": {"fees": "retail", "locate_cents": 2}, "vary": {"kind": "setting", "key": "order_latency_ms", "values": [500, 1500]}, "events": {"kind": "dev"}, "control_reps": 0, "workers": 3, "label": "moon_fade_v moon_fade_crack 2024 triggered-events sweep order_latency_ms DEV"}

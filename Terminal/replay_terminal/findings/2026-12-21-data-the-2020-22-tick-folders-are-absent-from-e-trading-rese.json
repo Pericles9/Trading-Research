@@ -1,0 +1,27 @@
+{
+ "id": "2026-12-21-data-the-2020-22-tick-folders-are-absent-from-e-trading-rese",
+ "date": "2026-12-21",
+ "title": "Data: the 2020-22 tick folders are absent from E:/Trading Research/data/filtered, so the Replay Terminal returns empty days for 2020-22 events",
+ "kind": "data",
+ "status": "observation",
+ "looked_at": "Why a 2020-22 engine batch of moon_rx_gapfade produced 0 entries on 1,523 events (run:d58b7d874965).",
+ "data": "E:/Trading Research/data/filtered listing on 2026-12-21: 3,674 folders dated 2023, 5,753 dated 2024, none 2020-2022. DuckDB event_minute_bars_v2 still holds 2020-22.",
+ "found": "App.indicator_source for ABUS 2021-12-01 and ADT 2020-08-03 returns 0 trades (prior close is still found from the catalog), so every 2020-22 engine run is silently empty (ok=True, 0 candidates). Runs over 2020-22 in the engine are not evidence until the folders are restored.",
+ "not_tried": "Locating where the 2020-22 folders went (the earlier D: drive is banned).",
+ "evidence": [
+  "run:d58b7d874965",
+  "run:8850bbb2fae8",
+  "run:826858a10846",
+  "run:8c279a09a767"
+ ],
+ "strategies": [],
+ "tags": [
+  "moonshot",
+  "moon_rx",
+  "data"
+ ],
+ "author": "agent",
+ "created": 1797900043.9934194,
+ "updated": 1797900043.9934194,
+ "updates": []
+}

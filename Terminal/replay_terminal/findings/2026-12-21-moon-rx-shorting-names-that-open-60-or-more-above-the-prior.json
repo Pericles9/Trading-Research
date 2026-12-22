@@ -1,0 +1,55 @@
+{
+ "id": "2026-12-21-moon-rx-shorting-names-that-open-60-or-more-above-the-prior",
+ "date": "2026-12-21",
+ "title": "moon_rx: shorting names that open +60% or more above the prior close, held to 15:55, earns in 2020-22 and 2023-24 but the 2023-24 interval touches zero",
+ "kind": "strategy_run",
+ "status": "inconclusive",
+ "looked_at": "SHORT side (allowed by Cooper 2026-12-21). Short at 09:31-09:45 when the first regular-hours print is >= +60% over the tick-derived prior close; cover at 15:55; no stop, no target. Discovered on 2020-22 with a minute-bar proxy (event_minute_bars_v2 + per-minute quoted spread; entry = last price of 09:31, costs = half spread each side + $0.013/sh fees + 2c/sh locate), then frozen and run once through the Replay Terminal engine on 2023-24.",
+ "data": "Discovery 2020-22: in-scope events, minute paths from DuckDB (the 2020-22 tick folders are NOT in E:/Trading Research/data/filtered, so the engine cannot replay 2020-22). Confirmation 2023-24: engine, list of events whose screen open gap >= 25% (1,702 events; the strategy applies the 60% gap itself), touch fills, lag 500 ms, latency 500 ms, fees retail, locate 2c.",
+ "found": "Discovery proxy 2020-22: gap>=60% n=418 trades, 294 tickers, mean net +743 bp (ticker-clustered 95% CI +413..+1057), median +1393 bp, win 73%; every year positive (2020 +768, 2021 +1086, 2022 +307 with CI -320..+884). Short return to the close rises monotonically with the opening gap (30-45%: +100; 45-60%: +13; 60-80%: +272; 80-100%: +492; 100-150%: +947; >150%: +1629 bp). Intraday horizons (5-60 min after the open) are negative in every bucket: the first hour squeezes; the edge is in the afternoon fade. Engine confirmation 2023-24 (read once, frozen config): n=632 trades / 632 events / 381 tickers, mean net +299 bp (ticker CI -23..+578), mean +44.5 cents/share, median +1004 bp, win 65%, total +$37,750 on $2,000 per trade, max drawdown -$7,717; 2023 +378 bp (n=197), 2024 +264 bp (n=435); first-seen tickers +1289 bp (n=40). Gross +699 bp; fees + locate average 284 bp. Leave-out: drop top 1 ticker +283, top 5 +213, top 10 +138 bp. Locate sensitivity: 0c +471 (CI +150..+750), 5c +43 (CI -281..+334). The minute proxy matches the engine on 2023-24 (proxy +281 vs engine +299 on the same events). Pre-registered gap>=30% variant: 2023-24 engine -46 bp (n=1386, 676 tickers, CI -222..+125). MAE is extreme: 5% of trades see the ask more than ~125% above the short entry before 15:55 (worst -2199%). Stops, trails and targets all lowered the mean in discovery.",
+ "not_tried": "Borrow availability and the true locate cost of +60% gappers (often hard-to-borrow; 5c/share already erases most of the edge). SSR not modelled (rarely binding for a +60% name). Position sizing / ruin under the fat right tail (a single -2000% trade). Sub-filters seen in discovery (shares outstanding < 20M, 2-10 prior events) were NOT tested out of sample - 2023-24 is now read for this strategy; only 2025 (sealed) could test them. Entry later than 09:45, partial covers.",
+ "evidence": [
+  "run:5318c3072f00 (dev, 0 trades)",
+  "run:3d5e75671723 (2023-24 frozen gap60 locate 2c)",
+  "run:f119c6777527 (locate 0c)",
+  "run:de433aa4554a (locate 5c)",
+  "run:b449f8f25822 (gap30 variant)",
+  "research/moonshot/moon_rx/screen4.py",
+  "research/moonshot/moon_rx/screen4.txt",
+  "research/moonshot/moon_rx/screen5.txt",
+  "research/moonshot/moon_rx/sim.py",
+  "research/moonshot/moon_rx/charts/disc_gapfade_by_gap.html",
+  "research/moonshot/moon_rx/charts/disc_gapfade_mfe_mae.html",
+  "research/moonshot/moon_rx/exit_profile.txt",
+  "run:b9e64e11b673",
+  "research/moonshot/moon_rx/out/c3_0_robustness.json",
+  "research/moonshot/moon_rx/charts/conf_gapfade_netbp_by_year.html",
+  "research/moonshot/moon_rx/charts/conf_gapfade_cum_pnl.html"
+ ],
+ "strategies": [
+  "moon_rx_gapfade"
+ ],
+ "tags": [
+  "moonshot",
+  "moon_rx",
+  "short",
+  "gap",
+  "fade"
+ ],
+ "author": "agent",
+ "created": 1797900043.984294,
+ "updated": 1797901855.2269464,
+ "updates": [
+  {
+   "t": 1797901855.2269464,
+   "author": "agent",
+   "text": "Random-entry control on the 2023-24 confirmation events (run:b9e64e11b673, same frozen config, control_reps 200): random short entries on the same 632 events, same exits and costs, average -194 bp (null 5-95%: -260..-124); the strategy's +299 bp gives p_ge = 0.005 (the floor for 200 reps). The control ignores time of day, so part of this is 'short at the open, not later'. Ticker-cluster Monte Carlo (robustness on 3d5e75671723, 1000 reps): P(mean > 0) = 0.983, P(final P&L < 0) = 0.017. Charts: research/moonshot/moon_rx/charts/conf_gapfade_netbp_by_year.html, conf_gapfade_cum_pnl.html.",
+   "evidence_added": [
+    "run:b9e64e11b673",
+    "research/moonshot/moon_rx/out/c3_0_robustness.json",
+    "research/moonshot/moon_rx/charts/conf_gapfade_netbp_by_year.html",
+    "research/moonshot/moon_rx/charts/conf_gapfade_cum_pnl.html"
+   ]
+  }
+ ]
+}

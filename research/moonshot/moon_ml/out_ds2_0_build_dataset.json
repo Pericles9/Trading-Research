@@ -1,0 +1,271 @@
+{
+ "ok": true,
+ "result": {
+  "id": "t1",
+  "kind": "dataset",
+  "label": "moon_ml_flow_2023 on filter: date_from=2023-01-01, date_to=2023-12-31, sample=1500, seed=7",
+  "status": "done",
+  "message": "",
+  "n_done": 1500,
+  "n_total": 1500,
+  "n_err": 0,
+  "elapsed_s": 779.1636435985565,
+  "eta_s": null,
+  "result": {
+   "name": "moon_ml_flow_2023",
+   "hash": "88a443941b2d",
+   "n_rows": 1755000,
+   "n_events": 1500,
+   "n_failed": 0,
+   "tier": "full",
+   "events_desc": "filter: date_from=2023-01-01, date_to=2023-12-31, sample=1500, seed=7",
+   "features": [
+    {
+     "col": "x0",
+     "expr": "moon_ml_flow.lr{window_s=10}"
+    },
+    {
+     "col": "x1",
+     "expr": "moon_ml_flow.lr_big{window_s=10}"
+    },
+    {
+     "col": "x2",
+     "expr": "moon_ml_flow.lr_odd{window_s=10}"
+    },
+    {
+     "col": "x3",
+     "expr": "moon_ml_flow.tick{window_s=10}"
+    },
+    {
+     "col": "x4",
+     "expr": "moon_ml_flow.qofi{window_s=10}"
+    },
+    {
+     "col": "x5",
+     "expr": "moon_ml_flow.buy_share{window_s=10}"
+    },
+    {
+     "col": "x6",
+     "expr": "moon_ml_flow.lr{window_s=60}"
+    },
+    {
+     "col": "x7",
+     "expr": "moon_ml_flow.lr_big{window_s=60}"
+    },
+    {
+     "col": "x8",
+     "expr": "moon_ml_flow.lr_odd{window_s=60}"
+    },
+    {
+     "col": "x9",
+     "expr": "moon_ml_flow.tick{window_s=60}"
+    },
+    {
+     "col": "x10",
+     "expr": "moon_ml_flow.qofi{window_s=60}"
+    },
+    {
+     "col": "x11",
+     "expr": "moon_ml_flow.buy_share{window_s=60}"
+    },
+    {
+     "col": "x12",
+     "expr": "moon_ml_flow.lr{window_s=300}"
+    },
+    {
+     "col": "x13",
+     "expr": "moon_ml_flow.lr_big{window_s=300}"
+    },
+    {
+     "col": "x14",
+     "expr": "moon_ml_flow.lr_odd{window_s=300}"
+    },
+    {
+     "col": "x15",
+     "expr": "moon_ml_flow.tick{window_s=300}"
+    },
+    {
+     "col": "x16",
+     "expr": "moon_ml_flow.qofi{window_s=300}"
+    },
+    {
+     "col": "x17",
+     "expr": "moon_ml_flow.buy_share{window_s=300}"
+    },
+    {
+     "col": "x18",
+     "expr": "spread_bps"
+    },
+    {
+     "col": "x19",
+     "expr": "agent_mid_vol"
+    },
+    {
+     "col": "x20",
+     "expr": "book_imbalance{half_life_s=10}"
+    },
+    {
+     "col": "x21",
+     "expr": "microprice_tilt"
+    },
+    {
+     "col": "x22",
+     "expr": "trades_per_min"
+    },
+    {
+     "col": "x23",
+     "expr": "rz(trades_per_min, 1800)"
+    },
+    {
+     "col": "x24",
+     "expr": "ret(mid, 10)"
+    },
+    {
+     "col": "x25",
+     "expr": "ret(mid, 60)"
+    },
+    {
+     "col": "x26",
+     "expr": "ret(mid, 300)"
+    },
+    {
+     "col": "x27",
+     "expr": "ret(mid, 1800)"
+    },
+    {
+     "col": "x28",
+     "expr": "agent_rth_state.dd"
+    },
+    {
+     "col": "x29",
+     "expr": "agent_rth_state.vwap_dist"
+    },
+    {
+     "col": "x30",
+     "expr": "agent_rth_state.since_hod_s"
+    },
+    {
+     "col": "x31",
+     "expr": "agent_rth_state.rth_gap"
+    },
+    {
+     "col": "x32",
+     "expr": "price"
+    },
+    {
+     "col": "x33",
+     "expr": "tod"
+    },
+    {
+     "col": "x34",
+     "expr": "drawdown"
+    },
+    {
+     "col": "x35",
+     "expr": "luld_proximity.up"
+    },
+    {
+     "col": "x36",
+     "expr": "luld_proximity.down"
+    },
+    {
+     "col": "x37",
+     "expr": "dollar_volume"
+    },
+    {
+     "col": "x38",
+     "expr": "agent_tape_mix.odd_share"
+    },
+    {
+     "col": "x39",
+     "expr": "agent_tape_mix.big_share"
+    },
+    {
+     "col": "x40",
+     "expr": "touch_share"
+    },
+    {
+     "col": "x41",
+     "expr": "effective_spread"
+    },
+    {
+     "col": "x42",
+     "expr": "burst_magnitude"
+    },
+    {
+     "col": "x43",
+     "expr": "touch_depth.bid"
+    },
+    {
+     "col": "x44",
+     "expr": "touch_depth.ask"
+    }
+   ],
+   "labels": [
+    {
+     "kind": "fwd_take_bp",
+     "horizon_s": 60.0,
+     "col": "fwd_take_bp_60_t10000_retail",
+     "take_bp": 10000.0,
+     "entry_delay_ms": 500.0,
+     "fees": "retail"
+    },
+    {
+     "kind": "fwd_short_cross_bp",
+     "horizon_s": 60.0,
+     "col": "fwd_short_cross_bp_60_retail",
+     "entry_delay_ms": 500.0,
+     "fees": "retail"
+    },
+    {
+     "kind": "fwd_take_bp",
+     "horizon_s": 300.0,
+     "col": "fwd_take_bp_300_t10000_retail",
+     "take_bp": 10000.0,
+     "entry_delay_ms": 500.0,
+     "fees": "retail"
+    },
+    {
+     "kind": "fwd_short_cross_bp",
+     "horizon_s": 300.0,
+     "col": "fwd_short_cross_bp_300_retail",
+     "entry_delay_ms": 500.0,
+     "fees": "retail"
+    },
+    {
+     "kind": "fwd_take_bp",
+     "horizon_s": 900.0,
+     "col": "fwd_take_bp_900_t10000_retail",
+     "take_bp": 10000.0,
+     "entry_delay_ms": 500.0,
+     "fees": "retail"
+    },
+    {
+     "kind": "fwd_short_cross_bp",
+     "horizon_s": 900.0,
+     "col": "fwd_short_cross_bp_900_retail",
+     "entry_delay_ms": 500.0,
+     "fees": "retail"
+    },
+    {
+     "kind": "fwd_mid_bp",
+     "horizon_s": 300.0,
+     "col": "fwd_mid_bp_300"
+    },
+    {
+     "kind": "fwd_max_bp",
+     "horizon_s": 300.0,
+     "col": "fwd_max_bp_300"
+    },
+    {
+     "kind": "fwd_min_bp",
+     "horizon_s": 300.0,
+     "col": "fwd_min_bp_300"
+    }
+   ],
+   "failed": [],
+   "next": "describe_dataset(name), then write_model / fit_model"
+  },
+  "error": null
+ }
+}

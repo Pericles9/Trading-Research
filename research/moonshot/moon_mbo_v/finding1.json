@@ -1,0 +1,30 @@
+{
+ "title": "moon_mbo verify: the near-high short fails its 2024 confirmation, and its 2023 gain came from entries made under a carried-over short-sale restriction",
+ "kind": "study",
+ "looked_at": "Adversarial check of the moon_mbo family's closest candidate, the Terminal strategy moon_mbo_hodshort (short within 3% of the day high after a run-up of at least 50% from the day low, after the +30% crossing, consolidated mid at least $1, stop when the ask is 80% above entry, flat at 15:55), with and without the Nasdaq bid-absorption gate. The author stopped at 2023 because the pre-registered gate failed; the verifier's brief asks it to run the confirmation itself, so both frozen configurations were read ONCE on all of 2024 (plan written as a strategy note before the read). Also checked: the code for look-ahead, the random-entry control, robustness (ticker cluster Monte Carlo, leave-out, slippage), locate 0/2/5 cents, and how much P&L comes from entries in a short-sale-restriction (SSR, Rule 201) state.",
+ "data": "2023 discovery runs (the author's): 4e8733b4f8bc (absorption on, 717 trades / 400 tickers) and ff117372ab6a (off, 785 / 431). 2024 confirmation runs (verifier, one read each): 802ec96149fe (on, 5,043 events, 1,304 trades / 624 tickers) and 642dc497783c (off, 1,393 / 659). Fills at the NBBO touch, 500 ms signal lag, 500 ms order latency, retail fees, 2c locate, $2,000 per trade. SSR state is reconstructed from round-lot regular-hours prints on disk (event day, T-1, T-2) against the exact prior close; borrow availability is not on disk.",
+ "found": "1) Confirmation fails. 2024 with absorption: +33 bp per trade, ticker-clustered 95% CI [-113, 186], -0.5 c/share, win 60%, total +$8,573 on 1,304 trades; dropping the top 4 tickers takes it below zero (top 5: -9 bp, top 10: -46 bp). 2024 without absorption: -72 bp [-227, 77], -4.3 c/share, win 58%, total -$20,038 on 1,393 trades. Neither meets the pre-registered gate (CI lower bound above 0 and positive after dropping the top 5 tickers). 2) Locate: at 0c the 2024 runs are +109 bp [-29, 275] and +5 bp [-135, 170]; at 5c -81 [-217, 85] and -188 [-328, -23] (computed exactly from the saved trades: locate is a fixed per-share charge and does not move entries or exits; the 2c recomputation matches the engine to the bp). 3) The random-entry control (p 0.005 everywhere) is not evidence of timing: its random entries are drawn from the whole regular session, including before the +30% crossing, on days the archive selected for reaching +30%, so random shorts are forced to sit through the rally that defines the event (null mean about -1,170 bp). 4) SSR: no entry had the bid below 0.9 x prior close (0 of 717 / 785 / 1,304 / 1,393), but in 2023 the shorts entered on days where SSR had been triggered the session before (T-1 printed below 0.9 x T-2's close, so the restriction carries into the event day and a short cannot hit the bid) earned +492 bp [118, 854] on 172 trades, i.e. 130% of the 2023 absorption-on total ($16,926 of $13,049); with those and same-day SSR entries removed 2023 is +65 bp [-178, 303]. In 2024 the same SSR-carry group made +15 bp (305 trades), so the 2023 lift did not repeat. 5) The 2023 gain also sat entirely in names with a reverse split in the prior 365 days (+398 bp [31, 768], 234 trades; the rest -59 bp); in 2024 that group was +12 bp. 6) No look-ahead found in the strategy or the indicator moon_mbo_state (session-local causal helpers, crossing used only after it happens, self-test passed); the event universe has a mild full-day selection (volume floor; 21 of 3,258 2023 events dropped by a whole-day trades-vs-momentum outlier flag).",
+ "status": "not_supported_here",
+ "not_tried": "A random-entry control restricted to after the crossing and to the near-high state (the shipped control draws from the whole session); modelling SSR as a passive short above the bid rather than dropping it; real borrow availability or rates (not on disk); per-ticker locate cost by float; exits other than flat at 15:55 with a wide stop.",
+ "evidence": [
+  "run:4e8733b4f8bc",
+  "run:ff117372ab6a",
+  "run:802ec96149fe",
+  "run:642dc497783c",
+  "research/moonshot/moon_mbo_v/ssr_borrow.py",
+  "research/moonshot/moon_mbo_v/subset_ci.py",
+  "research/moonshot/moon_mbo_v/locate_sens.py",
+  "research/moonshot/moon_mbo_v/charts/moon_mbo_v_net_by_ssr_state.html",
+  "research/moonshot/moon_mbo_v/out/"
+ ],
+ "strategies": [
+  "moon_mbo_hodshort"
+ ],
+ "tags": [
+  "moonshot",
+  "verify",
+  "moon_mbo_v",
+  "moon_mbo",
+  "short"
+ ]
+}

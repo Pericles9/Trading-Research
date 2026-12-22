@@ -1,0 +1,11 @@
+{
+ "ok": true,
+ "result": {
+  "strategy": "moon_ml_gb_trade",
+  "entry": {
+   "id": "7f748924fe44",
+   "t": 1797905240.790472,
+   "text": "[agent] VERIFIER (moon_ml_v): confirmation dc970c46fd1f reproduced by 46b13ca9e73d. Lag sweep (2024): 500 -46.5 / 1000 -46.4 (5228f3c76e34) / 2000 -53.6 (7d90d86ab7f2) / 5000 -36.5 bp (38293da594ab). Order latency 1500 ms: -57.9 bp (b04c65995ff7). Locate 5c: -77.6 bp. Excluding SSR-state-day entries: -67.1 bp. Verdict: refuted (fails confirmation; no leak found)."
+  }
+ }
+}

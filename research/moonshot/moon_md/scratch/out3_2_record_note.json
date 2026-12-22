@@ -1,0 +1,11 @@
+{
+ "ok": true,
+ "result": {
+  "strategy": "moon_md_overnight",
+  "entry": {
+   "id": "dfaba2e4880c",
+   "t": 1797885819.4914885,
+   "text": "[agent] PRE-REGISTERED PLAN (moon_md, 2026-12-21, written before any engine run beyond the 50-event dev sample). Screen (hypotheses only): tick-derived minute bars (DuckDB event_minute_bars_v2), 2020-2022 events only (research/moonshot/moon_md/screen1-4.py). Engine: the Replay Terminal's tick folders on disk hold NO 2020-2022 events (0 of 7,604; 2023: 2,974 of 2,974; 2024: 5,043 of 5,043), so the engine discovery year is 2023 and the confirmation year is 2024-01-01..2024-12-24 (T+k never reaches the sealed 2025). Configurations, frozen now from the 2020-22 screen: G1 moon_md_gapfade (short the T+1 regular open when it gaps >= 15% over the T0 close, price >= $1, entry within 120 s of 09:30, cover 15:55, no stop) day_offset=1; G2 = G1 with a 2000 bp stop; G3 = G1 on T+2 (day_offset=2); O1 moon_md_overnight (short at 15:55 of the event day when last >= +50% over the prior close, cover T+1 15:55, no stop, borrow 100%/yr, locate 2c); O2 = O1 with a 3000 bp stop (RTH-only); O4 = O1 with gain >= 100%. All: fill touch, signal lag 500 ms, order latency 500 ms, fees retail, locate 2c, $2000 notional. Event lists are pre-filtered on ENTRY-TIME information only (minute-bar T+1 opening gap >= 10% / T0 15:55 gain >= 40%, both looser than the strategy's own tick check). Each configuration runs ONCE on 2023 with the random-entry control (200 reps). A configuration is carried to 2024 only if its 2023 mean net bp > 0; each carried configuration reads 2024 ONCE. A 2024 result counts as surviving only if the ticker-clustered 95% interval of mean net bp excludes 0 and it survives dropping the top 5 tickers. Corporate-action magnitude flag (|log ratio| >= ln 1.8 between consecutive T-1..T+3 sessions, minute bars) reported with and without. Borrow 0.3 / 3.0 and locate 0 / 5 are sensitivities on a survivor only. SSR and borrow availability are not modelled."
+  }
+ }
+}
