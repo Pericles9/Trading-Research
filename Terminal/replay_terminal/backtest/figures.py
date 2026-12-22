@@ -61,7 +61,7 @@ def _caption(cfg: dict, summ: dict, extra: str = "") -> str:
     return (f"run <b>{cfg['run_hash']}</b> · config <b>{cfg['config_hash']}</b> · tier <b>{cfg['tier']}</b> · {html.escape(str(cfg.get('strategy_name') or cfg['strategy']))} (source {cfg['sha']}) · "
             f"params {html.escape(json.dumps(cfg['params']))} · sample: {html.escape(str(cfg['events_desc']))} — {ev.get('n_ok', '?')} of {ev.get('n', '?')} events ran, {summ.get('n_closed', 0)} closed trades "
             f"({summ.get('n_open', 0)} open, not scored) · signal lag {s['signal_lag_ms']:g} ms, order latency {s['order_latency_ms']:g} ms, {s['fill_model']} fills, step {s['step_s']:g} s, {s['session']}, halts {'known to the engine (skip halts on)' if cfg.get('exclude_halts') else 'NOT applied (skip halts off)'} · "
-            f"long only, fixed size per trade · realised costs are a lower bound (depth and queue not modelled, D11); the stack of record is {cfg['cost_stack']['round_trip_bp']:.2f} bp / "
+            f"fixed size per trade · realised costs are a lower bound (depth and queue not modelled, D11); the stack of record is {cfg['cost_stack']['round_trip_bp']:.2f} bp / "
             f"{cfg['cost_stack']['round_trip_cents']:.3f} ¢ round trip · 2025 sealed (D40){_reads_note(cfg)}{(' · ' + extra) if extra else ''}")
 
 

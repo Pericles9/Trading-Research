@@ -8,7 +8,7 @@ research data) and checks the properties the terminal relies on:
   replay       REPLAY EQUIVALENCE: the whole strategy run on a tape cut at a clock (several clocks, two signal lags) gives the same trades as the full run: every trade that is closed at the clock is identical,
                every one open at the clock matches the full run's entry, and nothing the full run entered before the clock is missing. A look-ahead anywhere (in the plug-in, in what it calls) shows up here.
   halts        the same on a tape with trading halts (clocks outside the stretch where a halt exists but cannot yet be known)
-  long only    every trade has positive size and prices
+  sane trades  every trade has positive size and prices
 
 Each failure is one line saying what differed and where."""
 from __future__ import annotations
@@ -104,7 +104,7 @@ def check(strat, full: bool = True) -> tuple[list[str], dict]:
             fails.append(f"EMPTY: crashes on {label}: {type(e).__name__}: {e}\n{_where(e)}")
     for t in ref["trades"]:
         if not (t["shares"] > 0 and t["entry_px"] > 0 and (t["exit_px"] is None or t["exit_px"] > 0)):
-            fails.append(f"LONG ONLY: a trade with non-positive size or price: {t}")
+            fails.append(f"BAD TRADE: a trade with non-positive size or price: {t}")
             break
     if not full or fails:
         info["ms"] = (time.perf_counter() - t_start) * 1000.0

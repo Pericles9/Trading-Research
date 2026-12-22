@@ -154,7 +154,7 @@ class Jobs:
 
     def prepare(self, strat, params: dict, settings: Settings, event_spec: dict | None, ack_frozen: bool = False, workers: int | None = None, label: str = "", control_reps: int = 0,
                 sweep: dict | None = None, grid: dict | None = None) -> dict:
-        """Everything that can refuse a run (sealed dates, an empty or oversized event set, the full-tier gate, a bad control) and the run's name, without queuing anything: {cfg, events, run_hash}.
+        """Everything that can refuse a run (sealed dates, an empty or oversized event set, a bad control) and the run's name, without queuing anything: {cfg, events, run_hash}.
         A sweep prepares every point first, so it starts all of them or none."""
         show_sealed = bool(self.A.settings.get("show_sealed_2025"))
         try:
@@ -172,12 +172,6 @@ class Jobs:
         if ctl and not 10 <= ctl["reps"] <= 1000:
             raise JobError(400, "bad_control", "the random-entry control takes between 10 and 1000 replicates")
         rh = store.run_hash(chash, es["hash"], ctl)
-        if es["tier"] == "full":
-            if not store.has_dev_run(chash):
-                raise JobError(409, "full_tier_needs_dev_run", "A full-tier run needs a finished dev-sample run of this exact configuration first (same strategy source, parameters and settings): "
-                                                                "all development runs on the dev sample (CLAUDE.md two-tier execution). Run it on the dev sample and review it.")
-            if not ack_frozen:
-                raise JobError(409, "full_tier_needs_freeze", "A full-tier run needs the configuration frozen (and committed): tick 'config is frozen' to confirm.")
         n_w = self._workers(workers)
         cfg = {"schema": store.SCHEMA, "run_hash": rh, "config_hash": chash, "events_hash": es["hash"], "strategy": strat.id, "strategy_name": strat.name, "sha": strat.source_sha,
                "params": p, "settings": asdict(st), "engine": ENGINE_VERSION, "tier": es["tier"], "events_kind": es["kind"], "events_desc": es["description"], "n_events": len(es["events"]),

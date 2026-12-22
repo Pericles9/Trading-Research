@@ -92,8 +92,8 @@ async function openRun(hash) {
   head.lastChild.style.whiteSpace = 'pre-wrap';
   head.append(noteBox(hash));
   main.append(head);
-  const tierNote = { dev: 'Dev-sample run: the development tier. A full-tier run of this exact configuration is allowed once it is frozen and committed.', adhoc: 'Ad-hoc event list: exploration, not the dev sample and not comparable with a dev or full run.', full: 'Full-tier run: the configuration was frozen before this run (acknowledged at launch).' }[c.tier];
-  main.append(mk('div', { className: `note${c.tier === 'adhoc' ? ' warn' : ''}`, textContent: `${tierNote} Long only (D5), fills cross the spread, realised cost is a lower bound (depth and queue not modelled, D11). A backtest here does not reopen D24 / D25. 2025 is sealed (D40).` }));
+  const tierNote = { dev: 'Dev-sample run: 50 events, for catching bugs; too few to judge most ideas.', adhoc: 'Ad-hoc event list: exploration, not the dev sample and not comparable with a dev or full run.', full: c.ack_frozen ? 'Full-tier run, marked as confirmation: the configuration was frozen before it.' : 'Full-tier run: exploration (not marked as frozen beforehand).' }[c.tier];
+  main.append(mk('div', { className: `note${c.tier === 'adhoc' ? ' warn' : ''}`, textContent: `${tierNote} Fills cross the spread, realised cost is a lower bound (depth and queue not modelled, D11). 2025 is sealed (D40).` }));
   if (ev.n_failed) main.append(mk('div', { className: 'note warn', textContent: `${ev.n_failed} of ${ev.n} events failed to run (listed in the events table, error column); the figures use the other ${ev.n_ok}.` }));
   if (c.n_excluded) main.append(mk('div', { className: 'note warn', textContent: `${c.n_excluded} requested events were excluded before the run: ${Object.entries(c.excluded).map(([k, v]) => `${v} ${k}`).join('; ')}.` }));
   if (!s.n) { main.append(mk('div', { className: 'err', textContent: 'This run produced no trades.' })); status(''); return; }

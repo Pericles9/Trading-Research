@@ -14,7 +14,7 @@ GUIDE = [
         "`python -m Terminal.replay_terminal.backtest new my_id` writes a working starting point; `check` runs the self-test verbosely; `run ID TICKER DATE` plays one event from the terminal.",
         "`signals(ctx, p)` runs once per event. `ctx` is the event day on a decision grid; `p` is the strategy's parameters (the same Number / Int / Choice / Toggle types the indicators use, so the panel builds the form for you). "
         "It returns a `Plan`: arrays over the grid saying where to enter (and optionally exit), the exit rules and the size. It does not place orders or hold state: the engine plays the Plan against the tape.",
-        "LONG ONLY (D5). There is no short side in the API and none will be added here.",
+        "Plans are long by default. `Plan(side='short')` sells at the bid and covers at the ask with every exit rule mirrored; set the locate and borrow settings (0 by default), and treat short-sale restrictions and the squeeze days the universe filter drops as yours to check. Resting orders are long only.",
     ]),
     ("Seeing only the past", [
         "The grid `ctx.g` has one point per `step_s` seconds. A value at a point is computed from data stamped at or before the point minus the signal lag (default 500 ms, the pipeline latency: every feature is lagged). "
@@ -60,8 +60,8 @@ GUIDE = [
         "A batch runs one configuration on many events in worker processes and saves it under `user/backtests/<hash>/` (git-ignored). The hash covers the strategy's source, its parameters, the engine settings and the event set, so "
         "asking again for the same run returns the saved one. The results page `/backtest` draws every saved run: summary, ten or more figure cards (each with its question, what a failing hypothesis looks like, n, and a caption carrying the hash), "
         "the events and the trades.",
-        "Tiers follow CLAUDE.md. DEV: every event is in the dev sample v3 (50 events, seed 42): this is where all development runs. AD HOC: an explicit list of up to 50 events that is not (exploration; labelled, not comparable). FULL: "
-        "anything bigger or any filter: allowed only for a configuration that already has a finished dev run (same source, parameters, settings) and an explicit 'config is frozen' acknowledgement. 2025 is sealed (D40): a filter never reaches it.",
+        "Tiers are labels. DEV: every event is in the dev sample v3 (50 events, seed 42): the cheap place to catch bugs. AD HOC: an explicit list of up to 50 events that is not (exploration; labelled, not comparable). FULL: "
+        "anything bigger or any filter; no dev run is needed first, and ticking 'config is frozen' records that this is a confirmation run. 2025 is sealed (D40): a filter never reaches it.",
         "Uncertainty is clustered by ticker (D38): trades on one name are not independent, so intervals resample whole tickers. Every slice (year, first-seen tickers) is reported with its n, its tickers and its interval; a slice with one "
         "ticker has no interval and says so. `first-seen` means the ticker's first in-scope event in the catalog. Batch runs do not apply the chart's print filter (condition codes).",
     ]),
@@ -72,7 +72,7 @@ GUIDE = [
         "SWEEPS: one saved run per value of one parameter or setting (order latency, signal lag, the strategy's own parameters...), everything else equal. Every point is drawn and none is chosen: the best-looking value is the one "
         "the sample favours. COST MULTIPLE: a card on every run, from the trades alone: net at 0x, 0.5x ... 3x the spread actually paid, and the multiple at which the mean reaches zero.",
         "The rule that decides what is allowed: a SENSITIVITY (how much would the answer move if this input were wrong?) needs only what was kept; a COUNTERFACTUAL re-selection (which trades would a different rule have chosen?) needs "
-        "what was not, so it is not offered. A backtest here does not reopen D24 / D25.",
+        "what was not, so it is not offered.",
     ]),
     ("Robustness tools: Monte Carlo, leave-out, grids, walk-forward", [
         "MONTE CARLO (any saved run, results page): the run's closed trades are resampled five ways: an IID bootstrap; a TICKER-CLUSTER bootstrap (whole tickers drawn with replacement, D38: the honest one); a shuffle of the actual order "

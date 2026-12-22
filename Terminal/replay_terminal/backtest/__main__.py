@@ -19,7 +19,7 @@ from . import DIR, all_strategies, get, status
 FILE = '''"""{name}: describe the idea in one line.
 
 Edit signals() and save; the strategy is re-read when the file changes (no restart) and self-tested on load (replay equivalence: the same trades on a tape cut at a clock as on the full tape).
-LONG ONLY. Check it: python -m Terminal.replay_terminal.backtest check {id}"""
+Long by default; Plan(side="short") sells first. Check it: python -m Terminal.replay_terminal.backtest check {id}"""
 from Terminal.replay_terminal.backtest.strategy import Exits, Int, Number, Plan, Size, strategy
 
 

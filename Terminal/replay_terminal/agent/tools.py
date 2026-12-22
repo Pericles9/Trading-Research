@@ -28,7 +28,7 @@ def _schema(props: dict, required: tuple = ()) -> dict:
 
 
 TOOLS = [
-    ("guide", "Read this first. The agent guide (AGENTS.md): what this system is, the standing research rules (long only, 2025 sealed, dev sample first, costs in bp and cents, "
+    ("guide", "Read this first. The agent guide (AGENTS.md): what this system is, the standing research rules (2025 sealed, no look-ahead, pay the costs, costs in bp and cents, "
               "ticker-clustered uncertainty), the workflow for building and backtesting a strategy, and every tool.", _schema({})),
     ("strategy_docs", "The strategy contract, generated from the code: how a strategy file is written (signals(ctx, p) -> Plan), the ctx API, Plan / Exits / Size fields, engine settings with "
                       "defaults, fill models, the cost stack of record, and how a trade is simulated. examples=true adds the full source of the template and every shipped strategy.",
@@ -50,7 +50,7 @@ TOOLS = [
     ("strategy_template", "A working starting file for a new strategy id (category 'Agent'). Edit signals() and pass the whole text to write_strategy.",
      _schema({"strategy": STRAT, "name": _d(S, "Display name.")}, ("strategy",))),
     ("write_strategy", "Install a strategy file as Terminal/replay_terminal/strategies/<strategy>.py. The source is staged, imported and self-tested FIRST (determinism, empty days, replay "
-                       "equivalence = no look-ahead, long only); only a passing file is installed, otherwise nothing changes and the problems are returned. Replacing an existing file needs "
+                       "equivalence = no look-ahead); only a passing file is installed, otherwise nothing changes and the problems are returned. Replacing an existing file needs "
                        "overwrite=true (the old one is backed up). Adds an '[agent]' entry to the strategy's library log.",
      _schema({"strategy": STRAT, "source": _d(S, "The complete Python file. It must define exactly one strategy whose id equals `strategy`."),
               "overwrite": _d(B, "Replace an existing file (backed up first).", default=False), "log": _d(S, "One line for the library log: what this version changes and why.")},
@@ -63,10 +63,10 @@ TOOLS = [
               "trades_limit": _d(I, "Trades to return (0-500).", default=50)}, ("strategy", "ticker", "date"))),
     ("start_batch", "Run a strategy on an event set (default: the dev sample) as a saved run, in background worker processes. Returns a job; poll job_status. The run hash names the exact "
                     "configuration, so asking again for the same run returns the saved one. control_reps (10-1000) adds the random-entry control (the negative control). FULL tier needs "
-                    "the human's switch RT_AGENT_FULL_TIER=1 (list_events says whether it is on), a dev run of the same configuration and ack_frozen=true; follow the guide's full-tier protocol.",
+                    "the human's switch RT_AGENT_FULL_TIER=1 (list_events says whether it is on).",
      _schema({"strategy": STRAT, "params": PARAMS, "settings": SETTINGS, "events": EVENTS, "label": _d(S, "A short label (prefixed '[agent]'); not part of the hash."),
               "control_reps": _d(I, "Random-entry control replicates: 0 = off, 10-1000.", default=0), "workers": _d(I, "Worker processes (0 = in this process; default up to 4)."),
-              "ack_frozen": _d(B, "Full tier only: the configuration is frozen and committed.", default=False),
+              "ack_frozen": _d(B, "Marks a confirmation run: the configuration was fixed and committed before it.", default=False),
               "wait_s": _d(N, "Wait up to this many seconds (max 600) before returning.", default=0)}, ("strategy",))),
     ("job_status", "A batch job's progress (done / total, trades, errors, ETA); with wait_s, blocks until the job ends or wait_s passes (max 600). A finished job includes its run summary.",
      _schema({"job_id": S, "wait_s": _d(N, "Seconds to wait for the job to end (0-600).", default=0)}, ("job_id",))),

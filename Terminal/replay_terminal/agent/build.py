@@ -489,8 +489,8 @@ class BuildMixin:
             raise ToolError("exists", f"dataset '{sp['name']}' exists: overwrite=true rebuilds it (fits made from the old one keep their own copy of what they need)", 409)
         es = self._events(events)
         if es["tier"] == "full" and os.environ.get("RT_AGENT_FULL_TIER") != "1":
-            raise ToolError("full_tier_human_only", "A full-tier dataset reads the whole universe: agents may build one only when the human has set RT_AGENT_FULL_TIER=1 (CLAUDE.md two-tier rule: "
-                                                    "develop on the dev sample first).", 403, {"tier": "full", "n_events": len(es["events"])})
+            raise ToolError("full_tier_human_only", "A full-tier dataset reads the whole universe: agents may build one only when the human has set RT_AGENT_FULL_TIER=1 "
+                                                    "Use the dev sample.", 403, {"tier": "full", "n_events": len(es["events"])})
         n_w = self.jobs._workers(workers)
         A = self.A
         halts = bool(A.settings.get("exclude_halts"))

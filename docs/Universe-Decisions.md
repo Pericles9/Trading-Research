@@ -13,7 +13,8 @@ last_reviewed: 2026-07-22
 > **2026-12-19 (Cooper): this register is now history. No new entries are added, and nothing in it is closed.** Where an entry
 > says "closed", "closes" or "declined", read it as "this approach did not work on the data tested, here is the evidence", not as
 > a ban; a new approach needs a written statement of what is different, not a numbered decision. New findings and observations go
-> in `docs/Findings-Log.md`. The entries below are left as written. See `CLAUDE.md`, "Findings, not closed doors".
+> in `docs/Findings-Log.md`. The entries below are left as written. (2026-12-22: the standing rules are now the short list in `CLAUDE.md` and `docs/data/Data-Rules.md`. Bans and process in the entries
+> below, including long-only, no longer apply.)
 
 Standing, append-only record of Cooper's decisions that fix the analysis universe and the
 semantics of spine-level flags — the decisions every downstream phase inherits without

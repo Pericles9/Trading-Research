@@ -184,10 +184,7 @@ def test_2025_and_full_tier_are_refused_whatever_the_terminal_shows(sandbox, app
     with pytest.raises(ToolError) as e:
         T.call(svc, "start_batch", {"strategy": "agent_t", "events": full})
     assert e.value.code == "full_tier_human_only" and e.value.data["tier"] == "full"
-    monkeypatch.setenv("RT_AGENT_FULL_TIER", "1")                      # the human's switch only lets the engine's own gate decide: no dev run of this configuration yet
-    with pytest.raises(ToolError) as e:
-        T.call(svc, "start_batch", {"strategy": "agent_t", "events": full})
-    assert e.value.code == "full_tier_needs_dev_run"
+    monkeypatch.setenv("RT_AGENT_FULL_TIER", "1")
     r = T.call(svc, "list_events", {"events": {"kind": "filter"}, "limit": 0})                  # one job may cover the whole pre-2025 universe, and nothing in it is 2025
     assert r["tier"] == "full" and r["n"] > 15000 and max(r["years"]) == "2024" and r["full_tier_enabled"] is True
     env = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["replay-terminal"]["env"]

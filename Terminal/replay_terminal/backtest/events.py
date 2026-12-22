@@ -1,9 +1,8 @@
-"""Which events a batch backtest runs on, and which tier that makes it (CLAUDE.md two-tier execution).
+"""Which events a batch backtest runs on, and how it is labelled (the tier).
 
-    dev      every event is in the dev sample v3 (config/dev_sample_v3.json, seed 42, 50 events, never reseeded). All development runs here.
+    dev      every event is in the dev sample v3 (config/dev_sample_v3.json, seed 42, 50 events, never reseeded). The cheap place to catch bugs.
     adhoc    an explicit list of at most 50 events that are not all in the dev sample: exploration, labelled as such, not comparable with a dev or full run.
-    full     anything bigger, or any event set defined by a filter: allowed only for a configuration that already has a finished dev run (same strategy source, parameters and settings) and
-             an explicit "the config is frozen" acknowledgement.
+    full     anything bigger, or any event set defined by a filter. No dev run is required first; `ack_frozen` records that the configuration was fixed beforehand (a confirmation run).
 
 A set is resolved against the catalog's visible events: 2025 is sealed (D40) and a filter never reaches it; naming a 2025 event in a list is refused like on every other route.
 The events are the catalog's in-scope rows with trades AND quotes ingested (a strategy trades on quotes). `first_seen` marks an event whose ticker has no earlier in-scope event in the catalog: D38's

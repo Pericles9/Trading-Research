@@ -154,7 +154,6 @@ def test_a_chart_run_is_filed_as_a_saved_run_and_never_computed_twice(dirs, monk
         rh = a["run_hash"]
         runs = (await (await cl.get("/api/backtest/runs")).json())["runs"]
         assert [x["hash"] for x in runs] == [rh] and runs[0]["single"] is True and runs[0]["n_events"] == 1 and runs[0]["label"] == "chart run"
-        assert not store.has_dev_run(runs[0]["config_hash"]), "a one-event chart run must not unlock a full-tier run"
         assert len(calls) == 1
         # the second time the saved run is returned: the engine is not called at all
         r2 = await cl.post("/api/backtest/event", json=BODY)
