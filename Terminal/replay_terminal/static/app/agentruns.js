@@ -1,5 +1,5 @@
-// Agent runs (/backtest#agents, #agents/<run>, #agents/<run>/<agent>): what every agent did, not only what it produced - the setups it tried and dropped, every backtest it ran (with the ones its report
-// left out marked), the skeptics' checks, its charts, and each step with the command and the output. The server (agent/runs.py) builds this from the agents' own transcripts; this page only reads.
+// Agent runs (/backtest#agents, #agents/<run>, #agents/<run>/<agent>). First what the agents thought: the question, the hunches, what they tried and dropped, what they learned, what they left open. What they did
+// (setups, backtests, charts, every step with its command and output) is underneath, closed. The server (agent/runs.py, agent/thinking.py) builds this from the agents' own transcripts; this page only reads.
 // Transcripts are free text: everything is set with textContent / DOM nodes, never innerHTML.
 import { linkFor, markdown } from '/static/app/fileview.js';
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) if (k != null && k !== '') e.append(k); return e; };
@@ -18,6 +18,10 @@ const h3 = (t) => mk('h3', { className: 'sec', textContent: t });
 const small = (t) => mk('div', { className: 'dim small', textContent: t, style: 'max-width:900px;margin:2px 0 6px' });
 const pre = (t) => mk('pre', { textContent: t, style: 'background:#16181b;padding:8px;margin:4px 0;overflow:auto;max-height:460px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere' });
 const md = (t) => markdown(String(t || ''), '');
+// the kinds of thought: name, colour, and a mark so that colour is never the only difference
+const THINK = { question: ['question', '#6aaec6', '?'], hunch: ['hunch', '#a79bd8', '~'], tried: ['tried', '#9aa0a6', '•'], learned: ['learned', '#3da57f', '✓'], surprise: ['surprise', '#e58fc0', '!'], changed_mind: ['changed its mind', '#c9a04e', '↻'],
+  dropped: ['dropped', '#d9645f', '×'], decision: ['decision', '#d8dadd', '→'], open: ['left open', '#7f9fe0', '…'], note: ['wrote down', '#8b8f94', '✎'] };
+const FSTATUS = { supported: ['supported', '#3da57f'], not_supported_here: ['not supported here', '#d9645f'], inconclusive: ['inconclusive', '#c9a04e'], observation: ['observation', '#8b8f94'], superseded: ['superseded', '#8b8f94'] };
 let ENV = null, RUNS = null, LAST_SYNC = 0, TOKEN = 0, TOUCHED = false;
 const RUN = new Map();
 const fail = (e) => { ENV.main.textContent = ''; ENV.main.append(mk('div', { className: 'err', textContent: `agent runs: ${e.message}` })); };
@@ -30,7 +34,7 @@ function drawSide() {
   for (const r of RUNS) {
     const open = r.id === ENV.rid;
     const d = mk('div', { className: `ls${open && !ENV.aid ? ' on' : ''}` }, mk('div', { className: 't' }, mk('b', { textContent: r.title })),
-      mk('div', { className: 'h', textContent: `${when(r.start)} · ${plural(r.n_agents, 'agent')} · ${plural(r.n_steps, 'step')} · ${plural(r.n_backtests, 'backtest')}` }));
+      mk('div', { className: 'h', textContent: `${when(r.start)} · ${plural(r.n_agents, 'agent')}` }));
     d.onclick = () => { if (open && !ENV.aid) draw(); else location.hash = `agents/${r.id}`; };
     s.append(d);
     if (!open) continue;
@@ -39,7 +43,7 @@ function drawSide() {
       const p = a.id === 'main' ? 'Coordinator' : a.phase || 'Agents';
       if (p !== ph) { s.append(mk('div', { className: 'lcat', textContent: p, style: 'margin-left:12px' })); ph = p; }
       const e = mk('div', { className: `ls${a.id === ENV.aid ? ' on' : ''}`, style: 'margin-left:12px' }, mk('div', { className: 't' }, mk('b', { textContent: a.label }), a.state !== 'finished' && a.id !== 'main' ? badge('stopped', '#d9645f') : ''),
-        mk('div', { className: 'h', textContent: plural(a.n_steps, 'step') }));
+        mk('div', { className: 'h', textContent: plural(a.n_thoughts || 0, 'thought') }));
       e.onclick = () => { location.hash = `agents/${r.id}/${a.id}`; };
       s.append(e);
     }
@@ -119,7 +123,6 @@ function charts(rows, rid) {
   } }));
   box.append(view); return box;
 }
-const tiles = (kv) => mk('div', { className: 'tiles' }, ...kv.map(([k, v, s]) => mk('div', { className: 'kv' }, mk('span', { className: 'k', textContent: k }), mk('span', { className: 'v', textContent: v }), s ? mk('span', { className: 's', textContent: s }) : '')));
 const tally = (rows, key) => { const c = {}; for (const r of rows) { const k = (STATUS[r[key]] || [r[key]])[0]; c[k] = (c[k] || 0) + 1; } return Object.entries(c).map(([k, v]) => `${v} ${k}`).join(', '); };
 
 // ---- the lanes: the run against time, one lane per agent. A lane splits off the agent it follows from, and merges back into the coordinator when the agent reports; one that never reported ends in a cross.
@@ -142,11 +145,12 @@ function laneOrder(ags) {                                                       
 function lanes(run, ags0) {
   const ags = laneOrder(ags0.filter((a) => a.marks)), H = 34, TOP = 26, L = 150, box = mk('div'), pick = mk('div'), wrap = mk('div', { style: 'overflow-x:auto;flex:1;min-width:0' });
   const names = mk('div', { style: `flex:0 0 ${L}px;padding-top:${TOP}px` });
-  for (const a of ags) names.append(mk('a', { href: `#agents/${run.id}/${a.id}`, textContent: a.label, title: `${a.label}: ${a.state}, ${plural(a.n_steps, 'step')}`, style: `display:block;height:${H}px;line-height:${H}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px;font-size:12px` }));
-  let zoom = 1, chosen = null;
+  for (const a of ags) names.append(mk('a', { href: `#agents/${run.id}/${a.id}`, textContent: a.label, title: `${a.label}${a.idea ? `: ${a.idea}` : ''} (${a.state})`, style: `display:block;height:${H}px;line-height:${H}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px;font-size:12px` }));
+  const thinks = ags.some((a) => (a.thoughts || []).length);
+  let zoom = 1, chosen = null, acts = !thinks;
   function paint() {
     const W = Math.max(500, (box.clientWidth || 1000) - L - 12) * zoom, ax = axis(ags, W - 44), X = (t) => 16 + ax.x(t), Y = (i) => TOP + i * H + H / 2, row = new Map(ags.map((a, i) => [a.id, i]));
-    const svg = sv('svg', { width: W, height: TOP + ags.length * H + 6, role: 'group', 'aria-label': 'What each agent did over time', style: 'display:block' });
+    const svg = sv('svg', { width: W, height: TOP + ags.length * H + 6, role: 'group', 'aria-label': acts ? 'What each agent did over time' : 'What each agent was thinking over time', style: 'display:block' });
     let lastLabel = -99;
     ax.seg.forEach((o, i) => {
       const x = 16 + o.x, end = x + (o.e - o.s) * ax.k;
@@ -170,6 +174,7 @@ function lanes(run, ags0) {
       const dead = a.id !== 'main' && a.state !== 'finished', y = Y(i), g = new Map();
       svg.append(sv('line', { x1: X(a.start), x2: X(end(a)), y1: y, y2: y, stroke: dead ? '#733634' : '#4a4e54', 'stroke-width': 2 }));
       if (dead) { const x = X(a.end) + 9; svg.append(sv('path', { d: `M${x - 4},${y - 4}L${x + 4},${y + 4}M${x + 4},${y - 4}L${x - 4},${y + 4}`, stroke: '#d9645f', 'stroke-width': 2 }, sv('title', {}, `${a.label}: ${a.state}`))); }
+      if (!acts) { nodes(svg, a, X, y, Math.max(X(end(a)), X(a.start) + 8)); return; }
       a.marks.forEach((k, j) => { if (!k[0]) return; const c = Math.floor(X(k[0]) / 9); if (!g.has(c)) g.set(c, []); g.get(c).push(j); });
       for (const [c, js] of g) {
         const n = {}; for (const j of js) n[a.marks[j][1]] = (n[a.marks[j][1]] || 0) + 1;
@@ -186,6 +191,27 @@ function lanes(run, ags0) {
     });
     wrap.textContent = ''; wrap.append(svg);
   }
+  function nodes(svg, a, X, y, right) {                                                                      // one mark per thought, at its time, pushed apart until none overlap
+    const ths = a.thoughts || []; if (!ths.length) return;
+    const at = ths.map((t, j) => ({ t, j, x: X(t.t || a.start) })).sort((p, q) => p.x - q.x || p.j - q.j), left = X(a.start) + 4, gap = at.length > 1 ? Math.min(16, Math.max(11, (right - left) / (at.length - 1))) : 0;
+    at.forEach((o, i) => { o.x = Math.max(o.x, left, i ? at[i - 1].x + gap : 0); });
+    for (let i = at.length - 1, lim = Math.max(right, left + gap * (at.length - 1)); i >= 0; i--) { at[i].x = Math.min(at[i].x, lim); lim = at[i].x - gap; }
+    for (const { t, j, x } of at) {
+      const [name, color, mark] = THINK[t.kind] || THINK.note, key = `${a.id}:t${j}`, tip = `${a.label}, ${name}: ${t.text.slice(0, 400)}`, on = chosen === key;
+      const m = sv('g', { tabindex: 0, role: 'button', 'aria-label': tip, style: 'cursor:pointer' }, sv('title', {}, tip), sv('circle', { cx: x, cy: y, r: on ? 10 : 7.5, fill: on ? color : '#16181b', stroke: color, 'stroke-width': 1.6 }),
+        sv('text', { x, y: y + 4, fill: on ? '#121415' : color, 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle', style: 'pointer-events:none' }, mark));
+      const go = () => { chosen = key; repaint(); openThought(a, j); };
+      m.addEventListener('click', go); m.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      svg.append(m);
+    }
+  }
+  const repaint = () => { const l = wrap.scrollLeft; paint(); wrap.scrollLeft = l; };
+  function openThought(a, j) {
+    const n = a.thoughts.length, step = (d) => mk('button', { className: 'p', textContent: d < 0 ? '← before' : 'next →', disabled: j + d < 0 || j + d >= n, onclick: () => { chosen = `${a.id}:t${j + d}`; repaint(); openThought(a, j + d); } });
+    pick.textContent = '';
+    pick.append(mk('div', { style: 'border:1px solid var(--line);border-top:0;background:#121415;padding:8px 12px' }, mk('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:4px' }, mk('a', { href: `#agents/${run.id}/${a.id}`, textContent: a.label }), mk('span', { className: 'dim small', textContent: `thought ${j + 1} of ${n}`, style: 'flex:1' }), step(-1), step(1)),
+      thought(a.thoughts[j], run.id, a.id)));
+  }
   async function open(a, js) {
     const key = chosen; pick.textContent = 'loading…';
     try {
@@ -194,51 +220,114 @@ function lanes(run, ags0) {
     } catch (e) { pick.textContent = `could not load the steps: ${e.message}`; }
   }
   const zoomBy = (f) => { const mid = (wrap.scrollLeft + wrap.clientWidth / 2) / wrap.scrollWidth; zoom = Math.min(16, Math.max(1, zoom * f)); paint(); wrap.scrollLeft = mid * wrap.scrollWidth - wrap.clientWidth / 2; };
-  const used = new Set(ags.flatMap((a) => a.marks.map((k) => k[1])));
+  const legend = mk('span', { style: 'display:contents' });
+  const key = () => {
+    legend.textContent = '';
+    if (acts) { const used = new Set(ags.flatMap((a) => a.marks.map((k) => k[1]))); for (const k of Object.keys(KIND)) if (used.has(k)) legend.append(mk('span', { className: 'small' }, mk('span', { style: `display:inline-block;width:9px;height:9px;margin-right:4px;background:${KIND[k][1]}` }), KIND[k][0])); }
+    else { const used = new Set(ags.flatMap((a) => (a.thoughts || []).map((x) => x.kind))); for (const k of Object.keys(THINK)) if (used.has(k)) legend.append(mk('span', { className: 'small', style: `color:${THINK[k][1]}`, textContent: `${THINK[k][2]} ${THINK[k][0]}` })); }
+  };
+  const swap = mk('button', { className: 'p', textContent: 'show what they did instead', onclick: () => { acts = !acts; chosen = null; pick.textContent = ''; swap.textContent = acts ? 'show what they thought' : 'show what they did instead'; key(); repaint(); } });
+  key();
   box.append(mk('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:2px 0 6px' }, mk('button', { className: 'p', textContent: 'zoom in', onclick: () => zoomBy(2) }), mk('button', { className: 'p', textContent: 'zoom out', onclick: () => zoomBy(0.5) }),
-    ...Object.keys(KIND).filter((k) => used.has(k)).map((k) => mk('span', { className: 'small' }, mk('span', { style: `display:inline-block;width:9px;height:9px;margin-right:4px;background:${KIND[k][1]}` }), KIND[k][0]))),
+    thinks ? swap : '', legend),
     mk('div', { style: 'display:flex;border:1px solid var(--line);border-radius:3px;background:#121415;padding:4px 0 4px 8px' }, names, wrap), pick);
   let last = 0; new ResizeObserver(() => { if (box.clientWidth && Math.abs(box.clientWidth - last) > 4) { last = box.clientWidth; paint(); } }).observe(box);
   return box;
 }
 
+// ---- what they thought
+const lab = (text) => mk('div', { className: 'dim small', textContent: text, style: 'margin:10px 0 2px' });
+const para = (text, big) => mk('div', { textContent: text, style: `max-width:860px;${big ? 'font-size:15px;line-height:1.5' : ''}` });
+function thought(t, rid, aid, steps = null) {                                                               // one thought, with the steps it rests on a click away. steps: the agent's own steps, when they are already loaded
+  const [name, color, mark] = THINK[t.kind] || THINK.note, ev = mk('div', { style: 'margin:4px 0 8px' });
+  const has = (t.steps || []).length, link = has ? mk('button', { className: 'p', textContent: 'what this rests on', style: 'font-size:11px;padding:0 6px;margin-left:8px;opacity:.75', title: `${plural(has, 'step')} from the transcript` }) : '';
+  let on = false;
+  if (link) link.setAttribute('aria-expanded', 'false');
+  if (link) link.onclick = async () => {
+    on = !on; link.setAttribute('aria-expanded', String(on)); ev.textContent = ''; if (!on) return;
+    ev.textContent = 'loading…';
+    try { const st = steps || (await api(`/api/agent-runs/${rid}/agents/${aid}`)).steps; if (!on) return; ev.textContent = ''; ev.append(...t.steps.map((i) => stepRow(st[i]))); } catch (e) { ev.textContent = `could not load the steps: ${e.message}`; }
+  };
+  const body = t.text.length > 420 || t.src === 'own' ? md(t.text) : mk('span', { textContent: t.text });
+  return mk('div', { style: 'display:flex;gap:10px;padding:4px 0;align-items:baseline' }, mk('span', { className: 'small', textContent: `${mark} ${name}`, style: `flex:0 0 122px;color:${color}` }),
+    mk('div', { style: 'min-width:0;flex:1;max-width:860px' }, body, link, ev));
+}
+const SOURCE = { account: (w) => `Written up afterwards${w ? ` (${when(Date.parse(`${w}T12:00:00`) / 1000).replace(/,? \d+:\d+.*$/, '')})` : ''} from the agents’ notes, results and reports. It is not their own wording, because their private reasoning is not kept. “What this rests on” opens the steps behind a line.`,
+  recorded: () => 'Said by the agents as they worked.', own: () => 'Nobody has written this run up. These are the findings and notes the agents recorded as they worked.' };
+const source = (ags, w) => { const k = ['account', 'recorded', 'own'].find((s) => ags.some((a) => (a.thoughts || []).some((t) => t.src === s))); return k ? small(SOURCE[k](w)) : small('The agents of this run recorded no thoughts, findings or notes. Their reports and steps are below.'); };
+const topic = (a) => (a.label.includes(':') ? a.label.split(':').slice(1).join(':') : a.label);
+function lines(run, ags) {                                                                                   // the lines of inquiry: a hunt with every agent that followed it up
+  const groups = new Map();
+  for (const a of ags) { const k = a.id === 'main' ? 'The coordinator' : a.label.includes(':') ? topic(a) : a.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(a); }
+  const out = mk('div'), all = [];
+  for (const [k, g] of groups) {
+    const box = mk('div', { style: 'border:1px solid var(--line);border-radius:4px;background:#121415;margin:8px 0;padding:8px 12px' });
+    if (g.length > 1) box.append(mk('div', { textContent: ((run.account || {}).lines || {})[k] || k, style: 'font-weight:600;font-size:14px' }));
+    for (const a of g) {
+      const n = (a.thoughts || []).length, d = mk('details', { style: 'margin:2px 0 4px' }, mk('summary', { style: 'cursor:pointer', className: 'small', textContent: `follow its thinking (${plural(n, 'step').replace('step', 'thought')})` })), role = a.phase === 'Verify' ? 'skeptic' : '';
+      d.ontoggle = () => { if (d.open && d.childNodes.length === 1) d.append(...a.thoughts.map((t) => thought(t, run.id, a.id))); };
+      all.push(d);
+      box.append(mk('div', { style: g.length > 1 ? 'margin:8px 0 0;padding-left:12px;border-left:2px solid var(--line)' : '' }, mk('div', {}, mk('a', { href: `#agents/${run.id}/${a.id}`, textContent: a.id === 'main' ? 'coordinator' : a.label, style: 'font-weight:600' }), role ? mk('span', { className: 'dim small', textContent: `  ${role}` }) : '', a.id !== 'main' && a.state !== 'finished' ? mk('span', {}, '  ', badge('cut off by the usage limit'.slice(0, a.state.includes('limit') ? 99 : 7), '#d9645f')) : ''),
+        a.idea ? mk('div', { style: 'max-width:860px;margin-top:2px' }, mk('span', { className: 'dim', textContent: 'Idea: ' }), a.idea) : '',
+        a.ended ? mk('div', { style: 'max-width:860px;margin-top:2px' }, mk('span', { className: 'dim', textContent: 'Came out: ' }), a.ended) : !a.idea && a.summary ? mk('div', { className: 'dim', style: 'max-width:860px;margin-top:2px', textContent: `${a.summary.replace(/[#*`|]+/g, ' ').replace(/\s+/g, ' ').slice(0, 300)}…` }) : '', n ? d : ''));
+    }
+    out.append(box);
+  }
+  const btn = mk('button', { className: 'p', textContent: 'open all', onclick: () => { const o = all.some((d) => !d.open); all.forEach((d) => { d.open = o; }); btn.textContent = o ? 'close all' : 'open all'; } });
+  return [btn, out];
+}
+function found(own, rid, aid, steps) {                                                                       // the findings an agent put in the library
+  const out = mk('div');
+  for (const f of own) {
+    const d = mk('details', { style: 'margin:3px 0' }, mk('summary', { style: 'cursor:pointer' }, badge(...(FSTATUS[f.status] || [f.status, '#8b8f94'])), ` ${f.title}`));
+    d.ontoggle = () => { if (d.open && d.childNodes.length === 1) d.append(mk('div', { style: 'padding:4px 0 8px 20px;max-width:900px' }, md(f.found), f.not_tried ? lab('not tried') : '', f.not_tried ? md(f.not_tried) : '', mk('a', { href: `#findings/${f.id}`, textContent: 'open in the findings library' }))); };
+    out.append(d);
+  }
+  return out;
+}
+
+const sec = (t, node, open = false) => { const d = mk('details', { className: 'lsec', open }, mk('summary', { textContent: t })); const fill = () => { if (d.open && d.childNodes.length === 1) d.append(...[typeof node === 'function' ? node() : node].flat()); }; fill(); d.ontoggle = fill; return d; };      // node: what is inside, or a function that builds it on first opening
 async function drawRun() {
   const r = RUN.get(ENV.rid) || await api(`/api/agent-runs/${ENV.rid}`), m = ENV.main, ags = order(r.agents), tok = TOKEN;
   RUN.set(ENV.rid, r); if (tok !== TOKEN) return;
   const flat = (k) => ags.flatMap((a) => (a[k] || []).map((x) => ({ ...x, agent: a.label, aid: a.id })));
-  const cand = flat('candidates'), ver = flat('verdicts'), bts = flat('backtests'), ch = flat('charts');
+  const cand = flat('candidates'), ver = flat('verdicts'), bts = flat('backtests'), ch = flat('charts'), fs = flat('own').filter((o) => o.src === 'finding'), acc = r.account || {}, by = new Map(ags.map((a) => [a.id, a]));
   m.textContent = '';
-  m.append(mk('h2', { textContent: r.title, style: 'margin:0 0 4px' }), mk('div', { className: 'dim small', textContent: `${when(r.start)} to ${when(r.end)} · session ${r.session}` }),
-    mk('details', { style: 'margin:8px 0', open: r.request.length < 700 }, mk('summary', { className: 'dim small', textContent: 'What was asked', style: 'cursor:pointer' }), mk('div', { textContent: r.request, style: 'white-space:pre-wrap;max-width:900px' })),
-    tiles([['agents', ags.length - 1, plural(ags.filter((a) => a.id !== 'main' && a.state !== 'finished').length, 'stopped early').replace('earlys', 'early')], ['steps', num(ags.reduce((s, a) => s + a.n_steps, 0)), `${ags.reduce((s, a) => s + a.n_errors, 0)} ended in an error`],
-      ['setups reported', cand.length, tally(cand, 'status')], ['skeptic verdicts', ver.length, tally(ver, 'verdict')], ['backtests run', bts.length, `${bts.filter((b) => b.reported === false).length} left out of reports`], ['charts', ch.length]]),
-    h3('How the run went'), small('Time runs left to right. A lane splits off where an agent starts and joins the coordinator (dashed) when it reports; a red cross is an agent that was cut off. Each bar is one or more steps, taller when there are more, with a red dot when one failed. Click a bar for its steps. Stretches where nobody worked are folded (grey).'),
-    lanes(r, r.agents),
-    h3('The agents'),
-    table([{ h: 'agent', l: true, v: (a) => a.label, n: (a) => mk('a', { href: `#agents/${r.id}/${a.id}`, textContent: a.label }) }, { h: 'part', l: true, v: (a) => a.phase || '', n: (a) => a.phase || (a.id === 'main' ? 'ran the others' : '') }, { h: 'how it ended', l: true, v: (a) => a.state, n: (a) => badge(...state(a)) },
-      { h: 'started', v: (a) => a.start, n: (a) => when(a.start) }, { h: 'open for', v: (a) => a.end - a.start, n: (a) => dur(a.end - a.start), t: 'first step to last, including waits and usage-limit pauses' }, { h: 'steps', v: (a) => a.n_steps }, { h: 'errors', v: (a) => a.n_errors },
-      { h: 'backtests', v: (a) => a.backtests.length }, { h: 'files written', v: (a) => a.files.length, t: 'with the file tools; files written from a shell command are in the steps' }, { h: 'setups', v: (a) => a.candidates.length || a.verdicts.length }], ags));
-  if (cand.length) m.append(h3('Setups tried'), small('Every setup the agents reported, including the ones that failed or were dropped. Open one for its rules and numbers.'), setups(cand, r.id, true));
-  if (ver.length) m.append(h3('What the skeptics found'), small('A second agent tried to break each result. Open one for what it checked.'), setups(ver, r.id, true));
-  if (bts.length) m.append(h3('Every backtest they ran'), ...backtests(bts, r.id, true));
-  if (ch.length) m.append(h3('Charts'), charts(ch, r.id));
+  m.append(mk('h2', { textContent: r.title, style: 'margin:0 0 4px' }), mk('div', { className: 'dim small', textContent: `${when(r.start)} to ${when(r.end)} · ${plural(ags.length - 1, 'agent')}` }),
+    acc.question ? mk('div', {}, lab('The question'), para(acc.question, true)) : mk('div', {}, lab('What was asked'), mk('div', { textContent: r.request, style: 'white-space:pre-wrap;max-width:860px;max-height:220px;overflow:auto' })), acc.answer ? mk('div', {}, lab('The answer'), para(acc.answer, true)) : '');
+  if (acc.lessons) m.append(h3('What they learned'), mk('ol', { style: 'max-width:880px;margin:4px 0;padding-left:22px' }, ...acc.lessons.map((l) => mk('li', { style: 'margin:6px 0' }, l.text, ' ', ...(l.agents || []).filter((i) => by.has(i)).map((i) => mk('a', { href: `#agents/${r.id}/${i}`, textContent: by.get(i).label, className: 'small', style: 'margin-left:6px;opacity:.8' }))))));
+  if (acc.open) m.append(h3('Questions still open'), mk('ul', { style: 'max-width:880px;margin:4px 0;padding-left:22px' }, ...acc.open.map((o) => mk('li', { style: 'margin:4px 0', textContent: o }))));
+  m.append(h3('How the thinking went'), source(ags, acc.written), small('Time runs left to right. A lane splits off where an agent starts and joins the coordinator (dashed) when it reports; a red cross is an agent that was cut off. Click a mark to read that thought. Grey stretches are breaks when nobody worked.'), lanes(r, r.agents),
+    h3('Each line of inquiry'), ...lines(r, ags));
+  if (fs.length) m.append(sec(`Findings they recorded (${fs.length})`, () => found(fs)));
+  if (cand.length) m.append(sec(`Setups they tried (${cand.length}: ${tally(cand, 'status')})`, () => [small('Every setup the agents reported, including the ones that failed or were dropped. Open one for its rules and numbers.'), setups(cand, r.id, true)]));
+  if (ver.length) m.append(sec(`What the skeptics ruled (${ver.length}: ${tally(ver, 'verdict')})`, () => [small('A second agent tried to break each result. Open one for what it checked.'), setups(ver, r.id, true)]));
+  if (bts.length) m.append(sec(`Every backtest they ran (${bts.length}, ${bts.filter((b) => b.reported === false).length} left out of reports)`, () => backtests(bts, r.id, true)));
+  if (ch.length) m.append(sec(`Charts (${ch.length})`, () => charts(ch, r.id)));
+  m.append(sec(`The agents and what they did (${num(ags.reduce((s, a) => s + a.n_steps, 0))} steps)`, () => table([{ h: 'agent', l: true, v: (a) => a.label, n: (a) => mk('a', { href: `#agents/${r.id}/${a.id}`, textContent: a.label }) }, { h: 'part', l: true, v: (a) => a.phase || '', n: (a) => a.phase || (a.id === 'main' ? 'ran the others' : '') }, { h: 'how it ended', l: true, v: (a) => a.state, n: (a) => badge(...state(a)) },
+    { h: 'started', v: (a) => a.start, n: (a) => when(a.start) }, { h: 'open for', v: (a) => a.end - a.start, n: (a) => dur(a.end - a.start), t: 'first step to last, including waits and usage-limit pauses' }, { h: 'steps', v: (a) => a.n_steps }, { h: 'errors', v: (a) => a.n_errors },
+    { h: 'backtests', v: (a) => a.backtests.length }, { h: 'files written', v: (a) => a.files.length, t: 'with the file tools; files written from a shell command are in the steps' }, { h: 'setups', v: (a) => a.candidates.length || a.verdicts.length }], ags)));
+  if (acc.question) m.append(sec('What was asked, word for word', mk('div', { textContent: r.request, style: 'white-space:pre-wrap;max-width:900px' })));
 }
 
 async function drawAgent() {
   const tok = TOKEN, m = ENV.main; m.textContent = ''; m.append(mk('div', { className: 'dim', textContent: 'loading…' }));
   const a = await api(`/api/agent-runs/${ENV.rid}/agents/${ENV.aid}`); if (tok !== TOKEN) return;
+  const fs = (a.own || []).filter((o) => o.src === 'finding'), notes = (a.own || []).filter((o) => o.src === 'note');
   m.textContent = '';
   m.append(mk('div', { className: 'small' }, mk('a', { href: `#agents/${ENV.rid}`, textContent: `← ${a.run.title}` })), mk('h2', { textContent: a.label, style: 'margin:4px 0' }),
-    mk('div', { className: 'dim small' }, badge(...state(a)), ` ${a.phase ? `${a.phase} · ` : ''}${when(a.start)}, open for ${dur(a.end - a.start)} · ${plural(a.n_steps, 'step')}, ${a.n_errors} ended in an error${a.model ? ` · ${a.model}` : ''}${a.gone ? ' · its transcript is gone; this is the last copy read' : ''}`));
-  const sec = (t, node, open = false) => mk('details', { className: 'lsec', open }, mk('summary', { textContent: t }), node);
-  m.append(sec(a.id === 'main' ? 'What was asked' : 'Its brief', md(a.brief)));
-  if (a.summary) m.append(sec('Its report', mk('div', {}, md(a.summary), a.result && a.result.caveats ? mk('div', {}, mk('div', { className: 'dim small', textContent: 'caveats' }), md(a.result.caveats)) : ''), true));
-  if (a.candidates.length) m.append(sec(`Setups it reported (${a.candidates.length})`, setups(a.candidates), true));
-  if (a.verdicts.length) m.append(sec(`Its verdicts (${a.verdicts.length})`, setups(a.verdicts), true));
-  if (a.backtests.length) m.append(sec(`Backtests it ran (${a.backtests.length})`, mk('div', {}, ...backtests(a.backtests, ENV.rid)), true));
-  if (a.charts.length) m.append(sec(`Charts it drew (${a.charts.length})`, charts(a.charts, ENV.rid), true));
-  if (a.files.length) m.append(sec(`Files it wrote (${a.files.length})`, mk('div', {}, small('Opens the file if it is in this checkout; the text as written is in the steps below.'), ...a.files.map((f) => mk('div', { style: 'font-family:monospace;font-size:12px' }, mk('a', { href: linkFor(f), textContent: f }))))));
-  timeline(a, m);
+    mk('div', { className: 'dim small' }, badge(...state(a)), ` ${a.phase ? `${a.phase} · ` : ''}${when(a.start)}, open for ${dur(a.end - a.start)}${a.model ? ` · ${a.model}` : ''}${a.gone ? ' · its transcript is gone; this is the last copy read' : ''}`),
+    a.idea ? mk('div', {}, lab('The idea'), para(a.idea, true)) : '', a.ended ? mk('div', {}, lab('Where it came out'), para(a.ended, true)) : '');
+  m.append(h3('How its thinking went'), source([a], a.run.written), ...a.thoughts.map((t) => thought(t, ENV.rid, ENV.aid, a.steps)));
+  if (fs.length) m.append(sec(`Findings it recorded (${fs.length})`, () => found(fs), true));
+  if (notes.length) m.append(sec(`Plans and notes it wrote as it worked, in its own words (${notes.length})`, () => notes.map((n) => mk('div', { style: 'margin:6px 0 12px;max-width:900px' }, mk('div', { className: 'dim small' }, `${when(n.t)} · `, mk('a', { href: `#library/${n.strategy}`, textContent: n.strategy })), md(n.text)))));
+  if (a.summary) m.append(sec('Its report, in its own words', () => mk('div', {}, md(a.summary), a.result && a.result.caveats ? mk('div', {}, lab('caveats'), md(a.result.caveats)) : ''), !a.thoughts.some((t) => t.src === 'account')));
+  if (a.candidates.length) m.append(sec(`Setups it reported (${a.candidates.length}: ${tally(a.candidates, 'status')})`, () => setups(a.candidates)));
+  if (a.verdicts.length) m.append(sec(`Its verdicts (${a.verdicts.length}: ${tally(a.verdicts, 'verdict')})`, () => setups(a.verdicts), true));
+  if (a.backtests.length) m.append(sec(`Backtests it ran (${a.backtests.length})`, () => backtests(a.backtests, ENV.rid)));
+  if (a.charts.length) m.append(sec(`Charts it drew (${a.charts.length})`, () => charts(a.charts, ENV.rid)));
+  if (a.files.length) m.append(sec(`Files it wrote (${a.files.length})`, () => mk('div', {}, small('Opens the file if it is in this checkout; the text as written is in the steps below.'), ...a.files.map((f) => mk('div', { style: 'font-family:monospace;font-size:12px' }, mk('a', { href: linkFor(f), textContent: f }))))));
+  m.append(sec(a.id === 'main' ? 'What was asked' : 'The task it was given', () => md(a.brief)), sec(`Everything it did, in order (${plural(a.n_steps, 'step')}, ${a.n_errors} ended in an error)`, () => timeline(a)));
 }
 function stepRow(s) {                                                                                       // one step: what was said, or a closed line that opens to the command and its output
   const [kl, kc] = KIND[s.k] || [s.k, '#8b8f94'], head = [mk('span', { className: 'dim small', textContent: clock(s.t), style: 'flex:0 0 74px' }), mk('span', { textContent: kl, className: 'small', style: `flex:0 0 92px;color:${kc}` })];
@@ -254,7 +343,7 @@ function stepRow(s) {                                                           
   };
   return d;
 }
-function timeline(a, m) {
+function timeline(a) {
   const on = new Set(), counts = {}; let q = '', errs = false;
   for (const s of a.steps) counts[s.k] = (counts[s.k] || 0) + 1;
   const list = mk('div'), n = mk('span', { className: 'dim small' }), bar = mk('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 8px;position:sticky;top:34px;background:var(--bg);padding:6px 0;z-index:5' });
@@ -275,13 +364,13 @@ function timeline(a, m) {
     if (!rows.length) list.append(mk('div', { className: 'dim', textContent: 'No step matches.', style: 'padding:12px 0' }));
   }
   draw();
-  m.append(h3('Everything it did, in order'), small('Click a step for the command and what came back. The step types are guessed from the command, for filtering. The agents’ private reasoning is not in their transcripts.'), bar, list);
+  return [small('Click a step for the command and what came back. The step types are guessed from the command, for filtering.'), bar, list];
 }
 function overview() {
   const m = ENV.main; m.textContent = '';
-  m.append(mk('h2', { textContent: 'Agent runs', style: 'margin:0 0 6px' }), mk('div', { style: 'max-width:820px', textContent: 'Everything the agents did on this project, not only what they produced: the setups they tried and dropped, every backtest, the skeptics’ checks, and each step with its command and output. A run is one session that started other agents.' }));
+  m.append(mk('h2', { textContent: 'Agent runs', style: 'margin:0 0 6px' }), mk('div', { style: 'max-width:820px', textContent: 'What the agents on this project were trying to find out, what they thought and tried, why they dropped ideas and what they learned. Everything they did is underneath. A run is one session that started other agents.' }));
   if (!RUNS.length) { m.append(mk('div', { className: 'dim', style: 'margin-top:14px', textContent: 'No agent sessions found for this project yet. One appears here when a Claude Code session on it starts other agents.' })); return; }
-  for (const r of RUNS) m.append(mk('div', { style: 'margin:14px 0' }, mk('a', { href: `#agents/${r.id}`, textContent: r.title, style: 'font-size:15px' }), mk('div', { className: 'dim small', textContent: `${when(r.start)} · ${plural(r.n_agents, 'agent')} · ${plural(r.n_steps, 'step')} · ${plural(r.n_candidates, 'setup')} reported · ${plural(r.n_backtests, 'backtest')}` })));
+  for (const r of RUNS) m.append(mk('div', { style: 'margin:14px 0' }, mk('a', { href: `#agents/${r.id}`, textContent: r.title, style: 'font-size:15px' }), mk('div', { className: 'dim small', textContent: `${when(r.start)} · ${plural(r.n_agents, 'agent')}` }), r.question ? para(r.question) : '', r.answer ? mk('div', { style: 'max-width:860px;margin-top:4px' }, mk('span', { className: 'dim', textContent: 'Answer: ' }), r.answer) : ''));
 }
 async function draw() { TOKEN++; TOUCHED = false; ENV.main.onclick = () => { TOUCHED = true; }; ENV.main.onkeydown = ENV.main.onclick; try { if (ENV.aid) await drawAgent(); else if (ENV.rid) await drawRun(); else overview(); } catch (e) { fail(e); } }
 export async function show(env) {

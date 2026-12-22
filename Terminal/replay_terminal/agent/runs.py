@@ -1,4 +1,4 @@
-"""Agent runs: what every agent did, not only what it produced (/backtest#agents).
+"""Agent runs: what every agent did, not only what it produced (/backtest#agents). What they thought and learned, which the page shows first, is in thinking.py.
 
 A RUN is one Claude Code session on this repository that started other agents: the session itself (the coordinator), its workflow agents and its subagents. Claude Code keeps a transcript of each under
 ~/.claude/projects and may clean old ones up; `sync()` reads them and keeps a trimmed copy under `user/agent_runs/<id>/` (git-ignored, shared by every worktree), so the record outlives the transcript:
@@ -22,9 +22,10 @@ import threading
 from pathlib import Path
 
 from .. import config as C
+from . import thinking
 
 DIR = C.USER_DIR / "agent_runs"
-VERSION = 2                                                     # raise it when the import changes: every run whose transcripts are still there is read again
+VERSION = 3                                                     # raise it when the import changes: every run whose transcripts are still there is read again
 MAX_IN, MAX_OUT, MAX_TEXT, MAX_CHART = 20_000, 8_000, 40_000, 25_000_000
 _RID = re.compile(r"^[0-9a-f]{8}$")
 _AID = re.compile(r"^(main|a[0-9a-f]{8,24})$")
@@ -36,7 +37,7 @@ _LIMIT = re.compile(r"^You've hit your .*limit", re.I)
 _SECRET = [re.compile(r"\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|db-[A-Za-z0-9]{20,}|xox[abp]-[\w-]{10,})"),
            re.compile(r"(?i)((?:api[_-]?key|access[_-]?token|auth[_-]?token|secret|password)[\"']?\s*[:=]\s*[\"']?)([A-Za-z0-9_\-]{16,})")]
 KINDS = ("said", "looked", "wrote", "screened", "built", "backtest", "recorded", "tested", "waited", "limit", "user")
-_KIND_RULES = (("recorded", r"record_finding|record_note|\brecord(?:ing)? (?:the |a )?(?:finding|note|plan|verdict)"), ("tested", r"\bpytest\b|\bself-?test"),
+_KIND_RULES = (("recorded", r"record_finding|record_note|record_thought|\brecord(?:ing)? (?:the |a )?(?:finding|note|plan|verdict)"), ("tested", r"\bpytest\b|\bself-?test"),
                ("built", r"write_strategy|write_indicator|write_model|save_composite|\binstall\w* (?:the )?[\w ]*(?:indicator|strategy|model)"),
                ("backtest", r"start_batch|start_sweep|start_grid|walk_forward|run_event|\brobustness\b|\bbatch(?:es)?\b|\bconfirmation run|\bengine runs?\b|\bbacktests?\b|\bsweeps?\b"),
                ("waited", r"^\s*(?:wait|poll|sleep)\b|\bcheck \w* ?(?:progress|status)|\bwait for\b"),
@@ -164,7 +165,7 @@ def parse(paths, main: bool = False) -> dict:
     """One transcript as {brief, steps, start, end, final, model, structured, text}. `text` (everything, for matching) is not stored."""
     steps, by_id = [], {}
     brief = title = model = None
-    start = end = structured = None
+    start = end = structured = handback = None
     blob, cwds = [], set()
     for o in _lines([paths] if isinstance(paths, Path) else paths):
         typ = o.get("type")
@@ -191,6 +192,8 @@ def parse(paths, main: bool = False) -> dict:
                     blob.append(ttl + "\n" + (body or ""))
                     if tool == "StructuredOutput":
                         structured = inp
+                    elif tool == "SubagentHandback" and isinstance(inp, dict) and str(inp.get("message") or "").strip():      # how a plain subagent hands in its report
+                        handback = str(inp["message"]).strip()
                     small, cut = _cut(body, MAX_IN)
                     s = {"k": kind_of(tool, ttl, body), "t": t, "tool": tool, "title": hide(ttl)[:300], "in": small, "cut": cut}
                     steps.append(s)
@@ -217,7 +220,7 @@ def parse(paths, main: bool = False) -> dict:
         elif main and not o.get("isMeta"):
             small, cut = _cut(txt, MAX_TEXT)
             steps.append({"k": "user", "t": t, "text": small, "cut": cut})
-    final = next((s["text"] for s in reversed(steps) if s["k"] == "said"), "")
+    final = hide(handback) if handback else next((s["text"] for s in reversed(steps) if s["k"] == "said"), "")
     return {"brief": hide(brief or ""), "steps": steps, "start": start, "end": end, "final": final, "title": title, "model": model, "structured": structured, "text": "\n".join(blob), "cwds": cwds}
 
 
@@ -343,7 +346,7 @@ def _import(mains: list[Path], listing: list[dict]) -> dict:
         agents[aid] = d
     cwds = set().union(*(d["cwds"] for d in agents.values()))
     roots = {(Path(*c.parts[:c.parts.index("worktrees") + 2]) if "worktrees" in c.parts else _main_checkout(c)) for c in map(Path, cwds)}
-    bts, charts = match_backtests(agents, listing), _charts(agents, sorted(roots), rd)
+    bts, charts, own = match_backtests(agents, listing), _charts(agents, sorted(roots), rd), thinking.own_words(agents)
     rows = []
     for aid, d in agents.items():
         counts = {}
@@ -354,9 +357,9 @@ def _import(mains: list[Path], listing: list[dict]) -> dict:
         res = d["result"] if isinstance(d["result"], dict) else {}
         row["parent"] = None if aid == "main" else parent_of(aid, agents)
         row["marks"] = [[s["t"], s["k"], int(bool(s.get("err"))), s.get("secs") or 0] for s in d["steps"]]      # for the lanes: one per step, in step order
-        row.update({"n_steps": len(d["steps"]), "n_errors": sum(bool(s.get("err")) for s in d["steps"]), "counts": counts, "backtests": bts[aid], "charts": charts[aid], "files": files,
+        row.update({"n_steps": len(d["steps"]), "n_errors": sum(bool(s.get("err")) for s in d["steps"]), "counts": counts, "backtests": bts[aid], "charts": charts[aid], "files": files, "own": own[aid],
                     "candidates": [c for c in res.get("candidates") or [] if isinstance(c, dict)], "verdicts": [v for v in res.get("verdicts") or [] if isinstance(v, dict)],
-                    "summary": str(res.get("summary") or res.get("overall") or (d["result"] if isinstance(d["result"], str) else ""))[:6000]})
+                    "summary": str(res.get("summary") or res.get("overall") or (d["result"] if isinstance(d["result"], str) else ""))[:20_000]})
         rows.append(json.loads(hide(json.dumps(row, ensure_ascii=False))))
         _write(rd / f"{aid}.json", {"id": aid, "label": d["label"], "brief": d["brief"], "result": json.loads(hide(json.dumps(d["result"], ensure_ascii=False))), "steps": d["steps"]})
     rows += [{**r, "gone": True} for r in old.get("agents", []) if r["id"] not in agents]      # its transcript was cleaned up: the last import stays
@@ -395,10 +398,10 @@ def listing_rows() -> list[dict]:
         d = _read(p)
         if not d:
             continue
-        ag = d["agents"]
-        out.append({"id": d["id"], "title": d["title"], "start": d["start"], "end": d["end"], "n_agents": sum(a["id"] != "main" for a in ag), "n_steps": sum(a["n_steps"] for a in ag),
+        ag, acc = thinking.attach(d)["agents"], d["account"] or {}
+        out.append({"id": d["id"], "title": d["title"], "question": acc.get("question"), "answer": acc.get("answer"), "start": d["start"], "end": d["end"], "n_agents": sum(a["id"] != "main" for a in ag), "n_steps": sum(a["n_steps"] for a in ag),
                     "n_backtests": sum(len(a["backtests"]) for a in ag), "n_candidates": sum(len(a["candidates"]) for a in ag),
-                    "agents": [{k: a.get(k) for k in ("id", "label", "phase", "state", "n_steps", "start")} for a in ag]})
+                    "agents": [{**{k: a.get(k) for k in ("id", "label", "phase", "state", "n_steps", "start")}, "n_thoughts": len(a["thoughts"])} for a in ag]})
     return sorted(out, key=lambda r: r["start"] or 0, reverse=True)
 
 
@@ -407,7 +410,7 @@ def get(rid: str) -> dict:
     if not d:
         raise RunError(f"no agent run '{rid}'")
     d.pop("signature", None)
-    return d
+    return thinking.attach(d)
 
 
 def get_agent(rid: str, aid: str) -> dict:
@@ -416,7 +419,7 @@ def get_agent(rid: str, aid: str) -> dict:
     row = next((a for a in run["agents"] if a["id"] == aid), None)
     if not d or not row:
         raise RunError(f"no agent '{aid}' in run '{rid}'")
-    return {**row, **d, "run": {"id": rid, "title": run["title"]}}
+    return {**row, **d, "run": {"id": rid, "title": run["title"], "written": (run["account"] or {}).get("written")}}
 
 
 def chart_path(rid: str, name: str) -> Path:

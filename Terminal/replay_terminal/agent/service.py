@@ -621,6 +621,15 @@ class _Core:
             raise ToolError("library_refused", str(e)) from None
         return clean(out)
 
+    def record_thought(self, kind: str, text: str) -> dict:
+        """Say what the agent is thinking, as it works. Append-only; it shows on the Agent runs page beside the step it was said at."""
+        from . import thinking
+        try:
+            d = thinking.record(kind, text)
+        except thinking.ThoughtError as e:
+            raise ToolError("thought_refused", str(e)) from None
+        return clean({"recorded": d["id"], "kind": d["kind"]})
+
     def findings(self, id: str = "", query: str = "", status: str = "", tag: str = "", limit: int = 50) -> dict:
         """The findings library (tracked files in findings/): one finding in full, or a newest-first list. Nothing in it is closed."""
         from ..backtest import findings as F

@@ -1,0 +1,221 @@
+{
+ "run": "2e65c6e9",
+ "written": "2026-12-22",
+ "question": "With every earlier ruling set aside and the new order-book data available, is there any entry and exit rule on these +30% runners that makes money after realistic costs, long or short?",
+ "answer": "No. The names really do fall after the spike, and several shorts looked good before costs. What is left after costs comes from a few tickers and from trades a real account could not have placed. It also disappears once the violent squeeze days that the event list leaves out are put back.",
+ "lessons": [
+  {"text": "The event list flatters every short. It drops days that look like outliers on the whole day's high and trade count, which nobody could know at 9:31. Those are the worst squeezes. Putting them back takes the three best shorts from +291, +113 and +299 bp a trade to -17, -158 and +20.", "agents": ["a5473c5ac5cc28b8c", "a57ed83828c774882", "main"]},
+  {"text": "The drift down is real, but the typical trade and the average trade tell different stories. The middle trade makes money while a handful of squeezes through limit-up halts take it all back.", "agents": ["a8f85c6c7ab6b302a", "ab802bd486834418c"]},
+  {"text": "Wait for the first crack. Shorting strength at no particular moment loses; shorting the first 10% drop from the high of a big day, or the open of a name already up 100% premarket, is where the gross edge sits.", "agents": ["a8f85c6c7ab6b302a"]},
+  {"text": "Stops and profit targets made these shorts worse, and longer holds made them better. The move takes hours and swings hard on the way, so a tight stop mostly locks in the swing.", "agents": ["a8f85c6c7ab6b302a", "a95db236603ac1b25", "a5ded73af7cb7a0a7"]},
+  {"text": "Much of the paper profit could not have been traded. In the open and first-crack shorts, about 60% of the 2024 profit came from days when the short-sale restriction carried over from the day before, and on those days you cannot sell at the bid.", "agents": ["a1f4c6e20737ae45d"]},
+  {"text": "Order-book and order-flow signals are real but too small. At one to five minutes, even their most extreme readings moved price by about what it costs to get in and out, or less.", "agents": ["a95db236603ac1b25", "af8af3d16a4300241"]},
+  {"text": "Beating random entries is weak evidence here. The random shorts are forced to sit through the rally that put the name on the list, so a short with no timing skill at all also beats them.", "agents": ["ab41c2fbe0ee28fdb"]},
+  {"text": "Some next-day 'gaps' are reverse splits. The whole 2024 profit of the next-day gap short came from 44 trades with split-sized gaps; the other 197 averaged zero.", "agents": ["aa8f1b94beab658f8"]}
+ ],
+ "open": [
+  "Would any of these shorts survive on an event list built only from what was knowable at the time?",
+  "Can the squeeze loss be capped, for example by not entering after a limit-up halt or by covering at the first reopen?",
+  "Does the next-day gap short in names above $5 hold up once split-sized gaps are excluded by rule? It needs data nobody has looked at yet.",
+  "Can the five-minute flow forecast pay with a better exit? Its timed exits made money and its stop-outs took it all.",
+  "How do the best shorts look when an order has to be posted above the bid under the short-sale restriction, with real borrow costs?"
+ ],
+ "lines": {"fade": "Shorting the spike the same day", "multiday": "Shorting the days after, and holding overnight", "mbo": "Reading the order book", "flowml": "Buying and selling pressure, with a model", "regime": "The setting: gaps, hot days, repeat runners"},
+ "agents": {
+  "main": {
+   "idea": "Send five independent hunts in different directions, and give each one a skeptic whose job is to break the result.",
+   "ended": "No profitable rule. The most useful result was a flaw in the event list that makes every short look better than it is.",
+   "thoughts": [
+    {"kind": "decision", "text": "Split the search five ways: same-day shorts, next-day and overnight, the order book, order flow with a model, and market context. Pair each hunt with a skeptic, find ideas in one set of years and check them once in another, and leave 2025 untouched.", "steps": [30, 32]},
+    {"kind": "surprise", "text": "The cut-off gap-short skeptic had found that the event list leaves out the worst squeeze days. If that broke one short, it should break all of them.", "steps": [37, 41, 43]},
+    {"kind": "tried", "text": "Put the missing 2024 squeeze days back for the two other near misses, replaying them by hand.", "steps": [44]},
+    {"kind": "learned", "text": "Both fell apart. The open short went from +291 to -17 bp and the first-crack short from +113 to -158. The ten and sixteen added days lost 115% and 186% of the amount shorted on average.", "steps": [44, 45]},
+    {"kind": "learned", "text": "Taken together: five hunts, more than 500 setups, no sign of rules peeking at the future, and nothing that held in its confirmation year.", "steps": [58, 61]}
+   ]
+  },
+  "a8f85c6c7ab6b302a": {
+   "idea": "Names that spike 30% give a lot of it back the same day. The question is when to short and when to cover.",
+   "ended": "Two shorts stayed positive in 2024, but their ranges include zero, so both missed the test set in advance.",
+   "thoughts": [
+    {"kind": "question", "text": "Everyone knows these spikes fade. Is there a moment to short that beats the cost of being early?", "steps": []},
+    {"kind": "tried", "text": "Started with the simplest version on older 2020-22 data: short at any moment and hold 30 minutes. It loses at every distance from the high, and worst right at the high (about -320 bp).", "steps": [9]},
+    {"kind": "hunch", "text": "So don't short strength, short the first sign of weakness. Waiting for the first 10% drop from the high on a day that was already up 60% earned about +240 to +265 bp, and it was positive on average in 2020, 2021 and 2022. Adding a stop turned the same trades negative.", "steps": [10, 23]},
+    {"kind": "surprise", "text": "A new dataset came back empty. The 2020-22 tick folders aren't on this machine, so the Terminal had been replaying those years as blank days with no error, and overwriting its cache index as it went.", "steps": [43, 48, 50, 57]},
+    {"kind": "changed_mind", "text": "Moved the whole plan: older saved datasets for ideas, 2023 to choose, and 2024 as the one honest check. Wrote that down before running anything.", "steps": [58, 62]},
+    {"kind": "hunch", "text": "Two more ideas worth a proper test: short a steep vertical leg, and short names already up a lot premarket right at the open. The second had no older data behind it, only the general drift.", "steps": [72, 75, 80]},
+    {"kind": "learned", "text": "On 2023 the first-crack short needs time. Held 15 minutes it loses 96 bp, 30 minutes makes 10, one hour 63, two hours 215. Taking profit early at fixed targets made it worse.", "steps": [86, 89, 97]},
+    {"kind": "changed_mind", "text": "Longer kept being better, so it added one more version, hold to the close, and said plainly that this was chosen after looking at 2023.", "steps": [97]},
+    {"kind": "learned", "text": "Hold to the close was best (+348 bp) and a 20% stop erased all of it (-15 bp). Stops hurt at every holding time.", "steps": [108, 109]},
+    {"kind": "learned", "text": "The one look at 2024: the first-crack short made +113 bp, with a range of -71 to +294. Most of the 2023 edge was gone.", "steps": [111, 116, 122]},
+    {"kind": "learned", "text": "The open short did better: +871 bp in 2023 when the premarket high was up at least 100%, then +291 in 2024 with a range of -103 to +658. Still not clear of zero.", "steps": [128, 133, 137]},
+    {"kind": "dropped", "text": "Gave up on shorting vertical legs. Neither version cleared costs in 2023, so it didn't spend the 2024 look on them.", "steps": [135]},
+    {"kind": "learned", "text": "The worst trades all look the same: a squeeze through one or more limit-up halts. The eight worst open shorts lost 108% to 282% of the position.", "steps": [137, 138]},
+    {"kind": "learned", "text": "The borrow fee alone decides the first-crack short. Free, it clears zero in 2024. At 5 cents a share it makes nothing.", "steps": [115, 126, 142]},
+    {"kind": "open", "text": "Not tried: refusing to enter after a premarket limit-up halt, or covering at the first reopen.", "steps": [138]}
+   ]
+  },
+  "a57ed83828c774882": {
+   "idea": "If the two near-miss shorts are too good, the flaw is in which days are on the list, how the trades fill, or how few names carry them.",
+   "ended": "Cut off by the usage limit before it could report. It had already found the flaw that sank both shorts.",
+   "thoughts": [
+    {"kind": "question", "text": "What would make these shorts look good without being good?", "steps": [0, 2]},
+    {"kind": "learned", "text": "The first-crack short leans on few names: drop the ten best tickers and it averages 3 bp.", "steps": [7]},
+    {"kind": "hunch", "text": "The event list might be built with information from the end of the day. It checked how a day gets on the list.", "steps": [21, 22, 24]},
+    {"kind": "surprise", "text": "It is. 47 days in 2023-24 are left off as outliers, and they are the wildest squeezes.", "steps": [22, 30]},
+    {"kind": "learned", "text": "Rough repair for 2024: adding those days back takes the open short from +291 to about -28 bp and the first-crack short from +113 to about -161.", "steps": [30, 31]},
+    {"kind": "learned", "text": "Without the trades made under the short-sale restriction, the 2024 first-crack short is already about zero (-7 bp).", "steps": [27]},
+    {"kind": "tried", "text": "Checked 40 fills against the raw tape and found no mismatches, so the engine wasn't the problem.", "steps": [45]}
+   ]
+  },
+  "a1f4c6e20737ae45d": {
+   "idea": "Assume both shorts are wrong and look for what a real short seller would run into.",
+   "ended": "Open short weakened, first-crack short and vertical-leg short refuted.",
+   "thoughts": [
+    {"kind": "question", "text": "Started over after the first skeptic was cut off: could you actually have placed these trades, and would they still pay?", "steps": [0, 3]},
+    {"kind": "tried", "text": "Slower signals, slower orders and extra slippage. None of it changed the result, so speed isn't the weak point.", "steps": [11, 26, 30]},
+    {"kind": "learned", "text": "A few names carry it. Without the top ten tickers the first-crack short averages 3 bp and the open short 63.", "steps": [15]},
+    {"kind": "surprise", "text": "About 31% of the 2024 entries came on days when the short-sale restriction carried over from the day before, and they made about 60% of the profit. You can't sell at the bid on those days, which is exactly what the backtest assumed.", "steps": [20, 28, 31]},
+    {"kind": "learned", "text": "Charge 1 to 2% to borrow, normal for hard-to-borrow small names, and the first-crack short is worth about nothing.", "steps": [28]},
+    {"kind": "decision", "text": "The vertical-leg short had never been checked on 2024, so it ran each version once to close the question. Both lost: -110 and -27 bp.", "steps": [35, 36, 44]},
+    {"kind": "open", "text": "The open short's edge before costs is real (+549 bp). Whether any of it survives real borrowing and posting above the bid is untested, because the engine can't model that kind of fill.", "steps": [49]},
+    {"kind": "open", "text": "It suspected that the event list helps shorts, but thought that couldn't be measured. The skeptic before it, and the coordinator, did measure part of it.", "steps": [51]}
+   ]
+  },
+  "ab802bd486834418c": {
+   "idea": "The strongest pattern on record is the slide over the three days after the spike. The Terminal could only trade the spike day, so nobody had tested it properly.",
+   "ended": "The Terminal can now trade later days and hold overnight. The best next-day short stayed positive but not clearly above zero.",
+   "thoughts": [
+    {"kind": "question", "text": "If these names keep sliding for three days, can you short the close or the next morning and collect it?", "steps": []},
+    {"kind": "decision", "text": "Build the ability first. It extended the engine to trade up to three sessions later and hold overnight, and checked it against a simple hand-written version.", "steps": [15, 20, 24]},
+    {"kind": "learned", "text": "Holding overnight has a trap: a morning exit could fill on last night's stale quote. The exit now waits for the first fresh quote.", "steps": [27]},
+    {"kind": "surprise", "text": "The slide is real for the typical name but not for the average. Shorting the spike-day close and holding three days made 82 bp on the middle trade and lost 756 on average, because a few squeezes are enormous.", "steps": [37]},
+    {"kind": "hunch", "text": "Two pockets had positive averages: shorting a next-day gap up of 15% or more at the open, and shorting names that closed up 50% or more.", "steps": [38, 40]},
+    {"kind": "tried", "text": "Neighbouring ideas: shorting a bounce the next morning (about zero) and buying to hold overnight (loses).", "steps": [53, 66]},
+    {"kind": "surprise", "text": "Some days came back empty because the Terminal picked the biggest nearby folder even when it couldn't contain the date. It fixed that, then found that no 2020-22 tick data was on the machine at all.", "steps": [100, 104, 105, 109]},
+    {"kind": "decision", "text": "Fixed six setups in advance. Only those with a positive 2023 average would get the single look at 2024.", "steps": [112]},
+    {"kind": "learned", "text": "Three of six made it. In 2024 the next-day gap short made +93 bp with a range of -217 to +379. The same trade a day later lost 766 and the overnight short lost 308.", "steps": [114, 117, 123]},
+    {"kind": "learned", "text": "The survivor is fragile. Remove three to five names, or charge 5 cents to borrow, and nothing is left.", "steps": [134]},
+    {"kind": "hunch", "text": "Split by price, names above $5 did far better in every period it could see. It flagged this as noticed after the fact, so only new data can test it.", "steps": [127, 128, 136]}
+   ]
+  },
+  "aa8f1b94beab658f8": {
+   "idea": "Look at which trades made the money before trusting the average.",
+   "ended": "Refuted. The profit came from split-sized gaps, not from fading strength.",
+   "thoughts": [
+    {"kind": "question", "text": "Is this really fading a gap, or something else that looks like one?", "steps": [2, 5]},
+    {"kind": "tried", "text": "Reviewed the new multi-day engine and its 13 tests for peeking ahead. Clean.", "steps": [1, 27]},
+    {"kind": "hunch", "text": "Some of the biggest winners opened at nearly double the prior close or more. Those could be reverse splits, not gaps.", "steps": [20]},
+    {"kind": "learned", "text": "44 of the 241 trades had split-sized gaps, and they made all of the 2024 profit. The other 197 averaged exactly zero.", "steps": [20, 24]},
+    {"kind": "tried", "text": "Looked for proof in the split records, but they mark none of those days. So 'most are splits' is a judgement from the size of the gap, not confirmed.", "steps": [23, 24]},
+    {"kind": "learned", "text": "About two-thirds of the 2024 profit also fell on days when the short-sale restriction carried over.", "steps": [26]},
+    {"kind": "learned", "text": "The above-$5 version isn't rescued either. In 2024 three quarters of its profit is split-sized gaps, and what's left can't be told apart from zero.", "steps": [26]},
+    {"kind": "open", "text": "It deserves one fair retest: leave out split-sized gaps by rule, model the restriction, and use a period nobody has looked at.", "steps": [41]}
+   ]
+  },
+  "a95db236603ac1b25": {
+   "idea": "The order book shows orders being pulled, refilled and absorbed. Earlier work only tried it for buying, so try it for shorting too.",
+   "ended": "The book signals lose to the spread. A short based on where price sits in the day came closest but didn't pass, so it left 2024 unread.",
+   "thoughts": [
+    {"kind": "question", "text": "Can pulled offers, hidden sellers, sell sweeps or cancel rates tell you a drop is coming within minutes?", "steps": [3]},
+    {"kind": "tried", "text": "About 60 order-book measures in 2023, both directions, in the 35 minutes after the +30% crossing. Nothing paid after costs.", "steps": [11, 14, 15]},
+    {"kind": "surprise", "text": "Over the full day, where price sits mattered far more than anything in the book: how far it had run and how close it was to the high.", "steps": [18, 20]},
+    {"kind": "changed_mind", "text": "Stopped treating the book as the signal. New idea: short near the high after a big run, and use the book only to pick among those moments.", "steps": [21, 22]},
+    {"kind": "learned", "text": "A bid that soaks up selling near the high is bearish, the opposite of the usual reading. Aggressive buying near the high made the short worse.", "steps": [22, 45]},
+    {"kind": "learned", "text": "Why the book alone fails: even at the most extreme 1% of readings, the best book measure moved price about as much as the spread within five minutes, and most moved it less.", "steps": [42]},
+    {"kind": "learned", "text": "Tight stops kill it. In a rough simulation a 10% stop lost 181 bp, a 40% stop made 250, and no stop made 498.", "steps": [66]},
+    {"kind": "surprise", "text": "The engine disagreed with the rough numbers: all four versions lost. The rough version had left out per-share fees, and with the borrow fee costs averaged 283 bp a trade, and over 800 on names under $1.", "steps": [83, 84, 86]},
+    {"kind": "decision", "text": "Added a $1 price floor because of those costs, and fixed the bar for looking at 2024 before running it.", "steps": [88, 89]},
+    {"kind": "learned", "text": "Better but not enough: +67 and +90 bp on all of 2023, with ranges that include zero. Without the five best tickers the version with no book filter is slightly negative.", "steps": [94, 96]},
+    {"kind": "dropped", "text": "It missed its own bar, so it left 2024 unread.", "steps": [97]},
+    {"kind": "open", "text": "Not tried: entering on a failed breakout instead of near the high, and avoiding 10 to 11 am, which was the worst hour.", "steps": [86, 89]}
+   ]
+  },
+  "ab41c2fbe0ee28fdb": {
+   "idea": "The hunt stopped short of 2024. Finish the check, then ask where the 2023 profit really came from.",
+   "ended": "Refuted, and it showed that the comparison with random entries is too easy to beat.",
+   "thoughts": [
+    {"kind": "decision", "text": "Wrote the pass mark first, then read 2024 once for each version.", "steps": [14, 15]},
+    {"kind": "learned", "text": "The 2023 result hangs on a few names. Without the top five, the version with no book filter is already slightly negative.", "steps": [20]},
+    {"kind": "surprise", "text": "The 2023 profit has an odd source. Days with the short-sale restriction carried over made 130 to 143% of it, and the rest lost. Names with a recent reverse split carried it too.", "steps": [32, 36, 52]},
+    {"kind": "learned", "text": "In 2024 the version with the book filter made +33 bp and the one without lost 72. Neither can be told apart from zero.", "steps": [62, 69]},
+    {"kind": "learned", "text": "The two sources of the 2023 profit didn't repeat in 2024, so they were probably luck.", "steps": [63, 70]},
+    {"kind": "hunch", "text": "Every version beats random entries by the same maximum margin. Maybe the comparison is broken. The random entries are drawn from the whole day, including before the crossing, on days known to rally.", "steps": [53]},
+    {"kind": "learned", "text": "It is. A short with no timing at all, placed right after the crossing, loses 369 bp a trade and still 'beats random' just as strongly.", "steps": [68, 91, 92]},
+    {"kind": "open", "text": "A fair comparison would draw random entries only after the crossing and near the high.", "steps": [75]}
+   ]
+  },
+  "af8af3d16a4300241": {
+   "idea": "Buying and selling pressure from the tape is now allowed. Maybe it predicts the next few minutes, and a model can find where it pays.",
+   "ended": "The pressure signal is real and repeats in both years, but it's smaller than the costs and the squeeze losses.",
+   "thoughts": [
+    {"kind": "question", "text": "Does buying or selling pressure say where price goes next, and is it enough to trade?", "steps": []},
+    {"kind": "decision", "text": "Built the pressure measures and a way to score a short the way it really trades (sell at the bid, buy back at the ask), and checked that against a simple version.", "steps": [13, 24, 27]},
+    {"kind": "surprise", "text": "The first dataset covered 2,000 events and only 4 had any data. The 2020-22 folders are gone, and the build had overwritten the cache index for 1,544 days.", "steps": [71, 75, 79, 87]},
+    {"kind": "changed_mind", "text": "Switched to 2023 for finding ideas and 2024 for checking them.", "steps": [88, 89]},
+    {"kind": "learned", "text": "No single measure pays on either side at 1, 5 or 15 minutes. The ones that seemed to rank trades were mostly ranking the spread.", "steps": [95, 96]},
+    {"kind": "changed_mind", "text": "Stop predicting profit, because the model just learns costs. Predict the price move, then trade only when the forecast is several times the cost.", "steps": [97, 98]},
+    {"kind": "hunch", "text": "Only the most extreme short forecasts looked alive: +10 bp at three times cost, still within noise.", "steps": [98]},
+    {"kind": "learned", "text": "The model has some real skill on tickers and dates it hadn't seen, a small correlation of 0.06 to 0.12.", "steps": [101]},
+    {"kind": "learned", "text": "All four versions lost in 2023. The forecast short came closest at -62 bp after costs, from +52 before.", "steps": [116, 121, 124]},
+    {"kind": "learned", "text": "The one look at 2024: -47 bp, from +104 before costs. Trades that ran out the clock made 160 bp. The 32 that hit the stop lost about 1,160 each and took all of it.", "steps": [135, 136]},
+    {"kind": "open", "text": "The exit is where to look next: a stop on forecast reversal, or staying away from the limit-up band. 2024 is used up for this rule, so that needs new data.", "steps": [139]}
+   ]
+  },
+  "a3cf74aa30e6b2ea8": {
+   "idea": "A model that repeats in a second year might be leaking the future. If it isn't, check whether the good parts could be traded.",
+   "ended": "No leak. The hunt's own 'nothing survived' holds.",
+   "thoughts": [
+    {"kind": "question", "text": "Did the model see anything from 2024 before predicting it?", "steps": [0, 1]},
+    {"kind": "learned", "text": "No. Every 2024 prediction comes from a model trained only on 2023, and rerunning it gives the same trades.", "steps": [35, 37, 38]},
+    {"kind": "tried", "text": "Signal delays from half a second to five seconds and slower orders. It loses 36 to 58 bp in every case.", "steps": [34, 51]},
+    {"kind": "learned", "text": "It gets worse without its best names: -88 bp without the top five, -125 without the top ten.", "steps": [7, 16]},
+    {"kind": "learned", "text": "The attractive parts can't be traded. About a third of the gross edge comes from 21 entries made after the stock was already down 10%, when you can't short at the bid.", "steps": [27, 28]},
+    {"kind": "learned", "text": "The profitable timed exits are hindsight. You only know a trade avoided the stop after it's over.", "steps": [41]}
+   ]
+  },
+  "a5ded73af7cb7a0a7": {
+   "idea": "Maybe the spike itself isn't the signal but its setting is: hot days, repeat runners, small share counts, the size of the opening gap.",
+   "ended": "One candidate, a short of names that open up 60% or more. It missed its own test by a small margin.",
+   "thoughts": [
+    {"kind": "question", "text": "Does the setting tell you which spikes fade and which keep running?", "steps": []},
+    {"kind": "learned", "text": "The starting point is bad both ways. Shorting every spike after the crossing loses 125 bp on average even though the middle trade wins, and buying loses more.", "steps": [26, 28]},
+    {"kind": "tried", "text": "Hot and cold days, leaders and laggards, repeat runners, price, share count, short interest, time of day, weekday, splits and dilution filings. None turned the simple trade into a winner.", "steps": [28, 58]},
+    {"kind": "hunch", "text": "The opening gap was different. The bigger the gap, the more the short made by the close, in nearly a straight line: about zero to +100 bp for 30-60% gaps and over +1,600 above 150%.", "steps": [29, 30]},
+    {"kind": "tried", "text": "Every kind of exit. For this short, each stop, trail and target did worse than holding to the close.", "steps": [62]},
+    {"kind": "tried", "text": "Carrying the short into the next day. It lost at every gap size.", "steps": [50]},
+    {"kind": "decision", "text": "Froze one rule: short the open of names up at least 60%, cover at 15:55, no stop. Wrote down what would count as failure.", "steps": [60, 75]},
+    {"kind": "surprise", "text": "The 2020-22 engine runs came back with no trades at all. It traced this to missing tick folders, so the discovery rests on minute bars instead of a proper replay.", "steps": [82, 97, 101, 103]},
+    {"kind": "learned", "text": "On 2023-24 it made +299 bp, with a range of -23 to +578. That includes zero, so it failed by the rule it had set. The 30% gap version lost 46.", "steps": [81, 89]},
+    {"kind": "learned", "text": "The borrow fee swings it from +471 bp when free to +43 at 5 cents a share.", "steps": [89]},
+    {"kind": "learned", "text": "The minute-bar shortcut was close to the engine on the same trades (+283 against +314 bp), so the older result isn't just an artefact of the shortcut.", "steps": [105]},
+    {"kind": "learned", "text": "A warning for later: any rule that looks at names still below +30% quietly uses the fact that they will get there, so it shows fake profits for buyers.", "steps": [108]},
+    {"kind": "open", "text": "Small share counts and tickers with 2 to 10 earlier spikes looked better, but were never tested on new data.", "steps": [36, 108]}
+   ]
+  },
+  "a5473c5ac5cc28b8c": {
+   "idea": "The rule only uses what is known at the open. So if something is wrong, it's in which days made the list.",
+   "ended": "Broke the candidate, and with it the case for every short in this search. Cut off by the usage limit after recording the finding.",
+   "thoughts": [
+    {"kind": "question", "text": "Does the rule use anything you couldn't know at 9:31?", "steps": [0, 1, 3]},
+    {"kind": "learned", "text": "The rule itself is clean, and the short-sale restriction isn't what drives it (about 4% of the profit).", "steps": [27, 37]},
+    {"kind": "learned", "text": "Most of the profit is in names above $5, and names under $1 lose. That's odd for a pattern that is supposed to be general.", "steps": [37]},
+    {"kind": "surprise", "text": "The list of days is not clean. It drops days that are outliers on the whole day's high against the whole day's trade count. That's end-of-day information.", "steps": [21, 23, 24]},
+    {"kind": "hunch", "text": "Those dropped days should be the biggest squeezes, the ones that ruin a short. It listed them and they were.", "steps": [33, 34]},
+    {"kind": "learned", "text": "18 of them would have been shorted. Replayed on their own ticks they lost 98% of the position on average.", "steps": [49, 51]},
+    {"kind": "decision", "text": "Before believing its own hand replay, it ran it on 150 normal trades. It matched the engine almost exactly (correlation 0.995).", "steps": [52]},
+    {"kind": "learned", "text": "With those days back in, +299 bp becomes +20, with a range of -362 to +359. The edge was the missing days.", "steps": [53, 64]}
+   ]
+  },
+  "ad831b85e66c8b9f8": {
+   "idea": "Pick up where the cut-off skeptic stopped, and check its claim before passing it on.",
+   "ended": "Confirmed: refuted, and the same flaw sits under every short on this data.",
+   "thoughts": [
+    {"kind": "question", "text": "Is the squeeze-day claim right, or did the first skeptic misread the filter?", "steps": [4, 6]},
+    {"kind": "learned", "text": "It's right. The filter's definition does use the whole day's move and the whole day's trade count.", "steps": [8, 9, 11]},
+    {"kind": "learned", "text": "Slower signals and orders don't matter. The rule stays near +300 bp on the list as it stands, so the list is the problem, not the execution.", "steps": [12, 14]},
+    {"kind": "learned", "text": "This isn't about one rule. Any short tested on this list inherits the same gap, so check it before believing any fade.", "steps": [15]},
+    {"kind": "open", "text": "The list has a second end-of-day filter, on volume. The days it threw away were never saved, so that effect can't be measured.", "steps": [15]}
+   ]
+  }
+ }
+}

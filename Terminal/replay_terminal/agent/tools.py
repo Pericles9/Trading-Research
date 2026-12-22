@@ -85,6 +85,11 @@ TOOLS = [
     ("record_note", "Record what you tried and what you saw: a dated log entry on a strategy (prefixed '[agent]') and/or a note appended to one saved run. Status, verdict, tags and the "
                     "free notes are the human's and cannot be set here.",
      _schema({"strategy": STRAT, "entry": _d(S, "The log line."), "run_hash": RUN, "run_note": _d(S, "A note for that run (appended, never replacing the human's).")}, ("strategy",))),
+    ("record_thought", "Say what you are thinking, in a sentence or two of plain words, at the moment you think it: the question you are asking, a hunch and why you have it, a surprise, what a result "
+                       "taught you, why you changed your mind, why you dropped an idea, what you would try next. This is what the human reads first about your work (Backtest page, Agent runs); your "
+                       "private reasoning is not kept anywhere else. Call it at every turning point, not for routine steps, and give the number that moved you.",
+     _schema({"kind": _d(S, "question | hunch | tried | learned | surprise | changed_mind | dropped | decision | open (a door left open).",
+                         enum=["question", "hunch", "tried", "learned", "surprise", "changed_mind", "dropped", "decision", "open"]), "text": _d(S, "The thought, up to 2,000 characters.")}, ("kind", "text"))),
     ("findings", "The findings library: every finding and observation recorded so far (what was looked at, on which data and period, what was found with n, its status, what has NOT been tried, "
                  "the evidence paths). READ IT BEFORE STARTING anything: it may have been looked at, and its 'not tried' lists are where new approaches come from. Nothing in it is closed: "
                  "'not_supported_here' means the tested approach did not work on that data, not that the question is shut. With id, returns one finding in full with its dated updates; otherwise "
