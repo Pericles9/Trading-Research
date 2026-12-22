@@ -49,3 +49,40 @@ Fading = the pool trades below half its best earlier 30 minutes of the same segm
 
 ## Reproduce
 `run.py panel`, `run.py dev`, `run.py full`, then `amend1.py moments`, `amend1.py A`, `amend1.py B`, `amend1.py pool`, `charts.py`
+
+---
+
+# Part 2: does price follow?
+
+2026-12-22. Config `config/volume_rotation_price.json` (hash 546cf5207b7c), committed before any return was read. Code `price.py`, `price_cost.py`, `price_check.py`, `price_charts.py`.
+
+## Answer
+**No.** Buying the other live names when the leader goes quiet on a fading day lost money in both periods, and it did not make money even before costs.
+
+## Method
+Long only, regular hours. Decide at the end of the 10-minute quiet window, buy in the second minute after it at the midpoint plus half the spread, sell at the midpoint minus half the spread; $0.013 per share round-trip fees. A name counts only once it has printed +30% in regular hours, because the archive selects on that. Names need $5,000 a minute of volume and an entry spread of 200 bp or less.
+
+## Results: fading days, 30-minute hold, bp
+| | 2020-22 (n 476) | 2023-24 (n 553) |
+|---|---|---|
+| **all other names, after costs (primary)** | **-147 [-176, -117]** | **-259 [-291, -228]** |
+| all other names, before costs | -3 [-30, +27] | -35 [-61, -8] |
+| next most-traded name, after costs | -129 [-170, -87] | -207 [-271, -144] |
+| name whose volume rose most, after costs | -157 [-200, -115] | -288 [-345, -230] |
+| name whose volume rose most, before costs | -19 [-62, +23] | -77 [-132, -26] |
+
+Basket after costs at the other holds: 10 minutes -139 / -243, 60 minutes -165 / -262, to 15:55 -170 / -246. Hot days, 30 minutes: -180 [-222, -136] (n 395) and -278 [-329, -229] (n 358). Every year was negative (2020 -142, 2021 -123, 2022 -164, 2023 -244, 2024 -273). No arm at any hold on either kind of day had a mean above zero after costs.
+
+**Costs.** Mean round trip per name: spread 69 bp plus fees 65 bp in 2020-22 (n 1,381 names), 79 plus 139 in 2023-24 (n 2,826). The fee is per share, so it is large on cheap names (median price $3.60 and $2.50). With no costs at all the basket still does not make money.
+
+## Controls
+- The null on the comparison with steady moments failed in 2023-24 (about -47 bp on every draw). Cause: one corrupt quote on 2024-08-29 that shows a 746,114 bp return in the steady group. Without returns beyond 3,000 bp all five draws include 0, and the comparison is -17 [-43, +10]; in 2020-22 it is +9 [-20, +38].
+- One of the five 2020-22 null redraws in the check run (untrimmed) missed 0 narrowly (-29 [-53, -3]); the five registered draws all include it.
+- The primary result does not use the steady group. No quiet moment had a return beyond 3,000 bp.
+- 354 and 39 name-and-hold exits had no later quote and were left out (counted over quiet and steady moments).
+
+## Limits
+- Minute-average quotes, not tick fills. 2024 has been read by earlier return studies.
+- The universe drops whole-day outliers using end-of-day information, which removes some of the biggest up days.
+
+Chart: `charts/price_fading_basket_30min.html`. Reproduce: `price.py panel`, `price.py dev`, `price.py A`, `price.py B`, `price_cost.py`, `price_check.py A`, `price_check.py B`, `price_charts.py`.
