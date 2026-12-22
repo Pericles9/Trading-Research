@@ -370,6 +370,8 @@ A dataset build or fit that fails ends its task with status `error` and the reas
     - `charts/`: chart files.
   - `Terminal/replay_terminal/user/strategy_library.json` (log entries and run notes only).
   - `Terminal/replay_terminal/findings/<date>-<slug>.json` (`record_finding`): the findings library, **tracked in git**, one file per finding so sessions never edit the same file. A new finding appears as an untracked file until committed; an amendment changes that file.
+    Evidence entries are links: one path per entry (committed, repo-relative), or `run:<hash>` for a saved batch run. `test_fileview.py` fails on anything the Terminal cannot open.
+  - `user/agent_runs/` (`agent/runs.py`): what each agent did, step by step, read from its own transcript when the Backtest page's **Agent runs** tab opens. You write nothing for it; clear `description`s on your commands are what make it readable.
   - `Terminal/replay_terminal/cache/market/` (the panels, deletable).
   
   Market data is read-only.

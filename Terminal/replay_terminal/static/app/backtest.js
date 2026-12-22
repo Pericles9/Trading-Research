@@ -238,7 +238,7 @@ async function loadTrades() {
 }
 
 $('#find').addEventListener('input', drawList);
-const setTab = (lib, finds = false) => { $('#wrap').classList.toggle('lib', lib); $('#tabLib').classList.toggle('on', lib && !finds); $('#tabFind').classList.toggle('on', finds); $('#tabRuns').classList.toggle('on', !lib); };
+const setTab = (lib, finds = false, agents = false) => { $('#wrap').classList.toggle('lib', lib); $('#tabAgents').classList.toggle('on', agents); $('#tabLib').classList.toggle('on', lib && !finds && !agents); $('#tabFind').classList.toggle('on', finds); $('#tabRuns').classList.toggle('on', !lib); };
 let FINDMOD = null;
 async function showFindings(fid) {
   setTab(true, true);
@@ -252,6 +252,12 @@ async function showLibrary(sid) {
   status('');
   await LIBMOD.show({ side: $('#libside'), main: $('#libmain'), sid });
 }
+let AGENTMOD = null;
+async function showAgents(rid, aid) {
+  setTab(true, false, true);
+  try { AGENTMOD = AGENTMOD || await import('/static/app/agentruns.js'); } catch (e) { status(`could not load the agent runs: ${e.message}`, true); return; }
+  await AGENTMOD.show({ side: $('#libside'), main: $('#libmain'), rid, aid, status });
+}
 let FILEMOD = null;
 async function showFile(path) {
   setTab(true, true);
@@ -264,6 +270,7 @@ const fromHash = () => {
   if (h.startsWith('file/')) { if (LIBMOD) LIBMOD.leave(); showFile(h.slice(5).split('/').map(decodeURIComponent).join('/')); return; }
   if (h === 'library' || h.startsWith('library/')) { showLibrary(h.split('/')[1] || null); return; }
   if (h === 'findings' || h.startsWith('findings/')) { if (LIBMOD) LIBMOD.leave(); showFindings(h.split('/')[1] || null); return; }
+  if (h === 'agents' || h.startsWith('agents/')) { if (LIBMOD) LIBMOD.leave(); showAgents(h.split('/')[1] || null, h.split('/')[2] || null); return; }
   if (LIBMOD) LIBMOD.leave();
   setTab(false);
   if (/^[0-9a-f]{6,32}$/.test(h)) { LASTRUN = h; openRun(h); }

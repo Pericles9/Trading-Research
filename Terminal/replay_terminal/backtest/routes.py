@@ -413,6 +413,39 @@ def add_routes(routes, A, run, _json) -> None:
         return await _find_call(FND.amend, req.match_info["fid"], text=b.get("text"), status=b.get("status") or None, evidence=b.get("evidence"), not_tried=b.get("not_tried") or "",
                                 author="human")
 
+    # ------------------------------------------------------------------ agent runs (agent/runs.py): every step the agents took, from their transcripts; read-only
+    async def _runs_call(fn, *a):
+        from ..agent import runs as AR
+        try:
+            return _json(await run(lambda: fn(AR, *a)))
+        except AR.RunError as e:
+            return _json({"error": str(e)}, 404)
+
+    @routes.get("/api/agent-runs")
+    async def agent_runs(req):
+        return await _runs_call(lambda AR: {"runs": AR.listing_rows()})
+
+    @routes.post("/api/agent-runs/sync")
+    async def agent_runs_sync(req):
+        return await _runs_call(lambda AR: AR.sync())
+
+    @routes.get("/api/agent-runs/{rid}")
+    async def agent_run(req):
+        return await _runs_call(lambda AR: AR.get(req.match_info["rid"]))
+
+    @routes.get("/api/agent-runs/{rid}/agents/{aid}")
+    async def agent_run_agent(req):
+        return await _runs_call(lambda AR: AR.get_agent(req.match_info["rid"], req.match_info["aid"]))
+
+    @routes.get("/api/agent-runs/{rid}/files/{name}")
+    async def agent_run_file(req):
+        from ..agent import runs as AR
+        try:
+            p = await run(lambda: AR.chart_path(req.match_info["rid"], req.match_info["name"]))
+        except AR.RunError as e:
+            return _json({"error": str(e)}, 404)
+        return web.FileResponse(p, headers={"Content-Type": "text/html" if p.suffix == ".html" else "image/png", "Content-Security-Policy": "sandbox allow-scripts", "X-Content-Type-Options": "nosniff"})
+
     # ------------------------------------------------------------------ the evidence viewer (backtest/fileview.py): a finding's evidence path opens in the Terminal, read-only
     @routes.get("/api/file")
     async def bt_file(req):
