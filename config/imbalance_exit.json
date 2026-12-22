@@ -1,0 +1,41 @@
+{
+ "study": "Order imbalance as an exit signal on real entries (long only), run through the Replay Terminal's execution engine",
+ "written": "2026-12-22, before any trade outcome of these rules was read",
+ "asked": "Cooper: 'Test the exit'",
+ "cites": ["2026-12-22-nasdaq-order-imbalance-predicts-the-next-second-to-five-minu", "2026-09-22-participation-tracking-exit-loses-more-than-the-window-close-exit"],
+ "different_from_before": "The imbalance study compared the bid now with the bid h seconds later at every moment. This takes entries the Terminal already has, keeps each entry fixed, and asks whether the same trade ends better when imbalance times the exit. Earlier exit tests used participation, attention or book thinning, not signed imbalance.",
+ "data": {
+  "events": "in-scope event-days with a bought Nasdaq order file and ingested trades and quotes",
+  "develop": ["2023-01-01", "2023-06-30"], "check": ["2023-07-01", "2023-12-31"],
+  "confirm": ["2024-01-01", "2024-12-31"],
+  "confirm_rule": "2024 is read once, and only if at least one rule passes on 2023. Signals and thresholds were chosen after seeing all of 2023 (the three-agree signal was added after that read), so 2023 cannot confirm them; 2024 has been read for other studies but never for imbalance as measured here.",
+  "sealed": "2025 is not opened"
+ },
+ "entries": {
+  "open": {"strategy": "buy_open_control", "hold_s": 1800, "note": "buy the first regular-hours decision point, no information"},
+  "leg": {"hold_s": 300, "note": "buy when a leg up is confirmed on the Nasdaq mid (legs.py: 5% off the 10-minute low), no stop"},
+  "agents": {"strategies": ["agent_lega_hod", "agent_legb_dip", "agent_legc_vwap", "agent_flush_reversal", "agent_ignition_long", "agent_attention_long"], "note": "the six existing long entries at their shipped defaults, with their own stops, signal exits, holds and flat times; pooled for the test, listed separately as description"},
+  "window": "entries decided 08:00 to 15:30 ET; the next entry of the same strategy only after the longest any rule could hold the last one, so every rule trades the identical entries",
+  "flat": "15:55 for open and leg; the strategies' own"
+ },
+ "signals": {"take10": "(asks lifted - bids hit) / both, last 10 s, Nasdaq", "agree": "take10, order flow over 60 s and resting orders within 1% all beyond 0.6 the same way", "strong": 0.6, "definitions": "config/imbalance_when_where.json"},
+ "rules": {
+  "none": "the strategy's own exit",
+  "wait": "when the strategy would leave on time or on its own signal, stay while take10 shows strong buying, at most 60 s more; stops are never delayed",
+  "early": "in the last 120 s before the time exit, leave at the first strong selling on take10",
+  "cut": "leave at the first moment all three agree on selling",
+  "all": "the three together"
+ },
+ "wait_max_s": 60, "early_window_s": 120,
+ "engine": {"step_s": 5, "signal_lag_ms": 500, "order_latency_ms": 500, "fill_model": "touch", "session": "all", "fees": "none"},
+ "outcome": "net bp of the trade with the rule minus net bp of the same trade without it, averaged over ALL trades of the set (a trade the rule did not touch counts 0) and also over touched trades. Fees and the entry spread are the same on both sides and cancel.",
+ "controls": {
+  "same_seconds": "the main one: the rule's exit offsets (seconds from entry, and seconds waited) are dealt to random trades of the same entry set and half, 500 times, and priced on those trades' own bid. It is what leaving that early, or waiting that long, earns with no signal.",
+  "shifted": "the same rule on the signal of 30 minutes earlier",
+  "flipped": "the same rule with buying and selling swapped; it should hurt if the signal is real",
+  "blind": "replay equivalence (the strategy's self-test) and the signal checked against the imbalance study's rows"
+ },
+ "pass": "12 tests (4 rules x 3 entry sets). In each half: gain over no rule above 0 and gain over the same-seconds control above 0, both with 95% ticker-clustered intervals excluding 0 (Benjamini-Hochberg 5% over the 12 on the develop half). 2024: the same two conditions for the rules that passed, also reported on tickers first seen in 2024.",
+ "also_reported": ["mean and median net bp of the trades with and without the rule (does any set make money)", "share of trades touched and seconds moved", "gain by entry spread (under 50, 50-150, over 150 bp), price (under $1, $1-3, $3-10, over $10) and time of day: description, not tests", "each of the six strategies"],
+ "bootstrap": 2000, "seed": 20261224
+}
