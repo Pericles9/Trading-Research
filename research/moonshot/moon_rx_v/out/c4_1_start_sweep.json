@@ -1,0 +1,55 @@
+{
+ "ok": true,
+ "result": {
+  "id": "1666786ba3",
+  "key": "signal_lag_ms",
+  "kind": "setting",
+  "values": [
+   500,
+   1000,
+   2000,
+   5000
+  ],
+  "n_saved": 4,
+  "points": [
+   {
+    "value": 5000,
+    "hash": "ffd29132d42d",
+    "n": 630,
+    "mean_net_bp": 308.23645137969714,
+    "ci_lo": 3.9657044306896703,
+    "ci_hi": 579.8891547343611,
+    "results_url": "http://127.0.0.1:8765/backtest#ffd29132d42d"
+   },
+   {
+    "value": 2000,
+    "hash": "fd125d2eb0dc",
+    "n": 630,
+    "mean_net_bp": 303.96218933327816,
+    "ci_lo": -5.573105269981637,
+    "ci_hi": 580.5688114417034,
+    "results_url": "http://127.0.0.1:8765/backtest#fd125d2eb0dc"
+   },
+   {
+    "value": 1000,
+    "hash": "e021f3beb340",
+    "n": 630,
+    "mean_net_bp": 305.35376351434877,
+    "ci_lo": -2.2796052139751097,
+    "ci_hi": 582.6744628615613,
+    "results_url": "http://127.0.0.1:8765/backtest#e021f3beb340"
+   },
+   {
+    "value": 500,
+    "hash": "852d937bc73d",
+    "n": 632,
+    "mean_net_bp": 299.4765367337214,
+    "ci_lo": -23.28201060407917,
+    "ci_hi": 577.6550818458264,
+    "results_url": "http://127.0.0.1:8765/backtest#852d937bc73d"
+   }
+  ],
+  "pending": 0,
+  "reading": "every point is a separate saved run on the same events; read the whole curve (and each point's n and interval), not its best point"
+ }
+}

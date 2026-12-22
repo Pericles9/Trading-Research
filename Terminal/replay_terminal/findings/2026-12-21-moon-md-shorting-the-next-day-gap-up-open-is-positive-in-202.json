@@ -13,12 +13,12 @@
   "research/moonshot/moon_md/charts/moon_md_engine_2023_discovery.html",
   "research/moonshot/moon_md/charts/moon_md_engine_discovery_vs_confirmation.html",
   "research/moonshot/moon_md/charts/moon_md_gapfade_all_runs.html",
-  "run fa031592b8f1",
-  "run 1e47a02a37e0",
-  "run 8c5792b3cfe1",
-  "run 632d55cf8acb",
-  "run e8c50431756a",
-  "run 47222619cf8d"
+  "run:fa031592b8f1",
+  "run:1e47a02a37e0",
+  "run:8c5792b3cfe1",
+  "run:632d55cf8acb",
+  "run:e8c50431756a",
+  "run:47222619cf8d"
  ],
  "strategies": [
   "moon_md_gapfade",

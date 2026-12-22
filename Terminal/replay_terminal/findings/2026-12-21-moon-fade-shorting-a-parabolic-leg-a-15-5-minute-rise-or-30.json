@@ -9,8 +9,8 @@
  "found": "2020-22 screen (15 min): 300 s rise >= 15%: +171 bp [-12, 334], n=199 events; VWAP +30%: +203 [-14, 463], n=112. 2023 engine: r_min 0.15 -52 bp [-231, 131], median +473, win 64%, n=491 events / 306 tickers (5f612b6fa10e); VWAP >= 30%: +154 [-122, 422], median +433, win 59%, n=244 / 179 (1ceacb99581d). Control p_ge 0.005 in both cells, with null means of -503 and -667. The medians are large and positive, but a squeeze tail pulls the mean toward zero. Neither cell's interval clears zero, so 2024 was not spent on this.",
  "not_tried": "Holds longer than 30 min (the first-crack short improved steadily with hold). The other two pre-registered cells (r_min 0.25 h1800; r_min 0.15 h3600) were not run, for time. Requiring a stall (r15 < 0) at entry.",
  "evidence": [
-  "run 5f612b6fa10e",
-  "run 1ceacb99581d",
+  "run:5f612b6fa10e",
+  "run:1ceacb99581d",
   "research/moonshot/moon_fade/s06_behaviors.py"
  ],
  "strategies": [

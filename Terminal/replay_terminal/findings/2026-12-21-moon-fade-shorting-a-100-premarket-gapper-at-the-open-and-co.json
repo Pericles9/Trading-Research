@@ -9,12 +9,12 @@
  "found": "2023: hi_min 50: +340 bp [26, 639], n=300 events / 230 tickers (d749fac4d06a); hi_min 100: +871 [504, 1225], median +1276, win 69%, +113 c/share, +$75.2k, n=173 / 148, control p_ge 0.005, dropping the top 5 tickers leaves +726 (02e07b6010f1). FROZEN: hi_min 100. 2024 CONFIRMATION (9ab0448b152e): +291 bp, ticker-clustered [-103, 658], median +854, win 63%, +29.5 c/share, +$54.4k, n=374 trades / 374 events / 275 tickers, gross +549 [166, 910], control p_ge 0.005 (null -117), cluster P(mean>0) 0.92, top 5 tickers dropped leaves +162, max drawdown -$30k. The pre-registered test (interval excluding 0) is NOT met. The loss tail is squeezes through LULD halts: the 8 worst 2024 trades lose 108% to 282% of notional (MIRA, NUKK, HUIZ, BTCT, PRFX, MLGO, WATT, BAOS) and all of them span a halt. 2024 trades spanning a halt average -307 bp (n=177), those that don't +828 [483, 1174] (n=197). The second half of 2024 is -115 bp (n=217); the first half is +853 (n=157). These slices are post hoc.",
  "not_tried": "Hold 1800 s cells (pre-registered, not run). A causal halt rule: no entry if halted-up premarket, or cover at the first reopen after an up-halt (not testable as a fixed hold). Locate availability and SSR are not modelled; real borrow on 100%+ gappers is often unavailable or costs far more than 2c. Locate 0/5c sensitivity (pending at time of writing).",
  "evidence": [
-  "run 02e07b6010f1",
-  "run d749fac4d06a",
-  "run 9ab0448b152e",
+  "run:02e07b6010f1",
+  "run:d749fac4d06a",
+  "run:9ab0448b152e",
   "research/moonshot/moon_fade/runs.log",
-  "run 155f9901b671",
-  "run 7f1b8d921e75",
+  "run:155f9901b671",
+  "run:7f1b8d921e75",
   "research/moonshot/moon_fade/charts/moon_fade_runs_netbp.html"
  ],
  "strategies": [
