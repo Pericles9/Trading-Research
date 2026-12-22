@@ -6,10 +6,14 @@ Each day is loaded once and the Terminal strategy agent_imbalance_exit's own fun
 loading the day 13 times (test_run_matches_the_strategy checks one against the other). Output (rebuildable): Terminal/replay_terminal/cache/mbo/imbalance_exit/{tag}_{trades,paths}.parquet|npz
 `paths`: the net bp of the same position if its exit order were sent k decision steps after the entry decision, k = 1..; the same-seconds control is priced from it."""
 import json
+import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
+
+for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_k, "1")                                       # before numpy: idle maths threads cost each worker about 1 GB
 
 import numpy as np
 import pandas as pd
@@ -27,6 +31,7 @@ _L = None
 def _init():
     from Terminal.replay_terminal.backtest import jobs as J
     J._init_worker()
+    st = J._loader(None).app.store; st.max_days = 2; st._write_cache = lambda day: None           # each day is used once: hold little, write nothing
 
 
 def path(mk, g, i, m, entry_px, lat):
@@ -72,6 +77,7 @@ def day(job):
                     if k != "none":
                         q, l = T[k][i], L[k][i]; r[k] = q["net_bp"] - t["net_bp"]; r[k + "_k"] = l[3] - i; r[k + "_why"] = l[4] if q["exit_t"] != t["exit_t"] else ""
                 rows.append(r); m = int(pl.exits.max_hold_s / st.step_s) + 13; P.append(path(mk, ctx.g, i, m, t["entry_px"], lat))
+        J._loader(None).app._isrc.clear()
         return tk, date, None, rows, P
     except Exception as ex:                                                  # noqa: BLE001  (counted and reported)
         import traceback
@@ -90,7 +96,7 @@ def events(tag):
 
 def main():
     tag = sys.argv[1]; jobs = events(tag); t = time.time(); R, P, bad = [], [], []
-    with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 5, initializer=_init) as ex:
+    with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 6, initializer=_init) as ex:
         for n, (tk, dt, err, r, p) in enumerate(ex.map(day, jobs, chunksize=4), 1):
             if err:
                 bad.append((tk, dt, err))
