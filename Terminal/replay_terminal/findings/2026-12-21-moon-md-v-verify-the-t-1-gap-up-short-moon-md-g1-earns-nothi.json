@@ -1,0 +1,40 @@
+{
+ "id": "2026-12-21-moon-md-v-verify-the-t-1-gap-up-short-moon-md-g1-earns-nothi",
+ "date": "2026-12-21",
+ "title": "moon_md_v verify: the T+1 gap-up short (moon_md G1) earns nothing outside split-size gaps; 2024 profit is 44 trades at 1.8x+ gaps, two-thirds in SSR sessions",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Adversarial check of the multi-day family's best candidates: G1 (short the T+1 regular open when it is 15%+ over the event-day close, cover 15:55), the post-hoc G1 with price >= $5, and the engine extension (day_offset / hold_sessions) behind them. Read the strategy, its indicator moon_md_sess, the engine diff and moon_md_sessions.py for look-ahead; re-read the saved runs; robustness, lag and latency sweeps, locate 5c; decomposed every trade by the size of the T+1 gap and by short-sale-restriction (Rule 201) carry-over from the event day.",
+ "data": "Replay Terminal engine runs on 2023 (244 pre-filtered events) and 2024 (513 pre-filtered events, ending 2024-12-24), touch fills, lag 500 / latency 500, retail fees, locate 2c; the moon_md minute-bar screen table (research/moonshot/moon_md/screen_events.parquet) for event-day close / low and prior close; 2020-22 minute-bar screen.",
+ "found": "1) No look-ahead found. moon_md_sess reads only the previous session (to its 16:00) and today's first regular print as of the grid time minus the lag; the decision Source is cut at the end of the traded session (server.indicator_source hi=DAY_MS), later sessions are only in the market Source; event_context carries only pre-t0 facts. 13/13 tests in test_moon_md_overnight.py pass. The 2024 run 1e47a02a37e0 is a single read after the 2023 discovery (list_runs order), and get_run matches the claim: n 241 trades / 241 events / 180 tickers, +92.9 bp [-216.6, 379.1] by ticker, win 58.5%, +$4,412, control p 0.005.\n2) The result is carried entirely by split-size gaps. 44 of 241 trades entered at 1.8x or more the event-day close (XPON 93x, HSCS 75x, SBFM 52x, CTXR 25x, PCSA 16x, JL 9x ... - most are reverse splits effective on T+1, some real squeezes). They made +$4,442 of the +$4,412 (mean +509 bp). The other 197 trades: mean -0.0 bp, ticker-clustered 95% CI [-310, 308], 149 tickers, -$30. In 2023 (fa031592b8f1) the same split: 23 big-gap trades +$1,841 of +$2,404; the other 96: +34 bp [-598, 639]. The 'fade the gap-up' mechanism shows no edge in either engine year once split-size gaps are removed. (The 2020-22 minute-bar screen does show +278 bp [20, 516] n 420 for gaps < 1.8x, but on first-print fills that are kinder than the bid after latency.)\n3) Short-sale restriction. 23 of the 241 2024 trades (basis-suspect cases excluded) are on a T+1 where Rule 201 was carried over from an event-day low 10%+ under the prior close; they hold 68% of the P&L (+$2,985). Under Rule 201 a short cannot be sold at the bid, so those fills are not available as modelled. No trade was in a fresh SSR state at entry (entry bid >= 1.15x the event close by construction). Without big gaps and SSR-carry trades: n 183, mean -10 bp.\n4) Concentration: Terminal leave-out top tickers 92.9 -> 51.3 (1) -> -2.3 (3) -> -46.2 (5) -> -143 (10). Cluster Monte Carlo p(mean>0) 0.727. Slippage +10 bp: final P&L ~$3,931; +25 bp: ~$3,210 (still positive in total, but the mean CI already spans 0). Locate 5c: -6.9 bp (73ac3818dd10).\n5) Timing is not the weak point: signal_lag 500/1000/2000/5000 ms -> 92.9/87.2/89.1/86.2 bp (ddef1f0e7354, e45e87b82b6f, bd902f589e1b, 91773da66c6b); order_latency 1500 -> 89.4 (469a3b538959).\n6) Post-hoc price >= $5 variant (47222619cf8d, 2024): +367 bp [-109, 848], n 96 / 76 tickers; 17 split-size trades hold $5,246 of $6,983; the other 79: +112 bp [-348, 564]. Lag sweep 365-374 bp (a063dbfbaac0, d82434dbc02e, 574fd46429aa, 4e387f37f1f1), latency 1500 -> 374 (4031021b910a), locate 5c -> +335 bp (a471e19f18f8). Top-5 leave-out +112, top-10 -70; cluster MC p(mean>0) 0.92. In 2023 (e8c50431756a, in-sample for the cut) the non-split part is strong, +1371 bp [497, 2441] n 32, but it does not repeat in 2024. 10 of its 96 2024 trades (49% of P&L) are SSR-carry days.\n7) No known split dates from the fundamentals table (spl_last_split_ns, as of each event's t0) fall on a trade day, so that table cannot label T+1 splits; the 1.8x magnitude cut is the classifier here, as in the earlier cross-session flag.",
+ "not_tried": "A G1 variant that excludes split-size gaps by rule (entry / prior close < 1.8x) read on a fresh period; modelling Rule 201 (uptick-only passive entry) and real borrow availability for these names; checking each >= 1.8x case against an external split calendar (offline, none on disk that covers T+1); hold-overnight O2 and G3 were not re-checked (both already failed 2024).",
+ "evidence": [
+  "run 1e47a02a37e0",
+  "run fa031592b8f1",
+  "run 47222619cf8d",
+  "run e8c50431756a",
+  "run 73ac3818dd10",
+  "run a471e19f18f8",
+  "sweep 518b9ae8de/bab368f66b lag runs ddef1f0e7354 e45e87b82b6f bd902f589e1b 91773da66c6b",
+  "latency run 469a3b538959",
+  "px5 lag runs a063dbfbaac0 d82434dbc02e 574fd46429aa 4e387f37f1f1, latency 4031021b910a",
+  "research/moonshot/moon_md_v/ana1.py ana2.py ana3.py ana4.py",
+  "research/moonshot/moon_md_v/charts/moon_md_v_g1_by_gap_ratio.html",
+  "research/moonshot/moon_md_v/scratch/o1_5_robustness.json o1_6 o1_8 o1_9"
+ ],
+ "strategies": [
+  "moon_md_gapfade"
+ ],
+ "tags": [
+  "moonshot",
+  "verify",
+  "moon_md_v",
+  "moon_md",
+  "short",
+  "multiday"
+ ],
+ "author": "agent",
+ "created": 1797901675.3773158,
+ "updated": 1797901675.3773158,
+ "updates": []
+}

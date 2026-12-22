@@ -1,0 +1,32 @@
+[0] record_note ok=True 0s -> research/moonshot/moon_ml/out_conf_0_record_note.json 
+[1] record_note ok=True 0s -> research/moonshot/moon_ml/out_conf_1_record_note.json 
+  [19:22:24] job j1: running 8/1000 ev, 0 trades
+  [19:22:54] job j1: running 30/1000 ev, 0 trades
+  [19:23:24] job j1: running 66/1000 ev, 3 trades
+  [19:23:54] job j1: running 94/1000 ev, 3 trades
+  [19:24:24] job j1: running 130/1000 ev, 5 trades
+  [19:24:54] job j1: running 162/1000 ev, 16 trades
+  [19:25:24] job j1: running 199/1000 ev, 26 trades
+  [19:25:54] job j1: running 237/1000 ev, 31 trades
+  [19:26:24] job j1: running 280/1000 ev, 61 trades
+  [19:26:54] job j1: running 325/1000 ev, 78 trades
+  [19:27:24] job j1: running 362/1000 ev, 87 trades
+  [19:27:54] job j1: running 408/1000 ev, 107 trades
+  [19:28:24] job j1: running 457/1000 ev, 134 trades
+  [19:28:54] job j1: running 502/1000 ev, 136 trades
+  [19:29:25] job j1: running 533/1000 ev, 136 trades
+  [19:29:55] job j1: running 582/1000 ev, 140 trades
+  [19:30:25] job j1: running 629/1000 ev, 142 trades
+  [19:30:55] job j1: running 662/1000 ev, 151 trades
+  [19:31:25] job j1: running 701/1000 ev, 156 trades
+  [19:31:55] job j1: running 743/1000 ev, 171 trades
+  [19:32:25] job j1: running 777/1000 ev, 181 trades
+  [19:32:55] job j1: running 817/1000 ev, 182 trades
+  [19:33:25] job j1: running 854/1000 ev, 189 trades
+  [19:33:55] job j1: running 894/1000 ev, 193 trades
+  [19:34:25] job j1: running 939/1000 ev, 203 trades
+  [19:34:55] job j1: running 974/1000 ev, 204 trades
+  [19:35:26] job j1: running 986/1000 ev, 204 trades
+  [19:35:56] job j1: running 995/1000 ev, 205 trades
+  [19:36:12] job j1: done 1000/1000 ev, 205 trades
+[2] start_batch ok=True 864s -> research/moonshot/moon_ml/out_conf_2_start_batch.json 

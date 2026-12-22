@@ -1,0 +1,29 @@
+{
+ "ok": true,
+ "result": {
+  "installed": true,
+  "file": "Terminal/replay_terminal/models/moon_ml_gb_mid.py",
+  "spec": {
+   "id": "moon_ml_gb_mid",
+   "name": "moon_ml GB 5-min mid forecast (agent)",
+   "dataset": "moon_ml_flow_2023",
+   "target": "fwd_mid_bp_300",
+   "features": null,
+   "folds": "quarter",
+   "embargo_days": 5,
+   "task": "regression",
+   "min_train_rows": 20000,
+   "max_train_rows": 2000000,
+   "allow_nan": true,
+   "predict_through": "2024-12-31",
+   "doc": "Rows with price >= 1 and rth_gap >= 30 and a finite target; target winsorised 1-99%; HistGradientBoosting (NaN-aware).",
+   "category": "Agent",
+   "file": "moon_ml_gb_mid",
+   "sha": "9381bdd837fc",
+   "indicator": "model_moon_ml_gb_mid"
+  },
+  "warning": null,
+  "backup": null,
+  "next": "fit_model('moon_ml_gb_mid')"
+ }
+}

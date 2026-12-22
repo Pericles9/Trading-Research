@@ -1,0 +1,11 @@
+{"spec": {"name": "moon_fade_ds_2022",
+ "doc": "moon_fade (moonshot short-fade search, 2026-12-21): 2020-22 sample of 1800 events (seed 101), all sessions, 30 s grid. Day state (tau, gain, day high, VWAP), RTH state, flow, spread; mid labels 15m-4h and 1h/2h excursions, for short-side screening.",
+ "features": ["moon_fade_state.since_tau_s","moon_fade_state.pc_gain","moon_fade_state.hi_gain","moon_fade_state.dd_day","moon_fade_state.tau_ret","moon_fade_state.vwap_all",
+   "agent_rth_state.rth_gap","agent_rth_state.dd","agent_rth_state.vwap_dist","agent_rth_state.since_hod_s",
+   "spread_tw{window_s=60}","ret(mid, 60)","ret(mid, 300)","ret(mid, 1800)","tod","price","trades_per_min","rz(trades_per_min, 1800)","rv_ratio","agent_tape_mix.big_share","luld_proximity.up","dollar_volume"],
+ "labels": [{"kind":"fwd_mid_bp","horizon_s":900},{"kind":"fwd_mid_bp","horizon_s":1800},{"kind":"fwd_mid_bp","horizon_s":3600},{"kind":"fwd_mid_bp","horizon_s":7200},{"kind":"fwd_mid_bp","horizon_s":14400},
+   {"kind":"fwd_max_bp","horizon_s":1800},{"kind":"fwd_min_bp","horizon_s":1800},{"kind":"fwd_max_bp","horizon_s":3600},{"kind":"fwd_min_bp","horizon_s":3600},{"kind":"fwd_max_bp","horizon_s":7200},{"kind":"fwd_min_bp","horizon_s":7200},
+   {"kind":"fwd_cross_bp","horizon_s":1800},{"kind":"fwd_cross_bp","horizon_s":3600}],
+ "step_s": 30, "session": "all", "lag_ms": 500},
+ "events": {"kind":"filter","date_from":"2020-01-01","date_to":"2022-12-31","sample":1800,"seed":101},
+ "workers": 3, "wait_s": 0}

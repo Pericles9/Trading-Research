@@ -1,0 +1,58 @@
+[
+ {
+  "tool": "start_sweep",
+  "args": {
+   "strategy": "moon_mbo_hodshort",
+   "params": {
+    "absorb_min": 0.5,
+    "stop_bp": 8000,
+    "min_price": 1
+   },
+   "vary": {
+    "kind": "setting",
+    "key": "signal_lag_ms",
+    "values": [
+     500,
+     1000,
+     2000,
+     5000
+    ]
+   },
+   "events": {
+    "kind": "filter",
+    "date_from": "2023-01-01",
+    "date_to": "2023-12-31"
+   },
+   "workers": 3,
+   "ack_frozen": true,
+   "label": "moon_mbo_v 2023 signal_lag sweep (stress)"
+  }
+ },
+ {
+  "tool": "start_sweep",
+  "args": {
+   "strategy": "moon_mbo_hodshort",
+   "params": {
+    "absorb_min": 0.5,
+    "stop_bp": 8000,
+    "min_price": 1
+   },
+   "vary": {
+    "kind": "setting",
+    "key": "order_latency_ms",
+    "values": [
+     500,
+     1500
+    ]
+   },
+   "events": {
+    "kind": "filter",
+    "date_from": "2023-01-01",
+    "date_to": "2023-12-31"
+   },
+   "workers": 3,
+   "ack_frozen": true,
+   "label": "moon_mbo_v 2023 order_latency sweep (stress)"
+  }
+ }
+]

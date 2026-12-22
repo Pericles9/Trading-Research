@@ -1,0 +1,11 @@
+{
+ "ok": true,
+ "result": {
+  "strategy": "moon_md_overnight",
+  "entry": {
+   "id": "b6a8f25bd31d",
+   "t": 1797899106.1996381,
+   "text": "[agent] Runs: dev 04f77b24be53; 2023 O1 556b8e3de311 (-45 bp, n 351), O2 stop3000 424c48a0766f (+55), O4 gain100 d9c733fbaf95 (-155); 2024 CONFIRMATION O2 632d55cf8acb (-308 [-548, -75], n 623): failed."
+  }
+ }
+}

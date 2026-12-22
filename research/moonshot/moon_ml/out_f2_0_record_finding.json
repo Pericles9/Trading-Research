@@ -1,0 +1,9 @@
+{
+ "ok": true,
+ "result": {
+  "created": "2026-12-21-moonshot-consolidated-tape-signed-flow-lee-ready-tick-rule-n",
+  "status": "inconclusive",
+  "path": "Terminal/replay_terminal/findings/2026-12-21-moonshot-consolidated-tape-signed-flow-lee-ready-tick-rule-n.json",
+  "next": "a new tracked file: commit it by named path; amend it with record_finding(id=..., note=...) as more is learned"
+ }
+}

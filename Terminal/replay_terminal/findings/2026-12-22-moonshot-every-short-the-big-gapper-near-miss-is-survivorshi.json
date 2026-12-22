@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-22-moonshot-every-short-the-big-gapper-near-miss-is-survivorshi",
+ "date": "2026-12-22",
+ "title": "moonshot: every 'short the big gapper' near-miss is survivorship - adding back the 2024 squeeze days the universe drops turns all three to zero or negative",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "The three intraday short candidates that came closest in the moonshot search (open short of a 100% premarket gapper, first-10%-crack short of a 60% gapper, 60% open-gap fade), each with its single frozen confirmation read, against the common-stock days the in_scope universe drops with its whole-day outlier flag.",
+ "data": "2024 confirmation runs 9ab0448b152e (open short) and 9d3cbac6b2b3 (crack short); 23 excluded 2024 common-stock days replayed by hand with the same rules (bid ~1 s after decision, ask at 15:55:01, ~$0.013/sh fees + 2c locate). The 60% gap fade (2023-24, run 3d5e75671723) was checked the same way by the moon_rx skeptic.",
+ "found": "The universe filter that builds every event set removes days flagged as momentum-versus-trade-count outliers, a statistic of the whole day (its high and its trade count). Those are the most violent squeezes, exactly the days that kill a short. Open short: engine +291 bp [-116, 655] n=374/275 tickers; the 10 excluded days it would have shorted average -11,533 bp (NUKK -460%, HOLO -257%); pooled -17 bp [-569, 469], P(mean>0) 0.49. Crack short: engine +113 bp [-73, 294] n=1090/580; 16 added days average -18,621 bp (DRUG -760%, DRCT -414%, BDMD -402%); pooled -158 bp [-455, 110]. Gap fade (moon_rx skeptic): +299 bp -> +20 bp [-362, 359] once 18 excluded days are added. The gross short edge on in-scope days is real (random short entries lose far more, control p 0.005), but the archive's own selection hides the tail that pays for it, and the 2020-22 discovery numbers sit on the same filter.",
+ "not_tried": "Rebuilding event sets without the whole-day outlier exclusion inside the Terminal (an option on the event filter), so every short study is run on the causal universe; hard caps on loss (e.g. options, or a circuit-breaker exit on a limit-up halt) that bound the squeeze tail; 2020-22 once its tick folders are back on this machine.",
+ "evidence": [
+  "research/moonshot/orchestrator/excluded_addback_fade.py",
+  "research/moonshot/moon_rx_v/excluded_proxy.py",
+  "run:9ab0448b152e",
+  "run:9d3cbac6b2b3",
+  "run:3d5e75671723"
+ ],
+ "strategies": [
+  "moon_fade_open",
+  "moon_fade_crack",
+  "moon_rx_gapfade"
+ ],
+ "tags": [
+  "moonshot",
+  "short",
+  "survivorship",
+  "universe"
+ ],
+ "author": "agent",
+ "created": 1797916990.423636,
+ "updated": 1797916990.423636,
+ "updates": []
+}

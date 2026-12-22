@@ -1,0 +1,25 @@
+{
+ "id": "2026-12-21-moon-fade-the-2020-22-tick-tapes-are-not-on-disk-so-the-term",
+ "date": "2026-12-21",
+ "title": "moon_fade: the 2020-22 tick tapes are not on disk, so the Terminal replays them as empty days (and a build rewrites their cache index)",
+ "kind": "observation",
+ "status": "observation",
+ "looked_at": "Why a 2020-22 dataset build (moon_fade_ds_2022, 1800 events, seed 101) came back with 99.9% blank features. Checked data/filtered, the Terminal day cache (cache/days) and the day loader (day_store.py).",
+ "data": "data/filtered as of 2026-12-21 (E:\\Trading Research resolves to C:\\MomDB\\Trading Research); Terminal cache/days.",
+ "found": "data/filtered holds 9,544 folders: 3,674 dated 2023 and 5,753 dated 2024, none dated 2020-22. The event catalog still lists 7,604 events for 2020-22. The day cache has 12,040 ticker-days from 2020-22 with data, but day_store rejects a cached day whose source folder signature no longer matches, so every 2020-22 event loads as an empty day (probe AACG 2021-07-15: 390 of 390 RTH points blank). Loading such a day rewrites its cache index (the _meta.json) as empty (folder null); the trades/quotes parquet files stay on disk. After my build, 1,826 of the 2020-22 cache indexes say empty with no folder (833 for 2020, 458 for 2021, 535 for 2022). The parquet files are still there but the index entries that described them are gone. Only 2 of the 1,800 sampled events came back with data (2022-12-30, read from 2023 folders). Datasets built earlier, when the tapes were on disk (legs_dev_2022, behaviors_dev_2022, scalp_all_2022, hf_micro_2022), still hold valid 2020-22 rows. Consequence for moon_fade: discovery used those datasets for 2020-22, engine discovery moved to 2023, and engine confirmation is 2024.",
+ "not_tried": "Teaching day_store to trust a cached day whose source is absent (an engine change, not mine to make in a shared worktree). Restoring the rewritten cache indexes from the surviving parquet files. Finding out where the 2020-22 folders went.",
+ "evidence": [
+  "Terminal/replay_terminal/user/datasets/moon_fade_ds_2022/meta.json",
+  "Terminal/replay_terminal/day_store.py (_try_cache, _signature, _write_cache)"
+ ],
+ "strategies": [],
+ "tags": [
+  "moonshot",
+  "moon_fade",
+  "data"
+ ],
+ "author": "agent",
+ "created": 1797881372.429368,
+ "updated": 1797881372.429368,
+ "updates": []
+}

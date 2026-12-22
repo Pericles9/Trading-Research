@@ -1,0 +1,35 @@
+{
+ "id": "2026-12-21-moon-md-shorting-the-next-day-gap-up-open-is-positive-in-202",
+ "date": "2026-12-21",
+ "title": "moon_md: shorting the next-day gap-up open is positive in 2023 and 2024 but not significant and dies with locate cost; overnight shorts of strong closers fail",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Short-side multi-day trades on the Replay Terminal's new day_offset / hold_sessions options: shorting the T+1 (and T+2) regular open after a >= 15% gap-up, and shorting the event day's 15:55 print when up >= 50% / 100% and covering at the T+1 15:55, with and without stops.",
+ "data": "Engine: 2023 (discovery, 244 / 123 / 621 pre-filtered events) and 2024-01-01..2024-12-24 (confirmation, 513 / 272 / 1,125 events); the Terminal's tick folders hold no 2020-22 events. Pre-filters use entry-time information only (minute-bar T+1 gap >= 10%, T0 15:55 gain >= 40%). Screen: 2020-22 minute bars.",
+ "found": "Engine runs (Replay Terminal, touch fills at the bid/ask, signal lag 500 ms, order latency 500 ms, fees retail, locate 2c/share, $2000 notional; overnight shorts borrow 100%/yr per calendar day). Discovery 2023, each configuration read once (mean net bp, ticker-clustered 95% CI, n trades / tickers, control p = share of 200 random-entry replicates at least as good): G1 short T+1 open on a >= 15% gap, cover 15:55: +104 bp [-478, 629], 119 / 97, win 59%, $+2,404, control p 0.025 (run fa031592b8f1). G2 = G1 + 2000 bp stop: -127 [-575, 315], p 0.33 (8ffe55b4dcfd). G3 = G1 on T+2: +249 [-379, 861], 49 / 42, p 0.005 (eaa10f3e5f50). O1 short the event day's 15:55 when up >= 50%, cover T+1 15:55: -45 [-473, 348], 351 / 270 (556b8e3de311). O2 = O1 + 3000 bp RTH stop: +55 [-240, 345], 351 / 270 (424c48a0766f). O4 = O1 with up >= 100%: -155 [-1378, 844], 115 / 99 (d9c733fbaf95). Confirmation 2024, read once for the three carried (mean > 0) configurations: G1 +93 bp [-217, 379], 241 trades / 180 tickers, +35.7 c/share [1.1, 72.1], win 59%, $+4,412, control p 0.005 (1e47a02a37e0) - the bp interval includes 0, and the leave-out of the top contributing tickers turns it negative after 3 (-2 bp) and 5 (-46 bp): NOT SUPPORTED as a confirmed edge. G3 -766 [-1956, 65], 106 / 90 (8c5792b3cfe1): failed. O2 -308 [-548, -75], 623 / 417, $-38,358 (632d55cf8acb): failed, significantly negative. Cost sensitivity of G1 (same events): locate 0c gives 2023 +172, 2024 +159 [-155, 448]; locate 5c gives 2023 +2, 2024 -7 (runs 7faaff06f086, 6a425050c082, 2ae039fb8002, 73ac3818dd10): the whole G1 margin is about the size of the locate fee. Corporate-action magnitude flag (|log ratio| >= ln 1.8 between consecutive T-1..T+3 sessions) is NOT tradeable as a filter here because it reads the T+1 move; G1 2024 unflagged +402 [162, 650] n 167 vs flagged -604 n 74, i.e. the losses are the big squeezes. POST-HOC observation (price cut chosen after reading G1 by price in 2023 and 2024): G1 with price >= $5: 2023 +1182 [526, 1921], 45 / 36, control p 0.005 (e8c50431756a); 2024 +367 [-109, 848], 96 / 76, +95 c [13, 191], control p 0.005, leave-out of top 5 contributors +112 (47222619cf8d); the untouched 2020-22 minute-bar screen agrees in direction (gap >= 15%, open >= $5: +521 bp [172, 830], n 236, positive each year). It is a hypothesis selected on 2023-24, not a confirmed result; only a fresh period (the sealed 2025, read once by Cooper) can test it.",
+ "not_tried": "Rule 201 (SSR) and borrow availability are not modelled (a gap-up next day is usually not under SSR, an overnight short after a fade may be); hard-to-borrow fees above 3c/share; entries after the first 2 minutes of T+1 (opening range breaks), trailing exits, intraday T+1 bounce shorts in the engine; 2020-22 in the engine (no tick folders); the price >= $5 variant on a fresh period.",
+ "evidence": [
+  "research/moonshot/moon_md/analyze_run.py",
+  "research/moonshot/moon_md/charts/moon_md_engine_2023_discovery.html",
+  "research/moonshot/moon_md/charts/moon_md_engine_discovery_vs_confirmation.html",
+  "research/moonshot/moon_md/charts/moon_md_gapfade_all_runs.html",
+  "run fa031592b8f1",
+  "run 1e47a02a37e0",
+  "run 8c5792b3cfe1",
+  "run 632d55cf8acb",
+  "run e8c50431756a",
+  "run 47222619cf8d"
+ ],
+ "strategies": [
+  "moon_md_gapfade",
+  "moon_md_overnight"
+ ],
+ "tags": [
+  "moonshot",
+  "moon_md"
+ ],
+ "author": "agent",
+ "created": 1797899113.8601012,
+ "updated": 1797899113.8601012,
+ "updates": []
+}

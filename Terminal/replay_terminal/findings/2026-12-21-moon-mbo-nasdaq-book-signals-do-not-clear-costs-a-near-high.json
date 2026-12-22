@@ -1,0 +1,44 @@
+{
+ "id": "2026-12-21-moon-mbo-nasdaq-book-signals-do-not-clear-costs-a-near-high",
+ "date": "2026-12-21",
+ "title": "moon_mbo: Nasdaq book signals do not clear costs; a near-high short after a big run-up beats random entry but not costs in the engine (2023 discovery)",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Moonshot search (Cooper voided long-only 2026-12-21). Screened ~60 Nasdaq per-order-book features (Nasdaq trade-side imbalance over 5-300 s, cancel-to-add on each side, net liquidity added, depth changes, bid/ask absorption, book imbalance within 1/2/5%, message-rate surprise) plus day state (run-up from day low, drawdown from day high, age of the high) against forward Nasdaq-mid moves 60 s-15:55, short and long, net of the Nasdaq spread. Then built the indicator moon_mbo_state and the strategy moon_mbo_hodshort (short within 300 bp of the day high, run-up >= 50% from the day low, after the +30% crossing, hold to 15:55) and ran it in the engine (NBBO touch fills, lag 500/500, retail fees, 2c locate).",
+ "data": "Screen: 2023 event-days with cached Nasdaq book, 1,924 event-days / 674 tickers, decisions every 10 s from max(09:30, crossing) to 15:50 (3.09M rows); and the 1 s pool dataset mbo_absorption_pool (2,015 2023 events, crossing to +35 min, NBBO labels). Engine: dev sample v3 (50 events) and a 2023 sample of 800 events (seed 7). 2024 not read.",
+ "found": "Short-horizon Nasdaq-book signals (60-300 s) never clear the cost: in every feature's 1% tail the gross move is smaller than the Nasdaq spread (median spread on these names 148 bp in the first 35 min). Day state dominates: near the high (within 3%) the short to 15:55 nets +364 bp per event on the screen [292, 436] (1,456 events, 612 tickers), rising with run-up (+1,381 bp at the top 5% run-up, 239 events) and negative for run-ups under 20%. Nasdaq bid absorption (sells into a bid that holds) is bearish, as the earlier registered absorption study found: inside the near-high, run-up>=50% state its top quintile adds about +200 bp at 15 min on the screen. Nasdaq buy-aggressor imbalance is the opposite (aggressive buying near the high: short worse by 100-200 bp). In the ENGINE on the 2023 sample (800 events): absorption off, stop 8000 bp: 266 trades / 203 tickers, net -83 bp [-412, 223] ticker-clustered, -22.6 c/share, win 59%, total -$4,433 at $2,000 size; absorption on: 238 trades / 179 tickers, -117 bp [-471, 234], win 61%, -$5,586; stop 2000: -500 [-747, -252] and -628 [-885, -342]. Gross was +374 bp but fees + locate averaged 283 bp (843 bp under $1). 17 of 266 trades hit the 8000 bp stop (mean -7,860 bp). Random-entry control p 0.005 for all four (random shorts on the same events lose about -1,000 to -1,200 bp): the timing beats random but not costs. PLAN 2 (min price $1, stop 8000, ALL 2023 events): absorption off 785 trades / 431 tickers, net +67 bp [-129, 259], -35.1 c/share (mean in cents negative: the $10+ names lose -515 bp, 125 trades), win 63%, total +$10,661, control p 0.005; dropping the top 5 tickers by P&L: -7 bp [-189, 180]. Absorption on: 717 trades / 400 tickers, +90 bp [-113, 302], -37.1 c/share, win 63%, +$13,049. Stops: 47 and 46 trades at about -7,800 bp each carry the loss side. Neither meets the pre-registered gate (CI lower bound above 0 and survives dropping the top 5 tickers), so 2024 was NOT read. 10 engine configurations in all (4 dev-only pairs + 4 on the 2023 sample + 2 on all of 2023).",
+ "not_tried": "A price floor ($1, a cost rule) - queued as plan 2; borrow availability and SSR are not modelled; entering on a confirmed failed breakout rather than near the high; scaling in; a time-of-day filter (10-11 am entries were the worst, -583 bp, 62 trades) has not been pre-registered; long-side mirror (nothing found on the screen: best long tail -197 bp at 15 min).",
+ "evidence": [
+  "research/moonshot/moon_mbo/screen_day.py",
+  "research/moonshot/moon_mbo/analyze_day.py",
+  "research/moonshot/moon_mbo/cond_screen.py",
+  "research/moonshot/moon_mbo/stop_sim.py",
+  "research/moonshot/moon_mbo/charts/moon_mbo_screen_hodshort_by_runup.html",
+  "research/moonshot/moon_mbo/charts/moon_mbo_screen_stop_sim_2023.html",
+  "run:0f7acf048cde",
+  "run:3b84add970a6",
+  "run:daf6982dabe1",
+  "run:940bfd08bfe9",
+  "run:c98f81e4956a",
+  "run:2d72d71db85c",
+  "run:ced01a75411b",
+  "run:89bbd37ae217",
+  "run:704d87153789",
+  "run:53aaeff8a42c",
+  "run:ff117372ab6a",
+  "run:4e8733b4f8bc"
+ ],
+ "strategies": [
+  "moon_mbo_hodshort"
+ ],
+ "tags": [
+  "moonshot",
+  "moon_mbo",
+  "mbo",
+  "short"
+ ],
+ "author": "agent",
+ "created": 1797901199.9747698,
+ "updated": 1797901199.9747698,
+ "updates": []
+}

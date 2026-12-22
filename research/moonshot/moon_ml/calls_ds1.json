@@ -1,0 +1,116 @@
+[
+ [
+  "build_dataset",
+  {
+   "spec": {
+    "name": "moon_ml_flow_2022",
+    "features": [
+     "moon_ml_flow.lr{window_s=10}",
+     "moon_ml_flow.lr_big{window_s=10}",
+     "moon_ml_flow.lr_odd{window_s=10}",
+     "moon_ml_flow.tick{window_s=10}",
+     "moon_ml_flow.qofi{window_s=10}",
+     "moon_ml_flow.buy_share{window_s=10}",
+     "moon_ml_flow.lr{window_s=60}",
+     "moon_ml_flow.lr_big{window_s=60}",
+     "moon_ml_flow.lr_odd{window_s=60}",
+     "moon_ml_flow.tick{window_s=60}",
+     "moon_ml_flow.qofi{window_s=60}",
+     "moon_ml_flow.buy_share{window_s=60}",
+     "moon_ml_flow.lr{window_s=300}",
+     "moon_ml_flow.lr_big{window_s=300}",
+     "moon_ml_flow.lr_odd{window_s=300}",
+     "moon_ml_flow.tick{window_s=300}",
+     "moon_ml_flow.qofi{window_s=300}",
+     "moon_ml_flow.buy_share{window_s=300}",
+     "spread_bps",
+     "agent_mid_vol",
+     "book_imbalance{half_life_s=10}",
+     "microprice_tilt",
+     "trades_per_min",
+     "rz(trades_per_min, 1800)",
+     "ret(mid, 10)",
+     "ret(mid, 60)",
+     "ret(mid, 300)",
+     "ret(mid, 1800)",
+     "agent_rth_state.dd",
+     "agent_rth_state.vwap_dist",
+     "agent_rth_state.since_hod_s",
+     "agent_rth_state.rth_gap",
+     "price",
+     "tod",
+     "drawdown",
+     "luld_proximity.up",
+     "luld_proximity.down",
+     "dollar_volume",
+     "agent_tape_mix.odd_share",
+     "agent_tape_mix.big_share",
+     "touch_share",
+     "effective_spread",
+     "burst_magnitude",
+     "touch_depth.bid",
+     "touch_depth.ask"
+    ],
+    "labels": [
+     {
+      "kind": "fwd_take_bp",
+      "horizon_s": 60,
+      "take_bp": 10000,
+      "fees": "retail"
+     },
+     {
+      "kind": "fwd_short_cross_bp",
+      "horizon_s": 60,
+      "fees": "retail"
+     },
+     {
+      "kind": "fwd_take_bp",
+      "horizon_s": 300,
+      "take_bp": 10000,
+      "fees": "retail"
+     },
+     {
+      "kind": "fwd_short_cross_bp",
+      "horizon_s": 300,
+      "fees": "retail"
+     },
+     {
+      "kind": "fwd_take_bp",
+      "horizon_s": 900,
+      "take_bp": 10000,
+      "fees": "retail"
+     },
+     {
+      "kind": "fwd_short_cross_bp",
+      "horizon_s": 900,
+      "fees": "retail"
+     },
+     {
+      "kind": "fwd_mid_bp",
+      "horizon_s": 300
+     },
+     {
+      "kind": "fwd_max_bp",
+      "horizon_s": 300
+     },
+     {
+      "kind": "fwd_min_bp",
+      "horizon_s": 300
+     }
+    ],
+    "step_s": 20,
+    "session": "rth",
+    "lag_ms": 500,
+    "doc": "moon_ml (moonshot 2026-12-21): consolidated-tape signed flow (Lee-Ready, tick, NBBO OFI) at 10/60/300 s + book/price/state features; long time-stop and short round-trip labels (retail fees) at 60/300/900 s. Sample of 2020-22 events."
+   },
+   "events": {
+    "kind": "filter",
+    "date_from": "2020-01-01",
+    "date_to": "2022-12-31",
+    "sample": 2000,
+    "seed": 7
+   },
+   "workers": 3
+  }
+ ]
+]

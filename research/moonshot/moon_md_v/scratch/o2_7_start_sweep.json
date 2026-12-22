@@ -1,0 +1,71 @@
+{
+ "ok": true,
+ "result": {
+  "sweep_start": {
+   "sweep": "5cb27600ed",
+   "key": "order_latency_ms",
+   "jobs": [
+    {
+     "id": "j23",
+     "run_hash": "a063dbfbaac0",
+     "status": "done",
+     "message": "this exact run was already saved",
+     "n_total": 513,
+     "n_done": 513,
+     "n_err": 0,
+     "n_trades": 0,
+     "elapsed_s": 0.0,
+     "eta_s": null,
+     "tier": "full",
+     "strategy": "moon_md_gapfade",
+     "workers": 1,
+     "reused": true,
+     "resumed": 0,
+     "errors": []
+    },
+    {
+     "id": "j24",
+     "run_hash": "4031021b910a",
+     "status": "queued",
+     "message": "",
+     "n_total": 513,
+     "n_done": 0,
+     "n_err": 0,
+     "n_trades": 0,
+     "elapsed_s": 0.0,
+     "eta_s": null,
+     "tier": "full",
+     "strategy": "moon_md_gapfade",
+     "workers": 1,
+     "reused": false,
+     "resumed": 0,
+     "errors": []
+    }
+   ],
+   "poll": "sweep_status(sweep_id) once the jobs finish (job_status on any of them)"
+  },
+  "status": {
+   "id": "5cb27600ed",
+   "key": "order_latency_ms",
+   "kind": "setting",
+   "values": [
+    500.0,
+    1500.0
+   ],
+   "n_saved": 1,
+   "points": [
+    {
+     "value": 1500.0,
+     "hash": "4031021b910a",
+     "n": 96,
+     "mean_net_bp": 373.7930625585548,
+     "ci_lo": -101.60752626285615,
+     "ci_hi": 856.1398977889044,
+     "results_url": "http://127.0.0.1:8765/backtest#4031021b910a"
+    }
+   ],
+   "pending": 0,
+   "reading": "every point is a separate saved run on the same events; read the whole curve (and each point's n and interval), not its best point"
+  }
+ }
+}

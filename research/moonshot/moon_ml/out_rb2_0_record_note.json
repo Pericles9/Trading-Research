@@ -1,0 +1,17 @@
+{
+ "ok": true,
+ "result": {
+  "strategy": "moon_ml_gb_trade",
+  "entry": {
+   "id": "34009eb0efe7",
+   "t": 1797899834.5349915,
+   "text": "[agent] CONFIRMATION 2024 (sample 1000 seed 11, read once) short k=3, run dc970c46fd1f: n=205/70 ev/64 tk, net -46.5 bp (ticker CI -138 to +53), +1.93c, gross +104.1 bp, pnl -$1,909, win 53.7%, control p 0.005 (null -191). Time-stop exits 172 at +159.5 bp mean (63% win); 32 stop-outs at -1161 bp. The forecast's gross edge replicates in 2024; the short tail (15% of trades hitting the 1000 bp stop) takes all of it. Fails confirmation."
+  },
+  "run": {
+   "note": "[agent] moon_ml confirmation read once: fails (net -46.5 bp, CI -138 to +53); gross +104 bp; tail of stop-outs.",
+   "star": false,
+   "updated": 1797899834.5530272
+  },
+  "run_hash": "dc970c46fd1f"
+ }
+}

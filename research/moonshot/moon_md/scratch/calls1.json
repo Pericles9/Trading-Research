@@ -1,0 +1,4 @@
+[["write_strategy", {"strategy": "moon_md_gapfade", "source": "@research/moonshot/moon_md/scratch/moon_md_gapfade.py", "log": "moon_md: T+1 gap-up open short, from the 2020-22 minute-bar screen (screen2/3)"}],
+ ["write_strategy", {"strategy": "moon_md_overnight", "source": "@research/moonshot/moon_md/scratch/moon_md_overnight.py", "log": "moon_md: overnight short of strong +30% day closers, from the 2020-22 minute-bar screen (screen2)"}],
+ ["start_batch", {"strategy": "moon_md_gapfade", "params": {}, "settings": {"fees": "retail", "locate_cents": 2.0, "day_offset": 1}, "events": {"kind": "dev"}, "control_reps": 200, "workers": 3, "label": "moon_md gapfade dev"}],
+ ["start_batch", {"strategy": "moon_md_overnight", "params": {}, "settings": {"fees": "retail", "locate_cents": 2.0, "borrow_apr": 1.0, "hold_sessions": 1, "hold_exit": "15:55"}, "events": {"kind": "dev"}, "control_reps": 200, "workers": 3, "label": "moon_md overnight dev"}]]

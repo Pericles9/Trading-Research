@@ -1,0 +1,31 @@
+{
+ "id": "2026-12-21-moonshot-consolidated-tape-signed-flow-lee-ready-tick-rule-n",
+ "date": "2026-12-21",
+ "title": "moonshot: consolidated-tape signed flow (Lee-Ready, tick rule, NBBO OFI) predicts the 5-minute mid weakly; no quintile clears costs either side (2023 screen)",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether trade-signed flow on the consolidated tape (Lee-Ready and tick-rule dollar imbalance, big-print and odd-lot imbalance, buy share, Cont-Kukanov-Stoikov NBBO order-flow imbalance, each over 10/60/300 s: indicator moon_ml_flow) plus 27 existing book/price/state features predict 1-15 minute long and SHORT round trips net of retail fees (and a 2c locate for shorts). Univariate quintiles, then gradient-boosted trees trained on 2023-H1 tickers and tested on 2023-H2 (ticker-blocked).",
+ "data": "Dataset moon_ml_flow_2023: 1,500 sampled 2023 events (seed 7), 20 s RTH rows, 1,755,000 rows; tradeable rows (price >= $1, up >= 30% on the day) 855,722. New label kind fwd_short_cross_bp (sell the bid at g+500 ms, cover the ask h later). Discovery data only.",
+ "found": "Unconditional net means are all negative (tradeable rows, spread <= 150 bp: long 5-min -120 bp, short -179 bp; spread <= 25 bp: long -42, short -59). No feature quintile is net positive on either side at 60/300/900 s; cost proxies (spread, price, effective spread) dominate the rankings and the flow features do not rank. Gross mid: the flow features' Spearman with the 5-min mid move is small (best |rho| 0.039, Lee-Ready 10 s +0.039, 60 s +0.037; pooled, not clustered). A tree model of the mid reaches out-of-sample Spearman 0.10 at 300 s and 0.17 at 900 s, but its predicted extremes sit where spreads are widest (top decile median spread 125 bp, bottom 107 bp), so net-of-cost labels are negative in every decile. Trading only where the forecast exceeds k x cost improves monotonically with k: at k=3, 300 s, short +37.7 bp (632 rows, 64 tickers, ticker-clustered 95% -61 to +126), long +1.7 (826 rows, 48 tickers, -60 to +117); at 900 s short +9.7 (-39 to +58). 20 configurations (k x horizon x side) were read; none has an interval above zero. Overlapping 20 s rows, so the row counts overstate independent trades.",
+ "not_tried": "Event-time (not clock-grid) sampling around bursts; horizons beyond 15 minutes and overnight; exchange-reported side from the Nasdaq book as a cleaner sign; per-ticker normalisation of flow; 2020-22 (not on disk).",
+ "evidence": [
+  "research/moonshot/moon_ml/screen2.py",
+  "research/moonshot/moon_ml/scratch_gb.py",
+  "research/moonshot/moon_ml/scratch_gb2.py",
+  "research/moonshot/moon_ml/screen2_moon_ml_flow_2023_150.csv",
+  "research/moonshot/moon_ml/screen2_moon_ml_flow_2023_25.csv",
+  "research/moonshot/moon_ml/charts/moon_ml_feature_spearman_2023.html",
+  "Terminal/replay_terminal/indicators/moon_ml_flow.py"
+ ],
+ "strategies": [],
+ "tags": [
+  "moonshot",
+  "moon_ml",
+  "signed-flow",
+  "ml"
+ ],
+ "author": "agent",
+ "created": 1797885192.1811593,
+ "updated": 1797885192.1811593,
+ "updates": []
+}

@@ -1,0 +1,9 @@
+{
+ "ok": true,
+ "result": {
+  "created": "2026-12-21-moon-md-v-verify-the-t-1-gap-up-short-moon-md-g1-earns-nothi",
+  "status": "not_supported_here",
+  "path": "Terminal/replay_terminal/findings/2026-12-21-moon-md-v-verify-the-t-1-gap-up-short-moon-md-g1-earns-nothi.json",
+  "next": "a new tracked file: commit it by named path; amend it with record_finding(id=..., note=...) as more is learned"
+ }
+}

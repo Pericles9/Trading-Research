@@ -1,0 +1,11 @@
+{
+ "ok": true,
+ "result": {
+  "strategy": "moon_ml_flow_rule",
+  "entry": {
+   "id": "32e3fc460b9f",
+   "t": 1797898908.9744384,
+   "text": "[agent] DISCOVERY 2023 (sample 1000 seed 11), both fail: short run 2e894cd485ae n=3813/412 ev/325 tk net -118.0 bp (CI -128 to -108), gross +18.4, -6.12c, pnl -$89,835, win 20.5%, control p 0.005 (null -173). long run 138390209e34 n=3415/409/321 net -79.3 (CI -88 to -71), gross +5.4, -4.88c, pnl -$54,069, win 25.4%, control p 0.005 (null -98). Flow-following has a small positive gross edge over 5 min that the spread, fees and locate swamp. Not confirmed (failed discovery)."
+  }
+ }
+}

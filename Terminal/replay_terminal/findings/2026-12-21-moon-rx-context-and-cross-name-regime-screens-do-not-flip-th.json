@@ -1,0 +1,32 @@
+{
+ "id": "2026-12-21-moon-rx-context-and-cross-name-regime-screens-do-not-flip-th",
+ "date": "2026-12-21",
+ "title": "moon_rx: context and cross-name regime screens do not flip the sign of simple post-crossing entries; exit study for short and long after the +30% crossing",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Minute-bar proxy screen (sim.py), discovery 2020-22 only: short and long entered 1/5/15/30 min after the first +30% crossing minute, with stops 5/10/20%, holds 30 min / to 15:55, trails and targets; bucketed by time of day of the crossing, names already crossed today (knowable), prior events of the ticker, days since the last event, price level, shares outstanding, market cap, short interest, reverse split, dilution filing, day of week, year, opening gap, and a cross-name 'follow-through' (mean return of the day's earlier crossers since their own crossing).",
+ "data": "All in-scope events 2020-22 with a crossing found in event_minute_bars_v2 (7,469 events, 1,890 tickers); costs = half spread each side + $0.013/sh + 2c/sh locate for shorts.",
+ "found": "Short after a regular-hours crossing (tau+5 to 15:55, n=4,991, 1,651 tickers): mean -125 bp (CI -182..-75), median +70 bp, win 53%: the median is positive but the right tail (squeezes) makes the mean negative. No context bucket made it reliably positive except price $2-5 (+14, CI -68..+103) and shares outstanding < 5M (+219, n=239, 72 tickers). Long after the crossing (30 min): -377 bp (CI -410..-341); negative in every bucket. Cross-name follow-through and hot-day counts did not change the sign (all buckets negative for short-to-close means). Exits: for the post-crossing short, every stop (5/10/20%) and trail (10-50%) lowered the mean vs holding to 15:55 (-125 -> -164..-299 bp); targets 20-30% about neutral. For the long, nothing helped. WARNING found on the way: any condition where the price is still below +30% during regular hours (e.g. premarket crossers that open below +30%) borrows the archive's selection (the day's RTH high reached +30%), giving fake long profits (+351 bp for a 5-15% opening gap). Those cells are not tradable evidence.",
+ "not_tried": "Leader/laggard ranking within a hot cluster at the tick level through the market panel (screened only with minute proxies); sympathy moves of non-event tickers (not in the archive); intraday regime switches; any of this on 2023-24 in the engine.",
+ "evidence": [
+  "research/moonshot/moon_rx/screen2.py",
+  "research/moonshot/moon_rx/screen2.csv",
+  "research/moonshot/moon_rx/screen3.py",
+  "research/moonshot/moon_rx/screen3.txt",
+  "research/moonshot/moon_rx/screen6.py",
+  "research/moonshot/moon_rx/screen6.txt",
+  "research/moonshot/moon_rx/exit_profile.txt"
+ ],
+ "strategies": [],
+ "tags": [
+  "moonshot",
+  "moon_rx",
+  "context",
+  "regime",
+  "exits"
+ ],
+ "author": "agent",
+ "created": 1797900043.9894063,
+ "updated": 1797900043.9894063,
+ "updates": []
+}

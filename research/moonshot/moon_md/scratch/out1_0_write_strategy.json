@@ -1,0 +1,5 @@
+{
+ "ok": false,
+ "error": "exists",
+ "detail": "strategies/moon_md_gapfade.py already exists: pass overwrite=true to replace it (the previous version is backed up), or choose another id"
+}

@@ -1,0 +1,170 @@
+{
+ "dev_signal_lag_ms": {
+  "id": "a78d4ea714",
+  "key": "signal_lag_ms",
+  "kind": "setting",
+  "values": [
+   500,
+   1000,
+   2000,
+   5000
+  ],
+  "n_saved": 4,
+  "points": [
+   {
+    "value": 5000,
+    "hash": "d3d40f575260",
+    "n": 3,
+    "mean_net_bp": -189.1715892642961,
+    "ci_lo": -194.84105056311103,
+    "ci_hi": -177.8326666666662,
+    "results_url": "http://127.0.0.1:8765/backtest#d3d40f575260"
+   },
+   {
+    "value": 2000,
+    "hash": "dde94f24c64b",
+    "n": 5,
+    "mean_net_bp": -340.6170249099032,
+    "ci_lo": -520.5372872117682,
+    "ci_hi": -70.7366314571056,
+    "results_url": "http://127.0.0.1:8765/backtest#dde94f24c64b"
+   },
+   {
+    "value": 1000,
+    "hash": "f3733ab85105",
+    "n": 5,
+    "mean_net_bp": -350.1678958755154,
+    "ci_lo": -530.5755767207896,
+    "ci_hi": -79.556374607604,
+    "results_url": "http://127.0.0.1:8765/backtest#f3733ab85105"
+   },
+   {
+    "value": 500,
+    "hash": "ca28eea6b36a",
+    "n": 5,
+    "mean_net_bp": -350.1678958755154,
+    "ci_lo": -530.5755767207896,
+    "ci_hi": -79.556374607604,
+    "results_url": "http://127.0.0.1:8765/backtest#ca28eea6b36a"
+   }
+  ],
+  "pending": 0,
+  "reading": "every point is a separate saved run on the same events; read the whole curve (and each point's n and interval), not its best point"
+ },
+ "conf_signal_lag_ms": {
+  "id": "e97c8b8898",
+  "key": "signal_lag_ms",
+  "kind": "setting",
+  "values": [
+   500,
+   1000,
+   2000,
+   5000
+  ],
+  "n_saved": 4,
+  "points": [
+   {
+    "value": 5000,
+    "hash": "38293da594ab",
+    "n": 194,
+    "mean_net_bp": -36.50601966173778,
+    "ci_lo": -130.7927596934817,
+    "ci_hi": 70.41897716352592,
+    "results_url": "http://127.0.0.1:8765/backtest#38293da594ab"
+   },
+   {
+    "value": 2000,
+    "hash": "7d90d86ab7f2",
+    "n": 200,
+    "mean_net_bp": -53.63335368092368,
+    "ci_lo": -141.1391626904739,
+    "ci_hi": 36.62055396400069,
+    "results_url": "http://127.0.0.1:8765/backtest#7d90d86ab7f2"
+   },
+   {
+    "value": 1000,
+    "hash": "5228f3c76e34",
+    "n": 201,
+    "mean_net_bp": -46.35371067830552,
+    "ci_lo": -135.78431263441053,
+    "ci_hi": 51.07029950947732,
+    "results_url": "http://127.0.0.1:8765/backtest#5228f3c76e34"
+   },
+   {
+    "value": 500,
+    "hash": "46b13ca9e73d",
+    "n": 205,
+    "mean_net_bp": -46.524369310267474,
+    "ci_lo": -138.38838810357302,
+    "ci_hi": 53.49450876201123,
+    "results_url": "http://127.0.0.1:8765/backtest#46b13ca9e73d"
+   }
+  ],
+  "pending": 0,
+  "reading": "every point is a separate saved run on the same events; read the whole curve (and each point's n and interval), not its best point"
+ },
+ "dev_order_latency_ms": {
+  "id": "37020dc880",
+  "key": "order_latency_ms",
+  "kind": "setting",
+  "values": [
+   500,
+   1500
+  ],
+  "n_saved": 2,
+  "points": [
+   {
+    "value": 1500,
+    "hash": "fe0c77579f57",
+    "n": 5,
+    "mean_net_bp": -340.90049172606405,
+    "ci_lo": -526.0588648870048,
+    "ci_hi": -63.16293198465283,
+    "results_url": "http://127.0.0.1:8765/backtest#fe0c77579f57"
+   },
+   {
+    "value": 500,
+    "hash": "8220d65e3fa1",
+    "n": 5,
+    "mean_net_bp": -350.1678958755154,
+    "ci_lo": -530.5755767207896,
+    "ci_hi": -79.556374607604,
+    "results_url": "http://127.0.0.1:8765/backtest#8220d65e3fa1"
+   }
+  ],
+  "pending": 0,
+  "reading": "every point is a separate saved run on the same events; read the whole curve (and each point's n and interval), not its best point"
+ },
+ "conf_order_latency_ms": {
+  "id": "7ab8850038",
+  "key": "order_latency_ms",
+  "kind": "setting",
+  "values": [
+   500,
+   1500
+  ],
+  "n_saved": 2,
+  "points": [
+   {
+    "value": 1500,
+    "hash": "b04c65995ff7",
+    "n": 204,
+    "mean_net_bp": -57.87896199245905,
+    "ci_lo": -150.7621054647289,
+    "ci_hi": 45.66750470278652,
+    "results_url": "http://127.0.0.1:8765/backtest#b04c65995ff7"
+   },
+   {
+    "value": 500,
+    "hash": "22ee5cb6795e",
+    "n": 205,
+    "mean_net_bp": -46.524369310267474,
+    "ci_lo": -138.38838810357302,
+    "ci_hi": 53.49450876201123,
+    "results_url": "http://127.0.0.1:8765/backtest#22ee5cb6795e"
+   }
+  ],
+  "pending": 0,
+  "reading": "every point is a separate saved run on the same events; read the whole curve (and each point's n and interval), not its best point"
+ }
+}

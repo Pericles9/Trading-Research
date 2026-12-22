@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-21-moon-fade-shorting-a-parabolic-leg-a-15-5-minute-rise-or-30",
+ "date": "2026-12-21",
+ "title": "moon_fade: shorting a parabolic leg (a 15% 5-minute rise, or 30% above RTH VWAP) of a 40%+ runner does not clear costs on 2023 with a 30-minute hold",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Strategy moon_fade_para. Short at the first point where the RTH high is >= 40% over the prior close AND (the mid rose >= 15% over the last 300 s, or the last price is >= 30% above the RTH VWAP); price >= $1; one trade per event; cover after 30 min or at 15:55; no stop.",
+ "data": "Design: behaviors_dev_2022 (2020-22, 1500-event sample, 15-min horizon, s06_behaviors.py). Engine: all 2023 events, touch fills, lag 500/500, retail fees, locate 2c, $5000, random-entry control 200.",
+ "found": "2020-22 screen (15 min): 300 s rise >= 15%: +171 bp [-12, 334], n=199 events; VWAP +30%: +203 [-14, 463], n=112. 2023 engine: r_min 0.15 -52 bp [-231, 131], median +473, win 64%, n=491 events / 306 tickers (5f612b6fa10e); VWAP >= 30%: +154 [-122, 422], median +433, win 59%, n=244 / 179 (1ceacb99581d). Control p_ge 0.005 in both cells, with null means of -503 and -667. The medians are large and positive, but a squeeze tail pulls the mean toward zero. Neither cell's interval clears zero, so 2024 was not spent on this.",
+ "not_tried": "Holds longer than 30 min (the first-crack short improved steadily with hold). The other two pre-registered cells (r_min 0.25 h1800; r_min 0.15 h3600) were not run, for time. Requiring a stall (r15 < 0) at entry.",
+ "evidence": [
+  "run 5f612b6fa10e",
+  "run 1ceacb99581d",
+  "research/moonshot/moon_fade/s06_behaviors.py"
+ ],
+ "strategies": [
+  "moon_fade_para"
+ ],
+ "tags": [
+  "moonshot",
+  "moon_fade",
+  "short"
+ ],
+ "author": "agent",
+ "created": 1797901336.4337366,
+ "updated": 1797901336.4337366,
+ "updates": []
+}

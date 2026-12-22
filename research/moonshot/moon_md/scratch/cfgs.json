@@ -1,0 +1,74 @@
+{
+ "G1": [
+  "moon_md_gapfade",
+  {},
+  {
+   "fees": "retail",
+   "locate_cents": 2.0,
+   "day_offset": 1
+  },
+  "gap1_10"
+ ],
+ "G2": [
+  "moon_md_gapfade",
+  {
+   "stop_bp": 2000
+  },
+  {
+   "fees": "retail",
+   "locate_cents": 2.0,
+   "day_offset": 1
+  },
+  "gap1_10"
+ ],
+ "G3": [
+  "moon_md_gapfade",
+  {},
+  {
+   "fees": "retail",
+   "locate_cents": 2.0,
+   "day_offset": 2
+  },
+  "gap2_10"
+ ],
+ "O1": [
+  "moon_md_overnight",
+  {},
+  {
+   "fees": "retail",
+   "locate_cents": 2.0,
+   "borrow_apr": 1.0,
+   "hold_sessions": 1,
+   "hold_exit": "15:55"
+  },
+  "gain_40"
+ ],
+ "O2": [
+  "moon_md_overnight",
+  {
+   "stop_bp": 3000
+  },
+  {
+   "fees": "retail",
+   "locate_cents": 2.0,
+   "borrow_apr": 1.0,
+   "hold_sessions": 1,
+   "hold_exit": "15:55"
+  },
+  "gain_40"
+ ],
+ "O4": [
+  "moon_md_overnight",
+  {
+   "gain_min": 100
+  },
+  {
+   "fees": "retail",
+   "locate_cents": 2.0,
+   "borrow_apr": 1.0,
+   "hold_sessions": 1,
+   "hold_exit": "15:55"
+  },
+  "gain_40"
+ ]
+}

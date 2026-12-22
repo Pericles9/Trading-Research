@@ -1,0 +1,7 @@
+[["get_run", {"run_hash": "dc970c46fd1f"}],
+ ["get_run", {"run_hash": "941a6e9c0c73"}],
+ ["list_runs", {"strategy": "moon_ml_gb_trade"}],
+ ["robustness", {"run_hash": "dc970c46fd1f", "reps": 2000, "slip_bp": 10}],
+ ["robustness", {"run_hash": "dc970c46fd1f", "reps": 2000, "slip_bp": 25}],
+ ["robustness", {"run_hash": "941a6e9c0c73", "reps": 2000, "slip_bp": 10}],
+ ["get_trades", {"run_hash": "dc970c46fd1f"}]]

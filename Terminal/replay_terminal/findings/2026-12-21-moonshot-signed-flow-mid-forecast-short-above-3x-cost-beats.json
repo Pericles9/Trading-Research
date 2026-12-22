@@ -1,0 +1,41 @@
+{
+ "id": "2026-12-21-moonshot-signed-flow-mid-forecast-short-above-3x-cost-beats",
+ "date": "2026-12-21",
+ "title": "moonshot: signed-flow mid forecast, short above 3x cost: beats random entry on gross in 2023 and 2024, loses net to the squeeze tail; flow rules lose net",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Engine backtests (Replay Terminal, touch fills, 500/500 ms lags, retail fees, 2c locate on shorts, flat 15:50) of (a) moon_ml_gb_trade: model_moon_ml_gb_mid (gradient-boosted 5-min mid forecast from consolidated-tape signed flow + book/state features, quarter walk-forward ticker-blocked folds on 2023, predicting 2024 from 2023 only) traded long when the forecast > 3 x (spread + fees) and short when < -3 x (spread + fees + locate), 300 s time stop, 1000 bp stop; (b) moon_ml_flow_rule: follow one-sided Lee-Ready flow (|imbalance| >= 0.5 over 60 s, NBBO OFI and the 60 s mid move agreeing), spread <= 50 bp, same exits. Plan registered before runs (record_note on both strategies).",
+ "data": "Discovery: 2023 sample 1000 events (seed 11). Confirmation: 2024 sample 1000 events (seed 11), read once, for the closest config only. 2020-22 not on disk. Dev sample runs first (control 200 everywhere).",
+ "found": "Discovery 2023, all four fail: forecast short run 941a6e9c0c73 n=241 trades/72 events/61 tickers, net -61.5 bp (ticker 95% -145 to +6), -9.67c, gross +51.8 bp, pnl -$2,956, win 49%, random-entry control p 0.005 (null mean -172); top-5 tickers dropped -101 bp; locate 0c -42.9 (-127 to +25), 5c -89.4. Forecast long run 53472c2decd6 n=298/84/71 net -124.3 (-177 to -70), gross -36.3, control p 0.56. Flow rule short run 2e894cd485ae n=3,813/412/325 net -118.0 (-128 to -108), gross +18.4, pnl -$89,835, control p 0.005; long run 138390209e34 n=3,415/409/321 net -79.3 (-88 to -71), gross +5.4, control p 0.005. Confirmation 2024 forecast short run dc970c46fd1f: n=205/70/64 net -46.5 bp (-138 to +53), +1.93c, gross +104.1, pnl -$1,909, win 54%, control p 0.005 (null -191); top-5 dropped -87.8. In both years the time-stop exits are positive (2024: 172 trades +159.5 bp, 63% win) and the stop-outs (2023: 18 at -1,115 bp; 2024: 32 at -1,161 bp) take it all. Signed flow carries a small, real directional edge over 5 minutes (gross positive, beats random entry), smaller than the round-trip cost except in the forecast's extreme short tail, where the adverse squeeze tail dominates. Nothing survived.",
+ "not_tried": "Exit research on the forecast short: a tighter stop, a forecast-reversal exit, a halt/LULD-up guard, skipping names near the up band (2024 has now been read for this config, so a new exit needs a fresh untouched slice or 2025 at the very end); event-time sampling around bursts; horizons beyond 15 min; the exchange-reported Nasdaq side as a cleaner sign; SSR and borrow availability (not modelled); 2020-22 (not on disk).",
+ "evidence": [
+  "run 941a6e9c0c73",
+  "run 53472c2decd6",
+  "run 2e894cd485ae",
+  "run 138390209e34",
+  "run dc970c46fd1f",
+  "run da50b474b7a0 (dev)",
+  "run dccdd5a90aaf (dev)",
+  "run fb8d5e0058e2 (dev)",
+  "run 64b9762995c5 (dev)",
+  "Terminal/replay_terminal/models/moon_ml_gb_mid.py (fit ba380f9a7e72; OOS Spearman by fold 0.058 / 0.113 / 0.116)",
+  "Terminal/replay_terminal/strategies/moon_ml_gb_trade.py",
+  "Terminal/replay_terminal/strategies/moon_ml_flow_rule.py",
+  "research/moonshot/moon_ml/charts/moon_ml_discovery_2023_net_bp.html"
+ ],
+ "strategies": [
+  "moon_ml_gb_trade",
+  "moon_ml_flow_rule"
+ ],
+ "tags": [
+  "moonshot",
+  "moon_ml",
+  "signed-flow",
+  "ml",
+  "short"
+ ],
+ "author": "agent",
+ "created": 1797899867.1581225,
+ "updated": 1797899867.1581225,
+ "updates": []
+}

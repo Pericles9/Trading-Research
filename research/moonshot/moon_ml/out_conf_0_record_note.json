@@ -1,0 +1,11 @@
+{
+ "ok": true,
+ "result": {
+  "strategy": "moon_ml_gb_trade",
+  "entry": {
+   "id": "d8172e859882",
+   "t": 1797898908.955856,
+   "text": "[agent] DISCOVERY 2023 (sample 1000 seed 11), all configs fail the registered criterion: gb_trade short k=3 run 941a6e9c0c73 n=241/72 ev/61 tk, net -61.5 bp (ticker CI -145 to +6), gross +51.8, -9.67c, pnl -$2,956, win 49%, control p 0.005 (null -172); dropping top-5 tickers -> -101 bp. gb_trade long k=3 run 53472c2decd6 n=298/84/71, net -124.3 (CI -177 to -70), gross -36.3, control p 0.56. Confirmation (2024 sample 1000 seed 11, plan change logged before reading: 1000 not 1500, for run time) is read once for the short config only, as the closest config, to see whether its gross edge replicates; it cannot make the config a candidate because discovery failed."
+  }
+ }
+}

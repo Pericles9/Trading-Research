@@ -1,0 +1,4 @@
+[
+ {"tool": "start_batch", "args": {"strategy": "moon_mbo_hodshort", "params": {"absorb_min": 0.5, "stop_bp": 8000, "min_price": 1}, "events": {"kind": "filter", "date_from": "2024-01-01", "date_to": "2024-12-31"}, "control_reps": 200, "workers": 3, "ack_frozen": true, "label": "moon_mbo_v CONFIRM 2024 (frozen, single read) minpx1 absorb 0.5 stop8000"}},
+ {"tool": "start_batch", "args": {"strategy": "moon_mbo_hodshort", "params": {"absorb_min": 0, "stop_bp": 8000, "min_price": 1}, "events": {"kind": "filter", "date_from": "2024-01-01", "date_to": "2024-12-31"}, "control_reps": 200, "workers": 3, "ack_frozen": true, "label": "moon_mbo_v CONFIRM 2024 (frozen, single read) minpx1 absorb 0 stop8000"}}
+]

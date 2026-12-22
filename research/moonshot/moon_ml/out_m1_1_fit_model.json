@@ -1,0 +1,410 @@
+{
+ "ok": true,
+ "result": {
+  "id": "t1",
+  "kind": "fit",
+  "label": "fit moon_ml_gb_mid",
+  "status": "done",
+  "message": "",
+  "n_done": 8,
+  "n_total": 8,
+  "n_err": 0,
+  "elapsed_s": 278.69155406951904,
+  "eta_s": null,
+  "result": {
+   "model": "moon_ml_gb_mid",
+   "name": "moon_ml GB 5-min mid forecast (agent)",
+   "fit_hash": "ba380f9a7e72",
+   "sha": "9381bdd837fc",
+   "file": "moon_ml_gb_mid",
+   "dataset": "moon_ml_flow_2023",
+   "dataset_hash": "88a443941b2d",
+   "dataset_tier": "full",
+   "features": [
+    "moon_ml_flow.lr{window_s=10}",
+    "moon_ml_flow.lr_big{window_s=10}",
+    "moon_ml_flow.lr_odd{window_s=10}",
+    "moon_ml_flow.tick{window_s=10}",
+    "moon_ml_flow.qofi{window_s=10}",
+    "moon_ml_flow.buy_share{window_s=10}",
+    "moon_ml_flow.lr{window_s=60}",
+    "moon_ml_flow.lr_big{window_s=60}",
+    "moon_ml_flow.lr_odd{window_s=60}",
+    "moon_ml_flow.tick{window_s=60}",
+    "moon_ml_flow.qofi{window_s=60}",
+    "moon_ml_flow.buy_share{window_s=60}",
+    "moon_ml_flow.lr{window_s=300}",
+    "moon_ml_flow.lr_big{window_s=300}",
+    "moon_ml_flow.lr_odd{window_s=300}",
+    "moon_ml_flow.tick{window_s=300}",
+    "moon_ml_flow.qofi{window_s=300}",
+    "moon_ml_flow.buy_share{window_s=300}",
+    "spread_bps",
+    "agent_mid_vol",
+    "book_imbalance{half_life_s=10}",
+    "microprice_tilt",
+    "trades_per_min",
+    "rz(trades_per_min, 1800)",
+    "ret(mid, 10)",
+    "ret(mid, 60)",
+    "ret(mid, 300)",
+    "ret(mid, 1800)",
+    "agent_rth_state.dd",
+    "agent_rth_state.vwap_dist",
+    "agent_rth_state.since_hod_s",
+    "agent_rth_state.rth_gap",
+    "price",
+    "tod",
+    "drawdown",
+    "luld_proximity.up",
+    "luld_proximity.down",
+    "dollar_volume",
+    "agent_tape_mix.odd_share",
+    "agent_tape_mix.big_share",
+    "touch_share",
+    "effective_spread",
+    "burst_magnitude",
+    "touch_depth.bid",
+    "touch_depth.ask"
+   ],
+   "columns": [
+    "x0",
+    "x1",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6",
+    "x7",
+    "x8",
+    "x9",
+    "x10",
+    "x11",
+    "x12",
+    "x13",
+    "x14",
+    "x15",
+    "x16",
+    "x17",
+    "x18",
+    "x19",
+    "x20",
+    "x21",
+    "x22",
+    "x23",
+    "x24",
+    "x25",
+    "x26",
+    "x27",
+    "x28",
+    "x29",
+    "x30",
+    "x31",
+    "x32",
+    "x33",
+    "x34",
+    "x35",
+    "x36",
+    "x37",
+    "x38",
+    "x39",
+    "x40",
+    "x41",
+    "x42",
+    "x43",
+    "x44"
+   ],
+   "step_s": 20.0,
+   "lag_ms": 500.0,
+   "target": "fwd_mid_bp_300",
+   "task": "regression",
+   "folds_kind": "quarter",
+   "embargo_days": 5,
+   "allow_nan": true,
+   "predict_through": "2024-12-31",
+   "oos": {
+    "n": 1323270,
+    "target_mean": 19.716194175295662,
+    "pred_mean": 6.580860086980778,
+    "mse": 90878.45049996184,
+    "pearson": 0.06290135932325358,
+    "spearman": 0.09381457103345864,
+    "by_pred_quintile": [
+     {
+      "q": 1,
+      "n": 264654,
+      "target_mean": -6.72333077396744,
+      "pred_mean": -71.43991436303487
+     },
+     {
+      "q": 2,
+      "n": 264654,
+      "target_mean": 12.001307445387965,
+      "pred_mean": -8.059193507778238
+     },
+     {
+      "q": 3,
+      "n": 264654,
+      "target_mean": 14.809824299353778,
+      "pred_mean": 7.86199907024769
+     },
+     {
+      "q": 4,
+      "n": 264654,
+      "target_mean": 29.017912693585814,
+      "pred_mean": 27.698703792499753
+     },
+     {
+      "q": 5,
+      "n": 264654,
+      "target_mean": 49.475257212118194,
+      "pred_mean": 76.84270544296953
+     }
+    ]
+   },
+   "oos_spearman_by_fold": {
+    "n_folds": 3,
+    "min": 0.05785550589755513,
+    "median": 0.11294632336708255,
+    "max": 0.11608372815609043
+   },
+   "n_rows": 1754982,
+   "created": 1797884702.2444644,
+   "elapsed_s": 275.47767901420593,
+   "reading": "Each fold predicts only its own test period, trained on earlier dates (minus the embargo) of tickers absent from that period. Pooled OOS metrics mix periods; the per-fold spread says how stable they are. A dev-sample dataset is exploration: tens of events, not evidence.",
+   "folds": [
+    {
+     "key": "2023Q1",
+     "start": "2023-01-01",
+     "end": "2023-03-31",
+     "train_cut": "2022-12-27",
+     "n_blocked_tickers": 399,
+     "n_train": 0,
+     "n_test": 431712,
+     "trained": false,
+     "train_max_date": null,
+     "why_untrained": "0 training rows < min_train_rows 20000"
+    },
+    {
+     "key": "2023Q2",
+     "start": "2023-04-01",
+     "end": "2023-06-30",
+     "train_cut": "2023-03-27",
+     "n_blocked_tickers": 446,
+     "n_train": 188352,
+     "n_test": 451620,
+     "trained": true,
+     "train_max_date": "2023-03-24",
+     "train_min_date": "2023-01-03",
+     "n_train_tickers": 134,
+     "oos": {
+      "n": 451620,
+      "target_mean": 21.23775896245038,
+      "pred_mean": 4.683736633222382,
+      "mse": 109105.42853747397,
+      "pearson": 0.023140554896330802,
+      "spearman": 0.05785550589755513,
+      "by_pred_quintile": [
+       {
+        "q": 1,
+        "n": 90324,
+        "target_mean": 6.068798187177682,
+        "pred_mean": -87.21251398246966
+       },
+       {
+        "q": 2,
+        "n": 90324,
+        "target_mean": 25.872075807421375,
+        "pred_mean": -12.863610701229545
+       },
+       {
+        "q": 3,
+        "n": 90324,
+        "target_mean": 17.084572687521558,
+        "pred_mean": 8.32892534614863
+       },
+       {
+        "q": 4,
+        "n": 90324,
+        "target_mean": 25.123006831219115,
+        "pred_mean": 31.101937073427884
+       },
+       {
+        "q": 5,
+        "n": 90324,
+        "target_mean": 32.040341298912175,
+        "pred_mean": 84.06394543023461
+       }
+      ],
+      "n_tickers": 270
+     }
+    },
+    {
+     "key": "2023Q3",
+     "start": "2023-07-01",
+     "end": "2023-09-30",
+     "train_cut": "2023-06-26",
+     "n_blocked_tickers": 364,
+     "n_train": 526482,
+     "n_test": 318240,
+     "trained": true,
+     "train_max_date": "2023-06-23",
+     "train_min_date": "2023-01-03",
+     "n_train_tickers": 302,
+     "oos": {
+      "n": 318240,
+      "target_mean": 15.239053364532028,
+      "pred_mean": 6.73070544709744,
+      "mse": 70896.82253573369,
+      "pearson": 0.09261945763621046,
+      "spearman": 0.11294632336708255,
+      "by_pred_quintile": [
+       {
+        "q": 1,
+        "n": 63648,
+        "target_mean": -16.311875668381628,
+        "pred_mean": -59.064602814916555
+       },
+       {
+        "q": 2,
+        "n": 63648,
+        "target_mean": 4.173823008474497,
+        "pred_mean": -6.607099653012058
+       },
+       {
+        "q": 3,
+        "n": 63648,
+        "target_mean": 10.289629250125506,
+        "pred_mean": 6.235749612462339
+       },
+       {
+        "q": 4,
+        "n": 63647,
+        "target_mean": 25.050278822925158,
+        "pred_mean": 22.31369417582509
+       },
+       {
+        "q": 5,
+        "n": 63649,
+        "target_mean": 52.99297239032405,
+        "pred_mean": 70.77502451916395
+       }
+      ],
+      "n_tickers": 198
+     }
+    },
+    {
+     "key": "2023Q4",
+     "start": "2023-10-01",
+     "end": "2023-12-31",
+     "train_cut": "2023-09-26",
+     "n_blocked_tickers": 517,
+     "n_train": 648162,
+     "n_test": 553410,
+     "trained": true,
+     "train_max_date": "2023-09-25",
+     "train_min_date": "2023-01-03",
+     "n_train_tickers": 339,
+     "oos": {
+      "n": 553410,
+      "target_mean": 21.049086971671958,
+      "pred_mean": 8.042872169853945,
+      "mse": 87494.49549740447,
+      "pearson": 0.09211382609661517,
+      "spearman": 0.11608372815609043,
+      "by_pred_quintile": [
+       {
+        "q": 1,
+        "n": 110681,
+        "target_mean": -13.822339747151261,
+        "pred_mean": -64.77674414041118
+       },
+       {
+        "q": 2,
+        "n": 110683,
+        "target_mean": 6.887894843744743,
+        "pred_mean": -5.742297328685465
+       },
+       {
+        "q": 3,
+        "n": 110682,
+        "target_mean": 16.284343250320873,
+        "pred_mean": 8.609550288807212
+       },
+       {
+        "q": 4,
+        "n": 110682,
+        "target_mean": 33.91687837046882,
+        "pred_mean": 28.255783101010767
+       },
+       {
+        "q": 5,
+        "n": 110682,
+        "target_mean": 61.978471026228135,
+        "pred_mean": 73.86753555865255
+       }
+      ],
+      "n_tickers": 332
+     }
+    },
+    {
+     "key": "2024Q1",
+     "start": "2024-01-01",
+     "end": "2024-03-31",
+     "train_cut": "2023-12-27",
+     "n_blocked_tickers": 588,
+     "n_train": 850572,
+     "n_test": 0,
+     "trained": true,
+     "train_max_date": "2023-12-26",
+     "train_min_date": "2023-01-03",
+     "n_train_tickers": 427
+    },
+    {
+     "key": "2024Q2",
+     "start": "2024-04-01",
+     "end": "2024-06-30",
+     "train_cut": "2024-03-27",
+     "n_blocked_tickers": 565,
+     "n_train": 920772,
+     "n_test": 0,
+     "trained": true,
+     "train_max_date": "2023-12-29",
+     "train_min_date": "2023-01-03",
+     "n_train_tickers": 456
+    },
+    {
+     "key": "2024Q3",
+     "start": "2024-07-01",
+     "end": "2024-09-30",
+     "train_cut": "2024-06-26",
+     "n_blocked_tickers": 610,
+     "n_train": 968760,
+     "n_test": 0,
+     "trained": true,
+     "train_max_date": "2023-12-29",
+     "train_min_date": "2023-01-03",
+     "n_train_tickers": 478
+    },
+    {
+     "key": "2024Q4",
+     "start": "2024-10-01",
+     "end": "2024-12-31",
+     "train_cut": "2024-09-26",
+     "n_blocked_tickers": 830,
+     "n_train": 772182,
+     "n_test": 0,
+     "trained": true,
+     "train_max_date": "2023-12-29",
+     "train_min_date": "2023-01-03",
+     "n_train_tickers": 397
+    }
+   ],
+   "indicator": "model_moon_ml_gb_mid",
+   "indicator_ok": true,
+   "indicator_message": null,
+   "next": "probe(ticker, date, ['model_moon_ml_gb_mid']), ctx.model('moon_ml_gb_mid') in a strategy, plot(view='binned', x='model_moon_ml_gb_mid', y='fwd(mid, 60)')"
+  },
+  "error": null
+ }
+}

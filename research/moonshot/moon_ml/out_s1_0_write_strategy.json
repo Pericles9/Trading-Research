@@ -1,0 +1,87 @@
+{
+ "ok": true,
+ "result": {
+  "installed": true,
+  "id": "moon_ml_gb_trade",
+  "file": "Terminal/replay_terminal/strategies/moon_ml_gb_trade.py",
+  "sha": "10a7e1586516",
+  "spec": {
+   "id": "moon_ml_gb_trade",
+   "name": "moon_ml: GB mid forecast vs cost (long or short, agent)",
+   "doc": "",
+   "category": "Agent",
+   "file": "moon_ml_gb_trade",
+   "version": 1797884768777907900,
+   "sha": "10a7e1586516",
+   "anchors": [],
+   "settings": {
+    "session": "rth",
+    "step_s": 20,
+    "fees": "retail",
+    "locate_cents": 2.0
+   },
+   "sessions_back": 1,
+   "params": [
+    {
+     "key": "side",
+     "label": "Side",
+     "default": "short",
+     "kind": "select",
+     "min": null,
+     "max": null,
+     "step": null,
+     "doc": "",
+     "options": [
+      [
+       "long",
+       "long"
+      ],
+      [
+       "short",
+       "short"
+      ]
+     ]
+    },
+    {
+     "key": "k",
+     "label": "Forecast / cost multiple",
+     "default": 3.0,
+     "kind": "number",
+     "min": 0.0,
+     "max": 20.0,
+     "step": null,
+     "doc": "",
+     "options": []
+    },
+    {
+     "key": "hold_s",
+     "label": "Time stop (s)",
+     "default": 300.0,
+     "kind": "number",
+     "min": 10,
+     "max": 3600,
+     "step": null,
+     "doc": "",
+     "options": []
+    },
+    {
+     "key": "stop_bp",
+     "label": "Protective stop (bp)",
+     "default": 1000.0,
+     "kind": "number",
+     "min": 50,
+     "max": 5000,
+     "step": null,
+     "doc": "",
+     "options": []
+    }
+   ]
+  },
+  "selftest": {
+   "trades_on_synthetic_tape": 0,
+   "ms": 25713.44279999903
+  },
+  "backup": null,
+  "library_log": "[agent] wrote strategies/moon_ml_gb_trade.py (source 10a7e1586516): moonshot moon_ml: written (see docstring)"
+ }
+}

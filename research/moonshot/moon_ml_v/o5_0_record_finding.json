@@ -1,0 +1,9 @@
+{
+ "ok": true,
+ "result": {
+  "created": "2026-12-21-verifier-the-signed-flow-forecast-short-k-3-has-no-leak-and",
+  "status": "not_supported_here",
+  "path": "Terminal/replay_terminal/findings/2026-12-21-verifier-the-signed-flow-forecast-short-k-3-has-no-leak-and.json",
+  "next": "a new tracked file: commit it by named path; amend it with record_finding(id=..., note=...) as more is learned"
+ }
+}

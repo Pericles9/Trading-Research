@@ -1,0 +1,2 @@
+[["start_batch", {"strategy": "moon_md_gapfade", "params": {}, "settings": {"fees": "retail", "locate_cents": 2.0, "day_offset": 1}, "events": {"kind": "dev"}, "control_reps": 200, "workers": 3, "label": "moon_md gapfade dev"}],
+ ["start_batch", {"strategy": "moon_md_overnight", "params": {}, "settings": {"fees": "retail", "locate_cents": 2.0, "borrow_apr": 1.0, "hold_sessions": 1, "hold_exit": "15:55"}, "events": {"kind": "dev"}, "control_reps": 200, "workers": 3, "label": "moon_md overnight dev"}]]
