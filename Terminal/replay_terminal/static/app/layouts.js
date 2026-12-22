@@ -3,11 +3,23 @@
 // export/import are plain JSON files. Two built-in starting layouts are built in code.
 import { App, bus, j, setCtx } from './store.js';
 
-export const PANEL_LABELS = { mbolist: 'MBO events', l2: 'L2 book', chart: 'Chart', transport: 'Clock', events: 'Events', scanner: 'Scanner', grid: 'Grid', overlay: 'Overlay', leaderboard: 'Leaderboard', activity: 'Activity', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals', bookmarks: 'Bookmarks', backtest: 'Backtest' };
+export const PANEL_LABELS = { mbolist: 'MBO events', l2: 'L2 book', ordermap: 'Order map', orderqueue: 'Order queue', callit: 'Call the pause', chart: 'Chart', transport: 'Clock', events: 'Events', scanner: 'Scanner', grid: 'Grid', overlay: 'Overlay', leaderboard: 'Leaderboard', activity: 'Activity', timeline: 'Timeline', quote: 'Quote', tape: 'Tape', fundamentals: 'Fundamentals', bookmarks: 'Bookmarks', backtest: 'Backtest' };
 let seq = 0;
 export const nextId = (type) => `${type}-${Date.now().toString(36)}${(seq++).toString(36)}`;
 
 export const BUILTINS = {
+  'Order flow': (api) => {                                   // every Nasdaq order as a line, the queue at the clock, the ordinary chart above, and random pauses to call by eye
+    App.replay = true;                                       // Replay: nothing after the clock is on the screen, so a pause can be called honestly
+    const chart = api.addPanel({ id: nextId('chart'), component: 'chart', title: 'Chart', params: { link: 'A' } });
+    const map = api.addPanel({ id: nextId('ordermap'), component: 'ordermap', title: 'Order map', params: { link: 'A' }, position: { referencePanel: chart, direction: 'below' } });
+    const queue = api.addPanel({ id: nextId('orderqueue'), component: 'orderqueue', title: 'Order queue', params: { link: 'A' }, position: { direction: 'right' }, initialWidth: 430 });
+    const call = api.addPanel({ id: nextId('callit'), component: 'callit', title: 'Call the pause', params: { link: 'A' }, position: { referencePanel: queue, direction: 'below' } });
+    const list = api.addPanel({ id: nextId('mbolist'), component: 'mbolist', title: 'MBO events', params: { link: 'A' }, position: { referencePanel: call, direction: 'within' } });
+    const clock = api.addPanel({ id: nextId('transport'), component: 'transport', title: 'Clock', params: { link: 'A' }, position: { referencePanel: map, direction: 'below' } });
+    call.api.setActive(); void list;
+    for (const [p, size] of [[queue, { width: 430 }], [clock, { height: 130 }], [chart, { height: 230 }], [call, { height: 330 }]]) { try { p.api.setSize(size); } catch (e) { /* sizes are a nicety */ } }
+    bus.emit('mode');
+  },
   'MBO': (api) => {                                          // every purchased MBO event-day in a list, the chart with the MBO layer on, the clock, and the quote / tape
     const list = api.addPanel({ id: nextId('mbolist'), component: 'mbolist', title: 'MBO events', params: { link: 'A' } });
     const chart = api.addPanel({ id: nextId('chart'), component: 'chart', title: 'Chart', params: { link: 'A', mbo: true, mboTrades: true }, position: { referencePanel: list, direction: 'right' }, initialWidth: 1000 });

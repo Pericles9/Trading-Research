@@ -6,6 +6,9 @@ import { TransportPanel, jumpMarker, setReplayMode, stepBy } from './transportpa
 import { EventsPanel } from './eventspanel.js';
 import { MboListPanel } from './mbolistpanel.js';
 import { L2Panel } from './l2panel.js';
+import { OrderMapPanel } from './ordermappanel.js';
+import { QueuePanel } from './queuepanel.js';
+import { CallPanel } from './callpanel.js';
 import { TimelinePanel } from './timelinepanel.js';
 import { ScannerPanel, jumpAlert } from './scannerpanel.js';
 import { GridPanel } from './gridpanel.js';
@@ -22,7 +25,7 @@ import { BUILTINS, PANEL_LABELS, apply, applyBuiltin, capture, nextId, server } 
 import { App, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
 
 const $ = (s) => document.querySelector(s);
-const TYPES = { mbolist: MboListPanel, l2: L2Panel, chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals, bookmarks: BookmarksPanel, backtest: BacktestPanel };
+const TYPES = { mbolist: MboListPanel, l2: L2Panel, ordermap: OrderMapPanel, orderqueue: QueuePanel, callit: CallPanel, chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals, bookmarks: BookmarksPanel, backtest: BacktestPanel };
 const dv = window['dockview-core'];
 let api = null, layoutName = null;
 

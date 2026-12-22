@@ -1,0 +1,48 @@
+{
+ "study": "leg_orders",
+ "written": "2026-12-22, before any phase label, order feature or outcome was computed. Only message counts by type on 24 random 2023 files had been looked at.",
+ "question": "What do the individual Nasdaq orders do through a leg up, the pause after it, and what follows? One minute into a pause, does what they are doing differ between pauses that go on to break up and pauses that break down?",
+ "different_from_before": "Earlier Nasdaq-book studies read the book at fixed times, at price levels, or at absorption firings (findings 2026-12-16-nasdaq-book-resting-orders..., 2026-12-20-nasdaq-bid-absorption-registered-read, 2026-12-21-nasdaq-bid-absorption-by-regime, 2026-12-21-moon-mbo-...). None anchored on the leg/pause/resolution sequence, and none split removals into filled / moved / pulled, or used the age of resting orders relative to the leg.",
+ "data": {
+  "pool": "every 2023 event-day with an order file on disk and in_scope TRUE in the event catalog",
+  "discovery": ["2023-01-01", "2023-06-30"],
+  "replication": ["2023-07-01", "2023-12-31"],
+  "first_seen": "replication events whose ticker has no discovery event",
+  "not_read": "2024 (not opened by this study), 2025 (sealed)",
+  "caveat": "2023 has been read by earlier book studies on other questions. Universe membership needs a +30% day, so every number is conditional on a day that became an event."
+ },
+ "session_et": ["08:00", "16:00"],
+ "price_series": "Nasdaq mid from the order book, one value per second (last message of the second); a second counts only with both sides present and spread <= max_spread",
+ "phases": {
+  "leg_pct": 0.05, "low_lookback_s": 600, "stall_s": 60, "fail_retrace": 0.5, "break_ext": 0.1, "pause_timeout_s": 1800, "pull_timeout_s": 600, "max_spread": 0.05,
+  "rules": "Leg up: mid at least leg_pct above the lowest mid of the last low_lookback_s. Pause: no new high for stall_s, never having given back fail_retrace of the leg. Pause ends UP when mid >= high + break_ext * leg height, DOWN when mid <= high - fail_retrace * leg height, else times out. Leg height is floored at leg_pct. All causal: the state at second s uses mids up to s."
+ },
+ "decision": "the second the pause is confirmed (stall_s after the high). Features use rows stamped at or before decision - 1 s.",
+ "outcome": "1 if the pause breaks UP before DOWN; timeouts and end-of-session are counted and reported, not used in the contrast",
+ "gates": {"spread_at_decision_max": 0.03, "min_msgs_pause": 30},
+ "near_touch_band": 0.01,
+ "features": {
+  "bid_net": "pause: (bid $ added - bid $ pulled) / bid $ (added + pulled), within the band",
+  "ask_net": "same on the ask",
+  "take_imb": "pause: (ask $ lifted - bid $ hit) / sum, exchange-reported side",
+  "bid_fill_share": "pause: bid $ hit / (bid $ hit + bid $ pulled)",
+  "ask_fill_share": "pause: ask $ lifted / (ask $ lifted + ask $ pulled)",
+  "bid_old": "share of near-touch bid $ from orders resting at least 60 s (placed before the high)",
+  "ask_old": "same on the ask",
+  "depth_imb": "(bid $ - ask $) / sum, within the band, at decision",
+  "bid_big": "largest single near-touch bid order as a share of near-touch bid $",
+  "ask_big": "same on the ask",
+  "hidden_share": "pause: $ of prints with no displayed order / all Nasdaq print $",
+  "cooling": "log(messages per s in the pause / in the leg)"
+ },
+ "baseline": ["position of the mid between the two exits at decision", "log leg height", "log leg duration", "spread at decision", "log price", "time of day (hours, and hours squared)", "pauses already seen that day (log1p)"],
+ "test": "Linear model of outcome on the baseline plus one feature at a time, features and baseline rank-normalised with discovery-period ranks. The number read is the change in the chance of breaking up per 1 s.d. of the feature, with ticker-clustered standard errors. Discovery: Benjamini-Hochberg 10% over the 12. Replication: same sign and 95% interval excluding 0.",
+ "controls": {
+  "negative": "outcome shuffled within event-day, 200 times: how many of 12 pass both periods",
+  "positive": "a planted feature = outcome plus noise sized to a 3-point effect must be recovered",
+  "sweep": "leg_pct 0.03 / 0.08, stall_s 30 / 120, one at a time: sign and size of the 12 effects",
+  "halts": "repeat without episodes that contain 240 s or more with no Nasdaq print"
+ },
+ "money_check": "Buy at the Nasdaq ask 1 s after decision, sell at the Nasdaq bid 1 s after the pause ends (or times out). Reported for every pause and for the top fifth of a score fitted on discovery only. Fees not included, so a lower bound on cost.",
+ "seed": 20261222
+}
