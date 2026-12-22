@@ -95,6 +95,7 @@ to keep.
 | **The human decides.** Status, verdict, tags and free notes in the library are the human's. You add dated log entries and run notes. | Program governance | Yes: `record_note` only writes those. |
 | **Nothing is closed (Cooper, 2026-12-19).** An earlier "closed" (D24, D25, D26, D43 and the others) means the approach tried did not work on that data, with the evidence on record. A new approach to the same question needs no decision: state in the plan what is different from the earlier attempt, cite the earlier findings (`findings`), pre-register, and run it. A positive backtest is reported with its controls like any other. | `CLAUDE.md` "Findings, not closed doors" | No. |
 | **Keep the findings library current.** `findings` before you start, `record_finding` as you learn: after every run, read, check or surprise, not at the end. Plain words; a code goes in parentheses after what it means. | Cooper, 2026-12-19 | No. |
+| **Say what you are thinking.** `record_thought` at every turning point: the question, a hunch and why, a surprise, what a result taught you, why you changed your mind or dropped an idea, what is left open. One or two plain sentences with the number that moved you. Your private reasoning is not kept, and the human reads your thinking before your actions. | Cooper, 2026-12-22 | No. |
 
 ### Full-tier protocol
 
@@ -141,6 +142,7 @@ options for the human.
     - **`start_sweep`** on the parameter you chose, and on `signal_lag_ms`.
     - **`start_grid`**, then **`grid_status`** and **`walk_forward`**, if you are choosing among settings.
 11. **`record_note`** and **`record_finding`**: one log line per thing you tried (what changed, the run hash, what it showed, with n), a note on the run, and a finding (or an amendment to the one you are working on) for anything learned. Do this as you go, not at the end.
+    **`record_thought`** all the way through, not only here: why you are trying the next thing, and what the last one taught you.
 12. Report to the human every configuration you ran, with run hashes and `results_url`s, and the chart files. Do not report only the last or the best.
 
 **Changing anything changes the run hash.** A strategy's run hash covers its source and the version of every indicator, composite and model id it names, including what those depend on and the fit of a model. So editing an indicator re-runs, rather than re-uses, every strategy that names it.
@@ -325,6 +327,7 @@ def signals(ctx, p):
 | `event_chart` | One event: price and mid, a run's trades, one panel per expression. | `ticker`, `date`, `exprs`, `run_hash`, `session`, `step_s`, `name` |
 | `library` | Every strategy with the human's status / verdict / tags, run counts, last tried, newest run. | — |
 | `record_note` | A dated `[agent]` log entry on a strategy, and / or a note appended to a run. | `strategy`, `entry`, `run_hash`, `run_note` |
+| `record_thought` | One thought, as you have it: shown first on the Backtest page's **Agent runs** tab, beside the step you were at. Append-only. | `kind` (question, hunch, tried, learned, surprise, changed_mind, dropped, decision, open), `text` |
 | `findings` | The findings library: what was looked at, on which data, what was found, what has NOT been tried. One finding in full (`id`) or a newest-first list. Read it before starting. | `id`, `query`, `status`, `tag`, `limit` |
 | `record_finding` | Create a finding, or amend one (`id` + `note`): status, evidence and not-tried are added to, history is kept, nothing is deleted. Tracked files in `findings/`; commit new ones by named path. | `id`, `title`, `kind`, `looked_at`, `data`, `found`, `status`, `not_tried`, `evidence`, `strategies`, `tags`, `note` |
 
@@ -371,7 +374,8 @@ A dataset build or fit that fails ends its task with status `error` and the reas
   - `Terminal/replay_terminal/user/strategy_library.json` (log entries and run notes only).
   - `Terminal/replay_terminal/findings/<date>-<slug>.json` (`record_finding`): the findings library, **tracked in git**, one file per finding so sessions never edit the same file. A new finding appears as an untracked file until committed; an amendment changes that file.
     Evidence entries are links: one path per entry (committed, repo-relative), or `run:<hash>` for a saved batch run. `test_fileview.py` fails on anything the Terminal cannot open.
-  - `user/agent_runs/` (`agent/runs.py`): what each agent did, step by step, read from its own transcript when the Backtest page's **Agent runs** tab opens. You write nothing for it; clear `description`s on your commands are what make it readable.
+  - `user/agent_runs/` (`agent/runs.py`): what each agent did, step by step, read from its own transcript when the Backtest page's **Agent runs** tab opens; clear `description`s on your commands make it readable. `thoughts.jsonl` in it is what `record_thought` appends to.
+  - `Terminal/replay_terminal/agent_accounts/<run id>.json` (`agent/thinking.py` has the format): a run's question, answer, lessons and each agent's line of thought, written up afterwards from the transcripts and labelled so on the page; tracked in git. Write one only for a run whose agents did not record their thoughts, and point every thought at the steps it rests on.
   - `Terminal/replay_terminal/cache/market/` (the panels, deletable).
   
   Market data is read-only.

@@ -25,7 +25,7 @@ INSTRUCTIONS = ("Research tools for the Replay Terminal (Mom_db): build indicato
                 "models), composites, datasets and walk-forward models, and strategies; backtest them; test their robustness; chart them. Everything is checked for look-ahead before it is "
                 "accepted. Call `guide` first: it holds the standing rules (long only, 2025 sealed, dev sample first, full tier when it is needed and by the guide's protocol, costs in bp and cents, ticker-clustered "
                 "uncertainty) and the workflow: library -> indicator_docs / list_indicators -> write_indicator or save_composite -> probe / plot -> (build_dataset -> write_model -> fit_model) "
-                "-> write_strategy -> start_batch on the dev sample -> robustness / start_sweep / start_grid -> record_note.")
+                "-> write_strategy -> start_batch on the dev sample -> robustness / start_sweep / start_grid -> record_note. Say what you are thinking with record_thought as you go.")
 
 
 def _result(rid, result) -> dict:

@@ -1,0 +1,299 @@
+{
+ "run": "8dca35c2",
+ "written": "2026-12-22",
+ "question": "A proposal listed eleven signals built from individual orders in Nasdaq's book, such as absorbed selling, a queue running out, refills after a sweep and hidden order splitting. Is it worth testing, and does any of it work?",
+ "answer": "Only one part was worth a test: a bid that soaks up a full queue of selling and holds. It came out backwards. Over the next minute prices were lower than when the same selling broke the bid, and buying lost about 110 bp a trade. None of twelve market settings turned it into a buy.",
+ "lessons": [
+  {
+   "text": "This wasn't new ground. Two of the eleven signals had already been measured here, and one of them, large orders being pulled as price approaches, had already been refuted.",
+   "agents": [
+    "a4d02cbb1e0fec2a3"
+   ]
+  },
+  {
+   "text": "Waiting in the queue at the bid is the trap. The order fills mostly when the signal is wrong, because if it's right the price leaves without you. Earlier work here measured that at -69 bp per fill.",
+   "agents": [
+    "aab272b4440c4bb3e",
+    "a4d02cbb1e0fec2a3"
+   ]
+  },
+  {
+   "text": "A held bid is not support. 60 seconds later prices were 20 to 28 bp lower than after a broken bid.",
+   "agents": [
+    "main"
+   ]
+  },
+  {
+   "text": "That gap depends on quiet days. Days with few signals average about -46 bp and the busiest third are near zero, so it is evidence against buying, not a short signal.",
+   "agents": [
+    "main"
+   ]
+  },
+  {
+   "text": "One well-controlled test beats eleven thin ones. By the reviewer's rough estimate, 240 event-days split across eleven signals could only pick up effects of 30 to 40 bp or more.",
+   "agents": [
+    "a81cdec9fb067785b"
+   ]
+  }
+ ],
+ "open": [
+  "Does the time until a queue runs out, or a refill after a sweep, say anything? Neither has been tested.",
+  "Why do quiet days behave so differently from busy ones?",
+  "Would the matching exit signal, an offer that soaks up buying, help close a trade?"
+ ],
+ "agents": {
+  "main": {
+   "idea": "Have four agents pick the proposal apart from different sides, then test only what survives.",
+   "ended": "The one idea that survived the review failed its test, in general and in every market setting.",
+   "thoughts": [
+    {
+     "kind": "decision",
+     "text": "Asked for four separate reviews: what we already know, whether the method holds, what the literature says, and whether the data exists.",
+     "steps": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "The reviews agreed: one narrow test, not eleven. The proposal was wrong about the ground being new and about having only 240 days.",
+     "steps": [
+      11,
+      14
+     ]
+    },
+    {
+     "kind": "decision",
+     "text": "Chose the held-bid idea and compared it with equal selling that broke the bid on the same day, so the day's own drift cancels out. Rules were fixed before any result was read.",
+     "steps": [
+      32,
+      35,
+      45
+     ]
+    },
+    {
+     "kind": "surprise",
+     "text": "The first check on sample data showed no signals at all in the 30 minutes after the crossing. The crossing time was being read the wrong way. Fixed and rebuilt.",
+     "steps": [
+      91,
+      93
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "The idea came out backwards. At 60 seconds, held bids did 28 and 20 bp worse than broken ones in the two halves of 2023, and buying lost 117 and 107 bp a trade.",
+     "steps": [
+      164,
+      193
+     ]
+    },
+    {
+     "kind": "hunch",
+     "text": "A result pointing the wrong way in both halves is odd. Maybe it depends on how days are counted.",
+     "steps": [
+      166
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "It does. Quiet days carry the negative result (about -46 bp) and the busiest days are near zero. Counted per signal, held and broken bids look about the same.",
+     "steps": [
+      166,
+      193
+     ]
+    },
+    {
+     "kind": "question",
+     "text": "Cooper asked whether it depends on market conditions. It fixed twelve settings in advance, including the textbook case of a held bid on a pullback in a rising move.",
+     "steps": [
+      194,
+      210
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "No setting makes it a buy. Four of the twelve patterns repeated, but they only change how bad it is: worst in the first five minutes and at the open.",
+     "steps": [
+      247,
+      248,
+      273
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "Two of those four are really one. 93% of signals in the first five minutes are also the day's first few.",
+     "steps": [
+      250
+     ]
+    },
+    {
+     "kind": "dropped",
+     "text": "It didn't build the model for resting an order at the bid, because the simpler trade had already failed.",
+     "steps": [
+      193
+     ]
+    }
+   ]
+  },
+  "a4d02cbb1e0fec2a3": {
+   "idea": "Compare each of the eleven signals with what has already been tried here.",
+   "ended": "Two were already measured or refuted, and parts of the rest overlap earlier work. Splitting by same-size orders and refills after a sweep were the clearly new ones.",
+   "thoughts": [
+    {
+     "kind": "question",
+     "text": "Is this really new, as the proposal says?",
+     "steps": [
+      0,
+      2
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "Bids that stay put were already measured, and they matter by only a few bp against a spread of about 50.",
+     "steps": [
+      4,
+      21
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "Fake depth was already refuted. Large orders are pulled less often as price approaches, not more.",
+     "steps": [
+      7,
+      21
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "Resting at the bid has been tried in 252 ways here and none had a positive average.",
+     "steps": [
+      14
+     ]
+    },
+    {
+     "kind": "open",
+     "text": "Same-size orders repeating at the bid, and how fast the book refills after a sweep, haven't been looked at.",
+     "steps": [
+      25
+     ]
+    }
+   ]
+  },
+  "a81cdec9fb067785b": {
+   "idea": "Judge the test design: enough data, fair controls, and within the project's standing rules.",
+   "ended": "Do one event study with four controls, and get a ruling on trade direction first.",
+   "thoughts": [
+    {
+     "kind": "question",
+     "text": "Could this design find a real effect, and would we believe it if it did?",
+     "steps": [
+      0,
+      3
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "240 days spread over eleven signals is too thin. By its rough estimate, only effects of 30 to 40 bp or more would show up.",
+     "steps": [
+      14
+     ]
+    },
+    {
+     "kind": "decision",
+     "text": "Suggested a single study of absorbed selling, measured as price moves first and as a trade only if that works.",
+     "steps": [
+      14
+     ]
+    },
+    {
+     "kind": "open",
+     "text": "Using Nasdaq's own record of who was buying or selling needed Cooper's go-ahead. Cooper later allowed it.",
+     "steps": [
+      2,
+      14
+     ]
+    }
+   ]
+  },
+  "aab272b4440c4bb3e": {
+   "idea": "Check the proposal's claims against how order books work and what the papers actually say.",
+   "ended": "The biggest flaw is one the proposal never names: a resting bid fills when you least want it to.",
+   "thoughts": [
+    {
+     "kind": "question",
+     "text": "Do the mechanics work the way the proposal says?",
+     "steps": [
+      0
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "If the offer really runs out and price ticks up, your bid never fills. You get filled in the cases where the signal was wrong.",
+     "steps": [
+      3
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "'No free parameters' isn't true. The run-out rate needs a time window, and it breaks down whenever the queue is growing.",
+     "steps": [
+      3
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "One key paper is misread. It explains why buy and sell orders come in streaks using broker IDs. Our feed doesn't carry those, and streaks don't make prices predictable.",
+     "steps": [
+      3
+     ]
+    },
+    {
+     "kind": "open",
+     "text": "The proposal has no simple yardstick to beat, such as plain queue imbalance or order-flow imbalance.",
+     "steps": [
+      3
+     ]
+    }
+   ]
+  },
+  "aff463a351544db34": {
+   "idea": "See what order-level data is really on disk and what the Terminal can do with it.",
+   "ended": "Far more data than the proposal assumed, but no way yet to place our own order in the queue.",
+   "thoughts": [
+    {
+     "kind": "question",
+     "text": "Is there enough data, and can the tools replay it?",
+     "steps": [
+      3,
+      6
+     ]
+    },
+    {
+     "kind": "surprise",
+     "text": "There is far more than 240 days: 12,784 event-days bought, across 2,925 tickers.",
+     "steps": [
+      7,
+      10
+     ]
+    },
+    {
+     "kind": "surprise",
+     "text": "Only 8,014 of them, all from 2023 and 2024, were on this machine. 4,769 were missing with no explanation. Cooper later said the laptop holds half the dataset.",
+     "steps": [
+      10,
+      11
+     ]
+    },
+    {
+     "kind": "learned",
+     "text": "The Terminal can read the book, but it can't track where our own order would sit in the queue.",
+     "steps": [
+      13,
+      15
+     ]
+    }
+   ]
+  }
+ }
+}
