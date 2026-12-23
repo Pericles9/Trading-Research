@@ -1,0 +1,35 @@
+{
+ "id": "2026-12-22-buying-a-rise-that-is-speeding-up-and-selling-on-order-imbal",
+ "date": "2026-12-22",
+ "title": "Buying a rise that is speeding up and selling on order imbalance does not beat random buys on the same stock and day",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Long entry when the mid's latest rise is at least twice as fast as the one before (15, 30, 60 s windows; at least 1% and twice the spread together), exit at the first strong net selling on Nasdaq, 3% stop, 5 minutes at most, sold at the bid or with a resting order one spread up. Controls are randomness: random entries on the same day, random entries 6-66 minutes later, shuffled exit times. Pre-registered in config/accel_imbalance.json.",
+ "data": "2,973 event-days of 2023 with a bought Nasdaq order file; 21,839 / 27,904 / 32,014 trades for 15 / 30 / 60 s, each with 20 random partners. 2024 not read for this rule; 2025 not opened.",
+ "found": "0 of 12 tests passed. Before the spread the rule makes +9 to +16 bp a trade and random same-day buys +13 to +15. After it the rule loses 63 to 71 bp and same-day random 55 to 56 (rule minus random -8 to -15 at the bid, every interval below 0), because an accelerating rise comes with a wider spread. Exit over shuffled sell times: +1.7 / -1.0, +2.6 / +1.0, +2.9 / +1.5 bp (first / second half); no second-half interval above 0. Known-random trades were called a signal in 10 of 240 entry tries and 2 of 240 exit tries. A lead at 09:30-10:00 (+29 / +19 bp over its partners before the spread) vanished against random buys in the same half hour: random buys then made +23 to +47, the drift of days picked for a 30% rise.",
+ "not_tried": "Entering with a resting order instead of crossing the spread; decisions faster than 5 s. Any new rule on these days should be compared with random buys at the same clock time first.",
+ "evidence": [
+  "results/databento_mbo/accel_imbalance/REPORT.md",
+  "results/databento_mbo/accel_imbalance/results_2023.json",
+  "results/databento_mbo/accel_imbalance/before_spread_2023.json",
+  "results/databento_mbo/accel_imbalance/open_check_2023.json",
+  "results/databento_mbo/accel_imbalance/charts/01_against_random.html",
+  "results/databento_mbo/accel_imbalance/charts/02_distribution.html",
+  "results/databento_mbo/accel_imbalance/charts/03_opening_half_hour.html",
+  "config/accel_imbalance.json"
+ ],
+ "strategies": [
+  "agent_accel_imbalance"
+ ],
+ "tags": [
+  "mbo",
+  "imbalance",
+  "momentum",
+  "random-control",
+  "registered"
+ ],
+ "author": "agent",
+ "created": 1797994336.7855456,
+ "updated": 1797994336.7855456,
+ "updates": []
+}

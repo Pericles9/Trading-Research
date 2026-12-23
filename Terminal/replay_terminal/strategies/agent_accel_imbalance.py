@@ -1,6 +1,6 @@
 """Buy when a rise is speeding up, sell when Nasdaq order imbalance flips to selling (config/accel_imbalance.json).
 Entry: the mid's return over the last w seconds is at least twice the return over the w seconds before, both up, together at least 1% and twice the spread. Exit: the first step where net buying over the last
-10 s on Nasdaq is at or below -0.6, with a stop and a maximum hold behind it. Result, against random entries and shuffled exits: results/databento_mbo/accel_imbalance/REPORT.md.
+10 s on Nasdaq is at or below -0.6, with a stop and a maximum hold behind it. Result: no better than random entries on the same stock and day, and it loses about 65 bp a trade: results/databento_mbo/accel_imbalance/REPORT.md.
 Nasdaq only, and only on days the archive bought (elsewhere it leaves on the stop or the clock)."""
 import numpy as np
 
