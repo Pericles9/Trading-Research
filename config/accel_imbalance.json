@@ -1,0 +1,38 @@
+{
+ "study": "Buy when a rise is speeding up, sell when Nasdaq order imbalance flips to selling (long only), against random trades",
+ "written": "2026-12-22, before any trade outcome of this rule was read",
+ "asked": "Cooper: 'rising strength, acceleration one could say and sell on imbalance' and 'test it, the control is just randomness. alot of the problems on these events have been noise mistaken as signal.'",
+ "cites": ["2026-12-22-order-imbalance-as-an-exit-waiting-while-buyers-press-at-the", "2026-12-22-nasdaq-order-imbalance-predicts-the-next-second-to-five-minu"],
+ "different_from_before": "The ignition entry asks for more prints than usual and any 1% rise; this asks the PRICE rise itself to be getting faster. Earlier, imbalance only adjusted a timed exit; here strong selling is the main exit, from the first step after entry.",
+ "data": {
+  "events": "in-scope event-days with a bought Nasdaq order file and ingested trades and quotes",
+  "develop": ["2023-01-01", "2023-06-30"], "check": ["2023-07-01", "2023-12-31"], "confirm": ["2024-01-01", "2024-12-31"],
+  "confirm_rule": "2024 is read once and only if a test passes both halves of 2023. All of it has been used by the imbalance exit study, so 2024 is a repeat on other days, not fresh data.",
+  "sealed": "2025 is not opened"
+ },
+ "entry": {
+  "windows_s": [15, 30, 60],
+  "rule": "mid return over the last w seconds is at least 2x the return over the w seconds before that, the earlier one is above 0, and the two together are at least 100 bp and at least 2x the quoted spread; first moment it turns true",
+  "speed_up": 2.0, "min_rise_bp": 100.0, "rise_spreads": 2.0, "max_spread_bp": 100.0,
+  "window": "08:00-15:30 ET, not in a known halt; the next entry of the same w at least 360 s later"
+ },
+ "exit": {
+  "imbalance": "leave at the first 5 s step after entry where net buying over the last 10 s on Nasdaq is at or below -0.6",
+  "strong": 0.6, "max_hold_s": 300, "stop_bp": 300, "flat_at": "15:55",
+  "orders": {"bid": "sell at the bid", "rest": "also rest a sell order at the entry price plus one entry spread; it fills only on exchange prints THROUGH its price, whatever is unsold leaves at the bid when an exit rule fires"},
+  "rest_spreads": 1.0
+ },
+ "engine": {"step_s": 5, "signal_lag_ms": 500, "order_latency_ms": 500, "fill_model": "touch", "limit_fill": "through", "session": "all", "fees": "none", "notional": 5000},
+ "controls": {
+  "random_day": "each trade is matched with 10 entries at random moments of the same stock-day: clock times dealt from the rule's own entry times on the development-sample days (times only, jittered +-5 minutes), same entry window and spread cap, same exits. Same stock, same day, same clock habits, no signal.",
+  "random_near": "each trade is matched with 10 entries at random moments 6 to 66 minutes after it, same window, cap and exits. It is the same stock while it is still active. Only later moments: a random moment BEFORE the signal would be chosen knowing the rise that follows.",
+  "random_exit": "the real entries keep their stop and maximum hold, but the imbalance leave times (steps from entry) are shuffled among all trades of the same w and half: same holds, no signal. The exact average over all shuffles is used.",
+  "noise_check": "the whole test is run on trades known to be noise (a random entry standing in for the signal, a shuffled exit standing in for imbalance); a 5% test should call noise a signal about 2.5% of the time on the good side"
+ },
+ "pass": {
+  "tests": "12 = 3 windows x 2 order types x (entry, exit). Entry: mean net bp minus random_day above 0 AND minus random_near above 0. Exit: mean net bp minus random_exit above 0. 95% intervals, whole tickers resampled, excluding 0 in Jan-Jun 2023 and again in Jul-Dec 2023, and Benjamini-Hochberg 5% over the 12 on Jan-Jun.",
+  "worth_trading": "separately: mean net bp above 0 with its interval, in both halves"
+ },
+ "also_reported": ["mean before the spread", "median and win rate", "why trades ended", "entry spread, price and time of day as description"],
+ "draws": 10, "bootstrap": 2000, "seed": 20261225
+}
