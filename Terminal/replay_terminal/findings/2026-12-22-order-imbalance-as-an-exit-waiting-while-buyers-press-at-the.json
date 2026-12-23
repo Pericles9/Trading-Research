@@ -1,0 +1,35 @@
+{
+ "id": "2026-12-22-order-imbalance-as-an-exit-waiting-while-buyers-press-at-the",
+ "date": "2026-12-22",
+ "title": "Order imbalance as an exit: waiting while buyers press at the end of a leg trade is confirmed on 2024 but worth 1-3 bp against losses near 100",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Whether Nasdaq order imbalance times the exit of entries the Terminal already has: wait up to 60 s past the exit while buying is strong; leave in the last 2 minutes on strong selling; cut when net buying, order flow and resting orders all sell; all three. Every rule trades identical entries and is compared with leaving at the same seconds without the signal. Pre-registered in config/imbalance_exit.json.",
+ "data": "2,973 event-days of 2023 and 5,041 of 2024 with a bought Nasdaq order file. Entries: buy the open (2,658 / 4,634 trades), a confirmed leg up held 5 minutes (25,853 / 49,256), six existing long entries (8,800 / 16,527). 2024 read once, after 2023 was committed. 2025 not opened.",
+ "found": "1 of 12 tests passed 2023: on confirmed legs, waiting adds +3.1 [2.0, 4.1] / +2.4 [1.5, 3.3] bp per trade; 2024 +1.3 [0.8, 1.9], over the same-seconds control +1.4 [0.9, 1.9], first-seen tickers +1.4 [0.7, 2.3]. Leaving early on legs looks larger (+4.8 / +7.7 / +8.2) but failed the first half ([-0.2, 9.7]) and a signal 30 minutes old earns +2.1 / +6.4 / +5.7, so most of it is not current selling. Cutting costs a position bought at the open 36-43 bp per trade. Swapping buying and selling makes every rule on legs lose. No entry becomes profitable: legs average -81 / -117 / -98 bp without a rule and -76 / -108 / -90 with all three; the six entries -101 / -101 / -108 and -96 / -97 / -102.",
+ "not_tried": "Selling with a resting order at the ask while buyers press (saves part of the spread); checking every second instead of every 5 s; leaving early after 11:30 only, on unused data; entries in wide-spread names, where imbalance is strongest.",
+ "evidence": [
+  "results/databento_mbo/imbalance_exit/REPORT.md",
+  "results/databento_mbo/imbalance_exit/results_2023.json",
+  "results/databento_mbo/imbalance_exit/results_2024.json",
+  "results/databento_mbo/imbalance_exit/charts/01_gain.html",
+  "results/databento_mbo/imbalance_exit/charts/02_distribution.html",
+  "results/databento_mbo/imbalance_exit/charts/03_level.html",
+  "results/databento_mbo/imbalance_exit/charts/04_where.html",
+  "config/imbalance_exit.json"
+ ],
+ "strategies": [
+  "agent_imbalance_exit"
+ ],
+ "tags": [
+  "mbo",
+  "imbalance",
+  "exit-timing",
+  "legs",
+  "registered"
+ ],
+ "author": "agent",
+ "created": 1797985291.6652095,
+ "updated": 1797985291.6652095,
+ "updates": []
+}

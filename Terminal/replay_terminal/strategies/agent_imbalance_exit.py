@@ -3,7 +3,7 @@
   early  in the last 120 s before the time exit, leave at the first strong selling
   cut    leave at the first moment net buying, order flow and resting orders all show strong selling
 Stops are never delayed. The next entry waits until the longest any rule could have held the last one, so every rule trades exactly the same entries and two runs can be compared trade by trade.
-Result: results/databento_mbo/imbalance_exit/REPORT.md. Nasdaq only, and only on days the archive bought (elsewhere the exits are the strategy's own)."""
+Result: waiting on a confirmed leg is confirmed on 2024 but worth 1-3 bp against losses near 100; the rest failed (results/databento_mbo/imbalance_exit/REPORT.md). Nasdaq only, and only on days the archive bought (elsewhere the exits are the strategy's own)."""
 from dataclasses import replace
 
 import numpy as np

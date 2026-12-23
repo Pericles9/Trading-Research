@@ -31,6 +31,12 @@
  ],
  "author": "agent",
  "created": 1797982166.1726236,
- "updated": 1797982166.1726236,
- "updates": []
+ "updated": 1797985291.668501,
+ "updates": [
+  {
+   "t": 1797985291.668501,
+   "author": "agent",
+   "text": "The exit rule left untried here has now been tested on real entries: waiting while buyers press is confirmed on 2024 but adds only 1-3 bp per trade; see 2026-12-22-order-imbalance-as-an-exit-waiting-while-buyers-press-at-the."
+  }
+ ]
 }
