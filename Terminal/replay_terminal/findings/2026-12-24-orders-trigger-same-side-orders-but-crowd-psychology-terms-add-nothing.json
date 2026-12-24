@@ -1,0 +1,27 @@
+{
+ "id": "2026-12-24-orders-trigger-same-side-orders-but-crowd-psychology-terms-add-nothing",
+ "date": "2026-12-24",
+ "title": "Nasdaq orders do trigger same-side orders within seconds, but crowd-psychology terms add nothing and a Hawkes forecast of price is worse than plain net buying",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Cooper's idea of modelling how people trigger each other to act with a Hawkes process on order-level data: herding, fear of missing out at new highs, panic at new lows, quotes as social proof, exhaustion. Exploration; plan committed before outcomes.",
+ "data": "Nasdaq order files 2023, 09:30-16:00: 200 event-days Jan-Jun (fit), 200 Jul-Dec on unseen tickers (test), one day per ticker; 142 / 139 days active enough for the price test. 2024 and 2025 not read.",
+ "found": "61% of fills are pieces of one sweep and must be merged. A buy brings .385 / .348 more buys within about 10 s (Jan-Jun / Jul-Dec); about .20 of it is at 1 s or faster and clear of the placebo, the 10 s part is not. No account ids, so splitting and copying look alike. New-high buys do not bring more buys (.370 / .327); new-low sells bring fewer sells (.245 / .207). Rank correlation with the next 10 s mid, Jul-Dec: Hawkes .056 [.045, .069], net buying over 10 s .068 [.057, .079], difference -.012 [-.021, -.004]; psychology terms add .001 [-.000, .001]. 0 of 900 signal x condition x trade cells clear the spread in Jan-Jun. Crowd share of buying is followed by lower prices at 5 min (-.064 / -.053), but given the past 1 and 5 minute returns it is -.012 [-.038, .015] / -.005 [-.034, .022]: price reversal (check added after the read).",
+ "not_tried": "Reactions between different stocks (one name's halt or new high triggering orders in another); events people can see, such as halts, scanner alerts and round prices, as triggers; order size as a retail marker; shorting the crowd peak at 60-300 aggressive orders per 5 min (+18 [-59, 86] / +81 [18, 152] bp after the spread, before fees and locate, picked after the read from many cells); a power-law memory; 2024.",
+ "evidence": [
+  "results/databento_mbo/crowd_hawkes/REPORT.md",
+  "config/crowd_hawkes.json",
+  "research/databento_mbo/crowd_hawkes/"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "hawkes",
+  "psychology",
+  "order-flow"
+ ],
+ "author": "agent",
+ "created": 1798134974.0293639,
+ "updated": 1798134974.0293639,
+ "updates": []
+}

@@ -50,3 +50,12 @@ def simulate(rng, T, mu_fn, mu_max, A, beta):
                         gen.append((kids, c))
     t = np.concatenate([x[0] for x in out]); k = np.concatenate([x[1] for x in out]); o = np.argsort(t)
     return t[o], k[o].astype(np.int64)
+
+
+def em_blocks(X, w, C, blk, L, it=250):
+    """As em, plus a free constant background in every (day, time block): w-weighted length L per block. Keeps slow drift out of the crowd terms."""
+    n = L.size; a = np.full(X.shape[1], .02); m = .5 * np.bincount(blk, w, n) / np.maximum(L, 1e-12)
+    for _ in range(it):
+        r = w / np.maximum(X @ a + m[blk], 1e-12)
+        a = a * (r @ X) / np.maximum(C, 1e-12); m = m * np.bincount(blk, r, n) / np.maximum(L, 1e-12)
+    return a, m
