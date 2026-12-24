@@ -28,9 +28,9 @@ def merge(t, gap):
     return np.flatnonzero(np.r_[True, np.diff(t) > gap]) if t.size else np.zeros(0, int)
 
 
-def one(path, date):
+def one(path, date, d=None):
     t0 = session_window(date)[2]
-    d = OL.build(OL.read_raw(path, recv=True), t0)
+    d = d or OL.build(OL.read_raw(path, recv=True), t0)
     s = lambda ns: (ns - t0) / 1e9
     ev = []; raw = 0
     ft = s(d["r_t"]); fk = d["r_k"] == OL.FILLED; side = d["o_ask"][d["r_o"]]; px = d["o_px"][d["r_o"]]

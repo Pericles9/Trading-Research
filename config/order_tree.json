@@ -1,0 +1,20 @@
+{
+ "label": "EXPLORATION, written before its outcomes were read. The July-December 2023 days were partly read by earlier studies, so this is not a clean confirmation.",
+ "question": "Does a tree model trained directly on the 60 s and 5 min result after the spread make money, and does Nasdaq order data add anything to price, spread, activity and clock?",
+ "data": "2023 in_scope Nasdaq order files, 09:30-16:00. Train: every Jan-Jun event-day. Test: every Jul-Dec event-day of tickers absent from Jan-Jun. 2024 not read, 2025 sealed.",
+ "different_this_time": "Earlier tree models used the consolidated tape and a 1-2 min take-profit label or predicted the mid; this one predicts the result after the spread, from order-level features, and holds one position at a time.",
+ "decision": "every 10 s with at least 20 aggressive orders in the last 5 min, two-sided book, spread <= 5%",
+ "outcome": "enter 1 s later at the far side of the Nasdaq quote, leave at the far side at the first good quote (two-sided, spread <= 5%) at or after the horizon, however late (a halt is held through); if none before the close, the last good quote. No fees, locate or borrow.",
+ "horizons_s": [60, 300], "sides": ["long", "short"],
+ "features": {"base": "past returns, volatility, price, spread, place in the day's and 10-min range, activity, clock", "orders": "base plus net buying by count and dollars, adds and pulls, depth, old and large orders, hidden share, Hawkes memories, new-high buys and new-low sells"},
+ "model": {"max_depth": 5, "eta": 0.05, "rounds": 250, "min_child_weight": 100, "subsample": 0.7, "colsample_bytree": 0.7, "rows_per_train_day": 300, "target_clip_bp": 1000, "tuning": "none"},
+ "folds": "4, by ticker, inside Jan-Jun",
+ "rules": {"positive": "trade when the forecast after costs is above 0", "top1": "trade when the forecast is above the 99th percentile of the out-of-fold Jan-Jun forecasts"},
+ "cells": "2 horizons x 2 sides x 2 feature sets x 2 rules = 16, all reported",
+ "pass": "mean per trade after the spread above 0 with the ticker-clustered 95% interval above 0 in out-of-fold Jan-Jun AND in Jul-Dec, and better than any-time trades on the same day and half hour",
+ "order_data_adds": "paired by day: rank correlation of forecast and outcome, orders minus base, interval above 0 in Jul-Dec",
+ "conditions": "for the orders model, rule top1: price under 1 / 1-5 / over 5, spread under 50 / 50-200 / over 200 bp, 09:30-10:00 / 10-12 / 12-16, within 3% of the high or not, activity under 60 / 60-300 / over 300",
+ "controls": ["trained on outcomes swapped between days", "planted +300 bp when net buying over 60 s is above 0.6, must be found", "same-day same-half-hour trades", "with and without results beyond 3,000 bp"],
+ "neural": "only worth building if order features add to the base model",
+ "seed": 20261224
+}
