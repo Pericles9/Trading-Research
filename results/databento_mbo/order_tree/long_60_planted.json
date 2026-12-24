@@ -1,0 +1,273 @@
+{
+ "horizon": 60,
+ "side": "long",
+ "mode": "planted",
+ "rows": [
+  892344,
+  402714
+ ],
+ "days": [
+  1264,
+  536
+ ],
+ "orders": {
+  "top_features": {
+   "net_n60": 0.291,
+   "spread": 0.203,
+   "vol": 0.083,
+   "net_usd60": 0.035,
+   "r900": 0.034,
+   "sec": 0.022,
+   "from_low": 0.02,
+   "hit_share_bid": 0.02,
+   "r300": 0.019,
+   "big_b": 0.017
+  },
+  "rank_train_oof": [
+   0.4383,
+   0.4273,
+   0.4486
+  ],
+  "train_oof_positive": {
+   "trades": {
+    "mean": 180.2,
+    "lo": 170.9,
+    "hi": 188.2,
+    "median": 208.0,
+    "win": 0.837,
+    "n": 35645,
+    "tickers": 585,
+    "without_top5_tickers": 179.5,
+    "p5_p95": [
+     -102.0,
+     426.0
+    ]
+   },
+   "minus_same_day_halfhour": {
+    "mean": 214.9,
+    "lo": 203.6,
+    "hi": 225.2,
+    "median": 232.4,
+    "win": 0.872,
+    "n": 35645,
+    "tickers": 585,
+    "without_top5_tickers": 213.2,
+    "p5_p95": [
+     -70.0,
+     487.0
+    ]
+   },
+   "before_spread": {
+    "mean": 13.2,
+    "lo": 11.0,
+    "hi": 15.5,
+    "median": 0.0,
+    "win": 0.468,
+    "n": 35645,
+    "tickers": 585,
+    "without_top5_tickers": 12.1,
+    "p5_p95": [
+     -195.0,
+     254.0
+    ]
+   },
+   "without_beyond_3000bp": {
+    "mean": 180.2,
+    "lo": 171.4,
+    "hi": 187.6,
+    "median": 207.9,
+    "win": 0.837,
+    "n": 35644,
+    "tickers": 585,
+    "without_top5_tickers": 179.4,
+    "p5_p95": [
+     -102.0,
+     426.0
+    ]
+   },
+   "dropped": 1
+  },
+  "train_oof_top1": {
+   "trades": {
+    "mean": 274.1,
+    "lo": 268.7,
+    "hi": 279.2,
+    "median": 280.5,
+    "win": 0.979,
+    "n": 4183,
+    "tickers": 365,
+    "without_top5_tickers": 272.7,
+    "p5_p95": [
+     137.0,
+     395.0
+    ]
+   },
+   "minus_same_day_halfhour": {
+    "mean": 252.1,
+    "lo": 245.3,
+    "hi": 258.9,
+    "median": 253.4,
+    "win": 0.981,
+    "n": 4183,
+    "tickers": 365,
+    "without_top5_tickers": 250.5,
+    "p5_p95": [
+     96.0,
+     400.0
+    ]
+   },
+   "before_spread": {
+    "mean": 13.6,
+    "lo": 9.2,
+    "hi": 18.5,
+    "median": 0.0,
+    "win": 0.481,
+    "n": 4183,
+    "tickers": 365,
+    "without_top5_tickers": 10.8,
+    "p5_p95": [
+     -99.0,
+     156.0
+    ]
+   },
+   "without_beyond_3000bp": {
+    "mean": 273.4,
+    "lo": 268.3,
+    "hi": 278.1,
+    "median": 280.5,
+    "win": 0.979,
+    "n": 4182,
+    "tickers": 364,
+    "without_top5_tickers": 271.9,
+    "p5_p95": [
+     137.0,
+     395.0
+    ]
+   },
+   "dropped": 1
+  },
+  "rank_test": [
+   0.4448,
+   0.4274,
+   0.4634
+  ],
+  "test_positive": {
+   "trades": {
+    "mean": 191.9,
+    "lo": 178.1,
+    "hi": 203.3,
+    "median": 226.5,
+    "win": 0.856,
+    "n": 15663,
+    "tickers": 314,
+    "without_top5_tickers": 187.2,
+    "p5_p95": [
+     -73.0,
+     400.0
+    ]
+   },
+   "minus_same_day_halfhour": {
+    "mean": 216.1,
+    "lo": 201.2,
+    "hi": 226.8,
+    "median": 237.7,
+    "win": 0.886,
+    "n": 15663,
+    "tickers": 314,
+    "without_top5_tickers": 212.1,
+    "p5_p95": [
+     -51.0,
+     453.0
+    ]
+   },
+   "before_spread": {
+    "mean": 10.9,
+    "lo": 8.0,
+    "hi": 14.2,
+    "median": 0.0,
+    "win": 0.468,
+    "n": 15663,
+    "tickers": 314,
+    "without_top5_tickers": 9.0,
+    "p5_p95": [
+     -168.0,
+     214.0
+    ]
+   },
+   "without_beyond_3000bp": {
+    "mean": 190.9,
+    "lo": 177.6,
+    "hi": 201.6,
+    "median": 226.5,
+    "win": 0.856,
+    "n": 15658,
+    "tickers": 314,
+    "without_top5_tickers": 185.9,
+    "p5_p95": [
+     -73.0,
+     399.0
+    ]
+   },
+   "dropped": 5
+  },
+  "test_top1": {
+   "trades": {
+    "mean": 275.6,
+    "lo": 271.8,
+    "hi": 278.9,
+    "median": 281.7,
+    "win": 0.995,
+    "n": 3279,
+    "tickers": 185,
+    "without_top5_tickers": 274.5,
+    "p5_p95": [
+     173.0,
+     365.0
+    ]
+   },
+   "minus_same_day_halfhour": {
+    "mean": 255.2,
+    "lo": 250.1,
+    "hi": 260.2,
+    "median": 259.5,
+    "win": 0.994,
+    "n": 3279,
+    "tickers": 185,
+    "without_top5_tickers": 256.4,
+    "p5_p95": [
+     147.0,
+     361.0
+    ]
+   },
+   "before_spread": {
+    "mean": 4.7,
+    "lo": 1.0,
+    "hi": 8.4,
+    "median": 0.0,
+    "win": 0.455,
+    "n": 3279,
+    "tickers": 185,
+    "without_top5_tickers": 1.5,
+    "p5_p95": [
+     -80.0,
+     107.0
+    ]
+   },
+   "without_beyond_3000bp": {
+    "mean": 276.6,
+    "lo": 273.3,
+    "hi": 279.7,
+    "median": 281.7,
+    "win": 0.995,
+    "n": 3278,
+    "tickers": 185,
+    "without_top5_tickers": 275.7,
+    "p5_p95": [
+     173.0,
+     365.0
+    ]
+   },
+   "dropped": 1
+  }
+ }
+}

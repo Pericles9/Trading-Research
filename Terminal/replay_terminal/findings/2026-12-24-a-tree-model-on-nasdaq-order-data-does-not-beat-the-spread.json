@@ -1,0 +1,27 @@
+{
+ "id": "2026-12-24-a-tree-model-on-nasdaq-order-data-does-not-beat-the-spread",
+ "date": "2026-12-24",
+ "title": "A tree model trained on the 1 and 5 minute result after the spread does not make money in both halves of 2023, and order data adds almost nothing to price, spread and activity",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether learning straight from order-level features (the practical version of a neural Hawkes) can forecast 60 s and 5 min results after the spread, long or short, and whether order data adds to price-only features. Exploration; plan committed before outcomes.",
+ "data": "Nasdaq order files 2023, 09:30-16:00, every 10 s: train 1,264 event-days / 594 tickers Jan-Jun, test 536 days / 331 unseen tickers Jul-Dec (partly read by earlier studies). 2024 and 2025 not read.",
+ "found": "0 of 16 cells above zero after the spread in both halves. Most confident 1%, with order data (Jan-Jun out of fold / Jul-Dec): long 60 s -13 [-23, -4] / -7 [-21, 6] bp; short 60 s -61 [-84, -42] / -17 [-40, 6]; long 5 min -22 [-50, 5] (n 1,107) / +42 [10, 79] (n 521); short 5 min -86 [-153, -14] (n 882) / +160 [25, 319] (n 176). The 5 min short wins at the median in both halves (+79 / +221) but 22 of 882 Jan-Jun trades moved over 3,000 bp; price-only features do as well. Order data adds .008 to .015 of daily rank correlation at 60 s and nothing clear of zero at 5 min. 0 of 56 condition cells clear zero in both halves. Planted edge found, swapped outcomes give nothing. Knowing the next orders exactly would still lose at 10 s on the strongest tenth (-53 to -62 bp) but make +29 to +90 bp at 60 s and +143 to +300 at 5 min.",
+ "not_tried": "What the rare huge losses of the 5 min short have in common (halts, squeezes) and whether they can be avoided with what is known at entry; a stop or smaller size; charging locate and the short-sale restriction; 2024; a sequence (neural) model; holds beyond 5 minutes; resting orders instead of crossing.",
+ "evidence": [
+  "results/databento_mbo/order_tree/REPORT.md",
+  "config/order_tree.json",
+  "research/databento_mbo/order_tree/"
+ ],
+ "strategies": [],
+ "tags": [
+  "mbo",
+  "model",
+  "order-flow",
+  "hawkes"
+ ],
+ "author": "agent",
+ "created": 1798135719.7905865,
+ "updated": 1798135719.7905865,
+ "updates": []
+}
