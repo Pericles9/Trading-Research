@@ -1,0 +1,62 @@
+prior close estimated for 17 added days; still missing 42
+                                            cell               per      n  tickers  mean   lo   hi  median  win  wo_top5   p99
+0                                       NH10_any           2020-22    701      449  -292 -447 -125    -788 0.31     -384  8808
+1                                       NH10_any           2023-24    793      465  -215 -383  -28    -817 0.32     -304 10986
+2                                       NH10_any  2023-24 no added    759      458  -386 -531 -233    -872 0.31     -475  8751
+3                                     NH10_tight           2020-22    308      239   -40 -300  205    -501 0.37     -237  8778
+4                                     NH10_tight           2023-24    286      221    55 -226  359    -484 0.38     -147 10481
+5                                     NH10_tight  2023-24 no added    265      210  -157 -395   84    -531 0.36     -354  9278
+6                                       NH20_any           2020-22    544      377  -186 -362    5    -630 0.34     -283  8667
+7                                       NH20_any           2023-24    614      394   -67 -282  142    -686 0.35     -182 12390
+8                                       NH20_any  2023-24 no added    586      386  -243 -430  -46    -734 0.33     -359  9787
+9                                     NH20_tight           2020-22    244      202   -27 -283  235    -457 0.39     -216  8625
+10                                    NH20_tight           2023-24    212      173   298   -8  700    -229 0.44       42  9740
+11                                    NH20_tight  2023-24 no added    198      165   129 -156  473    -321 0.43     -129  9412
+12     control: random tight minute, same events           2020-22  23279      200   199  -58  485    -151 0.45      196  9204
+13     control: random tight minute, same events           2023-24  16721      171   555  244  862      63 0.53      549 11912
+14     control: random tight minute, same events  2023-24 no added  16188      163   485  216  808      66 0.53      479 11146
+15      control: random tight minute, all events           2020-22  23084      584  -277 -403 -145    -401 0.34     -281  6560
+16      control: random tight minute, all events           2023-24  16916      581    -1 -174  192    -186 0.42       -8  8881
+17      control: random tight minute, all events  2023-24 no added  16558      572   -51 -216  143    -191 0.42      -57  8295
+18  control: rested, within 3% of high, no break           2020-22   3769      258   -21 -188  156      14 0.52      -35  2940
+19  control: rested, within 3% of high, no break           2023-24   3535      172    88   -7  210     -18 0.46       72  2570
+20  control: rested, within 3% of high, no break  2023-24 no added   3316      167    94   -3  217     -10 0.48       79  2570
+21                                      NH40_any           2020-22    400      300  -196 -389   16    -624 0.34     -329  9246
+22                                      NH40_any           2023-24    450      320   -35 -295  219    -645 0.36     -193 12791
+23                                      NH40_any  2023-24 no added    430      312  -178 -399   66    -681 0.35     -329  9810
+24                                    NH40_tight           2020-22    190      164  -158 -425  159    -517 0.35     -389  8625
+25                                    NH40_tight           2023-24    157      135   321  -31  722    -177 0.45       23  8941
+26                                    NH40_tight  2023-24 no added    147      127   178 -174  524    -258 0.43     -130  9091
+27                                      NH60_any           2020-22    315      246  -131 -360  107    -626 0.35     -292  9118
+28                                      NH60_any           2023-24    354      268   -40 -325  261    -676 0.35     -240 13108
+29                                      NH60_any  2023-24 no added    339      261  -190 -462  101    -689 0.34     -378  9236
+30                                    NH60_tight           2020-22    153      133  -176 -498  172    -541 0.36     -433  7164
+31                                    NH60_tight           2023-24    128      113   252 -157  696    -229 0.43      -92  8252
+32                                    NH60_tight  2023-24 no added    121      107   127 -241  506    -258 0.41     -201  8260
+
+model train rows 47322 tickers 809 test rows 102661 spearman 0.136
+        bin      n  tickers  score  mean   lo   hi  median  no_added
+0      dec0  10267      488  -1022  -409 -536 -290    -731      -487
+1      dec1  10266      733   -599  -175 -281  -61    -389      -213
+2      dec2  10266      899   -395  -107 -192  -15    -231      -124
+3      dec3  10266      992   -263   -98 -149  -43    -155      -100
+4      dec4  10266     1071   -173   -72 -119  -24    -111       -74
+5      dec5  10266     1092   -104   -56 -100  -11    -103       -58
+6      dec6  10266     1071    -45   -65 -107  -27     -89       -67
+7      dec7  10266     1013      7   -45  -81   -8     -66       -45
+8      dec8  10271      896     84   -45  -94    5     -64       -45
+9      dec9  10261      613    310   -49 -123   13    -101       -49
+10    top1%   1027      103    647    -7 -242  227    -126        -7
+11  score>0  26825     1059    155   -46  -89 0.25     -78       -46
+
+driftless chance of doubling before a 25% fall from peak: 0.0625
+L50 disc n 1736 doubled 37 0.021 gained 50% 0.093 driftless 0.198
+L50 check n 1925 doubled 58 0.030 gained 50% 0.118 driftless 0.198
+L100 disc n 523 doubled 15 0.029 gained 50% 0.130 driftless 0.198
+L100 check n 717 doubled 34 0.047 gained 50% 0.151 driftless 0.198
+L200 disc n 145 doubled 6 0.041 gained 50% 0.117 driftless 0.198
+L200 check n 273 doubled 18 0.066 gained 50% 0.147 driftless 0.198
+O50 disc n 808 doubled 13 0.016 gained 50% 0.097 driftless 0.198
+O50 check n 945 doubled 30 0.032 gained 50% 0.111 driftless 0.198
+NH disc n 525 doubled 17 0.032 gained 50% 0.107 driftless 0.198
+NH check n 574 doubled 27 0.047 gained 50% 0.118 driftless 0.198
