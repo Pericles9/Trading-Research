@@ -25,7 +25,7 @@ Daily rank correlation, orders minus price-only: 60 s +.015 / +.012 (long) and +
 The typical trade wins in both halves (median +79 / +221 bp, 53% / 61% win), but rare huge losses sink Jan-Jun: 22 of 882 trades moved more than 3,000 bp, and without them the mean is +6 [-47, 66]. Those losses are real and cannot be dropped. Price-only features do as well, so this is not an order-flow effect. Locate, borrow and the short-sale restriction are not charged. An earlier near-high short looked similar in 2023 and failed in 2024.
 
 ## Conditions
-14 conditions x 4 trades = 56 read (orders model, top 1%). None has its interval above zero in both halves. Best in both: long 5 min at 09:30-10:00, +26 [-15, 67] and +106 [66, 152]; the opening half hour drifts up on days picked for a 30% rise.
+14 conditions x 4 trades = 56 read (orders model, top 1%). None has its interval above zero in both halves. Three are positive in both: short 5 min with spreads under 50 bp, +70 [-127, 279] (n 147) and +54 [-433, 470] (n 21); long 5 min at 09:30-10:00, +26 [-15, 67] (n 380) and +106 [66, 152] (n 263), where days picked for a 30% rise drift up anyway; long 5 min with spreads under 50 bp, +6 [-14, 30] (n 745) and +38 [7, 71] (n 422).
 
 ## Checks
 Planted +300 bp edge: found (99.5% of top trades win). Outcomes swapped between days: rank correlation -.000, trades equal to same-day trades (-0.3 [-7, 7]).
