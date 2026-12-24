@@ -1,0 +1,26 @@
+{
+ "label": "EXPLORATION, written before any outcome was read. Not a confirmation test.",
+ "question": "Do orders on the Nasdaq book trigger other orders in ways crowd psychology predicts, and does that forecast price better than plain net buying, by enough to trade?",
+ "data": "Nasdaq order-by-order files, 2023, in_scope event-days, 09:30-16:00 ET. fit: Jan-Jun, 200 tickers, one day each. test: Jul-Dec, 200 tickers never in the fit half, one day each. Seed 20261224. 2024 not read, 2025 sealed.",
+ "seed": 20261224, "n_fit": 200, "n_test": 200,
+ "cleaning": "Fills by the same side within merge_ms of the previous one are ONE aggressive order (a sweep is one decision). A cancel and re-add in the same nanosecond is a move, not a pull. Adds and pulls count only within 1% of the touch.",
+ "merge_ms": 5,
+ "model": "Rate of aggressive buys and of aggressive sells = day constant + sum over sources and half-lives of (children per parent) x exponential memory. The 600 s memory is the slow background, not crowd behaviour.",
+ "sources": ["buy", "buy_newhigh", "sell", "sell_newlow", "add_bid", "add_ask", "pull_bid", "pull_ask"],
+ "half_lives_s": [0.01, 0.1, 1, 10, 60, 600],
+ "human_half_lives_s": [1, 10, 60],
+ "ideas": {
+  "herding": "a buy brings more buys at human speed (1-60 s) than its placebo",
+  "fear_of_missing_out": "a buy at a new high of the day brings more buys than an ordinary buy",
+  "panic_beats_greed": "a sell at a new 10-minute low brings more sells than a new-high buy brings buys",
+  "social_proof_in_the_book": "bids added / asks pulled near the touch bring buys",
+  "exhaustion": "when most buying is reaction to earlier buying, price is lower 5 minutes later"
+ },
+ "controls": ["placebo: each event moved to a random time in its own 120 s block, separately per stream", "planted: a simulated crowd with known answers over a drifting background", "bootstrap by ticker"],
+ "signals": ["hawkes: expected buys minus sells over the horizon, over their sum", "hawkes_plain: same without new-high / new-low terms", "net10 and net60: plain net buying (count) over 10 and 60 s", "crowd: share of expected buying that is human-speed reaction"],
+ "horizons_s": [10, 60, 300],
+ "decision": "every 5 s, at least 20 aggressive orders in the last 5 min, two-sided book, spread <= 5%; entry and mid measured 1 s later",
+ "conditions": {"price": [1, 5], "spread_bp": [50, 200], "clock": ["09:30-10:00", "10:00-12:00", "12:00-16:00"], "near_high": "within 3% of the day's high", "activity": "aggressive orders in 5 min: under 60, 60-300, over 300"},
+ "trade": "top / bottom tenth of the signal (cut-offs from the fit half): buy at the ask and sell at the bid, or the reverse, no fees",
+ "limits": "Nasdaq only; halts are not modelled; one split of one year; archive kept only days that rose 30%, so long drift is flattering"
+}
