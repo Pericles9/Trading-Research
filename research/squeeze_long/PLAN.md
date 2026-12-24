@@ -33,3 +33,14 @@ top 1% / 5 best trades; ticker-clustered intervals.
 
 **A lead** = a condition positive after costs in both periods, with the 2023-24 result still positive without the dropped days.
 8 entries x 4 exits = 32 base cells; 11 conditions x 3 bins x 8 entries on one exit (trail 25%) = 264 condition cells.
+
+## Second round (written after the first screen was read, before the second was run)
+First screen: 0 of 32 base cells positive in either period; 5 of 264 condition cells positive in both. The least bad entry was the
+new high after a 20-minute rest (NH), and within it tight spread / heavy dollar volume. This round is picked from those results, so
+2023-24 is no longer a clean check for it.
+1. **Every** NH, not only the first (flat before re-entry), rest 10 / 20 / 40 / 60 min, spread at entry below 50 bp or not (8 cells), trail 25%.
+2. Its control: random eligible minutes on the same events with the same spread gate, and minutes with no new high at the same distance
+   (within 3%) below the day high, same gate: is it the breakout or just the liquid name?
+3. One model (gradient-boosted trees, one setting) of the net trail-25% return at every 10th eligible minute, trained on 2020-22 only,
+   tickers of 2023-24 removed from training, read on 2023-24 by score decile. Same 11 conditions + distance to high, minutes since high, VWAP distance.
+4. Base rate: after each level crossing, how often the price then doubles before falling 25% from its peak, against the driftless benchmark.
