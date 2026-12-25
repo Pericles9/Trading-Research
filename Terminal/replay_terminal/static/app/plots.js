@@ -284,7 +284,7 @@ function showResp(c) {
   const host = $('#figHost'), rd = $('#reading');
   if (!c || !c.resp) {
     try { Plotly.purge(host); } catch { /* nothing drawn yet */ }
-    host.textContent = ''; host.append(mk('div', { className: c && c.err ? 'err' : 'ph', textContent: c && c.err ? c.err : 'drawing…' }));
+    host.textContent = ''; host.append(mk('div', { className: c && c.err ? 'err' : 'ph', textContent: c && c.err ? c.err : S.events.length ? 'drawing…' : 'Add an event below (TICKER:YYYY-MM-DD, then Enter), or use Relate on a chart.' }));
     rd.className = 'dim small'; rd.textContent = c && c.err ? c.err : 'draw a plot to see its caption and numbers here'; return;
   }
   const { figure: fig, meta: m } = c.resp;
@@ -296,6 +296,7 @@ function showResp(c) {
 }
 async function draw(c) {
   if (!c) return;
+  if (!S.events.length) { c.err = null; c.resp = null; status('add an event below (TICKER:YYYY-MM-DD), or open this page with Relate on a chart'); if (c.id === S.active) showResp(c); return; }
   if (c.ctrl) c.ctrl.abort(); const ctrl = (c.ctrl = new AbortController()); const t0 = performance.now(); busy(1); c.err = null;
   if (c.id === S.active && !c.resp) showResp(c);
   const tick = setInterval(() => { if (c.busyEl) c.busyEl.textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s`; }, 100);

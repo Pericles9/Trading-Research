@@ -113,6 +113,7 @@ export class ChartPanel extends Panel {
   }
 
   onDispose() {
+    clearTimeout(this._specT);
     this.offBt && this.offBt(); this.offBtFocus && this.offBtFocus();
     this.offClock && this.offClock(); this.offMode && this.offMode(); this.offFollow && this.offFollow(); this.offTheme && this.offTheme(); this.offStart && this.offStart(); this.offHalts && this.offHalts();
     this.engine && this.engine.destroy();
@@ -174,6 +175,7 @@ export class ChartPanel extends Panel {
   // ------------------------------------------------------------------ indicators
   async _applyIndicators() {
     const sp = await indicatorSpecs(); if (!this.engine) return;
+    if (sp.loading && !this._specT) this._specT = setTimeout(() => { this._specT = null; if (this.engine) { indicatorSpecs(true); this._applyIndicators(); } }, 4000);      // the server is still self-testing some: pick them up when they pass
     this.engine.x.setIndicators(this.state.indicators || [], new Map(sp.indicators.map((i) => [i.id, i])));
     this.indBtn.textContent = (this.state.indicators || []).length ? `Indicators (${this.state.indicators.length}) ▾` : 'Indicators ▾';
     this.indBtn.classList.toggle('on', (this.state.indicators || []).length > 0);

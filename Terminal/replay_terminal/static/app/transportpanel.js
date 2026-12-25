@@ -44,7 +44,7 @@ export class TransportPanel extends Panel {
     this.off = [
       App.clock.on((kind, c) => {
         if (kind === 'tick' || kind === 'set') { $('#clockText').textContent = c.t == null ? '--:--:--.---' : fmtClock(c.t, 3); this.scrub.draw(); }
-        if (kind === 'play' || kind === 'pause' || kind === 'speed' || kind === 'tick') { $('#tPlay').innerHTML = svg(c.playing ? 'pause' : 'play'); $('#clockInfo').textContent = c.playing ? ` ${c.speed}× real time` : ''; }
+        if (kind === 'play' || kind === 'pause' || kind === 'speed' || (kind === 'tick' && !this._playing)) { this._playing = c.playing; $('#tPlay').innerHTML = svg(c.playing ? 'pause' : 'play'); $('#clockInfo').textContent = c.playing ? ` ${c.speed}× real time` : ''; }
         if (kind === 'speed') this.renderSpeeds();
       }),
       bus.on('mode', () => this.paint()), bus.on('day-opened', () => this.scrub.draw()),

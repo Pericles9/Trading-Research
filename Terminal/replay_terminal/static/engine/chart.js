@@ -68,7 +68,7 @@ export class ChartEngine {
     this._raf = requestAnimationFrame(loop);
   }
 
-  destroy() { cancelAnimationFrame(this._raf); this._ro.disconnect(); for (const s of [this.trades, this.bars, this.quotes]) s.abort(); this.mbo.abort(); }
+  destroy() { cancelAnimationFrame(this._raf); clearTimeout(this._statusT); this._ro.disconnect(); for (const s of [this.trades, this.bars, this.quotes]) s.abort(); this.mbo.abort(); }
   invalidate() { this._dirty = true; }
 
   // ------------------------------------------------------------------ data / day
@@ -445,6 +445,7 @@ export class ChartEngine {
     this.framesDrawn++;
     const now = performance.now();
     if (now - this._lastStatus > 200) { this._lastStatus = now; this.onStatus(this.status()); }
+    else if (!this._statusT) this._statusT = setTimeout(() => { this._statusT = null; this._lastStatus = performance.now(); this.onStatus(this.status()); }, 220);      // the last frame of a burst is the one to report
   }
 
   status() {
@@ -473,7 +474,7 @@ export class ChartEngine {
     if (this.startMs != null && this.startMs < 0 && !this.sessions.some((s) => s.off_ms < 0)) {        // the lead-in before 04:00 when this name has no prior session on disk
       band(this.startMs, 0, 'rgba(238,240,243,0.035)');
       const x = this._X(this.startMs), xe = this._X(0);
-      if (xe > 60) { ctx.save(); ctx.fillStyle = T.text; ctx.font = T.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('prior session: no data for this name', Math.max(6, x + 6), 6); ctx.restore(); }
+      if (xe > 60) { ctx.save(); ctx.fillStyle = T.text; ctx.font = T.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('prior session: no data for this name', Math.max(6, x + 6), 32); ctx.restore(); }
     }
     for (const m of this._visibleMarkers()) if (m.kind === 'gap') band(m.t_ms, m.t_end_ms, T.gap); else if (m.kind === 'halt') band(m.t_ms, m.t_end_ms, m.tier === 'certain' ? T.halt : T.halt2);
   }
@@ -525,7 +526,7 @@ export class ChartEngine {
     ctx.fillText(this.multi ? `${this.meta.ticker}  ${this.sessions.length} sessions  ET` : `${this.meta.ticker}  ${this.meta.date}  ET`, 6, 10);
     if (this.multi) {                                                                              // one date label per visible session
       for (const s of this.sessions) {
-        const xa = this._X(s.off_ms), xb = this._X(s.off_ms + this.dayMs); if (xb < 0 || xa > L.pw || xb - xa < 70) continue;
+        const xa = this._X(s.off_ms), xb = this._X(s.off_ms + this.dayMs); if (xb < 0 || xa > L.pw - 40 || xb - xa < 70) continue;
         const wd = new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
         ctx.fillStyle = s.k === 0 ? T.textStrong : T.text; ctx.fillText(`${wd} ${s.date}${s.k === 0 ? '  (event)' : `  T${s.k > 0 ? '+' : ''}${s.k}`}`, Math.max(xa, 0) + 6, 24);
       }
@@ -553,7 +554,7 @@ export class ChartEngine {
       ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
       ctx.setLineDash(m.kind === 'cross30' ? [] : [2, 3]);
       ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, L.ph); ctx.stroke(); ctx.setLineDash([]);
-      if (m.kind === 'cross30' || (this.view.x1 - this.view.x0) < 120000) ctx.fillText(m.label, x + 3, 14 + (m.kind === 'cross30' ? 0 : 12));
+      if (m.kind === 'cross30' || (this.view.x1 - this.view.x0) < 120000) ctx.fillText(m.label, x + 3, (this.multi ? 38 : 24) + (m.kind === 'cross30' ? 0 : 12));      // under the header and the session dates
     }
     for (const m of this._visibleMarkers()) if (m.kind === 'gap' || m.kind === 'halt') {
       const x = this._X(m.t_ms), x2 = this._X(m.t_end_ms);

@@ -60,7 +60,7 @@ canvas.scrub { height:50px; width:100%; display:block; cursor:pointer; flex:none
 .fgrid { display:grid; grid-template-columns: 1fr auto; gap:2px 12px; font-size:12px; } .fgrid b { font-family:Cascadia Mono, Consolas, monospace; text-align:right; }
 
 /* events */
-.etools { display:flex; gap:8px; align-items:center; padding:4px 8px; border-bottom:1px solid var(--line); } .etools input { width:110px; text-transform:uppercase; }
+.etools { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; padding:4px 8px; border-bottom:1px solid var(--line); } .etools b, .etools button, .etools span { white-space:nowrap; } .etools input { width:110px; text-transform:uppercase; }
 .etable { flex:1; overflow:auto; min-height:0; } .etable th { cursor:pointer; user-select:none; } .etable tbody tr { cursor:pointer; } .etable tr.sel { background:#2e3135; } .etable tr.out { opacity:.55; }
 /* scanner: a fresh alert flashes for 3 s; alerts after the clock (Hindsight only) are dimmed */
 .etable tr.future { opacity:.4; }
