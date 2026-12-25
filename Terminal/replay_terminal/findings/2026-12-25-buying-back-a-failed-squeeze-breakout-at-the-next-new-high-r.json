@@ -18,7 +18,10 @@
   "results/squeeze_stars/reentry_ticks.txt",
   "run:2a89f465a529",
   "run:d10ac80260df",
-  "run:c97ce6c53770"
+  "run:c97ce6c53770",
+  "run:77fe5f364320",
+  "run:6c755075adf6",
+  "run:2b2b7c109003"
  ],
  "strategies": [
   "squeeze_watchlist_breakout"
@@ -31,6 +34,17 @@
  ],
  "author": "agent",
  "created": 1798235843.036202,
- "updated": 1798235843.036202,
- "updates": []
+ "updated": 1798239292.1120331,
+ "updates": [
+  {
+   "t": 1798239292.1120331,
+   "author": "agent",
+   "text": "Tick check rerun on fill engine 2, per stock-day (n 50, 47 tickers): 25% trail +1,058, selling failures +623, buying back +898 [124, 1,759]; return per volatility 0.309, 0.234, 0.288; buy-back against the 25% trail -0.020 [-0.173, 0.088]. Conclusion unchanged.",
+   "evidence_added": [
+    "run:77fe5f364320",
+    "run:6c755075adf6",
+    "run:2b2b7c109003"
+   ]
+  }
+ ]
 }

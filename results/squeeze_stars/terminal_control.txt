@@ -1,4 +1,4 @@
-real trades on the Terminal: n 51 mean 1012
-A same time of day, any watchlist stock: trades matched 51 real 1012 control mean -236 95% [-850.  444.] share of controls at or above the real 0.000
-B same stock, 1-60 min after: trades matched 51 real 1012 control mean 285 95% [ 57. 491.] share of controls at or above the real 0.000
-C same stock, before (hindsight): trades matched 51 real 1012 control mean 3101 95% [2786. 3434.] share of controls at or above the real 1.000
+real trades on the Terminal: n 50 mean 1058
+A same time of day, any watchlist stock: trades matched 50 real 1058 control mean -248 95% [-872.  504.] share of controls at or above the real 0.001
+B same stock, 1-60 min after: trades matched 50 real 1058 control mean 335 95% [114. 552.] share of controls at or above the real 0.000
+C same stock, before (hindsight): trades matched 50 real 1058 control mean 3104 95% [2833. 3415.] share of controls at or above the real 1.000

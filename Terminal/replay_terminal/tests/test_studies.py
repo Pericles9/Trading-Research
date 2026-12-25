@@ -77,7 +77,7 @@ def test_growth_agrees_with_the_study():
 
 def test_watchlist_split_covers_the_run():
     r = ST.chart("squeeze", "06-in-the-terminal", "watchlist_trades")["table"]["rows"]
-    assert [x[2] for x in r] == [50, 97]
+    assert [x[2] for x in r] == [49, 96]
 
 
 def test_refusals(tmp_path, monkeypatch):
@@ -105,7 +105,7 @@ def test_a_new_study_is_only_a_file(tmp_path, monkeypatch):
     new = {"title": "New", "status": "running", "answer": "a", "messages": [26], "charts": [{"id": "e", "kind": "equity", "title": "t", "question": "q", "failure": "f", "series": [{"name": "s", "source": "strategy_ticks"}]}]}
     (tmp_path / "squeeze" / "99-new.json").write_text(json.dumps(new), encoding="utf-8")
     assert ST.summary("squeeze")["studies"][-1]["id"] == "99-new"
-    assert "spawn an agent" in ST.study("squeeze", "99-new")["asked"][0]["text"] and ST.chart("squeeze", "99-new", "e")["n"] == 51
+    assert "spawn an agent" in ST.study("squeeze", "99-new")["asked"][0]["text"] and ST.chart("squeeze", "99-new", "e")["n"] == 50
     (tmp_path / "squeeze" / "98-broken.json").write_text("{", encoding="utf-8")
     assert any(s.get("error") for s in ST.summary("squeeze")["studies"]) and ST.check("squeeze")
 
@@ -158,6 +158,13 @@ def test_routes_and_page():
 
 def test_the_best_mark_is_one_real_run_and_a_wrong_one_is_reported():
     b = next(c for c in ST.listing() if c["id"] == "squeeze")["best"]
-    assert (b["study"], b["run"], b["strategy"]) == ("06-in-the-terminal", "9d19517cf247", "squeeze_watchlist_breakout")
+    assert (b["study"], b["run"], b["strategy"]) == ("06-in-the-terminal", "463488c8627e", "squeeze_watchlist_breakout")
     assert ST._check_best("squeeze", b) == [] and ST._check_best("squeeze", None) == []
     assert ST._check_best("squeeze", {**b, "run": "000000000000"}) and ST._check_best("squeeze", {**b, "study": "99-none"}) and ST._check_best("squeeze", {**b, "strategy": "other"}) and ST._check_best("squeeze", {**b, "sure": ""})
+
+
+def test_an_automatic_note_inside_a_message_is_not_quoted_as_the_persons_words():
+    def msg(t):
+        return json.dumps({"type": "user", "timestamp": "2026-12-25T00:00:00Z", "origin": {"kind": "human"}, "message": {"content": t}})
+    d = EC.convert([msg("<system-reminder>\nautomatic\n</system-reminder>\n\nI've done both"), msg("<system-reminder>only a note</system-reminder>")])
+    assert [m["text"] for m in d["messages"]] == ["I've done both"]

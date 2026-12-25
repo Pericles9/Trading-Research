@@ -22,7 +22,12 @@
   "results/squeeze_stars/terminal_control.txt",
   "results/squeeze_stars/terminal_size.txt",
   "results/squeeze_stars/terminal_sensitivity.txt",
-  "results/squeeze_stars/terminal_trades.csv"
+  "results/squeeze_stars/terminal_trades.csv",
+  "run:463488c8627e",
+  "run:bf0b3dc17699",
+  "run:f6af23a8b8e0",
+  "run:3a4b43523214",
+  "run:f5aab8a5164e"
  ],
  "strategies": [
   "squeeze_watchlist_breakout"
@@ -37,6 +42,26 @@
  ],
  "author": "agent",
  "created": 1798232562.031272,
- "updated": 1798232562.031272,
- "updates": []
+ "updated": 1798239289.8187346,
+ "updates": [
+  {
+   "t": 1798238936.5362344,
+   "author": "agent",
+   "text": "Rerun with fill engine version 2 (exploration, same rules and events). Version 1 let placeholder quotes (token quotes left for an instant around halts and bursts) fire stops and fill orders: BBBY 2023-02-06 was sold at 2.75 while every trade was at 5.71 to 5.97. With the watchlist (run 463488c8627e): n 50, 47 tickers, mean +1,058 bp [190, 2,008] by ticker, median +29, win 52%, worst -2,565; was n 51, +1,012, median +26, win 51%. Only HOLO 2024-10-09 (-761 to -1,788) and UCAR 2023-06-01 (+3,663 to +4,499, and its second trade of -1,444 no longer happens) changed. Without the best 5 trades +79 bp, without the best 10 -364. Without the watchlist (run bf0b3dc17699): n 145, 118 tickers, mean +370 [25, 726], median -110, win 46%; was n 147, +320, median -147; five stock-days changed (BBBY, GOVX, HOLO, LASE, UCAR). On the list against off it: +988 bp [55, 1,994], was +1,001 on the same count. The reading does not change: a few trades still make nearly all of it. Not rerun with version 2: the late-order, random-entry and size checks above.",
+   "evidence_added": [
+    "run:463488c8627e",
+    "run:bf0b3dc17699"
+   ]
+  },
+  {
+   "t": 1798239289.8187346,
+   "author": "agent",
+   "text": "The late-order, fair random-entry and size checks are now rerun on fill engine 2. Orders 3, 10 and 30 s late: +1,042, +1,050, +1,021 [143, 1,993] (n 50 each; 30 s was +791 [-164, 1,833]). Fair random entries: other watchlist stocks -248, the same stock 1-60 minutes later +335; at most 0.1% of 2,000 draws reached the real +1,058. Size, 49 trades with a Nasdaq book: +798 at $1,000, +689 at $10,000, +575 at $25,000, +396 at $50,000, +64 at $100,000. Conclusion unchanged. Still on engine 1: the list re-scored with official closes and the built-in random-entry control.",
+   "evidence_added": [
+    "run:f6af23a8b8e0",
+    "run:3a4b43523214",
+    "run:f5aab8a5164e"
+   ]
+  }
+ ]
 }

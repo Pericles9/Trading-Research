@@ -383,7 +383,7 @@ A dataset build or fit that fails ends its task with status `error` and the reas
 
 - **Library write race.** Two processes (say, the MCP server and the terminal server) can both write `strategy_library.json` and `composites.json`. Each write is atomic, but two writes
   at the same instant can lose one. This is rare in practice.
-- **Fills.** Marketable fills are at the touch with no depth, queue or partial-fill model (D11); costs are a lower bound. Resting orders (`Plan.limit`, `Exits.take_*`) are inferred from a tape without our order, bracketed by `limit_fill` `through` (conservative) and `queue` (optimistic); see KNOWN_LIMITS.md.
+- **Fills.** Marketable fills are at the touch with no depth, queue or partial-fill model (D11); costs are a lower bound. Placeholder quotes (token quotes left for an instant around halts and bursts) trigger nothing and fill nothing since engine version 2; do not compare a run made with engine 1 against one made with engine 2 when stops, trails or reopens matter. Resting orders (`Plan.limit`, `Exits.take_*`) are inferred from a tape without our order, bracketed by `limit_fill` `through` (conservative) and `queue` (optimistic); see KNOWN_LIMITS.md.
 - **The market panel.**
   - Only archived momentum names are in it, so it is selection-conditioned (§2).
   - Its 1-second bars lag the tape by up to a second.

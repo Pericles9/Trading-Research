@@ -1,0 +1,45 @@
+read A signals 51 tickers 47 | largest difference from the earlier file for today's exit (bp): 0.0
+                                exit     mean      lo       hi  median    win  worst_q    worst  ret_vol     wo5  hold_h  overnight  data_end  flagged  mean_unfl  rv_unfl      big      bad
+0        today: 25% trail, out 15:55   925.69  188.00  1813.37  141.90  52.94 -1611.90 -2563.33     0.30  100.46    3.15       0.00      0.00        0     925.69     0.30  6114.56 -1482.60
+1   25% trail all evening, out 19:55   953.85  176.16  1867.36 -195.33  47.06 -1752.47 -2575.61     0.30  131.69    3.15       0.00      0.00        0     953.85     0.30  6271.99 -1456.79
+2           25% trail, out next open  1286.45  407.57  2331.27   78.44  52.94 -1732.78 -2563.33     0.37  373.77    3.15      47.06      0.00        1    1077.30     0.33  7034.25 -1497.29
+3                          25% trail  1334.03  342.59  2572.46 -195.33  47.06 -1890.39 -2563.33     0.33  290.61    4.05      47.06     19.61        1    1220.52     0.30  6560.79 -1578.60
+4                          15% trail   533.10   76.68   990.14  -44.49  49.02 -1227.33 -1581.79     0.30  110.05    0.88      11.76      1.96        0     533.10     0.30  2786.33  -781.32
+5                          35% trail  1606.18  295.94  3268.68 -155.28  47.06 -2656.43 -3567.42     0.29  175.32   11.58      74.51     35.29        2    1059.82     0.25  7409.79 -1649.53
+6           25% trail, every session   929.29   96.16  1870.65 -285.97  45.10 -2010.15 -2575.61     0.28  104.46    3.62      37.25     17.65        0     929.29     0.28  6451.36 -1612.85
+7             no new high for 60 min   809.31  132.48  1579.61  -45.91  47.06 -1382.92 -2452.90     0.30  117.52    1.25       9.80      0.00        1     685.31     0.27  5079.81 -1092.31
+8            no new high for 120 min  1176.78  249.89  2351.10 -195.33  47.06 -1624.05 -2452.90     0.31  176.53    2.30      17.65      0.00        1    1060.13     0.28  5926.85 -1397.86
+9             under VWAP since event   949.57  140.27  1885.22 -381.10  41.18 -1582.08 -2452.90     0.29  103.19    2.15      25.49      5.88        1     828.37     0.26  6560.79 -1365.32
+10    15-min close under its average  1033.67  241.10  1957.58   78.44  52.94 -1546.22 -2563.33     0.32  196.44    2.48      17.65      0.00        1     914.16     0.30  6560.79 -1422.63
+11                   volume dried up   745.29    9.31  1596.99 -185.81  43.14 -1722.06 -2563.33     0.25  -39.28    2.40      15.69      0.00        1     620.01     0.22  5809.54 -1438.55
+12           6x range under the high  1316.97  158.30  2717.35 -153.18  43.14 -1967.98 -3079.37     0.28   65.80    3.62      39.22      0.00        2     803.07     0.22  6451.26 -1698.03
+13          keep overnight if up 10%  1016.58  216.48  1946.08   78.44  50.98 -1611.90 -2563.33     0.32  177.49    3.45      15.69      3.92        1     896.73     0.29  6560.79 -1482.60
+14   keep overnight if near its high   893.00  154.24  1784.90 -195.33  49.02 -1611.90 -2563.33     0.29   64.22    3.48      11.76      1.96        0     893.00     0.29  6114.56 -1482.60
+
+pick: 25% trail, out next open | return per volatility against today's +0.063 [-0.004, 0.147], without flagged jumps +0.045 [-0.013, 0.126] | mean +361 [27.0, 833.0]
+holding times dealt at random: mean 1711, return per volatility 0.259; the pick is above 99.0% of draws, on the mean 26.7%
+the 24 trades still open at 15:55, price change after it (bp, no costs):
+  15:55 to 19:55: mean 357 [38, 757] median 163 up 71%
+  19:55 to next 09:30: mean 319 [-113, 842] median -82 up 42%
+  next 09:30 to 15:55: mean 194 [-511, 1005] median -109 up 46%
+  day 2: mean 24 [-507, 707] median -316 up 46%
+  day 3: mean -246 [-671, 198] median -306 up 33%
+
+B
+                                     entry                          exit    n  tickers   mean      lo      hi  median   win  worst_q  ret_vol     wo5  random  beats  flagged  mean_unfl  stop
+0                 evening of the event day  X today, trail every session   36       35 -790.2 -1175.6  -390.7  -843.1  30.6  -2214.3     -0.7 -1093.1  -413.8    1.7        0     -790.2  88.9
+1                 evening of the event day      25% trail, out next open   36       35  228.1  -536.8  1148.3  -337.1  41.7  -2406.0      0.1  -609.6   713.3    1.7        4     -505.9   0.0
+2              pre-market, next 3 sessions  X today, trail every session   65       51 -421.2 -1461.0  1057.4 -1599.9  21.5  -2746.0     -0.1 -1570.9  -257.8   35.0        4     -701.7  92.3
+3              pre-market, next 3 sessions      25% trail, out next open   65       51 -947.7 -1530.6  -395.6 -1618.8  26.2  -3324.0     -0.4 -1538.0  -450.1    0.0       16    -1458.6  83.1
+4           regular hours, next 3 sessions  X today, trail every session  153      117 -257.2  -556.6    56.9  -461.5  32.7  -2075.2     -0.1  -501.6   132.4    0.0        0     -257.2  42.5
+5           regular hours, next 3 sessions      25% trail, out next open  153      117 -266.6  -559.6    44.6  -461.5  37.3  -2092.3     -0.1  -513.4   163.6    0.0        0     -266.6  43.1
+6  pre-market of the event day (NOT CLEAN)  X today, trail every session  166      148 -640.6 -1038.4  -167.1 -1615.0  23.5  -2516.6     -0.2 -1013.9  -183.2    0.0        0     -640.6  91.6
+7  pre-market of the event day (NOT CLEAN)      25% trail, out next open  166      148   35.6  -546.6   692.7 -1244.2  31.9  -2769.3      0.0  -543.4   610.2    0.0        0       35.6  83.7
+
+later-day mornings: regular-hours high over the previous close, smallest five [0.3  0.3  0.38 0.38 0.54] event days [0.31 0.32 0.38 0.41 0.43]
+
+mornings: price change from the breakout to 15:55, no stop, no costs
+  event days: n 175, mean -635, median -1348
+  next session: n 26, mean -413, median -1076
+  next 3 sessions, all: n 41, mean -631, median -1348
+     of which reached +30% in regular hours: n 41, mean -631, median -1348

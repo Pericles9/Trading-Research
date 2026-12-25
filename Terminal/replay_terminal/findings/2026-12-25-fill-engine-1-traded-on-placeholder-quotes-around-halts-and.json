@@ -1,0 +1,32 @@
+{
+ "id": "2026-12-25-fill-engine-1-traded-on-placeholder-quotes-around-halts-and",
+ "date": "2026-12-25",
+ "title": "Fill engine 1 traded on placeholder quotes around halts and bursts; fixed in engine 2, squeeze results barely change",
+ "kind": "study",
+ "status": "observation",
+ "looked_at": "Why the no-watchlist squeeze run sold BBBY on 2023-02-06 at 2.75 while it traded at 5.75, and what the same fault did to the other squeeze runs.",
+ "data": "Raw quotes and trades of BBBY 2023-02-06; every squeeze run of 2023-24 redone on engine 2 (all watchlist days; the no-watchlist breakouts; nine variants on the 50 traded days).",
+ "found": "At 15:37:32.418, as a halt began, the only quote left was 3.15 / 6.68 for 100 shares while trades printed at 5.74 to 5.75: the 25% trail fired on it. At the reopening the engine sold at 2.75, the bid of another such quote, about a millisecond before a real 5.75 bid. Booked -4,591 bp; on engine 2 the trade is +2,108. Engine 2 ignores a quote whose spread is at least 5% of the midpoint and 10 times the median of the 100 before it, for at most 1 second, for triggers and fills, long and short. The thresholds are a judgement from how long such quotes last, not tuned on results. Without the watchlist: +320 bp (n 147) to +370 [25, 726] (n 145). The strategy: +1,012 (n 51) to +1,058 [190, 2,008] (n 50); without its best 5 trades +50 to +79. The fix cuts both ways: GOVX and HOLO 2024-10-09 got worse.",
+ "not_tried": "Runs of other strategies made with engine 1 are not redone. Trades that exited at a reopening, a count of exposure and not of errors: moon_fade_crack 451 of 15,707, moon_ml_gb_trade 348 of 1,994, moon_fade_para 158 of 2,155, moon_mbo_hodshort 133 of 11,876. Other thresholds were not tried.",
+ "evidence": [
+  "Terminal/replay_terminal/backtest/engine.py",
+  "Terminal/replay_terminal/tests/test_backtest_placeholder_quotes.py",
+  "run:1daec3fe4163",
+  "run:bf0b3dc17699",
+  "run:9d19517cf247",
+  "run:463488c8627e"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "engine",
+  "fills",
+  "halts",
+  "squeeze"
+ ],
+ "author": "agent",
+ "created": 1798239294.3938832,
+ "updated": 1798239294.3938832,
+ "updates": []
+}

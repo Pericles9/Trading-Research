@@ -1,0 +1,48 @@
+{
+ "id": "2026-12-25-holding-the-squeeze-breakout-to-the-next-open-made-more-in-b",
+ "date": "2026-12-25",
+ "title": "Holding the squeeze breakout to the next open made more in both periods but just missed its test; pre-market and evening entries lose",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "14 exits that hold past 15:55 (evening, next open, up to three more sessions, chart exits instead of a time-out) and new entries in the evening, in the pre-market and on the next three sessions, for the squeeze watchlist breakout. Plan, controls and pass lines committed first; exit picked on 2020-22, then 2023-24 read. Exploration.",
+ "data": "57 signals of 2020-22 and 51 of 2023-24 on minute bars 04:00-20:00 over four sessions, splits undone, later-day spreads assumed; the pick on 2023-24 at real bids (51 Terminal trades, 26 held at 15:55).",
+ "found": "Pick: 25% trail in regular hours, sold at the next open. Mean +1,032 bp against +581 for out-by-15:55 in 2020-22 (difference +451 [-67, 1,035]) and +1,286 against +926 in 2023-24 (+361 [27, 833]). Return per unit of volatility 2023-24: +0.063 [-0.004, 0.147], so it FAILS the line (interval above zero), and +0.045 [-0.013, 0.126] without one flagged jump. At real bids 5 s after the open: +2,326 against +1,012 bp, but HOLO is 67% of the gain; without HOLO the change is +448 [51, 988] bp and +0.065 [-0.005, 0.166] per volatility. Return per volatility beats dealing the same holding times at random in 98% and 99% of draws. Trades still open at 15:55 rose until 19:55 by 812 [202, 1,491] and 357 [38, 757] bp before costs (noticed afterwards). Holding up to three more sessions with a 25% trail: per volatility 0.20 and 0.33 against 0.22 and 0.30 today. Chart exits (no new high, VWAP, 15-minute average, volume, range trail) were below today's in 2020-22. Entries with today's stop: evening -1,226 and -790 bp (n 33, 36); pre-market of the next three sessions -1,016 and -421 (n 68, 65); regular hours of those sessions -131 and -257 (n 112, 153); pre-market of the event day -781 and -641 (n 149, 166, flattered by how the archive was chosen). None had a positive mean in 2020-22.",
+ "not_tried": "Holding to 19:55 as a rule picked in advance; keeping only part of the position overnight; the overnight hold with a smaller bet; how much size the bid takes at the open; entries outside regular hours with wider stops or passive orders; short side.",
+ "evidence": [
+  "research/squeeze_stars/PLAN_hours.md",
+  "research/squeeze_stars/hours.py",
+  "research/squeeze_stars/hours_build.py",
+  "research/squeeze_stars/hours_ticks.py",
+  "research/squeeze_stars/hours_sizing.py",
+  "results/squeeze_stars/frozen_hours.json",
+  "results/squeeze_stars/hours_dev.txt",
+  "results/squeeze_stars/hours_read.txt",
+  "results/squeeze_stars/hours_ticks.txt",
+  "results/squeeze_stars/hours_sizing.txt",
+  "run:463488c8627e"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "extended-hours",
+  "premarket",
+  "overnight",
+  "exits",
+  "hold-length"
+ ],
+ "author": "agent",
+ "created": 1798238082.090301,
+ "updated": 1798239293.2948966,
+ "updates": [
+  {
+   "t": 1798239293.2948966,
+   "author": "agent",
+   "text": "The tick check is rerun on fill engine 2 (run 463488c8627e, n 50): next open +2,398 bp against +1,058; HOLO is still 67% of the gain; without HOLO the change is +458 [52, 1,005] bp and +0.063 [-0.007, 0.162] per volatility. Conclusion unchanged. The failed pass line was on minute bars, which do not use the engine.",
+   "evidence_added": [
+    "run:463488c8627e"
+   ]
+  }
+ ]
+}

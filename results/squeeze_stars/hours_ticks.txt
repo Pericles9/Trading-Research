@@ -1,0 +1,22 @@
+trades 50 held at 15:55 26 | my 15:55 bid against the Terminal's exit, median difference bp -0.0 | missing {'15:55': 0, '19:55': 0, '09:30:05 next day': 0, '09:31 next day': 0, '09:35 next day': 0}
+today: mean 1058 [214, 1976] median 29 win 52% worst quarter -1636 worst -2565 without best 5 79 | per volatility 0.309, against today +0.000 [+0.000, +0.000] | mean change +0 [0, 0]
+15:55: mean 1053 [198, 1967] median 29 win 52% worst quarter -1634 worst -2565 without best 5 71 | per volatility 0.307, against today -0.002 [-0.007, +0.001] | mean change -5 [-18, 6] | spread median 38, 90% 74 bp; oldest quote 7 s
+19:55: mean 1864 [494, 3535] median 29 win 52% worst quarter -1664 worst -2565 without best 5 259 | per volatility 0.306, against today -0.003 [-0.065, +0.097] | mean change +807 [77, 1797] | spread median 45, 90% 126 bp; oldest quote 154 s
+09:30:05 next day: mean 2398 [589, 4988] median 17 win 52% worst quarter -1764 worst -2613 without best 5 398 | per volatility 0.273, against today -0.036 [-0.120, +0.131] | mean change +1340 [131, 3325] | spread median 83, 90% 164 bp; oldest quote 4 s
+09:31 next day: mean 2182 [591, 4302] median 29 win 52% worst quarter -1772 worst -2613 without best 5 422 | per volatility 0.292, against today -0.016 [-0.094, +0.139] | mean change +1124 [147, 2692] | spread median 66, 90% 158 bp; oldest quote 34 s
+09:35 next day: mean 2175 [569, 4297] median -81 win 48% worst quarter -1763 worst -2771 without best 5 434 | per volatility 0.291, against today -0.017 [-0.093, +0.138] | mean change +1117 [135, 2663] | spread median 57, 90% 582 bp; oldest quote 274 s
+change per held trade, next open against 15:55: up 15 down 11 median 176
+   ticker        date     today     19:55  09:30:05 next day  split
+27    HWH  2024-04-29   -990.68  -1970.41           -2375.81    1.0
+43   RGTI  2024-11-25  -1398.24  -1158.99           -2613.11    1.0
+17   JTAI  2023-12-11    635.19    124.99            -181.13    1.0
+11   BDTX  2023-06-27   1800.92   2213.26            1368.48    1.0
+42   PDYN  2024-11-22   2567.81   3129.27            5305.09    1.0
+26   CADL  2024-04-04  10124.72  20907.04           13934.25    1.0
+18   CCCC  2023-12-12    568.47   4612.14            4567.41    1.0
+23   AISP  2024-03-05   2408.35   3799.98           11940.58    1.0
+20   HOLO  2024-02-07  12388.64  33838.90           57430.80    1.0
+without the single largest change: 448 | per volatility 0.065
+share of the summed gain from the best trade 0.67
+flagged jump in the pick: ticker       date  today: 25% trail, out 15:55  25% trail, out next open
+  AISP 2024-03-05                     0.254699                  1.174393

@@ -32,6 +32,10 @@ def convert(lines) -> dict:
 
     def person(t, text):
         nonlocal waiting
+        text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text, flags=re.S)       # a note the app added to the message, not the person's words
+        if not text.strip():
+            skipped["automatic messages"] += 1
+            return
         if waiting:
             gaps.append(f"Message {waiting} has no closing reply of its own in the transcript: the next message arrived while it was being worked on.")
         if text.lstrip().startswith("<create-pr-command>"):

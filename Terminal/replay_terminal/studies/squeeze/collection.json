@@ -4,7 +4,7 @@
  "best": {
   "title": "Watchlist + rested breakout, with a 25% trailing stop",
   "study": "06-in-the-terminal",
-  "run": "9d19517cf247",
+  "run": "463488c8627e",
   "strategy": "squeeze_watchlist_breakout",
   "rules": [
    "Watch only stocks the all-stars score has put on its list.",

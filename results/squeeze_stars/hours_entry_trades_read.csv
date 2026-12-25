@@ -1,0 +1,841 @@
+entry,exit,ticker,date,t_dec,t_exit,net,flagged
+evening of the event day,"X today, trail every session",SOUN,2023-02-06,839,1296,-0.14590810571886775,False
+evening of the event day,"X today, trail every session",DRMA,2023-04-17,795,1021,-0.03100444345901675,False
+evening of the event day,"X today, trail every session",GSIT,2023-05-12,840,1022,-0.16271459538549127,False
+evening of the event day,"X today, trail every session",TSHA,2023-08-14,795,1160,-0.05345572115805735,False
+evening of the event day,"X today, trail every session",BGLC,2023-08-22,860,1629,-0.06054858249955795,False
+evening of the event day,"X today, trail every session",DRCT,2023-11-10,930,1675,0.13934771411560917,False
+evening of the event day,"X today, trail every session",RDHL,2023-11-28,745,1113,0.054071191332174445,False
+evening of the event day,"X today, trail every session",CCCC,2023-12-12,840,1096,-0.0877828704200595,False
+evening of the event day,"X today, trail every session",BTCS,2023-12-27,739,1212,-0.15161593697007267,False
+evening of the event day,"X today, trail every session",PCSA,2024-01-25,823,924,-0.031934120137267395,False
+evening of the event day,"X today, trail every session",HOLO,2024-02-07,740,778,0.09038748628174816,False
+evening of the event day,"X today, trail every session",AISP,2024-03-05,752,1207,0.07799379408226834,False
+evening of the event day,"X today, trail every session",MNY,2024-03-25,722,1346,-0.22473933401786758,False
+evening of the event day,"X today, trail every session",IBIO,2024-03-27,921,1336,-0.10450847399525441,False
+evening of the event day,"X today, trail every session",XTIA,2024-04-02,848,1014,-0.20117188279575104,False
+evening of the event day,"X today, trail every session",CADL,2024-04-04,751,859,0.023875172712582566,False
+evening of the event day,"X today, trail every session",ONMD,2024-05-23,723,969,0.16651197205329998,False
+evening of the event day,"X today, trail every session",LGVN,2024-06-12,859,961,-0.145016096463221,False
+evening of the event day,"X today, trail every session",GOVX,2024-06-18,772,968,-0.21397892817852243,False
+evening of the event day,"X today, trail every session",NAAS,2024-07-18,749,1590,-0.14626349262521246,False
+evening of the event day,"X today, trail every session",SERV,2024-07-19,794,879,-0.21605089486533638,False
+evening of the event day,"X today, trail every session",BOF,2024-08-28,769,979,0.0551254241094129,False
+evening of the event day,"X today, trail every session",XRTX,2024-08-29,733,851,-0.24280289195810925,False
+evening of the event day,"X today, trail every session",BBLG,2024-09-16,757,965,-0.2552406800790243,False
+evening of the event day,"X today, trail every session",XHG,2024-09-24,758,960,-0.13710293826347145,False
+evening of the event day,"X today, trail every session",DUO,2024-09-30,880,1293,-0.19028125876293336,False
+evening of the event day,"X today, trail every session",GNPX,2024-10-21,889,977,0.06971404312187648,False
+evening of the event day,"X today, trail every session",NXL,2024-10-24,753,1675,-0.11010603407730164,False
+evening of the event day,"X today, trail every session",SPPL,2024-11-04,758,960,-0.07125081035629913,False
+evening of the event day,"X today, trail every session",AZI,2024-11-08,863,1675,0.023861752286486425,False
+evening of the event day,"X today, trail every session",INDI,2024-11-08,776,1675,-0.07935940688185543,False
+evening of the event day,"X today, trail every session",QMCO,2024-11-22,897,1130,0.0030998674027069087,False
+evening of the event day,"X today, trail every session",PSQH,2024-12-03,755,1143,-0.22184059996157798,False
+evening of the event day,"X today, trail every session",AMPG,2024-12-11,827,960,-0.22673722957229583,False
+evening of the event day,"X today, trail every session",WKEY,2024-12-13,745,1200,-0.08083549760886835,False
+evening of the event day,"X today, trail every session",DRCT,2024-12-23,796,823,0.04346226494077153,False
+evening of the event day,"25% trail, out next open",SOUN,2023-02-06,839,1290,-0.03950310745961472,False
+evening of the event day,"25% trail, out next open",DRMA,2023-04-17,795,1290,0.4065458575205765,True
+evening of the event day,"25% trail, out next open",GSIT,2023-05-12,840,1290,-0.3218741739852144,False
+evening of the event day,"25% trail, out next open",TSHA,2023-08-14,795,1290,-0.0408179543274348,False
+evening of the event day,"25% trail, out next open",BGLC,2023-08-22,860,1290,0.05236783321588817,False
+evening of the event day,"25% trail, out next open",DRCT,2023-11-10,930,1290,-0.04433365501313121,False
+evening of the event day,"25% trail, out next open",RDHL,2023-11-28,745,1290,0.03399025982230259,False
+evening of the event day,"25% trail, out next open",CCCC,2023-12-12,840,1290,0.12259678872116658,False
+evening of the event day,"25% trail, out next open",BTCS,2023-12-27,739,1290,-0.09174789080223356,False
+evening of the event day,"25% trail, out next open",PCSA,2024-01-25,823,1290,-0.29273563184271517,False
+evening of the event day,"25% trail, out next open",HOLO,2024-02-07,740,1290,0.9285954041971245,True
+evening of the event day,"25% trail, out next open",AISP,2024-03-05,752,1290,0.4740122065392111,True
+evening of the event day,"25% trail, out next open",MNY,2024-03-25,722,1290,-0.03519676014628971,False
+evening of the event day,"25% trail, out next open",IBIO,2024-03-27,921,1290,0.02019195009805751,False
+evening of the event day,"25% trail, out next open",XTIA,2024-04-02,848,1290,-0.09983948888100068,False
+evening of the event day,"25% trail, out next open",CADL,2024-04-04,751,1290,-0.1548925754176454,False
+evening of the event day,"25% trail, out next open",ONMD,2024-05-23,723,1290,-0.05926042256716831,False
+evening of the event day,"25% trail, out next open",LGVN,2024-06-12,859,1290,0.0003869504654234074,False
+evening of the event day,"25% trail, out next open",GOVX,2024-06-18,772,1290,-0.13307074045893677,False
+evening of the event day,"25% trail, out next open",NAAS,2024-07-18,749,1290,-0.0018243073070723387,False
+evening of the event day,"25% trail, out next open",SERV,2024-07-19,794,1290,0.2093519836663742,False
+evening of the event day,"25% trail, out next open",BOF,2024-08-28,769,1290,0.23167097030852568,False
+evening of the event day,"25% trail, out next open",XRTX,2024-08-29,733,1290,-0.26626470770353483,False
+evening of the event day,"25% trail, out next open",BBLG,2024-09-16,757,1290,-0.19954308826863845,False
+evening of the event day,"25% trail, out next open",XHG,2024-09-24,758,1290,-0.1881513932414686,False
+evening of the event day,"25% trail, out next open",DUO,2024-09-30,880,1290,-0.11540583190328307,False
+evening of the event day,"25% trail, out next open",GNPX,2024-10-21,889,1290,0.6308017533172174,True
+evening of the event day,"25% trail, out next open",NXL,2024-10-24,753,1290,-0.032217690505705145,False
+evening of the event day,"25% trail, out next open",SPPL,2024-11-04,758,1290,0.09390587386254806,False
+evening of the event day,"25% trail, out next open",AZI,2024-11-08,863,1290,-0.03663789258490403,False
+evening of the event day,"25% trail, out next open",INDI,2024-11-08,776,1290,-0.0006331700300631548,False
+evening of the event day,"25% trail, out next open",QMCO,2024-11-22,897,1290,0.27100656024758474,False
+evening of the event day,"25% trail, out next open",PSQH,2024-12-03,755,1290,-0.37686684807861515,False
+evening of the event day,"25% trail, out next open",AMPG,2024-12-11,827,1290,-0.23203784589537177,False
+evening of the event day,"25% trail, out next open",WKEY,2024-12-13,745,1290,0.03910513813471842,False
+evening of the event day,"25% trail, out next open",DRCT,2024-12-23,796,1290,0.06955936203929226,False
+"pre-market, next 3 sessions","X today, trail every session",HKD,2023-01-05,961,1006,0.28779580132601623,False
+"pre-market, next 3 sessions","X today, trail every session",INBS,2023-01-23,996,1144,-0.23068902076670275,False
+"pre-market, next 3 sessions","X today, trail every session",BZFD,2023-01-26,1207,1220,-0.25299915660446687,False
+"pre-market, next 3 sessions","X today, trail every session",CXAI,2023-04-13,973,1041,3.86426946339302,False
+"pre-market, next 3 sessions","X today, trail every session",DRMA,2023-04-17,1207,1208,-0.2811694667596065,False
+"pre-market, next 3 sessions","X today, trail every session",WAFU,2023-05-01,961,978,-0.24922320942345988,False
+"pre-market, next 3 sessions","X today, trail every session",BDTX,2023-06-27,1050,1293,-0.19782618950630454,False
+"pre-market, next 3 sessions","X today, trail every session",SOS,2023-07-11,1222,1675,-0.20802294986262462,False
+"pre-market, next 3 sessions","X today, trail every session",BGLC,2023-08-22,1018,1629,-0.258849748993949,False
+"pre-market, next 3 sessions","X today, trail every session",PRZO,2023-10-06,1110,1602,0.1698535005637067,True
+"pre-market, next 3 sessions","X today, trail every session",RDHL,2023-11-27,975,1201,-0.1283677282837749,False
+"pre-market, next 3 sessions","X today, trail every session",RDHL,2023-11-27,2025,2073,-0.11156162693618062,False
+"pre-market, next 3 sessions","X today, trail every session",RDHL,2023-11-28,1065,1113,-0.11156162693618062,False
+"pre-market, next 3 sessions","X today, trail every session",STTK,2023-12-13,2169,2635,-0.1482581483973757,False
+"pre-market, next 3 sessions","X today, trail every session",HKIT,2024-02-07,974,1004,-0.11036304953083563,False
+"pre-market, next 3 sessions","X today, trail every session",MNPR,2024-02-22,1240,1480,-0.12314900111184418,False
+"pre-market, next 3 sessions","X today, trail every session",MNPR,2024-02-22,2128,2160,-0.25072623825821766,False
+"pre-market, next 3 sessions","X today, trail every session",MNPR,2024-02-23,1168,1200,-0.25072623825821766,False
+"pre-market, next 3 sessions","X today, trail every session",AISP,2024-03-05,998,1207,-0.05918176686787248,False
+"pre-market, next 3 sessions","X today, trail every session",CELZ,2024-03-06,1284,1317,-0.11821430411124056,False
+"pre-market, next 3 sessions","X today, trail every session",STI,2024-03-14,2198,2602,-0.10682336482553394,False
+"pre-market, next 3 sessions","X today, trail every session",STI,2024-03-15,1238,1642,-0.10553966110021817,False
+"pre-market, next 3 sessions","X today, trail every session",VVPR,2024-04-02,1243,1357,-0.08449213550030979,False
+"pre-market, next 3 sessions","X today, trail every session",XTIA,2024-04-02,961,1014,-0.25687994888343624,False
+"pre-market, next 3 sessions","X today, trail every session",MDIA,2024-04-03,1929,1940,0.004345506032766236,False
+"pre-market, next 3 sessions","X today, trail every session",HUBC,2024-04-12,963,977,0.010303907364499987,False
+"pre-market, next 3 sessions","X today, trail every session",MLEC,2024-04-18,2063,2160,-0.2053491277048293,False
+"pre-market, next 3 sessions","X today, trail every session",HWH,2024-04-23,2057,2123,-0.23416665779979035,False
+"pre-market, next 3 sessions","X today, trail every session",XBP,2024-05-02,2095,2175,-0.3245763030767229,False
+"pre-market, next 3 sessions","X today, trail every session",KOSS,2024-05-13,1070,1205,-0.15998945261288955,False
+"pre-market, next 3 sessions","X today, trail every session",GTBP,2024-05-20,1246,1275,0.04439825248063592,False
+"pre-market, next 3 sessions","X today, trail every session",NAAS,2024-07-09,1157,1200,-0.3121553759253453,False
+"pre-market, next 3 sessions","X today, trail every session",KZIA,2024-07-10,1199,1200,-0.2793932542291688,False
+"pre-market, next 3 sessions","X today, trail every session",NAAS,2024-07-16,3131,3510,-0.22214089773458517,False
+"pre-market, next 3 sessions","X today, trail every session",NAAS,2024-07-18,1211,1590,-0.2136598446447989,False
+"pre-market, next 3 sessions","X today, trail every session",SERV,2024-07-19,1074,1201,-0.2539728460082074,False
+"pre-market, next 3 sessions","X today, trail every session",BBLG,2024-07-23,1146,1151,-0.22008539756432552,False
+"pre-market, next 3 sessions","X today, trail every session",CING,2024-08-15,973,1675,1.1863057871034017,True
+"pre-market, next 3 sessions","X today, trail every session",CING,2024-08-15,1928,1940,-0.21535204756498566,False
+"pre-market, next 3 sessions","X today, trail every session",CING,2024-08-16,968,980,-0.21535204756498566,False
+"pre-market, next 3 sessions","X today, trail every session",GDC,2024-08-21,960,999,-0.2715071194038111,False
+"pre-market, next 3 sessions","X today, trail every session",WHLR,2024-09-05,963,980,0.47225233613073225,False
+"pre-market, next 3 sessions","X today, trail every session",TNON,2024-09-12,970,973,0.8771375765760374,False
+"pre-market, next 3 sessions","X today, trail every session",XCUR,2024-09-16,2883,2891,-0.1671909571282731,False
+"pre-market, next 3 sessions","X today, trail every session",DUO,2024-09-26,1025,1200,-0.11722317915011925,False
+"pre-market, next 3 sessions","X today, trail every session",DUO,2024-09-27,2982,3120,-0.1534188448180767,False
+"pre-market, next 3 sessions","X today, trail every session",DUO,2024-09-30,2022,2160,-0.1534188448180767,False
+"pre-market, next 3 sessions","X today, trail every session",TVGN,2024-10-14,3173,3181,-0.21574437933213586,False
+"pre-market, next 3 sessions","X today, trail every session",JDZG,2024-10-15,2927,2940,-0.06413530936615129,False
+"pre-market, next 3 sessions","X today, trail every session",JDZG,2024-10-17,1007,1020,-0.08024002868923948,False
+"pre-market, next 3 sessions","X today, trail every session",AIFF,2024-10-18,1230,1394,-0.28022362323777167,False
+"pre-market, next 3 sessions","X today, trail every session",GNPX,2024-10-21,1028,1200,-0.09684272318017777,False
+"pre-market, next 3 sessions","X today, trail every session",UPXI,2024-10-24,1256,1279,-0.35196596776155104,False
+"pre-market, next 3 sessions","X today, trail every session",SPPL,2024-11-04,991,1045,-0.22102320476233675,False
+"pre-market, next 3 sessions","X today, trail every session",BTCT,2024-11-12,1274,1305,0.013154129433971989,True
+"pre-market, next 3 sessions","X today, trail every session",SPAI,2024-11-20,1205,1301,0.17338242570839396,True
+"pre-market, next 3 sessions","X today, trail every session",QMCO,2024-11-22,989,1130,-0.13197483403318888,False
+"pre-market, next 3 sessions","X today, trail every session",QSI,2024-12-09,2129,2262,-0.21586453911987324,False
+"pre-market, next 3 sessions","X today, trail every session",LAES,2024-12-11,1253,1675,0.058896625482088016,False
+"pre-market, next 3 sessions","X today, trail every session",LAES,2024-12-11,2880,3120,-0.20437049535748417,False
+"pre-market, next 3 sessions","X today, trail every session",RR,2024-12-17,971,1382,-0.1932124835804876,False
+"pre-market, next 3 sessions","X today, trail every session",VRAR,2024-12-18,1184,1200,-0.2830353639998909,False
+"pre-market, next 3 sessions","X today, trail every session",ABAT,2024-12-23,996,1146,-0.23627596098759876,False
+"pre-market, next 3 sessions","X today, trail every session",ABAT,2024-12-23,1924,2635,0.0017791387967395042,False
+"pre-market, next 3 sessions","X today, trail every session",WIMI,2024-12-23,3065,3120,0.0366844921319505,False
+"pre-market, next 3 sessions","25% trail, out next open",HKD,2023-01-05,961,1290,-0.34289234535863666,False
+"pre-market, next 3 sessions","25% trail, out next open",INBS,2023-01-23,996,1296,-0.26605589735427315,False
+"pre-market, next 3 sessions","25% trail, out next open",BZFD,2023-01-26,1207,1322,-0.21043064098485892,False
+"pre-market, next 3 sessions","25% trail, out next open",CXAI,2023-04-13,973,1301,0.43830696987289675,True
+"pre-market, next 3 sessions","25% trail, out next open",DRMA,2023-04-17,1207,1336,-0.09300757220085305,True
+"pre-market, next 3 sessions","25% trail, out next open",WAFU,2023-05-01,961,1337,-0.27581508285061435,False
+"pre-market, next 3 sessions","25% trail, out next open",BDTX,2023-06-27,1050,1327,-0.25807396420545775,False
+"pre-market, next 3 sessions","25% trail, out next open",SOS,2023-07-11,1222,2250,-0.24512073743038,False
+"pre-market, next 3 sessions","25% trail, out next open",BGLC,2023-08-22,1018,2250,-0.22787524803490747,False
+"pre-market, next 3 sessions","25% trail, out next open",PRZO,2023-10-06,1110,1602,0.1698535005637067,True
+"pre-market, next 3 sessions","25% trail, out next open",RDHL,2023-11-27,975,1345,0.7380063780729891,False
+"pre-market, next 3 sessions","25% trail, out next open",RDHL,2023-11-27,2025,2299,-0.2607199445120794,False
+"pre-market, next 3 sessions","25% trail, out next open",RDHL,2023-11-28,1065,1339,-0.2608575358979208,False
+"pre-market, next 3 sessions","25% trail, out next open",STTK,2023-12-13,2169,3210,-0.16188399992080596,False
+"pre-market, next 3 sessions","25% trail, out next open",HKIT,2024-02-07,974,1297,0.15588959010556347,True
+"pre-market, next 3 sessions","25% trail, out next open",MNPR,2024-02-22,1240,1480,-0.12314900111184418,False
+"pre-market, next 3 sessions","25% trail, out next open",MNPR,2024-02-22,2128,2257,-0.26562443345725345,False
+"pre-market, next 3 sessions","25% trail, out next open",MNPR,2024-02-23,1168,1297,-0.26537447775542544,False
+"pre-market, next 3 sessions","25% trail, out next open",AISP,2024-03-05,998,1313,0.005777230424064651,True
+"pre-market, next 3 sessions","25% trail, out next open",CELZ,2024-03-06,1284,1317,-0.11821430411124056,False
+"pre-market, next 3 sessions","25% trail, out next open",STI,2024-03-14,2198,2602,-0.10682336482553394,False
+"pre-market, next 3 sessions","25% trail, out next open",STI,2024-03-15,1238,1642,-0.10553966110021817,False
+"pre-market, next 3 sessions","25% trail, out next open",VVPR,2024-04-02,1243,1357,-0.08449213550030979,False
+"pre-market, next 3 sessions","25% trail, out next open",XTIA,2024-04-02,961,2250,-0.21195303448435035,False
+"pre-market, next 3 sessions","25% trail, out next open",MDIA,2024-04-03,1929,2250,-0.3528547735983741,False
+"pre-market, next 3 sessions","25% trail, out next open",HUBC,2024-04-12,963,1631,-0.1451146741202415,False
+"pre-market, next 3 sessions","25% trail, out next open",MLEC,2024-04-18,2063,2269,-0.06785498303952543,True
+"pre-market, next 3 sessions","25% trail, out next open",HWH,2024-04-23,2057,2250,-0.36746661870874087,False
+"pre-market, next 3 sessions","25% trail, out next open",XBP,2024-05-02,2095,2415,-0.0593877609323869,True
+"pre-market, next 3 sessions","25% trail, out next open",KOSS,2024-05-13,1070,2250,-0.11978027495017483,False
+"pre-market, next 3 sessions","25% trail, out next open",GTBP,2024-05-20,1246,1290,-0.31298661242594794,False
+"pre-market, next 3 sessions","25% trail, out next open",NAAS,2024-07-09,1157,1290,-0.28398961500021713,False
+"pre-market, next 3 sessions","25% trail, out next open",KZIA,2024-07-10,1199,1343,0.07194161507202727,False
+"pre-market, next 3 sessions","25% trail, out next open",NAAS,2024-07-16,3131,3510,-0.22214089773458517,False
+"pre-market, next 3 sessions","25% trail, out next open",NAAS,2024-07-18,1211,1590,-0.2136598446447989,False
+"pre-market, next 3 sessions","25% trail, out next open",SERV,2024-07-19,1074,1490,-0.19964792295131217,False
+"pre-market, next 3 sessions","25% trail, out next open",BBLG,2024-07-23,1146,1314,0.30814474324120406,True
+"pre-market, next 3 sessions","25% trail, out next open",CING,2024-08-15,973,2250,0.8953909264294396,True
+"pre-market, next 3 sessions","25% trail, out next open",CING,2024-08-15,1928,2250,-0.37362274111613225,False
+"pre-market, next 3 sessions","25% trail, out next open",CING,2024-08-16,968,1290,-0.3741542494287141,False
+"pre-market, next 3 sessions","25% trail, out next open",GDC,2024-08-21,960,1318,-0.25184258884825395,False
+"pre-market, next 3 sessions","25% trail, out next open",WHLR,2024-09-05,963,1378,0.0073201847693847855,True
+"pre-market, next 3 sessions","25% trail, out next open",TNON,2024-09-12,970,1290,-0.6421872464354822,True
+"pre-market, next 3 sessions","25% trail, out next open",XCUR,2024-09-16,2883,3210,-0.31235164204385785,True
+"pre-market, next 3 sessions","25% trail, out next open",DUO,2024-09-26,1025,1378,-0.21669388165054623,False
+"pre-market, next 3 sessions","25% trail, out next open",DUO,2024-09-27,2982,3595,-0.02576945144325664,False
+"pre-market, next 3 sessions","25% trail, out next open",DUO,2024-09-30,2022,3210,-0.20066968046446965,False
+"pre-market, next 3 sessions","25% trail, out next open",TVGN,2024-10-14,3173,3256,-0.236336673644328,False
+"pre-market, next 3 sessions","25% trail, out next open",JDZG,2024-10-15,2927,3248,-0.15684472186456094,False
+"pre-market, next 3 sessions","25% trail, out next open",JDZG,2024-10-17,1007,1328,-0.1626318802009917,False
+"pre-market, next 3 sessions","25% trail, out next open",AIFF,2024-10-18,1230,1394,-0.28022362323777167,False
+"pre-market, next 3 sessions","25% trail, out next open",GNPX,2024-10-21,1028,1318,-0.051637683198870285,True
+"pre-market, next 3 sessions","25% trail, out next open",UPXI,2024-10-24,1256,1351,0.10331495846704497,True
+"pre-market, next 3 sessions","25% trail, out next open",SPPL,2024-11-04,991,1290,-0.3412614066123963,False
+"pre-market, next 3 sessions","25% trail, out next open",BTCT,2024-11-12,1274,1305,0.013154129433971989,True
+"pre-market, next 3 sessions","25% trail, out next open",SPAI,2024-11-20,1205,1304,0.11657207832033227,True
+"pre-market, next 3 sessions","25% trail, out next open",QMCO,2024-11-22,989,1350,0.6885407170847837,False
+"pre-market, next 3 sessions","25% trail, out next open",QSI,2024-12-09,2129,2298,-0.26160964107523293,False
+"pre-market, next 3 sessions","25% trail, out next open",LAES,2024-12-11,1253,2250,-0.06997431421418393,False
+"pre-market, next 3 sessions","25% trail, out next open",LAES,2024-12-11,2880,3590,-0.08049189637408957,False
+"pre-market, next 3 sessions","25% trail, out next open",RR,2024-12-17,971,1382,-0.1932124835804876,False
+"pre-market, next 3 sessions","25% trail, out next open",VRAR,2024-12-18,1184,1319,0.14774957911491246,False
+"pre-market, next 3 sessions","25% trail, out next open",ABAT,2024-12-23,996,2250,0.16808639510073434,False
+"pre-market, next 3 sessions","25% trail, out next open",ABAT,2024-12-23,1924,3210,0.15398382041814493,False
+"pre-market, next 3 sessions","25% trail, out next open",WIMI,2024-12-23,3065,3228,0.11839656442636524,False
+"regular hours, next 3 sessions","X today, trail every session",GSUN,2023-01-06,2308,2635,-0.045754075779439685,False
+"regular hours, next 3 sessions","X today, trail every session",JSPR,2023-01-10,3236,3422,-0.17525714333663775,False
+"regular hours, next 3 sessions","X today, trail every session",JZ,2023-01-10,1331,1675,-0.18513553672777938,False
+"regular hours, next 3 sessions","X today, trail every session",BWEN,2023-01-11,2316,2635,0.058315979268182876,False
+"regular hours, next 3 sessions","X today, trail every session",BZFD,2023-01-26,1390,1675,0.18428856578895242,False
+"regular hours, next 3 sessions","X today, trail every session",IVDA,2023-02-01,3235,3564,0.09348510368135703,False
+"regular hours, next 3 sessions","X today, trail every session",IREN,2023-02-14,1526,1675,0.2976037696951353,False
+"regular hours, next 3 sessions","X today, trail every session",IREN,2023-02-14,2327,2635,-0.094019409684004,False
+"regular hours, next 3 sessions","X today, trail every session",SERA,2023-02-15,1372,1675,0.048593608027021916,False
+"regular hours, next 3 sessions","X today, trail every session",LUNR,2023-02-16,3252,3435,0.8375926238208738,False
+"regular hours, next 3 sessions","X today, trail every session",ATLX,2023-02-21,2311,2635,0.34040830177237996,False
+"regular hours, next 3 sessions","X today, trail every session",CDIO,2023-02-28,1463,1675,0.7025225837437846,False
+"regular hours, next 3 sessions","X today, trail every session",UNCY,2023-03-06,1302,1508,-0.03937378382322911,False
+"regular hours, next 3 sessions","X today, trail every session",UNCY,2023-03-06,3243,3595,-0.05697275905482703,False
+"regular hours, next 3 sessions","X today, trail every session",EUDA,2023-03-10,1373,1675,-0.049738831140507055,False
+"regular hours, next 3 sessions","X today, trail every session",SI,2023-03-24,1321,1675,-0.12290753775324517,False
+"regular hours, next 3 sessions","X today, trail every session",OSCR,2023-03-28,2274,2635,-0.05033282645392577,False
+"regular hours, next 3 sessions","X today, trail every session",TORO,2023-03-29,2263,2635,-0.06297333912845511,False
+"regular hours, next 3 sessions","X today, trail every session",PKST,2023-04-14,1384,1507,0.08564329340310137,False
+"regular hours, next 3 sessions","X today, trail every session",PKST,2023-04-14,3216,3595,-0.011312644344211933,False
+"regular hours, next 3 sessions","X today, trail every session",DRMA,2023-04-17,1296,1345,-0.25049651335567785,False
+"regular hours, next 3 sessions","X today, trail every session",PKST,2023-04-17,2256,2635,-0.013125725377525382,False
+"regular hours, next 3 sessions","X today, trail every session",TORO,2023-04-17,2255,2635,-0.1968547408955871,False
+"regular hours, next 3 sessions","X today, trail every session",EUDA,2023-04-24,2304,2312,-0.2591143254508842,False
+"regular hours, next 3 sessions","X today, trail every session",BVS,2023-05-19,3230,3595,0.01557749990563276,False
+"regular hours, next 3 sessions","X today, trail every session",SDA,2023-05-19,3343,3595,-0.0592976722849605,False
+"regular hours, next 3 sessions","X today, trail every session",GRRR,2023-07-07,1360,1675,-0.002465224968664277,False
+"regular hours, next 3 sessions","X today, trail every session",MGIH,2023-08-09,2332,2352,-0.20865036093306716,False
+"regular hours, next 3 sessions","X today, trail every session",RGTI,2023-08-11,1401,1675,-0.04510226756853464,False
+"regular hours, next 3 sessions","X today, trail every session",VFS,2023-08-22,2307,2366,-0.2543174690752068,False
+"regular hours, next 3 sessions","X today, trail every session",VFS,2023-08-22,3349,3595,0.044348605110245715,False
+"regular hours, next 3 sessions","X today, trail every session",FEMY,2023-09-26,2566,2635,-0.14766969017743467,False
+"regular hours, next 3 sessions","X today, trail every session",FEMY,2023-09-26,3282,3595,0.2549020767836333,False
+"regular hours, next 3 sessions","X today, trail every session",PRZO,2023-10-06,1328,1602,-0.1157617948816588,False
+"regular hours, next 3 sessions","X today, trail every session",MNTS,2023-10-12,2422,2635,-0.10958126403676306,False
+"regular hours, next 3 sessions","X today, trail every session",TANH,2023-10-12,1485,1504,-0.16874217244796744,False
+"regular hours, next 3 sessions","X today, trail every session",BTAI,2023-10-25,3327,3595,0.03280658379873051,False
+"regular hours, next 3 sessions","X today, trail every session",MNY,2023-11-20,2427,2635,-0.04665397147153123,False
+"regular hours, next 3 sessions","X today, trail every session",RDHL,2023-11-27,1297,1345,0.4530198358269554,False
+"regular hours, next 3 sessions","X today, trail every session",CCCC,2023-12-12,1415,1675,0.25714184939872886,False
+"regular hours, next 3 sessions","X today, trail every session",CCCC,2023-12-12,2265,2392,0.020962562940768283,False
+"regular hours, next 3 sessions","X today, trail every session",ANY,2023-12-20,2459,2635,-0.057847847817923334,False
+"regular hours, next 3 sessions","X today, trail every session",DOGZ,2024-01-02,1305,1675,-0.07372618854705014,False
+"regular hours, next 3 sessions","X today, trail every session",MTC,2024-01-03,1336,1675,-0.030837751308498154,False
+"regular hours, next 3 sessions","X today, trail every session",ROMA,2024-01-10,1319,1411,-0.15248782204772482,False
+"regular hours, next 3 sessions","X today, trail every session",BFRG,2024-01-17,3270,3595,-0.03894677922369817,False
+"regular hours, next 3 sessions","X today, trail every session",BFRG,2024-01-22,2377,2635,-0.07911207564978062,False
+"regular hours, next 3 sessions","X today, trail every session",BFRG,2024-01-22,3235,3595,-0.19559064659091632,False
+"regular hours, next 3 sessions","X today, trail every session",RVSN,2024-01-22,3359,3470,-0.18232755767576542,False
+"regular hours, next 3 sessions","X today, trail every session",ENSC,2024-01-23,1303,1631,-0.20711311943024158,False
+"regular hours, next 3 sessions","X today, trail every session",CPOP,2024-02-16,2410,2445,-0.24631226277126667,False
+"regular hours, next 3 sessions","X today, trail every session",MNPR,2024-02-20,3243,3400,-0.19398337715365183,False
+"regular hours, next 3 sessions","X today, trail every session",AXTI,2024-02-23,2343,2635,0.08689921058499876,False
+"regular hours, next 3 sessions","X today, trail every session",COCH,2024-02-29,2532,2635,-0.04373354703203009,False
+"regular hours, next 3 sessions","X today, trail every session",CRDF,2024-03-01,3309,3595,-0.02402963342372717,False
+"regular hours, next 3 sessions","X today, trail every session",APM,2024-03-14,3264,3595,0.040512166207062106,False
+"regular hours, next 3 sessions","X today, trail every session",STI,2024-03-14,1460,1538,-0.14224292891607618,False
+"regular hours, next 3 sessions","X today, trail every session",STI,2024-03-14,2321,2602,-0.25500692812865244,False
+"regular hours, next 3 sessions","X today, trail every session",WIMI,2024-03-14,1359,1675,-0.032914073055097415,False
+"regular hours, next 3 sessions","X today, trail every session",STI,2024-03-15,1361,1642,-0.2525197322422094,False
+"regular hours, next 3 sessions","X today, trail every session",STOK,2024-03-26,1317,1675,0.05193520638264248,False
+"regular hours, next 3 sessions","X today, trail every session",MDIA,2024-04-03,2281,2298,-0.20557959651192492,False
+"regular hours, next 3 sessions","X today, trail every session",EJH,2024-04-04,1361,1380,-0.18243946909662395,False
+"regular hours, next 3 sessions","X today, trail every session",RENT,2024-04-10,1310,1386,0.22415179289823792,False
+"regular hours, next 3 sessions","X today, trail every session",MNDR,2024-04-11,1331,1675,0.07168187874213151,False
+"regular hours, next 3 sessions","X today, trail every session",MNDR,2024-04-11,2330,2490,-0.14105943453064462,False
+"regular hours, next 3 sessions","X today, trail every session",NIVF,2024-04-22,1345,1536,0.13555322056960006,False
+"regular hours, next 3 sessions","X today, trail every session",BOF,2024-04-24,2289,2548,-0.19190542201602176,False
+"regular hours, next 3 sessions","X today, trail every session",BOF,2024-04-24,3502,3595,-0.17135295094432645,False
+"regular hours, next 3 sessions","X today, trail every session",HWH,2024-04-26,1370,1675,0.03694179980926455,False
+"regular hours, next 3 sessions","X today, trail every session",FTEL,2024-05-03,3338,3595,-0.003075159345695245,False
+"regular hours, next 3 sessions","X today, trail every session",CCLD,2024-05-13,3244,3595,-0.08700744257845335,False
+"regular hours, next 3 sessions","X today, trail every session",CTNT,2024-05-14,2478,2628,-0.1260836037396672,False
+"regular hours, next 3 sessions","X today, trail every session",ASTS,2024-05-16,2451,2635,-0.004206675872339722,False
+"regular hours, next 3 sessions","X today, trail every session",JDZG,2024-05-16,1351,1596,-0.046153329163872096,False
+"regular hours, next 3 sessions","X today, trail every session",ONMD,2024-05-23,1328,1350,-0.1850921642106867,False
+"regular hours, next 3 sessions","X today, trail every session",BNAI,2024-05-29,2501,2546,-0.12595906074359603,False
+"regular hours, next 3 sessions","X today, trail every session",LGVN,2024-06-12,1326,1464,-0.020944240597252795,False
+"regular hours, next 3 sessions","X today, trail every session",MDIA,2024-06-12,2291,2635,-0.1251226997279935,False
+"regular hours, next 3 sessions","X today, trail every session",BRTX,2024-06-13,2364,2635,-0.09859418152066868,False
+"regular hours, next 3 sessions","X today, trail every session",LRHC,2024-06-14,2332,2358,0.062265575031935715,False
+"regular hours, next 3 sessions","X today, trail every session",MLGO,2024-06-18,3352,3588,0.8203679343789617,False
+"regular hours, next 3 sessions","X today, trail every session",NXL,2024-06-21,3329,3360,-0.06202047245657748,False
+"regular hours, next 3 sessions","X today, trail every session",RGS,2024-06-25,2561,2635,-0.025659242594043705,False
+"regular hours, next 3 sessions","X today, trail every session",IVP,2024-07-08,2539,2622,0.305932390929124,False
+"regular hours, next 3 sessions","X today, trail every session",NAAS,2024-07-16,1542,1675,-0.012395873279776412,False
+"regular hours, next 3 sessions","X today, trail every session",NAAS,2024-07-16,2257,2635,0.3201195307949749,False
+"regular hours, next 3 sessions","X today, trail every session",NAAS,2024-07-16,3236,3510,-0.25160102612326835,False
+"regular hours, next 3 sessions","X today, trail every session",AMIX,2024-07-17,2293,2383,-0.19662143913845848,False
+"regular hours, next 3 sessions","X today, trail every session",SHIM,2024-07-17,1559,1675,-0.010962355411667924,False
+"regular hours, next 3 sessions","X today, trail every session",SHIM,2024-07-17,2472,2635,-0.02170154122606014,False
+"regular hours, next 3 sessions","X today, trail every session",NAAS,2024-07-18,1316,1590,-0.2506472753136534,False
+"regular hours, next 3 sessions","X today, trail every session",SLRX,2024-07-18,3258,3291,0.6129167940130226,False
+"regular hours, next 3 sessions","X today, trail every session",SERV,2024-07-19,1323,1490,-0.23021137084962515,False
+"regular hours, next 3 sessions","X today, trail every session",BBLG,2024-07-23,1302,1314,-0.12427792391076586,False
+"regular hours, next 3 sessions","X today, trail every session",CING,2024-08-15,1406,1675,0.5146185358411567,False
+"regular hours, next 3 sessions","X today, trail every session",NEON,2024-08-20,1365,1675,0.12656429619602266,False
+"regular hours, next 3 sessions","X today, trail every session",NEON,2024-08-21,3230,3595,0.051121329901970804,False
+"regular hours, next 3 sessions","X today, trail every session",ASST,2024-08-26,2298,2606,0.01568196238235569,False
+"regular hours, next 3 sessions","X today, trail every session",BOF,2024-08-28,3218,3595,0.25806340434150127,False
+"regular hours, next 3 sessions","X today, trail every session",WOK,2024-08-29,3245,3595,0.07258791399910769,False
+"regular hours, next 3 sessions","X today, trail every session",BFLY,2024-09-04,3228,3595,0.030442642413496434,False
+"regular hours, next 3 sessions","X today, trail every session",PLCE,2024-09-11,1309,1675,0.050840444346031195,False
+"regular hours, next 3 sessions","X today, trail every session",PLCE,2024-09-11,2340,2635,0.05867175368663395,False
+"regular hours, next 3 sessions","X today, trail every session",IMRX,2024-09-13,1479,1655,0.07754266850017599,False
+"regular hours, next 3 sessions","X today, trail every session",BNZI,2024-09-20,2295,2350,-0.16639931708110065,False
+"regular hours, next 3 sessions","X today, trail every session",ATGL,2024-09-25,1398,1675,0.10886371301292852,False
+"regular hours, next 3 sessions","X today, trail every session",ATGL,2024-09-25,3358,3515,-0.07510015441503401,False
+"regular hours, next 3 sessions","X today, trail every session",ATGL,2024-09-26,2398,2555,-0.07240488829914381,False
+"regular hours, next 3 sessions","X today, trail every session",DUO,2024-09-26,2318,2387,0.009963777377171931,False
+"regular hours, next 3 sessions","X today, trail every session",DUO,2024-09-27,1358,1427,0.010215685959092183,False
+"regular hours, next 3 sessions","X today, trail every session",ZCMD,2024-09-30,1586,1675,-0.023261949641280616,False
+"regular hours, next 3 sessions","X today, trail every session",JBDI,2024-10-04,2313,2527,-0.20822306644410774,False
+"regular hours, next 3 sessions","X today, trail every session",TURB,2024-10-08,2522,2635,-0.06489022990190754,False
+"regular hours, next 3 sessions","X today, trail every session",WW,2024-10-09,1404,1675,0.036589297572139204,False
+"regular hours, next 3 sessions","X today, trail every session",TVGN,2024-10-14,1437,1484,-0.20023354073030794,False
+"regular hours, next 3 sessions","X today, trail every session",TVGN,2024-10-14,3325,3431,-0.041180933405208835,False
+"regular hours, next 3 sessions","X today, trail every session",JDZG,2024-10-15,2564,2586,-0.1421997958500854,False
+"regular hours, next 3 sessions","X today, trail every session",PRQR,2024-10-16,1314,1675,0.03392696332615947,False
+"regular hours, next 3 sessions","X today, trail every session",NXL,2024-10-24,1466,1675,-0.20392617401319044,False
+"regular hours, next 3 sessions","X today, trail every session",UPXI,2024-10-24,1300,1351,-0.14653628626722606,False
+"regular hours, next 3 sessions","X today, trail every session",MAXN,2024-10-30,2471,2635,-0.07609732913191702,False
+"regular hours, next 3 sessions","X today, trail every session",GSAT,2024-11-01,1506,1675,-0.00555035216010037,False
+"regular hours, next 3 sessions","X today, trail every session",ORKT,2024-11-05,1563,1675,0.07415165036077141,False
+"regular hours, next 3 sessions","X today, trail every session",AZI,2024-11-08,1352,1675,-0.06022595237671154,False
+"regular hours, next 3 sessions","X today, trail every session",CAN,2024-11-11,2275,2549,-0.2543144277754714,False
+"regular hours, next 3 sessions","X today, trail every session",NXTT,2024-11-12,1302,1327,-0.11463855051157046,False
+"regular hours, next 3 sessions","X today, trail every session",PULM,2024-11-13,3255,3595,-0.17233589777368558,False
+"regular hours, next 3 sessions","X today, trail every session",PULM,2024-11-14,2295,2635,-0.16922201749738164,False
+"regular hours, next 3 sessions","X today, trail every session",WORX,2024-11-21,2360,2635,0.10500936606226223,False
+"regular hours, next 3 sessions","X today, trail every session",PDYN,2024-11-22,2325,2635,0.03173045577625608,False
+"regular hours, next 3 sessions","X today, trail every session",QMCO,2024-11-22,2373,2405,-0.18334291434129077,False
+"regular hours, next 3 sessions","X today, trail every session",MDAI,2024-11-26,2414,2634,-0.1578015206890779,False
+"regular hours, next 3 sessions","X today, trail every session",MDAI,2024-11-26,3296,3568,-0.12848186393796054,False
+"regular hours, next 3 sessions","X today, trail every session",HURA,2024-11-27,1327,1674,-0.039823336937972235,False
+"regular hours, next 3 sessions","X today, trail every session",JYD,2024-12-03,2391,2400,-0.07919408515609765,False
+"regular hours, next 3 sessions","X today, trail every session",JYD,2024-12-03,3367,3595,-0.19384532098603247,False
+"regular hours, next 3 sessions","X today, trail every session",JYD,2024-12-05,1447,1675,-0.19472211864327227,False
+"regular hours, next 3 sessions","X today, trail every session",GXAI,2024-12-06,1425,1675,-0.17982509435918073,False
+"regular hours, next 3 sessions","X today, trail every session",MGX,2024-12-09,1295,1311,-0.24809592128306449,False
+"regular hours, next 3 sessions","X today, trail every session",QSI,2024-12-09,1494,1675,0.04771299727486517,False
+"regular hours, next 3 sessions","X today, trail every session",VRAR,2024-12-10,1406,1432,-0.16902545681109488,False
+"regular hours, next 3 sessions","X today, trail every session",LAES,2024-12-11,1302,1675,-0.04248248385603673,False
+"regular hours, next 3 sessions","X today, trail every session",LAES,2024-12-11,3354,3590,-0.17557847253461864,False
+"regular hours, next 3 sessions","X today, trail every session",MIND,2024-12-11,1360,1675,-0.07631029510327406,False
+"regular hours, next 3 sessions","X today, trail every session",WKEY,2024-12-13,1305,1675,0.072660322521443,False
+"regular hours, next 3 sessions","X today, trail every session",SIDU,2024-12-16,1305,1315,-0.2363216190857427,False
+"regular hours, next 3 sessions","X today, trail every session",NVNI,2024-12-18,2568,2589,0.08956301213374311,False
+"regular hours, next 3 sessions","X today, trail every session",RR,2024-12-18,3503,3595,-0.003812774268053974,False
+"regular hours, next 3 sessions","X today, trail every session",VRAR,2024-12-18,1305,1319,-0.004250862930744226,False
+"regular hours, next 3 sessions","X today, trail every session",ABP,2024-12-19,1365,1376,-0.15991203974321055,False
+"regular hours, next 3 sessions","X today, trail every session",NVNI,2024-12-19,1608,1629,0.08705754123658395,False
+"regular hours, next 3 sessions","X today, trail every session",ABAT,2024-12-23,2378,2635,-0.04447616014011459,False
+"regular hours, next 3 sessions","25% trail, out next open",GSUN,2023-01-06,2308,3210,0.02621356119399131,False
+"regular hours, next 3 sessions","25% trail, out next open",JSPR,2023-01-10,3236,3422,-0.17525714333663775,False
+"regular hours, next 3 sessions","25% trail, out next open",JZ,2023-01-10,1331,1679,-0.21678666761741325,False
+"regular hours, next 3 sessions","25% trail, out next open",BWEN,2023-01-11,2316,3210,0.10280031290671243,False
+"regular hours, next 3 sessions","25% trail, out next open",BZFD,2023-01-26,1390,2250,0.14677379355170864,False
+"regular hours, next 3 sessions","25% trail, out next open",IVDA,2023-02-01,3235,3564,0.09348510368135703,False
+"regular hours, next 3 sessions","25% trail, out next open",IREN,2023-02-14,1526,2250,0.1254610406030637,False
+"regular hours, next 3 sessions","25% trail, out next open",IREN,2023-02-14,2327,3210,-0.12447630748632707,False
+"regular hours, next 3 sessions","25% trail, out next open",SERA,2023-02-15,1372,2250,0.008114618809934698,False
+"regular hours, next 3 sessions","25% trail, out next open",LUNR,2023-02-16,3252,3435,0.8375926238208738,False
+"regular hours, next 3 sessions","25% trail, out next open",ATLX,2023-02-21,2311,3210,0.2783035705192493,False
+"regular hours, next 3 sessions","25% trail, out next open",CDIO,2023-02-28,1463,2250,0.7561016490854795,False
+"regular hours, next 3 sessions","25% trail, out next open",UNCY,2023-03-06,1302,1508,-0.03937378382322911,False
+"regular hours, next 3 sessions","25% trail, out next open",UNCY,2023-03-06,3243,3595,-0.05697275905482703,False
+"regular hours, next 3 sessions","25% trail, out next open",EUDA,2023-03-10,1373,2250,-0.05364739638339361,False
+"regular hours, next 3 sessions","25% trail, out next open",SI,2023-03-24,1321,2250,-0.09501474653223389,False
+"regular hours, next 3 sessions","25% trail, out next open",OSCR,2023-03-28,2274,3210,-0.059719364519970654,False
+"regular hours, next 3 sessions","25% trail, out next open",TORO,2023-03-29,2263,3210,-0.00738696763624848,False
+"regular hours, next 3 sessions","25% trail, out next open",PKST,2023-04-14,1384,1507,0.08564329340310137,False
+"regular hours, next 3 sessions","25% trail, out next open",PKST,2023-04-14,3216,3595,-0.011312644344211933,False
+"regular hours, next 3 sessions","25% trail, out next open",DRMA,2023-04-17,1296,1345,-0.25049651335567785,False
+"regular hours, next 3 sessions","25% trail, out next open",PKST,2023-04-17,2256,3210,0.08447963190924164,False
+"regular hours, next 3 sessions","25% trail, out next open",TORO,2023-04-17,2255,3210,-0.18786922397392622,False
+"regular hours, next 3 sessions","25% trail, out next open",EUDA,2023-04-24,2304,2312,-0.2591143254508842,False
+"regular hours, next 3 sessions","25% trail, out next open",BVS,2023-05-19,3230,3595,0.01557749990563276,False
+"regular hours, next 3 sessions","25% trail, out next open",SDA,2023-05-19,3343,3595,-0.0592976722849605,False
+"regular hours, next 3 sessions","25% trail, out next open",GRRR,2023-07-07,1360,2250,0.02770423024839115,False
+"regular hours, next 3 sessions","25% trail, out next open",MGIH,2023-08-09,2332,2352,-0.20865036093306716,False
+"regular hours, next 3 sessions","25% trail, out next open",RGTI,2023-08-11,1401,2250,-0.0754159089633732,False
+"regular hours, next 3 sessions","25% trail, out next open",VFS,2023-08-22,2307,2366,-0.2543174690752068,False
+"regular hours, next 3 sessions","25% trail, out next open",VFS,2023-08-22,3349,3595,0.044348605110245715,False
+"regular hours, next 3 sessions","25% trail, out next open",FEMY,2023-09-26,2566,3210,0.07644197007701854,False
+"regular hours, next 3 sessions","25% trail, out next open",FEMY,2023-09-26,3282,3595,0.2549020767836333,False
+"regular hours, next 3 sessions","25% trail, out next open",PRZO,2023-10-06,1328,1602,-0.1157617948816588,False
+"regular hours, next 3 sessions","25% trail, out next open",MNTS,2023-10-12,2422,3210,-0.17929548623208072,False
+"regular hours, next 3 sessions","25% trail, out next open",TANH,2023-10-12,1485,1504,-0.16874217244796744,False
+"regular hours, next 3 sessions","25% trail, out next open",BTAI,2023-10-25,3327,3595,0.03280658379873051,False
+"regular hours, next 3 sessions","25% trail, out next open",MNY,2023-11-20,2427,3210,0.010985690697444645,False
+"regular hours, next 3 sessions","25% trail, out next open",RDHL,2023-11-27,1297,1345,0.4530198358269554,False
+"regular hours, next 3 sessions","25% trail, out next open",CCCC,2023-12-12,1415,2250,0.16661209903179772,False
+"regular hours, next 3 sessions","25% trail, out next open",CCCC,2023-12-12,2265,2392,0.020962562940768283,False
+"regular hours, next 3 sessions","25% trail, out next open",ANY,2023-12-20,2459,3210,-0.08698731338899861,False
+"regular hours, next 3 sessions","25% trail, out next open",DOGZ,2024-01-02,1305,2250,-0.03426505392916698,False
+"regular hours, next 3 sessions","25% trail, out next open",MTC,2024-01-03,1336,2250,-0.045227651397186396,False
+"regular hours, next 3 sessions","25% trail, out next open",ROMA,2024-01-10,1319,1411,-0.15248782204772482,False
+"regular hours, next 3 sessions","25% trail, out next open",BFRG,2024-01-17,3270,3595,-0.03894677922369817,False
+"regular hours, next 3 sessions","25% trail, out next open",BFRG,2024-01-22,2377,3210,0.029950279980745485,False
+"regular hours, next 3 sessions","25% trail, out next open",BFRG,2024-01-22,3235,3595,-0.19559064659091632,False
+"regular hours, next 3 sessions","25% trail, out next open",RVSN,2024-01-22,3359,3470,-0.18232755767576542,False
+"regular hours, next 3 sessions","25% trail, out next open",ENSC,2024-01-23,1303,1631,-0.20711311943024158,False
+"regular hours, next 3 sessions","25% trail, out next open",CPOP,2024-02-16,2410,2445,-0.24631226277126667,False
+"regular hours, next 3 sessions","25% trail, out next open",MNPR,2024-02-20,3243,3400,-0.19398337715365183,False
+"regular hours, next 3 sessions","25% trail, out next open",AXTI,2024-02-23,2343,3210,0.07358343531593955,False
+"regular hours, next 3 sessions","25% trail, out next open",COCH,2024-02-29,2532,3210,0.06741806944258254,False
+"regular hours, next 3 sessions","25% trail, out next open",CRDF,2024-03-01,3309,3595,-0.02402963342372717,False
+"regular hours, next 3 sessions","25% trail, out next open",APM,2024-03-14,3264,3595,0.040512166207062106,False
+"regular hours, next 3 sessions","25% trail, out next open",STI,2024-03-14,1460,1538,-0.14224292891607618,False
+"regular hours, next 3 sessions","25% trail, out next open",STI,2024-03-14,2321,2602,-0.25500692812865244,False
+"regular hours, next 3 sessions","25% trail, out next open",WIMI,2024-03-14,1359,2250,0.006894478027875158,False
+"regular hours, next 3 sessions","25% trail, out next open",STI,2024-03-15,1361,1642,-0.2525197322422094,False
+"regular hours, next 3 sessions","25% trail, out next open",STOK,2024-03-26,1317,2250,0.05904642176243571,False
+"regular hours, next 3 sessions","25% trail, out next open",MDIA,2024-04-03,2281,2298,-0.20557959651192492,False
+"regular hours, next 3 sessions","25% trail, out next open",EJH,2024-04-04,1361,1380,-0.18243946909662395,False
+"regular hours, next 3 sessions","25% trail, out next open",RENT,2024-04-10,1310,1386,0.22415179289823792,False
+"regular hours, next 3 sessions","25% trail, out next open",MNDR,2024-04-11,1331,2250,0.0665840637617966,False
+"regular hours, next 3 sessions","25% trail, out next open",MNDR,2024-04-11,2330,2490,-0.14105943453064462,False
+"regular hours, next 3 sessions","25% trail, out next open",NIVF,2024-04-22,1345,1536,0.13555322056960006,False
+"regular hours, next 3 sessions","25% trail, out next open",BOF,2024-04-24,2289,2548,-0.19190542201602176,False
+"regular hours, next 3 sessions","25% trail, out next open",BOF,2024-04-24,3502,3595,-0.17135295094432645,False
+"regular hours, next 3 sessions","25% trail, out next open",HWH,2024-04-26,1370,2250,-0.11710150850444485,False
+"regular hours, next 3 sessions","25% trail, out next open",FTEL,2024-05-03,3338,3595,-0.003075159345695245,False
+"regular hours, next 3 sessions","25% trail, out next open",CCLD,2024-05-13,3244,3595,-0.08700744257845335,False
+"regular hours, next 3 sessions","25% trail, out next open",CTNT,2024-05-14,2478,3210,-0.07415235526171023,False
+"regular hours, next 3 sessions","25% trail, out next open",ASTS,2024-05-16,2451,3210,0.05726361167065523,False
+"regular hours, next 3 sessions","25% trail, out next open",JDZG,2024-05-16,1351,1596,-0.046153329163872096,False
+"regular hours, next 3 sessions","25% trail, out next open",ONMD,2024-05-23,1328,1350,-0.1850921642106867,False
+"regular hours, next 3 sessions","25% trail, out next open",BNAI,2024-05-29,2501,2546,-0.12595906074359603,False
+"regular hours, next 3 sessions","25% trail, out next open",LGVN,2024-06-12,1326,1464,-0.020944240597252795,False
+"regular hours, next 3 sessions","25% trail, out next open",MDIA,2024-06-12,2291,3210,-0.20129770501026603,False
+"regular hours, next 3 sessions","25% trail, out next open",BRTX,2024-06-13,2364,3210,-0.165354657671907,False
+"regular hours, next 3 sessions","25% trail, out next open",LRHC,2024-06-14,2332,2358,0.062265575031935715,False
+"regular hours, next 3 sessions","25% trail, out next open",MLGO,2024-06-18,3352,3588,0.8203679343789617,False
+"regular hours, next 3 sessions","25% trail, out next open",NXL,2024-06-21,3329,3360,-0.06202047245657748,False
+"regular hours, next 3 sessions","25% trail, out next open",RGS,2024-06-25,2561,3210,-0.03575998703577874,False
+"regular hours, next 3 sessions","25% trail, out next open",IVP,2024-07-08,2539,3210,-0.059730422590846856,False
+"regular hours, next 3 sessions","25% trail, out next open",NAAS,2024-07-16,1542,2250,-0.01322476795661585,False
+"regular hours, next 3 sessions","25% trail, out next open",NAAS,2024-07-16,2257,3210,0.4915699138542376,False
+"regular hours, next 3 sessions","25% trail, out next open",NAAS,2024-07-16,3236,3510,-0.25160102612326835,False
+"regular hours, next 3 sessions","25% trail, out next open",AMIX,2024-07-17,2293,2383,-0.19662143913845848,False
+"regular hours, next 3 sessions","25% trail, out next open",SHIM,2024-07-17,1559,2250,-0.112321844793239,False
+"regular hours, next 3 sessions","25% trail, out next open",SHIM,2024-07-17,2472,3210,-0.022942294627762993,False
+"regular hours, next 3 sessions","25% trail, out next open",NAAS,2024-07-18,1316,1590,-0.2506472753136534,False
+"regular hours, next 3 sessions","25% trail, out next open",SLRX,2024-07-18,3258,3291,0.6129167940130226,False
+"regular hours, next 3 sessions","25% trail, out next open",SERV,2024-07-19,1323,1490,-0.23021137084962515,False
+"regular hours, next 3 sessions","25% trail, out next open",BBLG,2024-07-23,1302,1314,-0.12427792391076586,False
+"regular hours, next 3 sessions","25% trail, out next open",CING,2024-08-15,1406,2250,0.3132735214688141,False
+"regular hours, next 3 sessions","25% trail, out next open",NEON,2024-08-20,1365,2250,0.12079761396802009,False
+"regular hours, next 3 sessions","25% trail, out next open",NEON,2024-08-21,3230,3595,0.051121329901970804,False
+"regular hours, next 3 sessions","25% trail, out next open",ASST,2024-08-26,2298,2606,0.01568196238235569,False
+"regular hours, next 3 sessions","25% trail, out next open",BOF,2024-08-28,3218,3595,0.25806340434150127,False
+"regular hours, next 3 sessions","25% trail, out next open",WOK,2024-08-29,3245,3595,0.07258791399910769,False
+"regular hours, next 3 sessions","25% trail, out next open",BFLY,2024-09-04,3228,3595,0.030442642413496434,False
+"regular hours, next 3 sessions","25% trail, out next open",PLCE,2024-09-11,1309,2250,0.0833117400827477,False
+"regular hours, next 3 sessions","25% trail, out next open",PLCE,2024-09-11,2340,3210,0.007844083470591132,False
+"regular hours, next 3 sessions","25% trail, out next open",IMRX,2024-09-13,1479,1655,0.07754266850017599,False
+"regular hours, next 3 sessions","25% trail, out next open",BNZI,2024-09-20,2295,2350,-0.16639931708110065,False
+"regular hours, next 3 sessions","25% trail, out next open",ATGL,2024-09-25,1398,2250,0.1495292621481934,False
+"regular hours, next 3 sessions","25% trail, out next open",ATGL,2024-09-25,3358,3515,-0.07510015441503401,False
+"regular hours, next 3 sessions","25% trail, out next open",ATGL,2024-09-26,2398,2555,-0.07240488829914381,False
+"regular hours, next 3 sessions","25% trail, out next open",DUO,2024-09-26,2318,2387,0.009963777377171931,False
+"regular hours, next 3 sessions","25% trail, out next open",DUO,2024-09-27,1358,1427,0.010215685959092183,False
+"regular hours, next 3 sessions","25% trail, out next open",ZCMD,2024-09-30,1586,2250,-0.11636877061962507,False
+"regular hours, next 3 sessions","25% trail, out next open",JBDI,2024-10-04,2313,2527,-0.20822306644410774,False
+"regular hours, next 3 sessions","25% trail, out next open",TURB,2024-10-08,2522,3210,0.23973022147014203,False
+"regular hours, next 3 sessions","25% trail, out next open",WW,2024-10-09,1404,2250,-0.05642313973950003,False
+"regular hours, next 3 sessions","25% trail, out next open",TVGN,2024-10-14,1437,1484,-0.20023354073030794,False
+"regular hours, next 3 sessions","25% trail, out next open",TVGN,2024-10-14,3325,3431,-0.041180933405208835,False
+"regular hours, next 3 sessions","25% trail, out next open",JDZG,2024-10-15,2564,2586,-0.1421997958500854,False
+"regular hours, next 3 sessions","25% trail, out next open",PRQR,2024-10-16,1314,2250,0.058872723140141386,False
+"regular hours, next 3 sessions","25% trail, out next open",NXL,2024-10-24,1466,2250,-0.21051939504530287,False
+"regular hours, next 3 sessions","25% trail, out next open",UPXI,2024-10-24,1300,1351,-0.14653628626722606,False
+"regular hours, next 3 sessions","25% trail, out next open",MAXN,2024-10-30,2471,3210,-0.0938434579475482,False
+"regular hours, next 3 sessions","25% trail, out next open",GSAT,2024-11-01,1506,2250,-0.008304236346640854,False
+"regular hours, next 3 sessions","25% trail, out next open",ORKT,2024-11-05,1563,2250,0.08805791352552012,False
+"regular hours, next 3 sessions","25% trail, out next open",AZI,2024-11-08,1352,2250,-0.014409116470510134,False
+"regular hours, next 3 sessions","25% trail, out next open",CAN,2024-11-11,2275,2549,-0.2543144277754714,False
+"regular hours, next 3 sessions","25% trail, out next open",NXTT,2024-11-12,1302,1327,-0.11463855051157046,False
+"regular hours, next 3 sessions","25% trail, out next open",PULM,2024-11-13,3255,3595,-0.17233589777368558,False
+"regular hours, next 3 sessions","25% trail, out next open",PULM,2024-11-14,2295,3210,-0.1875475949616424,False
+"regular hours, next 3 sessions","25% trail, out next open",WORX,2024-11-21,2360,3210,0.022692370597141787,False
+"regular hours, next 3 sessions","25% trail, out next open",PDYN,2024-11-22,2325,3210,-0.026022651536265783,False
+"regular hours, next 3 sessions","25% trail, out next open",QMCO,2024-11-22,2373,2405,-0.18334291434129077,False
+"regular hours, next 3 sessions","25% trail, out next open",MDAI,2024-11-26,2414,3210,-0.08532137011473048,False
+"regular hours, next 3 sessions","25% trail, out next open",MDAI,2024-11-26,3296,3568,-0.12848186393796054,False
+"regular hours, next 3 sessions","25% trail, out next open",HURA,2024-11-27,1327,2250,0.004628134584411052,False
+"regular hours, next 3 sessions","25% trail, out next open",JYD,2024-12-03,2391,2400,-0.07919408515609765,False
+"regular hours, next 3 sessions","25% trail, out next open",JYD,2024-12-03,3367,3595,-0.19384532098603247,False
+"regular hours, next 3 sessions","25% trail, out next open",JYD,2024-12-05,1447,2250,-0.1631910757510756,False
+"regular hours, next 3 sessions","25% trail, out next open",GXAI,2024-12-06,1425,1675,-0.17982509435918073,False
+"regular hours, next 3 sessions","25% trail, out next open",MGX,2024-12-09,1295,1311,-0.24809592128306449,False
+"regular hours, next 3 sessions","25% trail, out next open",QSI,2024-12-09,1494,2250,0.15460304356114046,False
+"regular hours, next 3 sessions","25% trail, out next open",VRAR,2024-12-10,1406,1432,-0.16902545681109488,False
+"regular hours, next 3 sessions","25% trail, out next open",LAES,2024-12-11,1302,2250,-0.15902156792744176,False
+"regular hours, next 3 sessions","25% trail, out next open",LAES,2024-12-11,3354,3590,-0.17557847253461864,False
+"regular hours, next 3 sessions","25% trail, out next open",MIND,2024-12-11,1360,2250,-0.09347072953457605,False
+"regular hours, next 3 sessions","25% trail, out next open",WKEY,2024-12-13,1305,2250,-0.018630530703395903,False
+"regular hours, next 3 sessions","25% trail, out next open",SIDU,2024-12-16,1305,1315,-0.2363216190857427,False
+"regular hours, next 3 sessions","25% trail, out next open",NVNI,2024-12-18,2568,2589,0.08956301213374311,False
+"regular hours, next 3 sessions","25% trail, out next open",RR,2024-12-18,3503,3595,-0.003812774268053974,False
+"regular hours, next 3 sessions","25% trail, out next open",VRAR,2024-12-18,1305,1319,-0.004250862930744226,False
+"regular hours, next 3 sessions","25% trail, out next open",ABP,2024-12-19,1365,1376,-0.15991203974321055,False
+"regular hours, next 3 sessions","25% trail, out next open",NVNI,2024-12-19,1608,1629,0.08705754123658395,False
+"regular hours, next 3 sessions","25% trail, out next open",ABAT,2024-12-23,2378,3210,0.10050286854801987,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",JSPR,2023-01-03,312,366,0.4686996124099294,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",VVOS,2023-01-04,292,430,0.5453092466851371,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SPRB,2023-01-06,303,349,-0.2150076742117625,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BBAI,2023-01-12,277,343,-0.01632618227462374,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BZFD,2023-01-26,197,682,0.4943467603027916,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MSGM,2023-01-31,180,445,1.889168686187345,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",KPRX,2023-02-07,241,250,-0.24922084879150885,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BAER,2023-02-24,245,246,-0.2570914840731266,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CDIO,2023-02-28,325,380,-0.14065008079195462,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",HUBC,2023-03-03,191,336,-0.23543165433292537,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",UNCY,2023-03-06,321,381,-0.12417413839830087,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",VRAX,2023-03-07,249,250,-0.26257192874688207,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",QNCX,2023-03-21,301,715,-0.02617916491495653,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",VKTX,2023-03-28,228,715,0.08703765870008279,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",JFBR,2023-04-10,220,247,-0.19224789436858922,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",LUCY,2023-04-11,235,252,-0.21897150116568645,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",DRMA,2023-04-18,247,248,-0.25782849562351345,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",INAB,2023-04-24,299,380,0.26868871327558375,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MEGL,2023-04-28,228,240,-0.0806642380444092,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",QH,2023-05-01,241,256,-0.17969472615589518,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",HOUR,2023-05-02,187,248,-0.10962639570521367,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",LXEH,2023-05-02,316,361,0.2477709312759155,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",AKAN,2023-05-03,180,262,-0.18044112109314903,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SVRE,2023-05-04,285,370,-0.08238676924297555,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CLRO,2023-05-09,224,441,-0.1788152809802126,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ENSC,2023-05-09,313,361,-0.08896794713705354,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",LMFA,2023-05-15,316,354,-0.21583128969495893,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",GDC,2023-05-16,278,459,0.057835712700218575,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CWD,2023-05-18,322,352,0.030977824365360063,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MBOT,2023-05-22,325,678,0.7892325158407201,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",HTCR,2023-05-23,219,253,-0.16168011084510603,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SHPH,2023-05-23,308,413,0.06243186263116073,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",PDSB,2023-05-26,254,256,-0.23725251715640852,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",FARM,2023-06-07,216,255,-0.17754340948903757,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BAOS,2023-06-08,223,252,-0.25305437518416174,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",GRRR,2023-07-07,195,715,0.35817761434205647,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MOB,2023-07-10,226,246,-0.2122255432362422,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",GDTC,2023-07-11,228,254,-0.24437686279332502,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SXTP,2023-07-13,313,361,-0.12314525189879598,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ABOS,2023-07-17,232,249,0.06112882554568505,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",TNGX,2023-08-09,260,269,-0.25240591660540673,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",TSHA,2023-08-14,306,422,-0.06024659854951227,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",GDC,2023-08-28,325,355,-0.22167539394770192,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",EOSE,2023-09-01,226,400,-0.24425439524198278,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",PALI,2023-09-06,324,496,0.13070999538297282,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",PRZO,2023-10-06,278,361,0.012388415958205338,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",PRZO,2023-10-09,218,642,0.11772658638014163,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",TPST,2023-10-11,275,276,-0.26709896581584014,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SPRC,2023-10-17,286,350,-0.14058507951477356,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ICU,2023-10-19,218,715,-0.010796461173308026,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MDAI,2023-10-19,272,482,-0.22500309812764135,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CLLS,2023-11-01,180,255,-0.2414385717249268,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",TIVC,2023-11-13,182,240,0.005986439660326937,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",VVOS,2023-11-29,316,345,-0.24066151552630508,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ALT,2023-12-01,241,343,0.03119510649311823,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MLGO,2023-12-06,267,715,1.1801635328415443,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MBI,2023-12-08,323,715,0.034142966392478095,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",PRZO,2023-12-21,204,332,-0.21287651537091828,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",RMCO,2023-12-22,255,261,-0.134421923833709,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SNES,2023-12-28,182,241,-0.24923319603178007,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SXTC,2023-12-29,316,320,-0.25030220051327323,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SGD,2024-01-05,181,252,-0.18283446498357447,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",EVAX,2024-01-24,256,258,-0.2462015857951128,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SXTC,2024-01-25,258,296,-0.22484720672812686,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ACON,2024-01-26,180,253,-0.22733616873710694,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",HOLO,2024-02-07,197,270,-0.00972331449991048,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",HOLO,2024-02-08,278,335,-0.0920990382519603,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",TOP,2024-02-09,299,351,-0.14696844415825477,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BMR,2024-02-12,280,343,0.4596602677031462,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BMR,2024-02-13,281,365,0.02296829215057168,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ELWS,2024-02-14,209,240,-0.015254374030134635,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",IINN,2024-02-14,273,313,-0.1613109696039811,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",NNOX,2024-02-15,312,331,-0.1119309045254594,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CPOP,2024-02-16,269,277,-0.25759437591247974,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",HTOO,2024-02-16,213,240,-0.25205380501743874,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",JANX,2024-02-27,320,454,-0.0008197608432056885,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ENVB,2024-02-29,216,240,-0.21448669122163966,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",PBM,2024-03-08,217,222,-0.051130696581840024,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",DUO,2024-03-11,279,294,-0.18812348722451777,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",GXAI,2024-03-13,311,376,0.05921298508182056,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",STI,2024-03-18,278,682,-0.1022930151105052,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ENVB,2024-03-19,314,360,-0.18830145511604407,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",STOK,2024-03-26,181,715,-0.20496444575521144,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",IBIO,2024-03-27,271,715,0.32799187200260926,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",LIXT,2024-03-27,301,362,-0.1629751949896545,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",AUUD,2024-04-08,291,354,0.15005113420388777,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ACRV,2024-04-09,203,715,-0.05564865660129861,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",LASE,2024-04-09,260,362,0.27692412964389207,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",RLYB,2024-04-11,182,241,-0.23058753032128715,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",NXPL,2024-04-12,183,240,-0.11084282865537348,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MLEC,2024-04-22,180,240,-0.07843885795406001,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",HWH,2024-04-23,180,240,-0.21539367607779372,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",AMST,2024-04-24,316,386,-0.09772378930973193,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",GMM,2024-04-30,296,354,-0.08742823532295589,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CPOP,2024-05-09,244,366,-0.03274052070880928,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",HOLO,2024-05-14,296,330,0.01616406014131529,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",KOSS,2024-05-14,318,715,-0.10411820747295723,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",PLUG,2024-05-14,324,397,-0.25430938579652546,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SPWR,2024-05-14,272,325,0.006010706426946275,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",EDBL,2024-05-15,271,347,-0.1506964462844564,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",GTBP,2024-05-20,259,277,-0.24453766003240507,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BZFD,2024-05-22,251,262,-0.21310820576114778,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ONMD,2024-05-23,285,295,-0.01945166135989165,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",FRGT,2024-06-06,221,240,-0.21044955913307603,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BMR,2024-06-12,252,708,-0.24858543983185605,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",RGS,2024-06-25,248,249,-0.2600206575900873,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",RDZN,2024-07-02,241,280,-0.061629484266830466,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",VS,2024-07-02,226,240,-0.2844141708284994,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",QURE,2024-07-09,325,715,0.10625610624596495,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",VVPR,2024-07-10,209,240,-0.2120274467128203,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BDRX,2024-07-11,322,338,-0.2637047074585225,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CYN,2024-07-11,223,240,-0.3539281038996903,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",KZIA,2024-07-11,239,240,-0.27130308174763196,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SILO,2024-07-16,180,240,0.015614035981235022,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MIRA,2024-07-22,285,498,1.1469945655899718,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ADIL,2024-07-23,280,386,0.30791120518679244,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",POAI,2024-07-25,316,335,-0.13470111214195268,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",IMNN,2024-07-30,210,241,-0.23150223871616463,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BBLG,2024-08-01,207,240,-0.2253237412283348,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",DGLY,2024-08-14,180,240,-0.2339464719234822,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CING,2024-08-16,302,715,0.6854372156095291,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ALZN,2024-08-19,311,384,0.5166844782617198,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",GDC,2024-08-21,307,331,-0.2085989618414195,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",GDC,2024-08-22,202,240,-0.1531250419080824,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ADXN,2024-08-27,239,242,-0.23712655093796325,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BOF,2024-08-28,283,715,0.5745675996203284,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",LUCY,2024-08-29,281,394,-0.09219322525936616,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",XRTX,2024-08-29,237,240,-0.25944037910936313,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BENF,2024-09-06,183,240,-0.21537327950610244,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ZNTL,2024-09-16,321,398,-0.1670987678985898,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",NVVE,2024-09-18,201,217,-0.14161215334377938,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MSS,2024-09-24,306,402,-0.1890174829079914,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ONCO,2024-09-27,273,715,-0.15644642798902023,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BENF,2024-10-04,242,268,-0.23303559542092367,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",WW,2024-10-09,268,342,-0.2581543074761269,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",NIXX,2024-10-17,274,279,-0.21453684403218212,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",AKAN,2024-10-18,243,271,-0.17616961134380663,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",DRUG,2024-10-18,295,434,0.39448939117648263,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BKYI,2024-10-29,311,361,-0.14291278124613124,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ROOT,2024-10-31,311,542,0.11265491435797881,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ALBT,2024-11-05,180,240,-0.11449063110389043,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",AREB,2024-11-06,230,240,-0.18482109338324673,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",BTCT,2024-11-12,203,240,-0.23741888194496674,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",KXIN,2024-11-13,215,240,-0.2246557138980156,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",HCWB,2024-11-18,227,234,-0.09767571898147134,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",QSI,2024-11-20,285,369,-0.04257251197870769,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SPAI,2024-11-21,309,341,-0.24894134130634957,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SKK,2024-11-22,271,353,0.043472712607024046,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",WLDS,2024-11-25,201,240,-0.22922550795733013,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CYCN,2024-11-27,180,240,-0.24360846837028885,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",SNTI,2024-12-02,320,358,0.15117770056432983,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CHRS,2024-12-03,308,333,-0.23372906455358558,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CTNT,2024-12-03,196,240,-0.10644468407081001,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",PSQH,2024-12-03,238,240,-0.2511063367051449,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ALBT,2024-12-06,211,240,-0.2177515959921976,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",ZEO,2024-12-09,202,240,-0.2364795542429052,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CPIX,2024-12-10,231,240,-0.2313944667809833,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",TRVI,2024-12-12,257,331,-0.20633111735191834,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",NUKK,2024-12-17,265,274,-0.08796010633763816,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CGTX,2024-12-18,316,323,-0.23131102428825165,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",PRFX,2024-12-19,189,240,-0.21690362631589888,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",MYSZ,2024-12-20,232,240,-0.2464124510806779,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",RAPT,2024-12-23,217,227,-0.162530277254881,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",RELI,2024-12-23,228,240,-0.2402022506750543,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CMND,2024-12-24,245,255,-0.24796944164004872,False
+pre-market of the event day (NOT CLEAN),"X today, trail every session",CREV,2024-12-24,258,340,-0.09589785569138606,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",JSPR,2023-01-03,312,366,0.4686996124099294,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",VVOS,2023-01-04,292,430,0.5453092466851371,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SPRB,2023-01-06,303,349,-0.2150076742117625,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BBAI,2023-01-12,277,343,-0.01632618227462374,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BZFD,2023-01-26,197,682,0.4943467603027916,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MSGM,2023-01-31,180,445,1.889168686187345,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",KPRX,2023-02-07,241,436,-0.22265150040035747,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BAER,2023-02-24,245,346,0.14220689454392813,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CDIO,2023-02-28,325,380,-0.14065008079195462,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",HUBC,2023-03-03,191,1290,-0.1574734826304536,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",UNCY,2023-03-06,321,381,-0.12417413839830087,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",VRAX,2023-03-07,249,711,-0.2637599991394907,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",QNCX,2023-03-21,301,1290,-0.026029148603472232,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",VKTX,2023-03-28,228,1290,0.1072248749786196,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",JFBR,2023-04-10,220,1290,0.02854601326200881,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",LUCY,2023-04-11,235,432,0.14373802431249372,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",DRMA,2023-04-18,247,376,-0.07243886165917088,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",INAB,2023-04-24,299,380,0.26868871327558375,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MEGL,2023-04-28,228,332,-0.2583577395763257,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",QH,2023-05-01,241,359,0.1145829095359652,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",HOUR,2023-05-02,187,369,-0.24652339206971702,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",LXEH,2023-05-02,316,361,0.2477709312759155,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",AKAN,2023-05-03,180,341,-0.16581434967115963,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SVRE,2023-05-04,285,370,-0.08238676924297555,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CLRO,2023-05-09,224,1290,-0.10453331544712396,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ENSC,2023-05-09,313,361,-0.08896794713705354,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",LMFA,2023-05-15,316,354,-0.21583128969495893,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",GDC,2023-05-16,278,459,0.057835712700218575,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CWD,2023-05-18,322,352,0.030977824365360063,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MBOT,2023-05-22,325,678,0.7892325158407201,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",HTCR,2023-05-23,219,453,0.2945825621245626,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SHPH,2023-05-23,308,413,0.06243186263116073,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",PDSB,2023-05-26,254,330,-0.2597373410946316,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",FARM,2023-06-07,216,1290,0.07439596189177611,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BAOS,2023-06-08,223,411,-0.20522293550129872,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",GRRR,2023-07-07,195,1290,0.42675859850456893,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MOB,2023-07-10,226,368,-0.05585328411219706,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",GDTC,2023-07-11,228,330,-0.29712837451594687,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SXTP,2023-07-13,313,361,-0.12314525189879598,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ABOS,2023-07-17,232,1290,-0.08482167780781169,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",TNGX,2023-08-09,260,330,-0.2864610766825659,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",TSHA,2023-08-14,306,422,-0.06024659854951227,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",GDC,2023-08-28,325,355,-0.22167539394770192,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",EOSE,2023-09-01,226,413,-0.2543157325492311,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",PALI,2023-09-06,324,496,0.13070999538297282,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",PRZO,2023-10-06,278,361,0.012388415958205338,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",PRZO,2023-10-09,218,642,0.11772658638014163,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",TPST,2023-10-11,275,362,0.48194610683506905,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SPRC,2023-10-17,286,384,-0.1827535343505173,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ICU,2023-10-19,218,1290,-0.2265675277590211,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MDAI,2023-10-19,272,482,-0.244520306413911,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CLLS,2023-11-01,180,1290,0.07906689925840564,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",TIVC,2023-11-13,182,595,-0.08023564025245372,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",VVOS,2023-11-29,316,352,-0.2572852952632937,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ALT,2023-12-01,241,344,0.013822891856024453,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MLGO,2023-12-06,267,1290,1.9954117428790124,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MBI,2023-12-08,323,1290,0.0526102490504382,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",PRZO,2023-12-21,204,381,-0.2617161465463317,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",RMCO,2023-12-22,255,347,-0.16847878218102993,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SNES,2023-12-28,182,355,-0.26297038980751863,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SXTC,2023-12-29,316,359,-0.2079354211413587,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SGD,2024-01-05,181,1290,-0.2098217116123325,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",EVAX,2024-01-24,256,408,0.16373754121393638,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SXTC,2024-01-25,258,330,-0.26119807343970625,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ACON,2024-01-26,180,330,-0.3256186094276901,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",HOLO,2024-02-07,197,629,2.695332942556802,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",HOLO,2024-02-08,278,336,-0.12466918024849835,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",TOP,2024-02-09,299,351,-0.15026486154788737,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BMR,2024-02-12,280,343,0.4596602677031462,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BMR,2024-02-13,281,365,0.02296829215057168,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ELWS,2024-02-14,209,372,-0.09436758434193934,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",IINN,2024-02-14,273,346,-0.23682488119511094,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",NNOX,2024-02-15,312,344,-0.23401904107307755,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CPOP,2024-02-16,269,330,-0.5313959460029583,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",HTOO,2024-02-16,213,339,-0.25813326810974524,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",JANX,2024-02-27,320,454,-0.0008197608432056885,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ENVB,2024-02-29,216,463,0.12282726051832688,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",PBM,2024-03-08,217,433,0.4280304745695758,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",DUO,2024-03-11,279,330,-0.3161440813606515,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",GXAI,2024-03-13,311,376,0.05921298508182056,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",STI,2024-03-18,278,682,-0.1022930151105052,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ENVB,2024-03-19,314,360,-0.18830145511604407,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",STOK,2024-03-26,181,1290,-0.1288310805923703,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",IBIO,2024-03-27,271,1290,0.6181123849438724,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",LIXT,2024-03-27,301,362,-0.1629751949896545,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",AUUD,2024-04-08,291,354,0.15005113420388777,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ACRV,2024-04-09,203,1290,-0.060375636365988056,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",LASE,2024-04-09,260,362,0.27692412964389207,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",RLYB,2024-04-11,182,1290,-0.15794470426001697,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",NXPL,2024-04-12,183,363,-0.16527323605115266,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MLEC,2024-04-22,180,349,-0.09574409349315206,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",HWH,2024-04-23,180,331,-0.260242364293728,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",AMST,2024-04-24,316,386,-0.09772378930973193,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",GMM,2024-04-30,296,354,-0.08742823532295589,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CPOP,2024-05-09,244,366,-0.03274052070880928,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",HOLO,2024-05-14,296,491,-0.06164574068209751,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",KOSS,2024-05-14,318,1290,-0.2591812062614053,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",PLUG,2024-05-14,324,397,-0.25448662783548676,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SPWR,2024-05-14,272,339,-0.2553236803741201,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",EDBL,2024-05-15,271,347,-0.1506964462844564,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",GTBP,2024-05-20,259,516,-0.10188503711220669,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BZFD,2024-05-22,251,362,-0.14514972032438034,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ONMD,2024-05-23,285,379,-0.014187941926242826,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",FRGT,2024-06-06,221,417,-0.010083082089412916,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BMR,2024-06-12,252,1290,-0.22802917498983744,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",RGS,2024-06-25,248,387,0.3563188645955355,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",RDZN,2024-07-02,241,1290,0.1973349443305576,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",VS,2024-07-02,226,358,-0.23775678261104555,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",QURE,2024-07-09,325,1290,0.09377949470274692,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",VVPR,2024-07-10,209,340,-0.2578099005461689,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BDRX,2024-07-11,322,338,-0.2637047074585225,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CYN,2024-07-11,223,330,-0.2949637925423901,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",KZIA,2024-07-11,239,383,0.0748080046362716,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SILO,2024-07-16,180,1290,0.2238769364748535,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MIRA,2024-07-22,285,498,1.1469945655899718,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ADIL,2024-07-23,280,386,0.30791120518679244,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",POAI,2024-07-25,316,335,-0.13470111214195268,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",IMNN,2024-07-30,210,450,-0.2519684897256955,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BBLG,2024-08-01,207,583,-0.22976355367928933,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",DGLY,2024-08-14,180,330,-0.26388956161076826,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CING,2024-08-16,302,1290,0.4614493940278652,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ALZN,2024-08-19,311,384,0.5166844782617198,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",GDC,2024-08-21,307,411,0.1702475392960803,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",GDC,2024-08-22,202,356,-0.2545654174909892,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ADXN,2024-08-27,239,1290,-0.08449414375551444,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BOF,2024-08-28,283,1290,1.1572591037544153,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",LUCY,2024-08-29,281,394,-0.09219322525936616,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",XRTX,2024-08-29,237,330,-0.2719088857099881,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BENF,2024-09-06,183,330,-0.2599218249548188,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ZNTL,2024-09-16,321,398,-0.1670987678985898,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",NVVE,2024-09-18,201,358,-0.14050991684240077,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MSS,2024-09-24,306,402,-0.1890174829079914,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ONCO,2024-09-27,273,1290,-0.14986936951879892,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BENF,2024-10-04,242,1290,-0.23345673279701304,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",WW,2024-10-09,268,342,-0.2621085598638699,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",NIXX,2024-10-17,274,330,-0.33430256888485016,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",AKAN,2024-10-18,243,333,-0.2661926701600184,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",DRUG,2024-10-18,295,434,0.39448939117648263,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BKYI,2024-10-29,311,361,-0.14291278124613124,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ROOT,2024-10-31,311,542,0.11265491435797881,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ALBT,2024-11-05,180,372,-0.1992155177349276,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",AREB,2024-11-06,230,330,-0.26029091840029206,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",BTCT,2024-11-12,203,429,1.6011852928303347,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",KXIN,2024-11-13,215,373,-0.05406313707594235,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",HCWB,2024-11-18,227,532,0.7268674667650266,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",QSI,2024-11-20,285,369,-0.04257251197870769,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SPAI,2024-11-21,309,341,-0.25520132178568666,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SKK,2024-11-22,271,353,0.043472712607024046,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",WLDS,2024-11-25,201,330,-0.3115451819762982,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CYCN,2024-11-27,180,333,-0.25853856997903724,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",SNTI,2024-12-02,320,358,0.15117770056432983,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CHRS,2024-12-03,308,586,-0.22401389707024952,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CTNT,2024-12-03,196,383,-0.06706598211116745,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",PSQH,2024-12-03,238,374,-0.16027822185746024,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ALBT,2024-12-06,211,361,-0.1254350961602734,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",ZEO,2024-12-09,202,332,-0.25725961790357194,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CPIX,2024-12-10,231,383,-0.21090205538224632,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",TRVI,2024-12-12,257,708,-0.255327099841078,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",NUKK,2024-12-17,265,330,-0.3048349797742929,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CGTX,2024-12-18,316,350,-0.2591839748233924,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",PRFX,2024-12-19,189,332,-0.2590427457215076,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",MYSZ,2024-12-20,232,332,-0.24838358000554844,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",RAPT,2024-12-23,217,375,-0.026475070941278666,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",RELI,2024-12-23,228,348,-0.25794785600976355,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CMND,2024-12-24,245,330,-0.32187831315251775,False
+pre-market of the event day (NOT CLEAN),"25% trail, out next open",CREV,2024-12-24,258,362,-0.16488702374881836,False
