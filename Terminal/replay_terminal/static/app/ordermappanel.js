@@ -144,7 +144,7 @@ export class OrderMapPanel extends Panel {
     const W = this.wrap.clientWidth, H = this.wrap.clientHeight, dpr = window.devicePixelRatio || 1; if (!W || !H) return;
     if (this.cv.width !== Math.round(W * dpr) || this.cv.height !== Math.round(H * dpr)) { this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); }
     const c = this.cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#0e0f11'; c.fillRect(0, 0, W, H); c.font = FONT; c.textBaseline = 'middle';
-    if (this.note || !this.v || this.y0 == null) { c.fillStyle = '#8b8f94'; c.textAlign = 'center'; c.fillText(this.note || (this.err ? 'Could not load the orders: ' + this.err : 'Loading the orders. A busy day takes a few seconds the first time.'), W / 2, H / 2); return; }
+    if (this.note || !this.v || this.y0 == null) { c.fillStyle = '#8b8f94'; c.textAlign = 'center'; c.fillText(this.note || (this.err ? 'Could not load the orders: ' + this.err : this.f && !this.busy.f ? 'Nothing rests in the book yet at the clock. Press play, or jump ahead.' : 'Loading the orders. A busy day takes a few seconds the first time.'), W / 2, H / 2); return; }
     const pane = this.state.panes && H > 260 ? Math.min(72, Math.floor(H * 0.13)) : 0, L = this.L = { w: W - AX, top: STRIP + 2, ph: H - STRIP - 2 - TAX - 3 * (pane ? pane + GAP : 0), pane, W, H };
     const v = this.v, kx = L.w / (v.x1 - v.x0), X = (t) => (t - v.x0) * kx, Y = (p) => L.top + (this.y1 - p) / (this.y1 - this.y0) * L.ph;
     this.X = X; this.Y = Y; const end = this.clock == null ? L.w : Math.min(L.w, Math.max(0, X(this.clock)));

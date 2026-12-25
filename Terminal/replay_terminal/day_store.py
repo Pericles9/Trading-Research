@@ -286,8 +286,14 @@ class DayStore:
             return None
         try:
             m = json.load(open(mp, encoding="utf-8"))
-            if m["sig"] != self._signature(ticker, date):
-                return None
+            sig = self._signature(ticker, date)
+            if m["sig"] != sig:
+                # The source folder is gone (2020-2022 are no longer in data/filtered): the processed copy is the only one left, so it is served, never rebuilt from nothing.
+                if m["sig"].get("v") != sig["v"] or any(m["sig"][x] != sig[x] and sig[x]["folder"] is not None for x in ("trades", "quotes")):
+                    return None
+                m["meta"]["source_missing"] = True
+            if all(m["sides"][x]["empty"] for x in ("trades", "quotes")) and sig["trades"]["folder"] is None and sig["quotes"]["folder"] is None:
+                return self._salvage(ticker, date)
             sides = {}
             for side in ("trades", "quotes"):
                 fp = f"{base}_{side}.parquet"
@@ -302,9 +308,48 @@ class DayStore:
         except Exception:
             return None
 
+    def _salvage(self, ticker: str, date: str) -> Day | None:
+        """A day whose cache header says "empty" only because the source folder had gone when it was last opened (that used to overwrite the header and
+        leave the data files): rebuilt from those files, which are not touched. Lost with the header: condition codes >= 64 and the count of prints
+        outside 04:00-20:00. None when there are no data files."""
+        base = self._cache_base(ticker, date)
+        _, _, t0400, t2000 = session_window(date)
+        sides, meta = {}, {"ticker": ticker, "date": date, "t0400_ns": t0400, "t2000_ns": t2000, "source_missing": True, "salvaged": True}
+        for side in ("trades", "quotes"):
+            fp = f"{base}_{side}.parquet"
+            if not os.path.exists(fp):
+                sides[side], meta[side] = Side({}, {}, source=""), {"source_folder": None, "files": [], "n": 0, "note": "no folder carries this side"}
+                continue
+            t = pq.read_table(fp)
+            s = sides[side] = Side({n: t[n].to_numpy(zero_copy_only=False) for n in t.column_names}, {}, source="cache")
+            if side == "trades" and "pts" not in s.cols:              # written before v2
+                return None
+            first, last = (int(s.cols["ts"][0]), int(s.cols["ts"][-1])) if s.n else (None, None)
+            meta[side] = {"source_folder": None, "files": [], "n_outside_0400_2000": 0, **coverage(s.n, first, last, t0400, t2000), "first_ts": first, "last_ts": last}
+        return Day(ticker, date, t0400, t2000, sides["trades"], sides["quotes"], meta) if any(x.n for x in sides.values()) else None
+
+    def cached_span(self, ticker: str, date: str) -> tuple[int, int | None, int | None]:
+        """(n, first_ts, last_ts) of a processed day's prints, from the cache file's footer: what the chart's session list needs when the source folder is gone."""
+        fp = self._cache_base(ticker, date) + "_trades.parquet"
+        try:
+            f = pq.ParquetFile(fp)
+            i = f.schema_arrow.names.index("ts")
+            st = [f.metadata.row_group(k).column(i).statistics for k in range(f.metadata.num_row_groups)]
+            return (f.metadata.num_rows, int(st[0].min), int(st[-1].max)) if f.metadata.num_rows else (0, None, None)
+        except Exception:
+            return 0, None, None
+
+    def has_ticks(self, ticker: str, date: str) -> bool:
+        """Can this event day be drawn? Its own source folder, or a processed copy in the cache."""
+        return any(d == date for d, _ in self.folders.by_ticker.get(ticker, ())) or os.path.exists(self._cache_base(ticker, date) + "_trades.parquet")
+
     def _write_cache(self, day: Day) -> None:
         try:
             base = self._cache_base(day.ticker, day.date)
+            if any(sd.n == 0 and os.path.exists(f"{base}_{side}.parquet") for side, sd in (("trades", day.trades), ("quotes", day.quotes))):
+                return                                                # never blank a side that has a processed copy: its source may simply be missing
+            if day.trades.n == 0 and day.quotes.n == 0:
+                return                                                # nothing worth caching
             os.makedirs(os.path.dirname(base), exist_ok=True)
             m = {"sig": self._signature(day.ticker, day.date), "t0400": day.t0400, "t2000": day.t2000, "meta": day.meta, "sides": {}}
             for side, sd in (("trades", day.trades), ("quotes", day.quotes)):

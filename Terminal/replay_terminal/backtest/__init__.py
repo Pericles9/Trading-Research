@@ -47,6 +47,15 @@ def _import(f: Path):
     return mod
 
 
+def _fits() -> str:
+    """Which model fits are current: a strategy may read a model_<id> indicator."""
+    try:
+        from .. import models as MD
+        return repr(MD.signature())
+    except Exception:                                                           # noqa: BLE001  (the models package is optional)
+        return ""
+
+
 def _load(f: Path, sig) -> None:
     name = f.stem
     st = _files.setdefault(name, {"ids": [], "rejected": {}, "import_error": None})
@@ -65,6 +74,7 @@ def _load(f: Path, sig) -> None:
             del _registry[i]
     st["ids"], st["rejected"] = [], {}
     from . import selftest
+    from .. import passcache as PC
     sha = hashlib.sha1(f.read_bytes()).hexdigest()[:12]
     t0 = time.perf_counter()
     for s in found:
@@ -76,7 +86,14 @@ def _load(f: Path, sig) -> None:
         if s.id in st["ids"]:
             st["rejected"][str(s.id)] = f"DUPLICATE ID: '{s.id}' is defined twice in this file."
             continue
-        fails = s.problems() if not SELFTEST else selftest.check(s)[0]
+        if SELFTEST:
+            k = PC.key("strategy", str(s.id), [sha, {p.name: PC.file_sha(p) for d in (Path(__file__).parent, DIR.parent / "indicators") for p in sorted(d.glob("*.py"))},
+                                               {p.name: PC.file_sha(p) for p in sorted(DIR.glob("_*.py"))}, PC.file_sha(PC.C.USER_DIR / "composites.json"), _fits()])
+            fails = s.problems() if PC.get(k) is not None else selftest.check(s)[0]
+            if not fails:
+                PC.put(k, {"id": s.id})
+        else:
+            fails = s.problems()
         if fails:
             st["rejected"][str(s.id)] = "\n".join(fails)
             continue

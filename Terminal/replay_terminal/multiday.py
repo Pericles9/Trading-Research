@@ -126,6 +126,9 @@ class MultiDay:
         counts: dict[str, tuple] = {}
         for f, ds in by_folder.items():
             counts.update(self._file_counts(f, ds))
+        for d in dates:                                             # no source folder: a processed copy in the day cache still counts
+            if d not in counts:
+                counts[d] = self.store.cached_span(ticker, d)
         present = [d for d in dates if counts.get(d, (0,))[0] > 0 or d == date]
         k0 = present.index(date)
         sessions = []

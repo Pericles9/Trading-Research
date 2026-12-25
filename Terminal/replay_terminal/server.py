@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import posixpath
+import re
 import zlib
 import threading
 import time
@@ -49,6 +51,25 @@ def _json(data, status=200):
                         content_type="application/json", status=status)
 
 
+_IMPORT = re.compile(r"""^\s*(?:import|export)\b[^;'"]*?\bfrom\s*['"](\.[^'"]+)['"]""", re.M)
+
+
+def module_closure(entry: str) -> list[str]:
+    """The URLs of a browser module and everything it imports statically, nearest first."""
+    out, todo = [], [entry]
+    while todo:
+        u = todo.pop(0)
+        if u in out:
+            continue
+        try:
+            text = (C.APP_DIR / u.lstrip("/")).read_text(encoding="utf-8")
+        except OSError:
+            continue
+        out.append(u)
+        todo += [posixpath.normpath(posixpath.join(posixpath.dirname(u), m)) for m in _IMPORT.findall(text)]
+    return out
+
+
 def load_settings() -> dict:
     try:
         saved = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
@@ -81,8 +102,30 @@ class App:
         self._ctx: dict = {}                                    # (ticker, date) -> event context for indicators
         self._halts: OrderedDict = OrderedDict()                # (ticker, date) -> (source Day, [Halt]); see halts_for
         self.multi.filtered = self.fday
+        self._cal_rows: dict = {}                               # (show sealed, in scope only) -> calendar rows; the catalog never changes while the server runs
+        threading.Thread(target=self.calendar, args=(True,), daemon=True, name="calendar-warmup").start()       # also builds the exchange calendar (seconds) before the first page asks
         threading.Thread(target=self.minute_bars.warm, daemon=True).start()      # first DuckDB query costs ~30 s; pay it off the request path
         threading.Thread(target=lambda: __import__("Terminal.replay_terminal.indicators._hawkes", fromlist=["_kernels"])._kernels(), daemon=True).start()   # compile the Hawkes kernels now, not in the first request
+
+    def calendar(self, in_scope_only: bool) -> list:
+        """The day list of the calendar strip: events per day, purchased MBO days (`n_mbo`), and events whose ticks are on this machine (`n_ticks`)."""
+        show = bool(self.settings["show_sealed_2025"])
+        key = (show, in_scope_only)
+        rows = self._cal_rows.get(key)
+        if rows is None:
+            session_start("2024-01-03")                         # the exchange calendar's first use is slow: here, not in a page's request
+            rows = self.catalog.calendar(show, in_scope_only=in_scope_only)
+            have = {(t, d) for t, v in self.store.folders.by_ticker.items() for d, _ in v}
+            c = self.catalog.df[self.catalog.df.in_scope.astype(bool)]
+            nt: dict = {}
+            for t, d in zip(c.ticker, c.date):
+                if (t, d) in have:
+                    nt[d] = nt.get(d, 0) + 1
+            for r in rows:
+                r["n_ticks"] = nt.get(r["d"], 0)
+            self._cal_rows[key] = rows
+        nm = self.mbo.n_by_date()                               # 2025 only appears when the sealed setting shows it
+        return [{**r, "n_mbo": nm.get(r["d"], 0)} for r in rows]
 
     def fday(self, tk: str, date: str, cx=()):
         """The day with every print carrying one of the condition codes `cx` hidden (the plain day when cx is empty)."""
@@ -238,10 +281,7 @@ def make_app() -> web.Application:
     @routes.get("/api/calendar")
     async def calendar(req):
         scope_all = q(req, "scope", default="in") == "all"
-        days = A.catalog.calendar(A.settings["show_sealed_2025"], in_scope_only=not scope_all)
-        nm = A.mbo.n_by_date()                                  # days with a purchased Nasdaq MBO event-day (2025 only appears when the sealed setting shows it)
-        for d in days:
-            d["n_mbo"] = nm.get(d["d"], 0)
+        days = await run(A.calendar, not scope_all)
         return _json({"days": days, "show_sealed_2025": A.settings["show_sealed_2025"]})
 
     @routes.get("/api/events")
@@ -249,10 +289,15 @@ def make_app() -> web.Application:
         date = q(req, "date")
         if A.sealed_blocked(date):
             return _json({"error": "sealed"}, 403)
-        evs = A.catalog.events(date, A.settings["show_sealed_2025"], in_scope_only=q(req, "in_scope", default="0") == "1")
-        for r in evs:                                           # events with a purchased Nasdaq MBO day (the Events panel's "MBO only" filter)
-            r["has_mbo"] = A.mbo.has(r["ticker"], date)
-        return _json({"date": date, **session_start(date), "events": evs, "n_mbo": sum(1 for r in evs if r["has_mbo"])})
+        in_scope = q(req, "in_scope", default="0") == "1"
+
+        def work():
+            evs = A.catalog.events(date, A.settings["show_sealed_2025"], in_scope_only=in_scope)
+            for r in evs:
+                r["has_mbo"] = A.mbo.has(r["ticker"], date)     # a purchased Nasdaq MBO day (the Events panel's "MBO only" filter)
+                r["has_ticks"] = A.store.has_ticks(r["ticker"], date)        # can it be drawn at all on this machine?
+            return {"date": date, **session_start(date), "events": evs, "n_mbo": sum(1 for r in evs if r["has_mbo"])}
+        return _json(await run(work))
 
     @routes.get("/api/day")
     async def day_meta(req):
@@ -477,7 +522,7 @@ def make_app() -> web.Application:
     @routes.get("/api/fundamentals")
     async def fundamentals(req):
         tk, date = day_args(req)
-        f = A.catalog.fundamentals(tk, date)
+        f = await run(A.catalog.fundamentals, tk, date)
         return _json({"ticker": tk, "date": date, "card": dayinfo.readable_fundamentals(f, date), "available": f is not None})
 
     @routes.get("/api/moves")
@@ -641,8 +686,8 @@ def make_app() -> web.Application:
     # ---- indicator plug-ins (Terminal/replay_terminal/indicators/*.py; the interface never hands them rows after the clock)
     @routes.get("/api/indicators")
     async def indicators_list(req):
-        inds = await run(IND.all_indicators)                      # (re)loading a changed file self-tests it: off the event loop
-        return _json({"indicators": [i.spec() for i in inds], "errors": IND.errors(), "status": IND.status()})
+        s = await run(IND.snapshot)                               # (re)loading a changed file self-tests it: off the event loop; `loading` = more are coming, ask again
+        return _json({**s, "indicators": [i.spec() for i in s["indicators"]]})
 
     @routes.get("/api/indicator")
     async def indicator(req):
@@ -836,7 +881,10 @@ def make_app() -> web.Application:
 
     @routes.get("/")
     async def index(req):
-        return web.FileResponse(STATIC / "index.html")
+        """index.html plus a preload line for every module main.js reaches: the browser then fetches them together instead of finding them one import level at a time."""
+        html = (STATIC / "index.html").read_text(encoding="utf-8")
+        links = "".join(f'<link rel="modulepreload" href="{u}">\n' for u in module_closure("/static/app/main.js"))
+        return web.Response(text=html.replace("</head>", links + "</head>", 1), content_type="text/html")
 
     # ---- relationship plots (plotting/): a page in its own browser tab, drawn from the same indicator engine as the chart
     @routes.get("/plots")
@@ -860,7 +908,7 @@ def make_app() -> web.Application:
                   "defaults": {k: plain(d) for k, d in v["defaults"].items()}} for n, v in VIEWS.items()]
         order = ["regplot", "binned", "resid", "qq", "acf", "leadlag", "matrix", "rolling", "forest", "dist"]
         views.sort(key=lambda v: order.index(v["name"]) if v["name"] in order else 99)
-        inds = await run(IND.all_indicators)
+        inds = (await run(IND.snapshot))["indicators"]
         return _json({"views": views, "choices": CHOICES, "builtins": list(PX.BUILTINS), "functions": [{"name": k, "sig": s, "causal": c, "doc": d} for k, (s, c, d) in PX.FUNC_DOCS.items()],
                       "indicators": [{"id": i.id, "name": i.name, "category": i.category, "outputs": [o.key for o in i.outputs], "params": [{"key": p.key, "default": p.default, "kind": p.kind}
                                                                                                                                  for p in i.params]} for i in inds],

@@ -16,6 +16,7 @@ export const App = {
   follow: true,                  // keep the clock in view during replay
   cond: {},                      // trade-condition code -> name (partial dictionary, never inferred)
   days: [],                      // trading days that have events (respects the sealed-2025 setting)
+  tickDays: [],                  // the ones among them with at least one event whose ticks are on this machine
   calendar: [],                  // per-day counts for the timeline
   settings: { show_sealed_2025: false },
   groups: { A: {}, B: {}, C: {}, D: {} },     // link group -> {ticker, date}
@@ -44,6 +45,9 @@ export function ctxOf(panel) {
   return { ticker: panel.state.ticker, date: panel.state.date };
 }
 
+/** The event to open on a day: the biggest in-scope one whose ticks are on this machine (without ticks a chart is blank). */
+export const bestEvent = (evs) => evs.find((e) => e.in_scope && e.has_ticks) || evs.find((e) => e.has_ticks) || evs.find((e) => e.in_scope) || evs[0] || null;
+
 /** Change what a panel (and everything linked to it) shows. Setting only a date picks the best event of that day,
  *  keeping the current ticker when it also has an event that day. */
 export async function setCtx(panel, patch) {
@@ -52,7 +56,7 @@ export async function setCtx(panel, patch) {
   if (patch.date && patch.date !== cur.date && !('ticker' in patch)) {
     const evs = await eventsFor(patch.date);
     const keep = evs.find((e) => e.ticker === cur.ticker);
-    const best = keep || evs.find((e) => e.in_scope) || evs[0];
+    const best = keep || bestEvent(evs);
     next.ticker = best ? best.ticker : null;
   }
   const l = panel.state.link;

@@ -5,7 +5,7 @@ import webbrowser
 
 from aiohttp import web
 
-from . import indicators as IND
+from . import passcache
 from .server import make_app
 
 
@@ -17,7 +17,7 @@ def main():
     a = ap.parse_args()
     print("loading event catalog and folder index ...", flush=True)
     app = make_app()
-    threading.Thread(target=IND.all_indicators, daemon=True, name="indicator-warmup").start()    # load + self-test the plug-ins before the first menu
+    threading.Thread(target=passcache.load_for_server, daemon=True, name="indicator-warmup").start()    # load the plug-ins before the first menu, self-testing the changed ones
     url = f"http://{a.host}:{a.port}/"
     print(f"Replay Terminal ready: {url}   (Ctrl+C to stop)", flush=True)
     if not a.no_browser:
