@@ -163,14 +163,20 @@
    "who": "Claude",
    "time": "2026-12-25T21:44:54.247Z",
    "text": "Both agents are running, and neither has reported anything yet.\n\n1. **Buy-back test:** this agent sells when a breakout fails, then buys again if the stock breaks out again. It writes down its rules first, picks the best version on 2020-22, and checks it on 2023-24, including on tick data. It has to beat today's exit, the failed-breakout exit without buy-backs, and buying back at random times.\n2. **This chat in the Terminal:** this agent adds every study we've done here, in order, with your questions, my answers, the results and the mistakes I corrected. You'll get equity curves with drawdowns, exits compared at equal risk, how trade returns are spread, and the bet-size charts.\n\nI'm including the conversation itself (your messages and my replies). It gets pushed to GitHub with the code, so your email address and other personal details are being stripped out first.\n\nWhen both finish, I'll check their work, add the buy-back results to the Terminal and look at it in the running app. Then I'll send you what we found and where to open it. Nothing gets merged to `master`."
+  },
+  {
+   "n": 28,
+   "who": "Claude",
+   "time": "2026-12-25T21:58:08.687Z",
+   "text": "**Buying back after a failed breakout doesn't beat the current 25% trailing stop, so the strategy's defaults stay as they are.** I recomputed the returns from the saved trades and read the code. The averages and return per unit of volatility match the agent's report, and I found no purchase that starts before the previous one was sold.\n\nThe agent wrote down nine buy-back rules before seeing any results. The best on 2020-22 was buying back when a minute closes at a new day high, up to three times.\n\n| 2023-24, on ticks (50 stock-days) | Average per stock-day | Average of the worst quarter | Return per unit of volatility |\n|---|---|---|---|\n| 25% trailing stop (current) | +10.3% | -15.8% | **0.305** |\n| Sell failed breakouts, no buy-back | +6.1% | -8.9% | 0.230 |\n| Sell failed breakouts, then buy back | +8.8% | -10.8% | 0.284 |\n\n- **It helped in 2023-24:** buying back recovered over half of the profit lost by selling failed breakouts, while the worst losses stayed smaller than with the current exit.\n- **That rests on two trades:** of the 22 buy-backs in the 2023-24 minute-bar test, only 14% made money. Two big winners account for the whole gain.\n- **It didn't help in 2020-22:** none of the nine rules beat simply selling and staying out.\n- **The timing isn't proven:** the rule didn't clearly beat buying back at random minutes in either period.\n\nAll of this reuses years we've already studied, so it's exploration. The buy-back is now an option in the Terminal strategy, off by default.\n\nThe second agent is still putting the chat and equity curves into the Terminal. When it's done, I'll check its work, add these results, and tell you where to open it."
   }
  ],
  "gaps": [
   "Message 15 has no closing reply of its own in the transcript: the next message arrived while it was being worked on."
  ],
  "left_out": {
-  "progress lines written while working": 36,
-  "automatic messages": 5,
+  "progress lines written while working": 39,
+  "automatic messages": 7,
   "automatic summaries": 2
  },
  "removed": {
