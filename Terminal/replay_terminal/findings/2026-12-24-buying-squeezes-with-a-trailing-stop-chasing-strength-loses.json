@@ -18,7 +18,9 @@
   "results/squeeze_long/cond.csv",
   "results/squeeze_long/round2.csv",
   "results/squeeze_long/model.csv",
-  "results/squeeze_long/nh20_tight_tick.csv"
+  "results/squeeze_long/nh20_tight_tick.csv",
+  "research/squeeze_stars/why.py",
+  "results/squeeze_stars/up_pause.csv"
  ],
  "strategies": [],
  "tags": [
@@ -30,6 +32,16 @@
  ],
  "author": "agent",
  "created": 1798141308.5820553,
- "updated": 1798141308.5820553,
- "updates": []
+ "updated": 1798230636.1001089,
+ "updates": [
+  {
+   "t": 1798230636.1001089,
+   "author": "agent",
+   "text": "Correction: the stand-in for an upward volatility pause required five empty minute bars, but a five-minute pause usually leaves four, so it missed most pauses (about 137 events a period). With silences timed from trade timestamps (checked on 60 events against the Terminal's detector: 42 of 59 pauses found, 42 of 48 calls right), buying the first reopen after an upward pause in names already eligible gives -675 bp [97.5% interval -842, -516], n 646, in 2020-22 and -367 [-630, -83], n 617, in 2023-24. The conclusion (it loses) stands with about five times the sample; the 'upward halts so far' condition cells in that study were undercounted and should not be used.",
+   "evidence_added": [
+    "research/squeeze_stars/why.py",
+    "results/squeeze_stars/up_pause.csv"
+   ]
+  }
+ ]
 }

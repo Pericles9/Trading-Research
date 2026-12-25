@@ -67,6 +67,7 @@ else:
     for p, c in z["cuts"].items():
         k = first(s >= c)
         if len(k) > 5: O.append(line(f"(all) learned top {p}%", tr(k)))
+    tr(first(s >= z["cuts"]["10"])).to_csv("results/squeeze_stars/trades_top10.csv", index=False)
     A.to_csv("results/squeeze_stars/trades_hand.csv", index=False); B.to_csv("results/squeeze_stars/trades_learned.csv", index=False)
     print("top learned trades"); print(B.nlargest(8, "net")[["ticker", "d", "m", "ep", "net", "mfe", "added"]].to_string())
 gg = json.load(open(FZ))["G"]
