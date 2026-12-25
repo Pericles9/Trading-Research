@@ -1,6 +1,19 @@
 {
  "title": "Targeting squeezes on the long side",
  "summary": "Every study of one conversation (24 and 25 December 2026), in order. It started from \"target the squeezes with the data we have\". Buying strength lost money, forced short covering led nowhere, and scoring all the squeeze ingredients together found the right stocks at the wrong moments. Using that score as a watchlist and buying only a rested breakout is the one version that made money after costs. It is a lead, not a proven edge: a handful of trades make nearly all of it. Changing the exit, adding stops and buying back after failures did not reliably improve it.",
+ "best": {
+  "title": "Watchlist + rested breakout, with a 25% trailing stop",
+  "study": "06-in-the-terminal",
+  "run": "9d19517cf247",
+  "strategy": "squeeze_watchlist_breakout",
+  "rules": [
+   "Watch only stocks the all-stars score has put on its list.",
+   "Buy when a minute closes at a new day high after at least 20 minutes without one, with the stock up at least 50% on the day and the spread under 0.5%, between 09:35 and 15:00.",
+   "Sell on a 25% trailing stop, or at 15:55."
+  ],
+  "why": "It is the only entry here that made money after costs in both periods. Of the exits and add-ons tried since (24 other exits, fixed stops, nine buy-back rules), none reliably beat its 25% trailing stop in both periods.",
+  "sure": "Not proven. Five trades make nearly all of the profit, and the rule was chosen on years that were already studied. In 2020-22 its 95% interval still includes zero."
+ },
  "limits": [
   "Everything here is exploration on 2020-24, years that were already studied. The breakout rule was chosen after seeing them, so no chart here is a fresh test.",
   "2020-22 is priced on minute bars, because its ticks are no longer on this computer. 2023-24 is priced on ticks where the chart says so. The two are never joined into one curve.",

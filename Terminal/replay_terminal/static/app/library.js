@@ -2,6 +2,7 @@
 // backtest runs and the user's own notes, status, tags and log. Everything typed here is saved on the server
 // (user/strategy_library.json, atomic, with the previous version kept as .bak) as it is typed, and flushed before the page changes or closes: nothing here needs a Save button or a re-run.
 import { icon, button as iconBtn } from './icons.js';
+import { bestFor, bestTag, loadBest } from './best.js';
 const $ = (s, el = document) => el.querySelector(s);
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
 const sg = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : `${v >= 0 ? '+' : ''}${v.toFixed(d)}`);
@@ -42,7 +43,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 
 // ---------------------------------------------------------------- the list (left)
 async function loadList() {
-  LIST = await api('/api/backtest/library');
+  [LIST] = await Promise.all([api('/api/backtest/library'), loadBest()]);
   drawList();
 }
 function match(s, q) {
@@ -69,7 +70,7 @@ function drawList() {
     for (const s of rows.sort((a, b) => (a.category > b.category ? 1 : a.category < b.category ? -1 : a.name.localeCompare(b.name)))) {
       if (s.category !== cat) { cat = s.category; box.append(mk('div', { className: 'lcat', textContent: cat })); }
       const d = mk('div', { className: `ls${CUR === s.id ? ' on' : ''}` });
-      d.append(mk('div', { className: 't' }, mk('b', { textContent: s.name }), ...(s.status ? [mk('span', { className: `st ${s.status}`, textContent: s.status })] : [])));
+      d.append(mk('div', { className: 't' }, mk('b', { textContent: s.name }), ...(bestFor('strategy', s.id) ? [bestTag(bestFor('strategy', s.id))] : []), ...(s.status ? [mk('span', { className: `st ${s.status}`, textContent: s.status })] : [])));
       d.append(mk('div', { className: 'h', textContent: [s.offered ? '' : 'not offered', `${s.n_runs} run${s.n_runs === 1 ? '' : 's'}`, s.n_starred ? `${s.n_starred} starred` : '', s.has_notes || s.n_entries ? 'notes' : ''].filter(Boolean).join(' · ') }));
       if (s.latest) d.append(mk('div', { className: 'small' }, mk('span', { className: 'dim', textContent: `latest ${s.latest.tier}: ` }), mk('span', { className: cl(s.latest.mean_net_bp), textContent: `${sg(s.latest.mean_net_bp)} bp` }), mk('span', { className: 'dim', textContent: ` (n ${s.latest.n}, ${s.latest.n_events} ev)` })));
       if (s.verdict) d.append(mk('div', { className: 'small dim', textContent: s.verdict }));
@@ -198,7 +199,7 @@ async function showStrategy(sid) {
   if (CUR !== sid) return;
   const sp = d.spec, rec = d.notes;
   const head = mk('div', { className: 'head' });
-  head.append(mk('h2', { textContent: sp ? sp.name : sid }));
+  head.append(mk('h2', {}, sp ? sp.name : sid, ...(bestFor('strategy', sid) ? [' ', bestTag(bestFor('strategy', sid))] : [])));
   head.append(mk('div', { className: 'meta', style: 'white-space:pre-wrap', textContent: sp ? `${sid} · ${sp.category || 'Other'} · strategies/${sp.file}.py · source ${sp.sha}\nsession windows: ${sp.settings.session || 'rth'} · loads ${sp.sessions_back} earlier session(s)`
     : `${sid} · not offered now. ${d.message || 'The strategy file is not loaded (removed, renamed or failing its self-test).'} Its saved runs and your notes are kept below.` }));
   m.append(head);

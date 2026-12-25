@@ -8,6 +8,8 @@ A folder here is one line of work, shown at `/backtest#studies/<folder>`. **Addi
 2. Add `squeeze/NN-short-name.json`. Files show in number order.
 3. Run `.venv/Scripts/python.exe -m Terminal.replay_terminal.backtest.studies check squeeze`. It builds every chart and lists anything missing.
 4. If the overall answer changed, update `summary` in `collection.json`.
+5. If a different version is now the best one, change `best` there (title, study, run, strategy, rules, why, sure). That one entry puts the gold **best so far** mark on the Studies tab, the runs list and the strategy library;
+   `check` fails if its study, run and strategy do not belong together. Chart legends say "(best so far)" in their series names, so rename those too.
 
 ```json
 {"title": "Sell failed breakouts, then buy back", "date": "2026-12-25", "status": "inconclusive",

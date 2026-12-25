@@ -1,6 +1,7 @@
 // Studies (/backtest#studies/<collection>[/<study>|/conversation[/<message>]]): a line of work in order, each study with the question as it was asked, the answer, the numbers, what was corrected, and charts the server
 // computes from committed files (backtest/studies.py). Adding a study is adding a JSON file: Terminal/replay_terminal/studies/README.md. All text is set with DOM nodes, never innerHTML, except the escaped caption.
 import { linkFor, markdown } from '/static/app/fileview.js';
+import { bestFor, bestTag, setBest } from './best.js';
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) if (k != null) e.append(k); return e; };
 const api = async (u) => { const r = await fetch(u), t = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (!r.ok) throw new Error(t.error || `HTTP ${r.status}`); return t; };
 const LABEL = { supported: 'supported', not_supported_here: 'not supported here', inconclusive: 'inconclusive', observation: 'observation', superseded: 'superseded', running: 'running' };
@@ -70,26 +71,35 @@ function side(C, on) {
   const s = ENV.side; s.textContent = '';
   const link = (href, id, ...kids) => mk('a', { href, className: `lsall${on === id ? ' on' : ''}` }, ...kids);
   s.append(link(`#studies/${C.id}`, null, 'Overview and the strategy\'s curves'));
-  C.studies.forEach((x, i) => s.append(link(`#studies/${C.id}/${x.id}`, x.id, mk('div', { className: 'dim small', textContent: `${i + 1}  ·  ${x.date}` }), mk('div', { textContent: x.title, style: 'margin:1px 0 3px' }), badge(x.status))));
+  C.studies.forEach((x, i) => s.append(link(`#studies/${C.id}/${x.id}`, x.id, mk('div', { className: 'dim small', textContent: `${i + 1}  ·  ${x.date}` }), mk('div', { textContent: x.title, style: 'margin:1px 0 3px' }), badge(x.status), C.best && C.best.study === x.id ? mk('span', {}, ' ', bestTag(C.best)) : null)));
   if (C.conversation) s.append(link(`#studies/${C.id}/conversation`, 'conversation', 'The whole conversation'));
+}
+
+/** Which version is the best one, its rules, why, and how sure that is. Its numbers are in the chart tables right below, computed from the files. */
+function bestCard(C) {
+  const b = C.best;
+  return mk('section', { className: 'bestcard' }, mk('div', {}, bestTag(b, 'Best so far')), mk('div', { textContent: b.title, style: 'font-size:16px;font-weight:600;margin:6px 0' }), list(b.rules),
+    mk('p', {}, mk('b', { textContent: 'Why this one: ' }), b.why), mk('p', {}, mk('b', { textContent: 'How sure: ' }), b.sure),
+    mk('div', { className: 'small' }, mk('a', { href: `#studies/${C.id}/${b.study}`, textContent: 'its study' }), '  ·  ', mk('a', { href: `#${b.run}`, textContent: 'its saved run' }), '  ·  ', mk('a', { href: `#library/${b.strategy}`, textContent: 'the strategy' })));
 }
 
 function overview(C, all) {
   const m = ENV.main;
   if (all.length > 1) m.append(mk('div', { className: 'dim small' }, 'Collections: ', ...all.map((c) => mk('a', { href: `#studies/${c.id}`, textContent: c.title, style: 'margin-right:12px' }))));
   m.append(mk('h2', { textContent: C.title, style: 'margin:4px 0 6px' }), mk('p', { textContent: C.summary, style: 'max-width:980px;line-height:1.55;margin:6px 0' }));
+  if (C.best) m.append(bestCard(C));
   for (const t of C.limits) m.append(note(t, true));
-  m.append(h3('The strategy so far'));
+  m.append(h3('The best version: account, trades and what it depends on'));
   charts(m, C.id, 'collection', C.charts);
   m.append(h3('The studies, in order'));
-  C.studies.forEach((x, i) => m.append(mk('div', { style: 'margin:10px 0;max-width:980px' }, mk('div', {}, `${i + 1}. `, mk('a', { href: `#studies/${C.id}/${x.id}`, textContent: x.title }), '  ', badge(x.status)), mk('div', { textContent: x.answer, style: 'margin:2px 0 0 18px;line-height:1.5' }))));
+  C.studies.forEach((x, i) => m.append(mk('div', { style: 'margin:10px 0;max-width:980px' }, mk('div', {}, `${i + 1}. `, mk('a', { href: `#studies/${C.id}/${x.id}`, textContent: x.title }), '  ', badge(x.status), C.best && C.best.study === x.id ? mk('span', {}, ' ', bestTag(C.best)) : null), mk('div', { textContent: x.answer, style: 'margin:2px 0 0 18px;line-height:1.5' }))));
 }
 
 async function one(C, sid, live) {
   const s = await api(`/api/studies/${C.id}/${sid}`);
   if (!live()) return;
   const m = ENV.main, i = C.studies.findIndex((x) => x.id === sid);
-  m.append(mk('div', { className: 'dim small', textContent: `Study ${i + 1} of ${C.studies.length}  ·  ${s.date || ''}` }), mk('h2', { textContent: s.title, style: 'margin:2px 0 6px' }), badge(s.status));
+  m.append(mk('div', { className: 'dim small', textContent: `Study ${i + 1} of ${C.studies.length}  ·  ${s.date || ''}` }), mk('h2', { textContent: s.title, style: 'margin:2px 0 6px' }), badge(s.status), ...(C.best && C.best.study === sid ? [' ', bestTag(C.best)] : []));
   if (s.asked.length) m.append(h3('What Cooper said'));
   for (const q of s.asked) m.append(mk('div', { style: 'border-left:3px solid #4a76a8;padding:2px 12px;margin:6px 0;max-width:980px;max-height:220px;overflow:auto' }, q.reply_to ? mk('div', { className: 'dim small', textContent: `Claude asked: ${q.reply_to}` }) : null, markdown(q.text, 'README.md'), q.n ? mk('a', { className: 'small', href: `#studies/${C.id}/conversation/${q.n}`, textContent: 'read it in the conversation' }) : null));
   m.append(h3('Answer'), mk('p', { textContent: s.answer, style: 'max-width:980px;font-size:15px;line-height:1.55;margin:4px 0' }));
@@ -97,7 +107,7 @@ async function one(C, sid, live) {
   if (s.charts.length) { m.append(h3('Charts')); charts(m, C.id, sid, s.charts); }
   for (const [t, k] of [['The numbers', 'numbers'], ['What was done', 'done'], ['Limits', 'limits']]) if (s[k].length) m.append(h3(t), list(s[k]));
   if (s.runs.length) m.append(h3('Saved runs'), ...s.runs.map((r) => mk('div', { style: 'margin:3px 0' }, r.saved ? mk('a', { href: `#${r.hash}`, textContent: r.hash, style: 'font-family:monospace' }) : mk('span', { textContent: r.hash, style: 'font-family:monospace' }), `  ${r.label}`,
-    mk('span', { className: 'dim small', textContent: `  ·  ${r.n ?? '?'} trades${r.config_hash ? `  ·  config ${r.config_hash}` : ''}${r.saved ? '' : '  ·  the full run is not saved on this computer; the charts use the committed copy of its trades'}` }))));
+    mk('span', { className: 'dim small', textContent: `  ·  ${r.n ?? '?'} trades${r.config_hash ? `  ·  config ${r.config_hash}` : ''}${r.saved ? '' : '  ·  the full run is not saved on this computer; the charts use the committed copy of its trades'}` }), bestFor('run', r.hash, C.id) ? mk('span', {}, '  ', bestTag(C.best)) : null)));
   if (s.findings.length) m.append(h3('In the findings library'), ...s.findings.map((f) => mk('div', { style: 'margin:3px 0' }, f.missing ? null : badge(f.status), ' ', f.missing ? mk('span', { textContent: `${f.id} (not in this copy of the library)` }) : mk('a', { href: `#findings/${f.id}`, textContent: f.title }))));
   if (s.files.length) m.append(h3('Plans, code and results'), ...s.files.map((f) => mk('div', { style: 'font-family:monospace;font-size:12px;margin:2px 0' }, f.missing ? mk('span', { className: 'dim', textContent: `${f.path} (missing)` }) : mk('a', { href: linkFor(f.path), textContent: f.path }))));
   const nav = mk('div', { style: 'display:flex;gap:24px;margin:26px 0' });
@@ -135,6 +145,7 @@ export async function show(env) {
   try {
     const all = (await api('/api/studies')).collections;
     if (!live()) return;
+    setBest(all);
     if (!all.length) { env.side.textContent = ''; env.main.append(mk('div', { className: 'dim', textContent: 'No study collections yet. Terminal/replay_terminal/studies/README.md says how to add one.' })); return; }
     const C = env.cid ? all.find((c) => c.id === env.cid) : all[0];
     if (!C) throw new Error(`no collection ${env.cid}`);

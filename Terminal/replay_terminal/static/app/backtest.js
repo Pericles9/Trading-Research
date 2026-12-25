@@ -1,6 +1,7 @@
 // The backtest results page (/backtest): saved batch runs (user/backtests/<hash>/) on the left; for the chosen run, its configuration, summary tiles, the figure cards the server builds
 // (backtest/figures.py: each with its question, what a failing hypothesis looks like, n per bucket and a caption carrying the config hash) and the events and trades behind them.
 import { icon, button as iconBtn } from './icons.js';
+import { bestFor, bestTag, loadBest } from './best.js';
 const $ = (s, el = document) => el.querySelector(s);
 const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
 const j = async (u, o) => { const r = await fetch(u, o); const t = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (!r.ok) throw new Error(t.detail ? `${t.error}: ${t.detail}` : t.error || `HTTP ${r.status}`); return t; };
@@ -14,16 +15,16 @@ const status = (t, bad = false) => { const s = $('#status'); s.textContent = t; 
 let RUNS = [], CUR = null, tradeOff = 0, tradeFilter = null, LASTRUN = null, LIBMOD = null;
 
 async function loadRuns() {
-  try { RUNS = (await j('/api/backtest/runs')).runs; } catch (e) { status(`could not list runs: ${e.message}`, true); return; }
+  try { [{ runs: RUNS }] = await Promise.all([j('/api/backtest/runs'), loadBest()]); } catch (e) { status(`could not list runs: ${e.message}`, true); return; }
   drawList();
 }
 function drawList() {
   const q = $('#find').value.trim().toLowerCase(), box = $('#runs'); box.textContent = '';
-  const rs = RUNS.filter((r) => !q || [r.strategy, r.strategy_name, r.hash, r.config_hash, r.tier, r.label, r.events_desc].join(' ').toLowerCase().includes(q));
+  const rs = RUNS.filter((r) => !q || [bestFor('run', r.hash) ? 'best so far' : '', r.strategy, r.strategy_name, r.hash, r.config_hash, r.tier, r.label, r.events_desc].join(' ').toLowerCase().includes(q));
   if (!rs.length) box.append(mk('div', { className: 'dim small', textContent: RUNS.length ? 'no run matches' : 'no saved runs yet' }));
   for (const r of rs) {
     const d = mk('div', { className: `run${CUR && CUR.run.config.run_hash === r.hash ? ' on' : ''}` });
-    d.append(mk('div', { className: 't' }, mk('b', {}, ...(r.star ? [icon('star-fill', 'starred'), ' '] : []), r.strategy_name || r.strategy), mk('span', { className: `badge ${r.tier}`, textContent: r.single ? '1 event' : r.tier })));
+    d.append(mk('div', { className: 't' }, mk('b', {}, ...(r.star ? [icon('star-fill', 'starred'), ' '] : []), r.strategy_name || r.strategy), ...(bestFor('run', r.hash) ? [bestTag(bestFor('run', r.hash))] : []), mk('span', { className: `badge ${r.tier}`, textContent: r.single ? '1 event' : r.tier })));
     if (r.note) d.append(mk('div', { className: 'small dim', textContent: r.note.split(String.fromCharCode(10))[0].slice(0, 80) }));
     d.append(mk('div', { className: 'small', textContent: `${r.n_events} events · ${r.n} trades · ` }, mk('span', { className: cl(r.mean_net_bp), textContent: `mean ${sg(r.mean_net_bp)} bp` })));
     d.append(mk('div', { className: 'h', textContent: `${r.hash} · cfg ${r.config_hash}${r.label ? ` · ${r.label}` : ''}${r.control ? ' · control' : ''}${r.sweep ? ` · sweep ${r.sweep.key}=${r.sweep.value}` : ''}${r.grid ? ` · grid ${r.grid.coords.join('/')}` : ''}` }));
@@ -87,6 +88,8 @@ async function openRun(hash) {
   const c = run.config, s = run.summary, st = c.settings, nb = s.net_bp || {}, nc = s.net_cents || {}, ns = s.net_stack_bp || {}, w = s.win_rate, pf = s.profit_factor, ev = s.events || {};
   const head = mk('div', { className: 'head' });
   head.append(mk('h2', { textContent: `${c.strategy_name || c.strategy}  ·  ${c.tier} tier${c.label ? `  ·  ${c.label}` : ''}` }));
+  const best = bestFor('run', hash);
+  if (best) head.append(mk('div', { style: 'margin:4px 0' }, bestTag(best), ' ', mk('a', { href: `#studies/${best.collection}`, textContent: `the best version of "${best.about}": why, and how sure` })));
   head.append(mk('div', { className: 'meta', innerHTML: '' }));
   head.lastChild.textContent = `run ${c.run_hash} · config ${c.config_hash} · events ${c.events_hash} · strategy source ${c.sha} · engine ${c.engine}\nparams ${JSON.stringify(c.params)}\nlag ${st.signal_lag_ms} ms · order latency ${st.order_latency_ms} ms · ${st.fill_model} fills · step ${st.step_s} s · ${st.session} · halts ${c.exclude_halts ? 'known to the engine' : 'NOT applied (skip halts off)'} · stack of record ${c.cost_stack.round_trip_bp} bp / ${c.cost_stack.round_trip_cents} ¢ (${c.cost_stack.source})\n${c.events_desc} · saved ${new Date(c.created * 1000).toLocaleString()} · ran ${Math.round(c.elapsed_s)} s on ${c.workers} worker${c.workers === 1 ? '' : 's'}`;
   head.lastChild.style.whiteSpace = 'pre-wrap';
