@@ -75,7 +75,7 @@ def summary(cid: str) -> dict:
             rows.append({"id": _sid(p), "title": s["title"], "status": s["status"], "answer": s["answer"], "date": s.get("date", ""), "n_charts": len(s.get("charts", []))})
         except (StudyError, KeyError) as e:                          # one broken study must not hide the others
             rows.append({"id": _sid(p), "title": p.name, "status": "observation", "answer": f"this file could not be read: {e}", "date": "", "n_charts": 0, "error": True})
-    return {"id": cid, "title": c["title"], "summary": c["summary"], "limits": c.get("limits", []), "charts": [x["id"] for x in c.get("charts", [])], "studies": rows,
+    return {"id": cid, "title": c["title"], "summary": c["summary"], "limits": c.get("limits", []), "charts": [x["id"] for x in c.get("charts", [])], "studies": rows, "best": c.get("best"),
             "conversation": (_folder(cid) / "conversation.json").is_file()}
 
 
@@ -459,6 +459,25 @@ def export_run(cid: str, rh: str) -> Path:
     return out
 
 
+def _check_best(cid: str, b: dict | None) -> list[str]:
+    """The best-so-far mark must be complete and point at a study, a committed run and that run's own strategy."""
+    if b is None:
+        return []
+    bad = [f"best: no {k}" for k in ("title", "study", "run", "strategy", "rules", "why", "sure") if not b.get(k)]
+    if bad:
+        return bad
+    if not (_folder(cid) / f"{b['study']}.json").is_file():
+        bad.append(f"best: no such study {b['study']}")
+    elif b["run"] not in _json(_folder(cid) / f"{b['study']}.json").get("runs", {}):
+        bad.append(f"best: run {b['run']} is not one of the runs of {b['study']}")
+    r = _runs(cid).get(b["run"])
+    if r is None:
+        bad.append(f"best: run {b['run']} has no committed copy (export-run)")
+    elif r["strategy"] != b["strategy"]:
+        bad.append(f"best: run {b['run']} is of {r['strategy']}, not {b['strategy']}")
+    return bad
+
+
 def check(cid: str) -> list[str]:
     """Everything wrong with a collection: unreadable studies, charts that do not build, files, findings or runs that are missing."""
     bad = []
@@ -474,6 +493,7 @@ def check(cid: str) -> list[str]:
                 except StudyError as e:
                     bad.append(f"{sid}/{i}: {e}")
             if sid == "collection":
+                bad += _check_best(cid, s.get("best"))
                 continue
             if s.get("status") not in STATUSES:
                 bad.append(f"{sid}: status must be one of {', '.join(STATUSES)}")

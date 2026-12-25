@@ -90,7 +90,7 @@
    "failure": "The buy-back line ends below the current exit without shallower falls.",
    "series": [
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "bbt",
      "column": "25% trail"
     },
@@ -116,7 +116,7 @@
    "failure": "Lines that swap places from one period to the other.",
    "series": [
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "bb20",
      "column": "25% trail"
     },
@@ -131,7 +131,7 @@
      "column": "new high, 3 times"
     },
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "bb23",
      "column": "25% trail"
     },
@@ -161,7 +161,7 @@
    "failure": "The buy-back line below either of the other two.",
    "series": [
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "bb20",
      "column": "25% trail"
     },
@@ -176,7 +176,7 @@
      "column": "new high, 3 times"
     },
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "bb23",
      "column": "25% trail"
     },
@@ -201,7 +201,7 @@
    "failure": "Big winners still missing at the top.",
    "series": [
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "bb20",
      "column": "25% trail"
     },
@@ -216,7 +216,7 @@
      "column": "new high, 3 times"
     },
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "bb23",
      "column": "25% trail"
     },
@@ -256,7 +256,7 @@
     }
    ],
    "rename": {
-    "25% trail": "25% trailing stop (current)",
+    "25% trail": "25% trailing stop (best so far)",
     "sell when it fails": "sell when the breakout fails",
     "new high, 3 times": "sell, then buy back at a new high"
    },

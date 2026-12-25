@@ -146,7 +146,7 @@
    "failure": "Fewer dots far below zero, but also fewer far above.",
    "series": [
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "exits_2020_22",
      "column": "today: trail 25%"
     },
@@ -171,7 +171,7 @@
      "column": "half off at +20%"
     },
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "exits_2023_24",
      "column": "today: trail 25%"
     },

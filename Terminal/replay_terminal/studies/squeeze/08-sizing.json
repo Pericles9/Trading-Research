@@ -47,7 +47,7 @@
    "failure": "Lines that swap places from one period to the other.",
    "series": [
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "exits_2020_22",
      "column": "today: trail 25%"
     },
@@ -72,7 +72,7 @@
      "column": "half off at +20%"
     },
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "exits_2023_24",
      "column": "today: trail 25%"
     },
@@ -120,7 +120,7 @@
    "failure": "Lines that swap places from one period to the other.",
    "series": [
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "exits_2020_22",
      "column": "today: trail 25%"
     },
@@ -145,7 +145,7 @@
      "column": "half off at +20%"
     },
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "exits_2023_24",
      "column": "today: trail 25%"
     },
@@ -193,7 +193,7 @@
    "failure": "Falls that are still too deep to live with.",
    "series": [
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "exits_2020_22",
      "column": "today: trail 25%"
     },
@@ -218,7 +218,7 @@
      "column": "half off at +20%"
     },
     {
-     "name": "25% trailing stop (current)",
+     "name": "25% trailing stop (best so far)",
      "source": "exits_2023_24",
      "column": "today: trail 25%"
     },
@@ -286,7 +286,7 @@
     }
    ],
    "rename": {
-    "today: trail 25%": "25% trailing stop (current)",
+    "today: trail 25%": "25% trailing stop (best so far)",
     "close under broken high": "sell when the breakout fails",
     "half off at +20%": "sell half at +20%",
     "stop 8%": "8% fixed stop",
