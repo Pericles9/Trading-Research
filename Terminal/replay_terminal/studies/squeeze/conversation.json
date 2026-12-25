@@ -169,14 +169,95 @@
    "who": "Claude",
    "time": "2026-12-25T21:58:08.687Z",
    "text": "**Buying back after a failed breakout doesn't beat the current 25% trailing stop, so the strategy's defaults stay as they are.** I recomputed the returns from the saved trades and read the code. The averages and return per unit of volatility match the agent's report, and I found no purchase that starts before the previous one was sold.\n\nThe agent wrote down nine buy-back rules before seeing any results. The best on 2020-22 was buying back when a minute closes at a new day high, up to three times.\n\n| 2023-24, on ticks (50 stock-days) | Average per stock-day | Average of the worst quarter | Return per unit of volatility |\n|---|---|---|---|\n| 25% trailing stop (current) | +10.3% | -15.8% | **0.305** |\n| Sell failed breakouts, no buy-back | +6.1% | -8.9% | 0.230 |\n| Sell failed breakouts, then buy back | +8.8% | -10.8% | 0.284 |\n\n- **It helped in 2023-24:** buying back recovered over half of the profit lost by selling failed breakouts, while the worst losses stayed smaller than with the current exit.\n- **That rests on two trades:** of the 22 buy-backs in the 2023-24 minute-bar test, only 14% made money. Two big winners account for the whole gain.\n- **It didn't help in 2020-22:** none of the nine rules beat simply selling and staying out.\n- **The timing isn't proven:** the rule didn't clearly beat buying back at random minutes in either period.\n\nAll of this reuses years we've already studied, so it's exploration. The buy-back is now an option in the Terminal strategy, off by default.\n\nThe second agent is still putting the chat and equity curves into the Terminal. When it's done, I'll check its work, add these results, and tell you where to open it."
+  },
+  {
+   "n": 29,
+   "who": "Claude",
+   "time": "2026-12-25T22:07:13.480Z",
+   "text": "Both are done. Buying back failed breakouts didn't pass its test, and this whole chat is now in the Terminal with equity curves.\n\n## 1. Selling failed breakouts, then buying back\n**It didn't reliably beat the current 25% trailing stop, so it stays off by default.** The rule picked on 2020-22 buys back when a minute closes at a new day high, up to three times.\n\n| 2023-24, on ticks (50 stock-days) | Average per stock-day | Average of the worst quarter | $100 becomes, betting 10% each time |\n|---|---|---|---|\n| 25% trailing stop (current) | +10.3% | -15.8% | $163 |\n| Sell failed breakouts | +6.1% | -8.9% | $133 |\n| Sell, then buy back | +8.8% | -10.8% | $152 |\n\n- **Sizing changes the order:** I set each exit's bet to give the same simulated drawdown on 2020-22, then ran 2023-24 on minute bars. Buying back turned $100 into $287, against $210 for the current exit.\n- **I wouldn't rely on that:** its deepest fall was also bigger (16% against 9%), and two trades account for the buy-backs' whole gain. In 2020-22, none of the nine buy-back rules beat simply selling and staying out.\n\n## 2. This chat in the Terminal\nOpen the [Studies tab](http://127.0.0.1:8791/backtest#studies/squeeze) on the Backtest page. It has:\n- **Overview:** the strategy's equity curve and drawdown for each period, every trade, and how much of the profit depends on the best few.\n- **Nine studies in order:** your question, the answer, mistakes I corrected, charts, runs and files.\n- **Bet-size slider:** it redraws the equity curves for any bet from 1% to 100%. Charts sized to equal risk have fixed bets.\n- **The conversation:** your messages and my replies, word for word, with your email address removed.\n\nI recalculated the overview and buy-back curves separately, and they match. The tests for the new pages and the strategy pass; I didn't run the full test suite.\n\n**What's missing:**\n- The settlement-clock and delivery-failure studies have no equity curves, because their individual trades were never saved.\n- The conversation stops before this message, and doesn't update by itself.\n- All of this is still exploration on years we've already studied.\n\nIf the page stops loading, restart it from the `squeeze-stars` worktree folder:\n\n```powershell\n.venv/Scripts/python.exe -m Terminal.replay_terminal --port 8791 --no-browser\n```\n\nIt's all pushed to `agent/squeeze-stars`. Your usual Terminal won't show the tab until that's merged into `master`, which would also bring in the first squeeze studies from [the open pull request](https://github.com/Pericles9/Trading-Research/pull/14). You can answer \"Merge it\" or \"Not yet\".\n\nMerge this branch so your usual Terminal shows the Studies tab?"
+  },
+  {
+   "n": 30,
+   "who": "Cooper",
+   "time": "2026-12-25T22:09:12.246Z",
+   "text": "Merge it"
+  },
+  {
+   "n": 31,
+   "who": "Claude",
+   "time": "2026-12-25T22:09:30.880Z",
+   "text": "The branch and `master` combine with no conflicts. I'm running all of the Terminal's tests on the combined code now, and I'll merge if they pass. Nothing has reached `master` yet."
+  },
+  {
+   "n": 32,
+   "who": "Claude",
+   "time": "2026-12-25T22:15:04.670Z",
+   "text": "**It's merged into `master` on GitHub, but your usual Terminal won't show the Studies tab until you do two quick steps.** A project safety rule stops me from running git commands in your main folder, because other sessions share it.\n\n1. Update your main folder:\n\n```powershell\ngit -C \"C:\\MomDB\\Trading Research\" pull --ff-only\n```\n\n2. Close your usual Terminal (the one on port 8765) and start it again the way you normally do. Then open [Backtest → Studies](http://127.0.0.1:8765/backtest#studies/squeeze).\n\nUntil then, the [copy on port 8791](http://127.0.0.1:8791/backtest#studies/squeeze) should keep working.\n\n**What went in:** [the new pull request](https://github.com/Pericles9/Trading-Research/pull/16) has everything from this chat. It also completed [the earlier squeeze pull request](https://github.com/Pericles9/Trading-Research/pull/14), so both are closed.\n\n**Tests:** I ran all the Terminal's tests on this work combined with the latest `master`: 998 passed, 33 failed and 11 were skipped. The same 33 fail for the same reasons on `master` without my work, so this merge didn't cause them. Many of them look for older tick data that isn't on this computer any more. I haven't tracked down every cause or fixed any of them.\n\nOnce you've done both steps, reply \"I've done both\" and I'll check that the tab loads properly.\n\nHave you pulled master into your main folder and restarted the Terminal?"
+  },
+  {
+   "n": 33,
+   "who": "Cooper",
+   "time": "2026-12-25T22:19:02.662Z",
+   "text": "I've done both"
+  },
+  {
+   "n": 34,
+   "who": "Claude",
+   "time": "2026-12-25T22:19:41.731Z",
+   "text": "**The Studies tab now works in your usual Terminal.** Open it at [Backtest → Studies](http://127.0.0.1:8765/backtest#studies/squeeze).\n\n- **Everything loads:** all nine studies, all 35 charts and the conversation came up without errors. The strategy's equity curves show the same results as before.\n- **Extra copy stopped:** I shut down the second Terminal on port 8791, so any links to it no longer work. Use port 8765 from now on.\n- **Your main folder is up to date** with `master`, including all the squeeze work.\n\nThe conversation page stops at the buy-back results, so the merge and these last few messages aren't on it.\n\nNothing is left running or unsaved here. If you're finished, you can archive this session, or leave it open to carry on with the squeeze work.\n\nArchive this session?"
+  },
+  {
+   "n": 35,
+   "who": "Cooper",
+   "time": "2026-12-25T22:21:26.085Z",
+   "text": "make sure we mark which one is the best one in the terminal"
+  },
+  {
+   "n": 36,
+   "who": "Claude",
+   "time": "2026-12-25T22:25:59.998Z",
+   "text": "**The best version now has a gold \"★ best so far\" mark, but your usual Terminal won't show it until this is merged.** It's the watchlist breakout with the 25% trailing stop.\n\n**Where you'll see it**\n- **Studies overview:** a gold card near the top gives its rules, why it's the best and how sure we are. Its equity curve and trades are further down the page.\n- **Studies list:** study 6, where the strategy was built and tested in the Terminal.\n- **Runs list:** the exact saved run (51 trades, +10.1% average). You can also type \"best so far\" in the search box to find it.\n- **Strategy library:** next to the strategy's name.\n- **Exit comparison charts:** the 25% trailing stop is labelled \"(best so far)\".\n\n**Why this one:** it's the only entry we tried that made money after costs in both periods. None of the other exits, fixed stops or buy-back rules reliably beat it.\n\n**It says \"best so far\" because it isn't proven.** Five trades make nearly all of the profit, and the rule was chosen on years we'd already studied. The gold card says this too.\n\nIf something better comes along, the mark is set in one place, and a check makes sure it points to a real study and run. I looked at each of these places in a preview copy, and the related tests pass.\n\nIt's pushed on `agent/squeeze-best`. If you say \"Merge it\", I'll merge it into `master`. You'd then update your main folder and restart the Terminal, as you did last time. Otherwise, say \"Not yet\".\n\nMerge the \"best so far\" mark into master?"
+  },
+  {
+   "n": 37,
+   "who": "Cooper",
+   "time": "2026-12-25T22:26:17.575Z",
+   "text": "Merge it"
+  },
+  {
+   "n": 38,
+   "who": "Claude",
+   "time": "2026-12-25T22:27:01.149Z",
+   "text": "**The \"★ best so far\" mark is merged into `master`** through [this pull request](https://github.com/Pericles9/Trading-Research/pull/17). GitHub dropped the connection on the first try, but the second went through, and `master` now matches the version I tested.\n\nTo see it in your usual Terminal, do the same two steps as last time:\n\n1. Update your main folder:\n\n```powershell\ngit -C \"C:\\MomDB\\Trading Research\" pull --ff-only\n```\n\n2. Close the Terminal and start it again the way you normally do. Then open [Backtest → Studies](http://127.0.0.1:8765/backtest#studies/squeeze), where the gold card is near the top.\n\nIf the strategy library looks blank just after the restart, give it about 15 seconds. The first load was that slow in my preview copy, then it was quick.\n\nReply \"I've done both\" and I'll check that the mark shows up everywhere it should.\n\nHave you updated your main folder and restarted the Terminal?"
+  },
+  {
+   "n": 39,
+   "who": "Cooper",
+   "time": "2026-12-25T22:27:39.391Z",
+   "text": "I've done both"
+  },
+  {
+   "n": 40,
+   "who": "Cooper",
+   "time": "2026-12-25T22:27:42.509Z",
+   "text": "now try and see if trading, pre/post market, holding longer, etc. You may need a real exit instead of timout though."
+  },
+  {
+   "n": 41,
+   "who": "Cooper",
+   "time": "2026-12-25T22:29:24.594Z",
+   "text": "spawn an agent to deal with the problem on the fill engine shown by this:\nhttp://127.0.0.1:8765/?bt=1daec3fe4163#2023-02-06/BBBY"
   }
  ],
  "gaps": [
-  "Message 15 has no closing reply of its own in the transcript: the next message arrived while it was being worked on."
+  "Message 15 has no closing reply of its own in the transcript: the next message arrived while it was being worked on.",
+  "Message 39 has no closing reply of its own in the transcript: the next message arrived while it was being worked on.",
+  "Message 40 has no closing reply of its own in the transcript: the next message arrived while it was being worked on.",
+  "Message 41 was still being worked on when this copy was made."
  ],
  "left_out": {
-  "progress lines written while working": 39,
-  "automatic messages": 7,
+  "progress lines written while working": 58,
+  "automatic messages": 8,
   "automatic summaries": 2
  },
  "removed": {

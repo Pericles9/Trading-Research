@@ -161,3 +161,10 @@ def test_the_best_mark_is_one_real_run_and_a_wrong_one_is_reported():
     assert (b["study"], b["run"], b["strategy"]) == ("06-in-the-terminal", "9d19517cf247", "squeeze_watchlist_breakout")
     assert ST._check_best("squeeze", b) == [] and ST._check_best("squeeze", None) == []
     assert ST._check_best("squeeze", {**b, "run": "000000000000"}) and ST._check_best("squeeze", {**b, "study": "99-none"}) and ST._check_best("squeeze", {**b, "strategy": "other"}) and ST._check_best("squeeze", {**b, "sure": ""})
+
+
+def test_an_automatic_note_inside_a_message_is_not_quoted_as_the_persons_words():
+    def msg(t):
+        return json.dumps({"type": "user", "timestamp": "2026-12-25T00:00:00Z", "origin": {"kind": "human"}, "message": {"content": t}})
+    d = EC.convert([msg("<system-reminder>\nautomatic\n</system-reminder>\n\nI've done both"), msg("<system-reminder>only a note</system-reminder>")])
+    assert [m["text"] for m in d["messages"]] == ["I've done both"]
