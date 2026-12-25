@@ -1,8 +1,8 @@
-base, 1 s: run n 51 tickers 47 mean 1012 [165.0, 1964.0] median 26 win 51% wo5 50
-ea658f8ee787 3.5 s after the minute: run n 51 tickers 47 mean 1001 [147.0, 1961.0] median 63 win 51% wo5 31
-41c5400f26e5 10.5 s after the minute: run n 51 tickers 47 mean 1017 [157.0, 1993.0] median 130 win 51% wo5 37
-8b3a19428394 30.5 s after the minute: run n 51 tickers 47 mean 791 [-164.0, 1833.0] median -91 win 47% wo5 -223
-1daec3fe4163 every breakout, no watchlist: run n 147 tickers 118 mean 320 [-30.0, 690.0] median -147 win 45% wo5 -20
-  of which on the list: run n 50 tickers 47 mean 1060 [214.0, 2001.0] median 29 win 52% wo5 82
-  of which off the list: run n 97 tickers 83 mean -62 [-343.0, 240.0] median -152 win 41% wo5 -273
-on minus off 1122 [ 145. 2136.]
+base, 1 s: run n 50 tickers 47 mean 1058 [197.0, 2013.0] median 29 win 52% wo5 79
+f6af23a8b8e0 3.5 s after the minute: run n 50 tickers 47 mean 1042 [181.0, 2000.0] median 96 win 52% wo5 55
+3a4b43523214 10.5 s after the minute: run n 50 tickers 47 mean 1050 [177.0, 2011.0] median 143 win 52% wo5 52
+f5aab8a5164e 30.5 s after the minute: run n 50 tickers 47 mean 1021 [143.0, 1993.0] median 43 win 50% wo5 10
+bf0b3dc17699 every breakout, no watchlist: run n 145 tickers 118 mean 370 [26.0, 733.0] median -110 win 46% wo5 27
+  of which on the list: run n 49 tickers 47 mean 1108 [250.0, 2051.0] median 32 win 53% wo5 112
+  of which off the list: run n 96 tickers 83 mean -7 [-276.0, 287.0] median -149 win 43% wo5 -206
+on minus off 1115 [ 131. 2152.]

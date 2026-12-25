@@ -1,6 +1,6 @@
 signals pointing the same way for winners in both periods (small set): 15 of 23
 2020-22 candidate filters: 11 | still better in 2023-24: 2 ['above_level', 'atr_pct']
-Terminal, stop 0%: 0913a2fddd2a n 51 mean 1012 [165.0, 1964.0] median 26 win 51% worst quarter -1607 worst -2565 wo5 50 | change per day against no stop 0 [0.0, 0.0] | stop exits 0 their mean nan
-Terminal, stop 5%: 1e1f53c766bd n 59 mean 475 [-138.0, 1214.0] median -546 win 25% worst quarter -689 worst -861 wo5 -271 | change per day against no stop -472 [-1053.0, -21.0] | stop exits 40 their mean -576
-Terminal, stop 8%: 17246ac0b966 n 53 mean 806 [39.0, 1676.0] median -618 win 40% worst quarter -1030 worst -1609 wo5 -138 | change per day against no stop -179 [-569.0, 95.0] | stop exits 27 their mean -883
-Terminal, stop 12%: e7a4a5f9689c n 52 mean 932 [108.0, 1852.0] median -321 win 44% worst quarter -1313 worst -1609 wo5 -19 | change per day against no stop -63 [-233.0, 80.0] | stop exits 19 their mean -973
+Terminal, stop 0%: 77fe5f364320 n 50 mean 1058 [197.0, 2013.0] median 29 win 52% worst quarter -1636 worst -2565 wo5 79 | change per day against no stop 0 [0.0, 0.0] | stop exits 0 their mean nan
+Terminal, stop 5%: 730b51e18d65 n 58 mean 564 [-69.0, 1334.0] median -546 win 26% worst quarter -689 worst -861 wo5 -220 | change per day against no stop -403 [-988.0, 48.0] | stop exits 38 their mean -601
+Terminal, stop 8%: 089d584c984b n 52 mean 914 [130.0, 1807.0] median -594 win 40% worst quarter -1031 worst -1609 wo5 -38 | change per day against no stop -107 [-488.0, 150.0] | stop exits 25 their mean -941
+Terminal, stop 12%: 71788c5c91f8 n 51 mean 981 [133.0, 1927.0] median -221 win 45% worst quarter -1320 worst -1609 wo5 16 | change per day against no stop -57 [-226.0, 86.0] | stop exits 17 their mean -1258

@@ -303,5 +303,8 @@
    "failure": "Dollars made that stop growing at a small position.",
    "filters": "2023-24 on ticks, orders walked through the Nasdaq book, HOLO left out because it has no book data."
   }
+ ],
+ "corrections": [
+  "Rerun on 25 December after a fill bug was fixed: only the position-size chart uses ticks. A $50,000 position now makes about $1,980 a trade instead of $1,790."
  ]
 }

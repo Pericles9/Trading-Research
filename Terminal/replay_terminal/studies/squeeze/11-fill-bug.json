@@ -1,0 +1,134 @@
+{
+ "title": "The BBBY fill bug, before and after the fix",
+ "date": "2026-12-25",
+ "status": "observation",
+ "messages": [
+  41
+ ],
+ "answer": "The backtest sold BBBY at $2.75 while it was trading at $5.75. For an instant around a halt only token quotes were left, and the engine believed them. It is fixed, and the squeeze results barely change.",
+ "done": [
+  "Checked the raw quotes and trades around BBBY's halt on 2023-02-06.",
+  "Changed the engine to ignore a quote whose spread is at least 5% and ten times the usual one, for at most one second.",
+  "Reran every squeeze run that later studies rely on."
+ ],
+ "numbers": [
+  "BBBY 2023-02-06: -45.9% before, +21.1% after.",
+  "Every breakout, no watchlist: +3.2% on 147 trades before, +3.7% [+0.3, +7.3] on 145 after.",
+  "The strategy: +10.1% on 51 trades before, +10.6% [+2.0, +20.1] on 50 after.",
+  "The fix cuts both ways: GOVX 2024-08-16 went from +32.8% to +8.1%, and HOLO 2024-10-09 from -7.6% to -17.9%."
+ ],
+ "limits": [
+  "The thresholds are a judgement call. No other values were tried.",
+  "Runs of other strategies made before the fix have not been redone. The ones that sell at reopenings most often are the most exposed."
+ ],
+ "findings": [
+  "2026-12-25-fill-engine-1-traded-on-placeholder-quotes-around-halts-and"
+ ],
+ "runs": {
+  "1daec3fe4163": "every breakout, before",
+  "bf0b3dc17699": "every breakout, after",
+  "9d19517cf247": "the strategy, before",
+  "463488c8627e": "the strategy, after (best so far)"
+ },
+ "files": [
+  "Terminal/replay_terminal/backtest/engine.py",
+  "Terminal/replay_terminal/tests/test_backtest_placeholder_quotes.py"
+ ],
+ "sources": {
+  "a1": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_1daec3fe4163.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "a2": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_bf0b3dc17699.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "b1": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_9d19517cf247.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "b2": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_463488c8627e.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  }
+ },
+ "charts": [
+  {
+   "id": "all",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "Every breakout: account and drawdown",
+   "question": "How much did the bug change the run that showed it?",
+   "failure": "Lines that end far apart.",
+   "series": [
+    {
+     "name": "before the fix",
+     "source": "a1"
+    },
+    {
+     "name": "after the fix",
+     "source": "a2"
+    }
+   ]
+  },
+  {
+   "id": "strategy",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "The strategy: account and drawdown",
+   "question": "Does the best version still stand?",
+   "failure": "A line that falls well below the old one.",
+   "series": [
+    {
+     "name": "before the fix",
+     "source": "b1"
+    },
+    {
+     "name": "after the fix",
+     "source": "b2"
+    }
+   ]
+  },
+  {
+   "id": "trades",
+   "kind": "distribution",
+   "title": "Every trade, before and after",
+   "question": "Which trades moved?",
+   "failure": "Many dots that moved, rather than a few.",
+   "series": [
+    {
+     "name": "before the fix",
+     "source": "a1"
+    },
+    {
+     "name": "after the fix",
+     "source": "a2"
+    }
+   ]
+  }
+ ]
+}

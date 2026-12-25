@@ -24,7 +24,10 @@
   "results/squeeze_stars/terminal_sensitivity.txt",
   "results/squeeze_stars/terminal_trades.csv",
   "run:463488c8627e",
-  "run:bf0b3dc17699"
+  "run:bf0b3dc17699",
+  "run:f6af23a8b8e0",
+  "run:3a4b43523214",
+  "run:f5aab8a5164e"
  ],
  "strategies": [
   "squeeze_watchlist_breakout"
@@ -39,7 +42,7 @@
  ],
  "author": "agent",
  "created": 1798232562.031272,
- "updated": 1798238936.5362344,
+ "updated": 1798239289.8187346,
  "updates": [
   {
    "t": 1798238936.5362344,
@@ -48,6 +51,16 @@
    "evidence_added": [
     "run:463488c8627e",
     "run:bf0b3dc17699"
+   ]
+  },
+  {
+   "t": 1798239289.8187346,
+   "author": "agent",
+   "text": "The late-order, fair random-entry and size checks are now rerun on fill engine 2. Orders 3, 10 and 30 s late: +1,042, +1,050, +1,021 [143, 1,993] (n 50 each; 30 s was +791 [-164, 1,833]). Fair random entries: other watchlist stocks -248, the same stock 1-60 minutes later +335; at most 0.1% of 2,000 draws reached the real +1,058. Size, 49 trades with a Nasdaq book: +798 at $1,000, +689 at $10,000, +575 at $25,000, +396 at $50,000, +64 at $100,000. Conclusion unchanged. Still on engine 1: the list re-scored with official closes and the built-in random-entry control.",
+   "evidence_added": [
+    "run:f6af23a8b8e0",
+    "run:3a4b43523214",
+    "run:f5aab8a5164e"
    ]
   }
  ]

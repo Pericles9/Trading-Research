@@ -1,47 +1,15 @@
 {
- "0913a2fddd2a": {
-  "config_hash": "5a0993c2269f",
+ "089d584c984b": {
+  "config_hash": "26549694dca7",
   "events": "explicit list of 50 events",
-  "label": "[agent] traded days, fixed stop 0%",
-  "n": 51,
+  "label": "[agent] engine 2: traded days, fixed stop 8%",
+  "n": 52,
   "params": {
+   "fail_exit": false,
    "gain_pct": 50.0,
    "max_spread_bp": 50.0,
    "notional": 2000.0,
-   "rest_min": 20,
-   "stop_pct": 0.0,
-   "trail_pct": 25.0,
-   "watchlist": true
-  },
-  "settings": {
-   "borrow_apr": 0.0,
-   "day_offset": 0,
-   "eff_window_s": 60.0,
-   "fees": "retail",
-   "fill_model": "touch",
-   "hold_exit": null,
-   "hold_sessions": 0,
-   "limit_fill": "through",
-   "locate_cents": 0.0,
-   "max_stale_ms": 60000.0,
-   "order_latency_ms": 500.0,
-   "round_trip_bp": 70.98,
-   "round_trip_cents": 2.512,
-   "session": "rth",
-   "signal_lag_ms": 500.0,
-   "step_s": 60
-  },
-  "strategy": "squeeze_watchlist_breakout"
- },
- "17246ac0b966": {
-  "config_hash": "f386ad12fb04",
-  "events": "explicit list of 50 events",
-  "label": "[agent] traded days, fixed stop 8%",
-  "n": 53,
-  "params": {
-   "gain_pct": 50.0,
-   "max_spread_bp": 50.0,
-   "notional": 2000.0,
+   "rebuys": 0,
    "rest_min": 20,
    "stop_pct": 8.0,
    "trail_pct": 25.0,
@@ -100,17 +68,19 @@
   },
   "strategy": "squeeze_watchlist_breakout"
  },
- "1e1f53c766bd": {
-  "config_hash": "7d528c67f435",
+ "2b2b7c109003": {
+  "config_hash": "d8a68b059588",
   "events": "explicit list of 50 events",
-  "label": "[agent] traded days, fixed stop 5%",
-  "n": 59,
+  "label": "[agent] engine 2: traded days, sell a failed breakout, buy back a new high up to 3 times",
+  "n": 72,
   "params": {
+   "fail_exit": true,
    "gain_pct": 50.0,
    "max_spread_bp": 50.0,
    "notional": 2000.0,
+   "rebuys": 3,
    "rest_min": 20,
-   "stop_pct": 5.0,
+   "stop_pct": 0.0,
    "trail_pct": 25.0,
    "watchlist": true
   },
@@ -134,11 +104,47 @@
   },
   "strategy": "squeeze_watchlist_breakout"
  },
- "2a89f465a529": {
-  "config_hash": "d24eba20ba61",
+ "3a4b43523214": {
+  "config_hash": "9220a6c9e200",
   "events": "explicit list of 50 events",
-  "label": "[agent] traded days, today's exit",
-  "n": 51,
+  "label": "[agent] engine 2: traded days, order 10 s late",
+  "n": 50,
+  "params": {
+   "fail_exit": false,
+   "gain_pct": 50.0,
+   "max_spread_bp": 50.0,
+   "notional": 2000.0,
+   "rebuys": 0,
+   "rest_min": 20,
+   "stop_pct": 0.0,
+   "trail_pct": 25.0,
+   "watchlist": true
+  },
+  "settings": {
+   "borrow_apr": 0.0,
+   "day_offset": 0,
+   "eff_window_s": 60.0,
+   "fees": "retail",
+   "fill_model": "touch",
+   "hold_exit": null,
+   "hold_sessions": 0,
+   "limit_fill": "through",
+   "locate_cents": 0.0,
+   "max_stale_ms": 60000.0,
+   "order_latency_ms": 10000,
+   "round_trip_bp": 70.98,
+   "round_trip_cents": 2.512,
+   "session": "rth",
+   "signal_lag_ms": 500.0,
+   "step_s": 60
+  },
+  "strategy": "squeeze_watchlist_breakout"
+ },
+ "463488c8627e": {
+  "config_hash": "7daa61d99f00",
+  "events": "explicit list of 1222 events",
+  "label": "[agent] rerun of 9d19517cf247 with fill engine 2 (no fills on placeholder quotes)",
+  "n": 50,
   "params": {
    "fail_exit": false,
    "gain_pct": 50.0,
@@ -170,16 +176,19 @@
   },
   "strategy": "squeeze_watchlist_breakout"
  },
- "41c5400f26e5": {
-  "config_hash": "d8787417f6c0",
+ "6c755075adf6": {
+  "config_hash": "76f73f857672",
   "events": "explicit list of 50 events",
-  "label": "[agent] traded days, order 10 s late",
-  "n": 51,
+  "label": "[agent] engine 2: traded days, sell a failed breakout",
+  "n": 59,
   "params": {
+   "fail_exit": true,
    "gain_pct": 50.0,
    "max_spread_bp": 50.0,
    "notional": 2000.0,
+   "rebuys": 0,
    "rest_min": 20,
+   "stop_pct": 0.0,
    "trail_pct": 25.0,
    "watchlist": true
   },
@@ -194,7 +203,7 @@
    "limit_fill": "through",
    "locate_cents": 0.0,
    "max_stale_ms": 60000.0,
-   "order_latency_ms": 10000,
+   "order_latency_ms": 500.0,
    "round_trip_bp": 70.98,
    "round_trip_cents": 2.512,
    "session": "rth",
@@ -203,16 +212,19 @@
   },
   "strategy": "squeeze_watchlist_breakout"
  },
- "8b3a19428394": {
-  "config_hash": "abe90ce39606",
+ "71788c5c91f8": {
+  "config_hash": "a6d468c8efc1",
   "events": "explicit list of 50 events",
-  "label": "[agent] traded days, order 30 s late",
+  "label": "[agent] engine 2: traded days, fixed stop 12%",
   "n": 51,
   "params": {
+   "fail_exit": false,
    "gain_pct": 50.0,
    "max_spread_bp": 50.0,
    "notional": 2000.0,
+   "rebuys": 0,
    "rest_min": 20,
+   "stop_pct": 12.0,
    "trail_pct": 25.0,
    "watchlist": true
   },
@@ -227,7 +239,79 @@
    "limit_fill": "through",
    "locate_cents": 0.0,
    "max_stale_ms": 60000.0,
-   "order_latency_ms": 30000,
+   "order_latency_ms": 500.0,
+   "round_trip_bp": 70.98,
+   "round_trip_cents": 2.512,
+   "session": "rth",
+   "signal_lag_ms": 500.0,
+   "step_s": 60
+  },
+  "strategy": "squeeze_watchlist_breakout"
+ },
+ "730b51e18d65": {
+  "config_hash": "6469cf9fda84",
+  "events": "explicit list of 50 events",
+  "label": "[agent] engine 2: traded days, fixed stop 5%",
+  "n": 58,
+  "params": {
+   "fail_exit": false,
+   "gain_pct": 50.0,
+   "max_spread_bp": 50.0,
+   "notional": 2000.0,
+   "rebuys": 0,
+   "rest_min": 20,
+   "stop_pct": 5.0,
+   "trail_pct": 25.0,
+   "watchlist": true
+  },
+  "settings": {
+   "borrow_apr": 0.0,
+   "day_offset": 0,
+   "eff_window_s": 60.0,
+   "fees": "retail",
+   "fill_model": "touch",
+   "hold_exit": null,
+   "hold_sessions": 0,
+   "limit_fill": "through",
+   "locate_cents": 0.0,
+   "max_stale_ms": 60000.0,
+   "order_latency_ms": 500.0,
+   "round_trip_bp": 70.98,
+   "round_trip_cents": 2.512,
+   "session": "rth",
+   "signal_lag_ms": 500.0,
+   "step_s": 60
+  },
+  "strategy": "squeeze_watchlist_breakout"
+ },
+ "77fe5f364320": {
+  "config_hash": "d15071f40451",
+  "events": "explicit list of 50 events",
+  "label": "[agent] engine 2: traded days, fixed stop 0%",
+  "n": 50,
+  "params": {
+   "fail_exit": false,
+   "gain_pct": 50.0,
+   "max_spread_bp": 50.0,
+   "notional": 2000.0,
+   "rebuys": 0,
+   "rest_min": 20,
+   "stop_pct": 0.0,
+   "trail_pct": 25.0,
+   "watchlist": true
+  },
+  "settings": {
+   "borrow_apr": 0.0,
+   "day_offset": 0,
+   "eff_window_s": 60.0,
+   "fees": "retail",
+   "fill_model": "touch",
+   "hold_exit": null,
+   "hold_sessions": 0,
+   "limit_fill": "through",
+   "locate_cents": 0.0,
+   "max_stale_ms": 60000.0,
+   "order_latency_ms": 500.0,
    "round_trip_bp": 70.98,
    "round_trip_cents": 2.512,
    "session": "rth",
@@ -269,21 +353,21 @@
   },
   "strategy": "squeeze_watchlist_breakout"
  },
- "c97ce6c53770": {
-  "config_hash": "381acb66d165",
-  "events": "explicit list of 50 events",
-  "label": "[agent] traded days, sell a failed breakout, buy back a new high up to 3 times",
-  "n": 72,
+ "bf0b3dc17699": {
+  "config_hash": "46f0599e2418",
+  "events": "explicit list of 813 events",
+  "label": "[agent] rerun of 1daec3fe4163 with fill engine 2 (no fills on placeholder quotes)",
+  "n": 145,
   "params": {
-   "fail_exit": true,
+   "fail_exit": false,
    "gain_pct": 50.0,
    "max_spread_bp": 50.0,
    "notional": 2000.0,
-   "rebuys": 3,
+   "rebuys": 0,
    "rest_min": 20,
    "stop_pct": 0.0,
    "trail_pct": 25.0,
-   "watchlist": true
+   "watchlist": false
   },
   "settings": {
    "borrow_apr": 0.0,
@@ -305,13 +389,13 @@
   },
   "strategy": "squeeze_watchlist_breakout"
  },
- "d10ac80260df": {
-  "config_hash": "40770a27d46d",
+ "f5aab8a5164e": {
+  "config_hash": "a0db2def8c34",
   "events": "explicit list of 50 events",
-  "label": "[agent] traded days, sell a failed breakout",
-  "n": 59,
+  "label": "[agent] engine 2: traded days, order 30 s late",
+  "n": 50,
   "params": {
-   "fail_exit": true,
+   "fail_exit": false,
    "gain_pct": 50.0,
    "max_spread_bp": 50.0,
    "notional": 2000.0,
@@ -332,7 +416,7 @@
    "limit_fill": "through",
    "locate_cents": 0.0,
    "max_stale_ms": 60000.0,
-   "order_latency_ms": 500.0,
+   "order_latency_ms": 30000,
    "round_trip_bp": 70.98,
    "round_trip_cents": 2.512,
    "session": "rth",
@@ -341,50 +425,19 @@
   },
   "strategy": "squeeze_watchlist_breakout"
  },
- "e7a4a5f9689c": {
-  "config_hash": "45d8d2b5a035",
+ "f6af23a8b8e0": {
+  "config_hash": "efda5df74960",
   "events": "explicit list of 50 events",
-  "label": "[agent] traded days, fixed stop 12%",
-  "n": 52,
+  "label": "[agent] engine 2: traded days, order 3 s late",
+  "n": 50,
   "params": {
+   "fail_exit": false,
    "gain_pct": 50.0,
    "max_spread_bp": 50.0,
    "notional": 2000.0,
+   "rebuys": 0,
    "rest_min": 20,
-   "stop_pct": 12.0,
-   "trail_pct": 25.0,
-   "watchlist": true
-  },
-  "settings": {
-   "borrow_apr": 0.0,
-   "day_offset": 0,
-   "eff_window_s": 60.0,
-   "fees": "retail",
-   "fill_model": "touch",
-   "hold_exit": null,
-   "hold_sessions": 0,
-   "limit_fill": "through",
-   "locate_cents": 0.0,
-   "max_stale_ms": 60000.0,
-   "order_latency_ms": 500.0,
-   "round_trip_bp": 70.98,
-   "round_trip_cents": 2.512,
-   "session": "rth",
-   "signal_lag_ms": 500.0,
-   "step_s": 60
-  },
-  "strategy": "squeeze_watchlist_breakout"
- },
- "ea658f8ee787": {
-  "config_hash": "a31903fff901",
-  "events": "explicit list of 50 events",
-  "label": "[agent] traded days, order 3 s late",
-  "n": 51,
-  "params": {
-   "gain_pct": 50.0,
-   "max_spread_bp": 50.0,
-   "notional": 2000.0,
-   "rest_min": 20,
+   "stop_pct": 0.0,
    "trail_pct": 25.0,
    "watchlist": true
   },

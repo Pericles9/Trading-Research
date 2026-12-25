@@ -16,7 +16,7 @@
   "Of 11 filters that looked good in 2020-22, 2 still helped in 2023-24.",
   "Big winners dipped 2-4% at most in the typical case and peaked after about two and a half hours. Bad losers peaked within 2 to 6 minutes, up 4-8%.",
   "Selling when price closes back under the broken high, 2023-24: average +5.3% against +9.3%, worst quarter of trades -7.3% against -16.1%. It cut 3 of the 10 big winners to under half.",
-  "Fixed stops on ticks, 2023-24: none +10.1%, 12% stop +9.3%, 8% stop +8.1%, 5% stop +4.8%."
+  "Fixed stops on ticks, 2023-24: none +10.6%, 12% stop +9.8%, 8% stop +9.1%, 5% stop +5.6%."
  ],
  "limits": [
   "With 22 big winners in all, only large differences could be seen.",
@@ -26,10 +26,10 @@
   "2026-12-25-squeeze-breakout-winners-and-losers-look-alike-at-entry-char"
  ],
  "runs": {
-  "0913a2fddd2a": "no fixed stop",
-  "1e1f53c766bd": "5% stop",
-  "17246ac0b966": "8% stop",
-  "e7a4a5f9689c": "12% stop"
+  "77fe5f364320": "no fixed stop",
+  "730b51e18d65": "5% stop",
+  "089d584c984b": "8% stop",
+  "71788c5c91f8": "12% stop"
  },
  "files": [
   "research/squeeze_stars/PLAN_winners.md",
@@ -48,7 +48,7 @@
   "s0": {
    "period": "2023-24",
    "basis": "ticks",
-   "file": "Terminal/replay_terminal/studies/squeeze/data/run_0913a2fddd2a.csv",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_77fe5f364320.csv",
    "date": "date",
    "order": "entry_t",
    "ret": "net_bp",
@@ -58,7 +58,7 @@
   "s5": {
    "period": "2023-24",
    "basis": "ticks",
-   "file": "Terminal/replay_terminal/studies/squeeze/data/run_1e1f53c766bd.csv",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_730b51e18d65.csv",
    "date": "date",
    "order": "entry_t",
    "ret": "net_bp",
@@ -68,7 +68,7 @@
   "s8": {
    "period": "2023-24",
    "basis": "ticks",
-   "file": "Terminal/replay_terminal/studies/squeeze/data/run_17246ac0b966.csv",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_089d584c984b.csv",
    "date": "date",
    "order": "entry_t",
    "ret": "net_bp",
@@ -78,7 +78,7 @@
   "s12": {
    "period": "2023-24",
    "basis": "ticks",
-   "file": "Terminal/replay_terminal/studies/squeeze/data/run_e7a4a5f9689c.csv",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_71788c5c91f8.csv",
    "date": "date",
    "order": "entry_t",
    "ret": "net_bp",
@@ -250,5 +250,8 @@
     }
    ]
   }
+ ],
+ "corrections": [
+  "Rerun on 25 December after a fill bug was fixed: the fixed stops on ticks read +10.1%, +9.3%, +8.1% and +4.8% before."
  ]
 }

@@ -18,7 +18,8 @@
   "results/squeeze_stars/hours_dev.txt",
   "results/squeeze_stars/hours_read.txt",
   "results/squeeze_stars/hours_ticks.txt",
-  "results/squeeze_stars/hours_sizing.txt"
+  "results/squeeze_stars/hours_sizing.txt",
+  "run:463488c8627e"
  ],
  "strategies": [
   "squeeze_watchlist_breakout"
@@ -33,6 +34,15 @@
  ],
  "author": "agent",
  "created": 1798238082.090301,
- "updated": 1798238082.090301,
- "updates": []
+ "updated": 1798239293.2948966,
+ "updates": [
+  {
+   "t": 1798239293.2948966,
+   "author": "agent",
+   "text": "The tick check is rerun on fill engine 2 (run 463488c8627e, n 50): next open +2,398 bp against +1,058; HOLO is still 67% of the gain; without HOLO the change is +458 [52, 1,005] bp and +0.063 [-0.007, 0.162] per volatility. Conclusion unchanged. The failed pass line was on minute bars, which do not use the engine.",
+   "evidence_added": [
+    "run:463488c8627e"
+   ]
+  }
+ ]
 }

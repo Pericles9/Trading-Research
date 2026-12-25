@@ -12,7 +12,7 @@
   "Compared it with buying back at random minutes, and ran the pick on ticks in the Terminal."
  ],
  "numbers": [
-  "2023-24 on ticks, 50 stock-days: +10.3% for the current exit, +6.1% for selling failures, +8.8% with buy-backs. Average of the worst quarter: -15.8%, -8.9% and -10.8%.",
+  "2023-24 on ticks, 50 stock-days: +10.6% for the current exit, +6.2% for selling failures, +9.0% with buy-backs. Average of the worst quarter: -16.4%, -8.9% and -10.8%.",
   "Return per unit of volatility on minute bars, 2023-24, buy-back minus the current exit: -0.022 [-0.173, +0.108]; minus selling without buying back: +0.036 [-0.084, +0.191]. The test needed both above zero.",
   "With bets sized on 2020-22 to the same simulated drawdown (17%, 35% and 32% of the account), 2023-24 on minute bars ends at 210, 228 and 287 from 100, for the current exit, selling failures, and buying back. The deepest falls are 9%, 16% and 16%, so the bigger bets did carry more risk in practice, and two trades decide the order.",
   "2020-22: none of the nine rules beat selling and staying out.",
@@ -20,7 +20,8 @@
   "Return per unit of volatility beat 65% of fair random draws in 2020-22 and 92.5% in 2023-24, below the 95% needed."
  ],
  "corrections": [
-  "The random control in the plan only used signals that did break out again, so it knew the future. A fair version was added after 2020-22 was seen and before 2023-24 was run."
+  "The random control in the plan only used signals that did break out again, so it knew the future. A fair version was added after 2020-22 was seen and before 2023-24 was run.",
+  "Rerun on 25 December after a fill bug was fixed: the three tick averages read +10.3%, +6.1% and +8.8% before."
  ],
  "limits": [
   "Exploration: 2023-24 had already been studied for this strategy.",
@@ -31,9 +32,9 @@
   "2026-12-25-buying-back-a-failed-squeeze-breakout-at-the-next-new-high-r"
  ],
  "runs": {
-  "2a89f465a529": "current exit",
-  "d10ac80260df": "sell when the breakout fails",
-  "c97ce6c53770": "sell, then buy back"
+  "77fe5f364320": "current exit",
+  "6c755075adf6": "sell when the breakout fails",
+  "2b2b7c109003": "sell, then buy back"
  },
  "files": [
   "research/squeeze_stars/PLAN_reentry.md",

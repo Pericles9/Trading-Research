@@ -247,18 +247,23 @@
    "who": "Cooper",
    "time": "2026-12-25T22:29:24.594Z",
    "text": "spawn an agent to deal with the problem on the fill engine shown by this:\nhttp://127.0.0.1:8765/?bt=1daec3fe4163#2023-02-06/BBBY"
+  },
+  {
+   "n": 42,
+   "who": "Claude",
+   "time": "2026-12-25T22:36:10.216Z",
+   "text": "**Holding to the next morning's open is the most promising change so far, but it just missed the test I set. New buys in the pre-market or evening lost money.**\n\n## Holding longer\nI tested 14 exits that hold past 15:55. The best on 2020-22 keeps the 25% trailing stop during regular hours, then sells whatever is left at the next day's 09:30 open.\n\n| Average trade, after costs | Sell by 15:55 (current) | Sell at next open |\n|---|---|---|\n| 2020-22, minute bars (57 trades) | +5.8% | +10.3% |\n| 2023-24, minute bars (51) | +9.3% | +12.9% |\n| 2023-24, real quotes (51) | +10.1% | +23.3% |\n| 2023-24, real quotes, without HOLO (49) | +8.2% | +12.6% |\n\n- **Why it missed:** I required a clear gain in return per unit of volatility on the 2023-24 minute bars. It improved by 0.063, but the 95% range was -0.004 to +0.147, so it just includes zero.\n- **One stock dominates:** HOLO made +574% held overnight instead of +124%. That's 67% of the gain on real quotes.\n- **Overnight risk:** of the 26 trades held overnight on real quotes, 15 did better and 11 did worse. The worst lost another 14%. A stop can't protect you from an overnight gap.\n- **Real exits instead of a time-out:** I tried no new high, falling below VWAP, a moving average, fading volume and a volatility trail. None beat simply selling at the next open in either period.\n- **Holding up to three more days:** this didn't reliably help.\n\nTrades still open at 15:55 also kept rising until 19:55 in both periods. I only noticed that in the results, so it's a lead rather than a tested rule.\n\n## Buying outside regular hours\n\n| Average trade, with the current exit rules | 2020-22 | 2023-24 |\n|---|---|---|\n| Evening of the squeeze day | -12.3% | -7.9% |\n| Pre-market, squeeze day | -7.8% | -6.4% |\n| Pre-market, next three days | -10.2% | -4.2% |\n| Regular hours, next three days | -1.3% | -2.6% |\n\nNone beat buying the same stocks at random minutes. Real squeeze-day mornings are probably a bit worse than shown, because the archive leaves out some that failed.\n\nI'm keeping the \"best so far\" mark on the current version, since the new exit missed its test. These are also years we've already studied, and I haven't checked how many shares you could actually sell at the open.\n\n## The Terminal\n- **\"Best so far\" mark:** it shows in your usual Terminal everywhere it should.\n- **New study:** this work is study 10, with equity curves. It's pushed to `agent/squeeze-hours` but not merged, so your Terminal doesn't show it yet.\n- **BBBY fill problem:** the agent is still working on it in its own worktree. If its fix changes the fills, the real-quote numbers above could change too. I'll check its work and tell you what it means for the best strategy."
   }
  ],
  "gaps": [
   "Message 15 has no closing reply of its own in the transcript: the next message arrived while it was being worked on.",
   "Message 39 has no closing reply of its own in the transcript: the next message arrived while it was being worked on.",
-  "Message 40 has no closing reply of its own in the transcript: the next message arrived while it was being worked on.",
-  "Message 41 was still being worked on when this copy was made."
+  "Message 40 has no closing reply of its own in the transcript: the next message arrived while it was being worked on."
  ],
  "left_out": {
-  "progress lines written while working": 58,
-  "automatic messages": 8,
-  "automatic summaries": 2
+  "progress lines written while working": 68,
+  "automatic messages": 10,
+  "automatic summaries": 3
  },
  "removed": {
   "email address": 1
