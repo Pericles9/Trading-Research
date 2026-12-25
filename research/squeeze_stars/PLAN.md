@@ -33,3 +33,9 @@ without the added extreme days, and above random eligible minutes of all events.
 events, to see whether alignment itself matters); every cut tried.
 **3. Book layer (exploration, separate):** on 2023 only, the Nasdaq book at the entries of the better strategy; read on 2024.
 **Label:** exploration. 2023-24 was read by earlier studies; the extreme days are added for 2023-24 only. 2025 is not read.
+
+## Book layer, fixed after the main read and before any book value was read
+Both strategies failed. The layer uses the learned top-10% entries of 2023-24 (n 652), not the "better" strategy's: the hand count's 4,363 entries are too many books to
+rebuild, and the top 2% has 59 trades in 2023. Known at the end of the signal minute, Nasdaq only, side as reported by Nasdaq itself:
+(a) more shares bid than offered within 2% of the mid; (b) shares offered within 2% fewer than 5 minutes earlier; (c) at least 55% of the last 5 minutes' traded shares bought at the offer.
+Lit = at least 2 of 3. Look at 2023, then 2024: lit against unlit, and lit on its own.
