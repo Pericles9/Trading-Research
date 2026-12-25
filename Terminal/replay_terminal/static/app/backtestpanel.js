@@ -184,7 +184,7 @@ export class BacktestPanel extends Panel {
     const yrs = Object.entries(j.years).sort().map(([y, n]) => `${y}: ${n}`).join('  ');
     box.append(mk('span', { className: `badge ${j.tier}`, textContent: `${j.tier} tier` }), `${j.n} events · ${j.n_tickers} tickers · ${j.n_first_seen} first-seen`, mk('br'), mk('span', { className: 'dim', textContent: yrs }));
     if (j.n_excluded) box.append(mk('br'), mk('span', { style: 'color:#c9a04e', textContent: `${j.n_excluded} left out: ${Object.entries(j.excluded).map(([k, v]) => `${v} ${k}`).join('; ')}` }));
-    if (j.tier === 'full') box.append(mk('br'), mk('span', { style: 'color:#c9a04e', textContent: 'Full tier. Tick 'config is frozen' only for a confirmation run.' }));
+    if (j.tier === 'full') box.append(mk('br'), mk('span', { style: 'color:#c9a04e', textContent: 'Full tier. Tick "config is frozen" only for a confirmation run.' }));
     if (j.tier === 'adhoc') box.append(mk('br'), mk('span', { style: 'color:#a79bd8', textContent: 'Ad hoc: exploration. Not the dev sample, not comparable with a dev or full run.' }));
     this.frozenRow.hidden = j.tier !== 'full';
   }

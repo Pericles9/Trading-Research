@@ -22,7 +22,7 @@ import { applyTheme, themeEditor } from './theme.js';
 import { downloadLayoutPNG } from './snapshot.js';
 import { DayBar, stepTarget } from './daybar.js';
 import { BUILTINS, PANEL_LABELS, apply, applyBuiltin, capture, nextId, server } from './layouts.js';
-import { App, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
+import { App, bestEvent, bus, clearEventsCache, ctxOf, eventsFor, j, panelsOfType, sealedDate, setCtx } from './store.js';
 
 const $ = (s) => document.querySelector(s);
 const TYPES = { mbolist: MboListPanel, l2: L2Panel, ordermap: OrderMapPanel, orderqueue: QueuePanel, callit: CallPanel, chart: ChartPanel, transport: TransportPanel, events: EventsPanel, scanner: ScannerPanel, grid: GridPanel, overlay: OverlayPanel, leaderboard: LeaderboardPanel, activity: ActivityPanel, timeline: TimelinePanel, quote: QuoteBox, tape: Tape, fundamentals: Fundamentals, bookmarks: BookmarksPanel, backtest: BacktestPanel };
@@ -63,9 +63,10 @@ async function loadBtOverlay() {
 
 async function initialContext() {
   const m = location.hash.match(/#(\d{4}-\d{2}-\d{2})\/([A-Za-z.-]+)/);
-  let date = m ? m[1] : App.days[Math.floor(App.days.length * 0.6)], ticker = m ? m[2] : null;
+  const pool = App.tickDays.length ? App.tickDays : App.days;             // open on a day that has something to draw
+  let date = m ? m[1] : pool[Math.floor(pool.length * 0.6)], ticker = m ? m[2] : null;
   if (date && sealedDate(date) && !App.settings.show_sealed_2025) { date = App.days[App.days.length - 1]; ticker = null; }
-  if (!ticker) { const evs = await eventsFor(date); const best = evs.find((e) => e.in_scope) || evs[0]; ticker = best ? best.ticker : null; }
+  if (!ticker) { const evs = await eventsFor(date); const best = bestEvent(evs); ticker = best ? best.ticker : null; }
   return { date, ticker };
 }
 
@@ -189,7 +190,7 @@ $('#haltsOn').onchange = async () => {                      // indicators re-rea
 // ------------------------------------------------------------------ boot
 async function boot() {
   const [cond, settings, cal] = await Promise.all([j('/api/conditions'), j('/api/settings'), j('/api/calendar')]);
-  App.cond = cond; App.settings = settings; App.days = cal.days.map((d) => d.d);
+  App.cond = cond; App.settings = settings; App.days = cal.days.map((d) => d.d); App.tickDays = cal.days.filter((d) => d.n_ticks > 0).map((d) => d.d);
   $('#sealed').checked = settings.show_sealed_2025;
   applyTheme(settings.theme);
   $('#leadOn').checked = !!settings.start_prior_close;

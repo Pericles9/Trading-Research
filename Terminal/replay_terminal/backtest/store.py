@@ -101,31 +101,68 @@ def load(rh: str) -> dict:
             "trades": pd.read_parquet(p / "trades.parquet"), "events": pd.read_parquet(p / "events.parquet")}
 
 
+_HEADS: dict = {"dir": None, "rows": {}}                # {run hash: [signature, row]}: the list's rows, so the config and summary of every run are not re-read each time
+_HEADS_V = 1
+
+
+def _heads_file() -> Path:
+    return DIR / ".cache" / f"listing_v{_HEADS_V}.json"
+
+
 def listing() -> list[dict]:
-    """Every complete run, newest first: its config header and the few numbers a list needs."""
-    out = []
+    """Every complete run, newest first: its config header and the few numbers a list needs. A run's row is read once and kept (in memory and in .cache/) until its files change."""
     if not DIR.is_dir():
-        return out
-    for p in DIR.iterdir():
-        if p.name.startswith(".") or not (p / "summary.json").is_file():
+        return []
+    with _lock:
+        if _HEADS["dir"] != str(DIR):
+            try:
+                rows = json.loads(_heads_file().read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                rows = {}
+            _HEADS.update(dir=str(DIR), rows=rows if isinstance(rows, dict) else {})
+        old = _HEADS["rows"]
+    new, fresh = {}, 0
+    for e in os.scandir(DIR):
+        if e.name.startswith("."):
             continue
+        p = Path(e.path)
         try:
-            cfg = json.loads((p / "config.json").read_text(encoding="utf-8"))
-            sm = json.loads((p / "summary.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            a, b = os.stat(p / "summary.json"), os.stat(p / "config.json")
+        except OSError:
             continue
-        nb = (sm.get("net_bp") or {})
-        ci = sm.get("net_bp_ci_by_ticker") or {}
-        wr = sm.get("win_rate") or {}
-        out.append({"hash": p.name, "config_hash": cfg.get("config_hash"), "strategy": cfg.get("strategy"), "strategy_name": cfg.get("strategy_name"), "tier": cfg.get("tier"),
-                    "events_desc": cfg.get("events_desc"), "n_events": cfg.get("n_events"), "created": cfg.get("created"), "elapsed_s": cfg.get("elapsed_s"),
-                    "n": sm.get("n", 0), "mean_net_bp": nb.get("mean"), "total_pnl_usd": sm.get("total_pnl_usd"), "params": cfg.get("params"), "label": cfg.get("label"), "control": bool(cfg.get("control")), "sweep": cfg.get("sweep"), "grid": cfg.get("grid"),
-                    "single": bool(cfg.get("single")), "n_closed": sm.get("n_closed"), "n_tickers": sm.get("n_tickers"), "median_net_bp": nb.get("median"),
-                    "ci_lo": ci.get("lo"), "ci_hi": ci.get("hi"), "ci_clusters": ci.get("n_clusters"), "win_share": wr.get("share"),
-                    "mean_stack_bp": (sm.get("net_stack_bp") or {}).get("mean"), "settings": cfg.get("settings"), "sha": cfg.get("sha"),
-                    "mean_net_cents": (sm.get("net_cents") or {}).get("mean"), "control_p_ge": (sm.get("control") or {}).get("p_ge"), "control_null_mean": (sm.get("control") or {}).get("null_mean")})
-    out.sort(key=lambda r: r.get("created") or 0, reverse=True)
-    return out
+        sig = [a.st_mtime_ns, a.st_size, b.st_mtime_ns, b.st_size]
+        hit = old.get(e.name)
+        if hit and hit[0] == sig:
+            new[e.name] = hit
+            continue
+        row = _head(p)
+        if row is not None:
+            new[e.name] = [sig, row]
+            fresh += 1
+    with _lock:
+        if _HEADS["dir"] == str(DIR):
+            _HEADS["rows"] = new
+    if fresh or len(new) != len(old):
+        cache_put(_heads_file().stem, new)
+    return sorted((dict(r) for _, r in new.values()), key=lambda r: r.get("created") or 0, reverse=True)
+
+
+def _head(p: Path) -> dict | None:
+    try:
+        cfg = json.loads((p / "config.json").read_text(encoding="utf-8"))
+        sm = json.loads((p / "summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    nb = (sm.get("net_bp") or {})
+    ci = sm.get("net_bp_ci_by_ticker") or {}
+    wr = sm.get("win_rate") or {}
+    return {"hash": p.name, "config_hash": cfg.get("config_hash"), "strategy": cfg.get("strategy"), "strategy_name": cfg.get("strategy_name"), "tier": cfg.get("tier"),
+                "events_desc": cfg.get("events_desc"), "n_events": cfg.get("n_events"), "created": cfg.get("created"), "elapsed_s": cfg.get("elapsed_s"),
+                "n": sm.get("n", 0), "mean_net_bp": nb.get("mean"), "total_pnl_usd": sm.get("total_pnl_usd"), "params": cfg.get("params"), "label": cfg.get("label"), "control": bool(cfg.get("control")), "sweep": cfg.get("sweep"), "grid": cfg.get("grid"),
+                "single": bool(cfg.get("single")), "n_closed": sm.get("n_closed"), "n_tickers": sm.get("n_tickers"), "median_net_bp": nb.get("median"),
+                "ci_lo": ci.get("lo"), "ci_hi": ci.get("hi"), "ci_clusters": ci.get("n_clusters"), "win_share": wr.get("share"),
+                "mean_stack_bp": (sm.get("net_stack_bp") or {}).get("mean"), "settings": cfg.get("settings"), "sha": cfg.get("sha"),
+                "mean_net_cents": (sm.get("net_cents") or {}).get("mean"), "control_p_ge": (sm.get("control") or {}).get("p_ge"), "control_null_mean": (sm.get("control") or {}).get("null_mean")}
 
 
 # ---------------------------------------------------------------- computed results kept beside the runs (Monte Carlo, walk-forward, figures)

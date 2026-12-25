@@ -82,6 +82,22 @@ def _import_file(mod_name: str, f: Path):
     return mod
 
 
+def _tested(ind: Indicator, parts) -> tuple[list[str], dict]:
+    """(failures, info) of the self-test, skipped when this exact code has passed before (passcache.py). `parts`: what identifies the indicator's own code."""
+    from . import _selftest
+    if not SELFTEST:
+        return ind.problems(), {}
+    from .. import passcache as PC
+    k = PC.key("indicator", str(ind.id), parts)
+    hit = PC.get(k)
+    if hit is not None and not ind.problems():
+        return [], hit
+    fails, info = _selftest.check(ind)
+    if not fails:
+        PC.put(k, {"id": ind.id, "reads": info.get("reads")})
+    return fails, info
+
+
 def _load(f: Path, sig) -> None:
     name = f.stem
     st = _files.setdefault(name, {"ids": [], "rejected": {}, "import_error": None})
@@ -100,7 +116,6 @@ def _load(f: Path, sig) -> None:
         if _registry.get(i) is not None and _registry[i]._file == name:
             del _registry[i]
     st["ids"], st["rejected"] = [], {}
-    from . import _selftest
     t0 = time.perf_counter()
     for ind in found:
         ind._file, ind.version = name, sig[0]
@@ -111,7 +126,7 @@ def _load(f: Path, sig) -> None:
         if ind.id in st["ids"]:
             st["rejected"][str(ind.id)] = f"DUPLICATE ID: '{ind.id}' is defined twice in this file."
             continue
-        fails, info = (ind.problems(), {}) if not SELFTEST else _selftest.check(ind)
+        fails, info = _tested(ind, _file_closure(name))
         if fails:
             st["rejected"][str(ind.id)] = "\n".join(fails)
             continue
@@ -148,7 +163,7 @@ def refresh() -> None:
 def _refresh_composites() -> None:
     """(Re)build the saved composites when their file changed or a plug-in was reloaded: drop the old ones, build the definitions against the
     plug-ins, self-test each, register the ones that pass. The rest are reported with the reason in errors()."""
-    from . import _composite as CP, _selftest
+    from . import _composite as CP
     sig = (CP.signature(), str(CP.PATH))
     if _comp["sig"] == sig and _comp["stamp"] == _stamp[0]:
         return
@@ -167,7 +182,7 @@ def _refresh_composites() -> None:
     for cid, ind in built.items():
         if cid in errs:
             continue
-        fails, info = (ind.problems(), {}) if not SELFTEST else _selftest.check(ind)
+        fails, info = _tested(ind, version_of(cid))
         if fails:
             errs[cid] = "\n".join(fails)
             del _registry[cid]
@@ -194,7 +209,6 @@ def _refresh_models() -> None:
         if getattr(_registry.get(i), "model_id", None) is not None:
             del _registry[i]
     _mods["ids"], _mods["errors"] = [], {}
-    from . import _selftest
     for row in MD.fitted():
         mid = f"model_{row['id']}"
         try:
@@ -207,7 +221,7 @@ def _refresh_models() -> None:
             continue
         ind._file = "models"
         _registry[mid] = ind
-        fails, info = (ind.problems(), {}) if not SELFTEST else _selftest.check(ind)
+        fails, info = _tested(ind, version_of(mid))
         if fails:
             del _registry[mid]
             _mods["errors"][mid] = "\n".join(fails)
@@ -338,33 +352,64 @@ def all_indicators() -> list[Indicator]:
 
 
 def get(ind_id: str) -> Indicator | None:
-    refresh()
-    with _lock:
+    """The indicator, after re-reading changed files. While another thread is still loading (the first load can take minutes after a change to the core modules), one that has
+    already passed its self-test is served at once instead of waiting for the rest."""
+    if not _lock.acquire(timeout=0.25):
+        hit = _registry.get(ind_id)
+        if hit is not None and any(r["id"] == ind_id and r["ok"] for r in _status_rows()):        # composites and models are registered just before their test: not offered until it passes
+            return hit
+        _lock.acquire()
+    try:
+        refresh()
         return _registry.get(ind_id)
+    finally:
+        _lock.release()
+
+
+def snapshot() -> dict:
+    """{indicators, errors, status, loading}: like all_indicators() and status(), but never waits for a load that another thread is doing: then it is what has passed so far,
+    with loading=True (ask again)."""
+    loading = not _lock.acquire(timeout=0.25)
+    try:
+        if not loading:
+            refresh()
+        rows = _status_rows()
+        ok = {r["id"] for r in rows if r["ok"]}
+        return {"indicators": sorted((i for i in list(_registry.values()) if not loading or i.id in ok), key=lambda i: (i.category, i.name.lower())), "errors": _error_rows(rows), "status": rows, "loading": loading}
+    finally:
+        if not loading:
+            _lock.release()
 
 
 def status() -> list[dict]:
     """One row per indicator found (and per file that failed to import): file, id, ok, message."""
     refresh()
-    out = []
     with _lock:
-        for name, st in sorted(_files.items()):
-            if st["import_error"]:
-                kept = ", ".join(st["ids"]) or "nothing"
-                out.append({"file": name, "id": None, "ok": False, "stale": bool(st["ids"]),
-                            "message": f"failed to import (still serving the last version that loaded: {kept})\n{st['import_error']}"})
-            out += [{"file": name, "id": i, "ok": True, "message": ""} for i in st["ids"]]
-            out += [{"file": name, "id": i, "ok": False, "message": m} for i, m in st["rejected"].items()]
-        out += [{"file": "composites", "id": i, "ok": True, "message": ""} for i in _comp["ids"]]
-        out += [{"file": "composites", "id": i, "ok": False, "message": m} for i, m in _comp["errors"].items()]
-        out += [{"file": "models", "id": i, "ok": True, "message": ""} for i in _mods["ids"]]
-        out += [{"file": "models", "id": i, "ok": False, "message": m} for i, m in _mods["errors"].items()]
+        return _status_rows()
+
+
+def _status_rows() -> list[dict]:
+    out = []
+    for name, st in sorted(dict(_files).items()):
+        if st["import_error"]:
+            kept = ", ".join(st["ids"]) or "nothing"
+            out.append({"file": name, "id": None, "ok": False, "stale": bool(st["ids"]),
+                        "message": f"failed to import (still serving the last version that loaded: {kept})\n{st['import_error']}"})
+        out += [{"file": name, "id": i, "ok": True, "message": ""} for i in list(st["ids"])]
+        out += [{"file": name, "id": i, "ok": False, "message": m} for i, m in dict(st["rejected"]).items()]
+    for kind, d in (("composites", _comp), ("models", _mods)):
+        out += [{"file": kind, "id": i, "ok": True, "message": ""} for i in list(d["ids"])]
+        out += [{"file": kind, "id": i, "ok": False, "message": m} for i, m in dict(d["errors"]).items()]
     return out
+
+
+def _error_rows(rows: list[dict]) -> dict[str, str]:
+    return {(r["file"] if r["id"] is None else f"{r['file']}:{r['id']}"): r["message"] for r in rows if not r["ok"]}
 
 
 def errors() -> dict[str, str]:
     """{file or file:id: message} for everything that is not offered (import failures and rejected indicators)."""
-    return {(r["file"] if r["id"] is None else f"{r['file']}:{r['id']}"): r["message"] for r in status() if not r["ok"]}
+    return _error_rows(status())
 
 
 # ---------------------------------------------------------------------------------------------------------- running

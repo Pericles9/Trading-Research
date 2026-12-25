@@ -160,8 +160,8 @@ export class EventsPanel extends Panel {
       const rp = App.replay, crossed = r.tau_ms != null && (!rp || r.tau_ms <= App.clock.t);
       const cross = r.tau_ms == null ? '–' : crossed ? fmtClock(r.tau_ms, 0) : 'not yet';
       const det = crossed && r.tau_price != null ? r.tau_price.toFixed(2) : '–', lab = rp ? '·' : `+${Math.round(r.momentum_pct)}%`;
-      const flags = [r.has_mbo ? 'MBO' : '', r.spl_reverse_split_365d ? 'RS' : '', r.flag_eth_dominant_t0 ? 'ETH' : '', r.in_scope ? '' : 'out', r.quotes_ingested ? '' : 'noQ'].filter(Boolean).join(' ');
-      return `<tr data-t="${r.ticker}" class="${r.ticker === cur ? 'sel' : ''}${r.in_scope ? '' : ' out'}"><td><b>${r.ticker}</b><span class="addw" title="add to the watchlist (Grid / Overlay / Leaderboard / Activity)">${svg('plus')}</span></td><td>${lab}</td><td>${cross}</td><td>${SESS[r.tau_session_segment] || '–'}</td>
+      const flags = [r.has_ticks === false ? 'no ticks' : '', r.has_mbo ? 'MBO' : '', r.spl_reverse_split_365d ? 'RS' : '', r.flag_eth_dominant_t0 ? 'ETH' : '', r.in_scope ? '' : 'out', r.quotes_ingested ? '' : 'noQ'].filter(Boolean).join(' ');
+      return `<tr data-t="${r.ticker}" class="${r.ticker === cur ? 'sel' : ''}${r.in_scope && r.has_ticks !== false ? '' : ' out'}"${r.has_ticks === false ? ' title="the tick files of this event are not on this machine: nothing to draw"' : ''}><td><b>${r.ticker}</b><span class="addw" title="add to the watchlist (Grid / Overlay / Leaderboard / Activity)">${svg('plus')}</span></td><td>${lab}</td><td>${cross}</td><td>${SESS[r.tau_session_segment] || '–'}</td>
         <td>${det}</td><td>${mv && mv.price != null ? mv.price.toFixed(2) : '–'}</td><td class="${mv && mv.pct != null ? (mv.pct >= 0 ? 'pos' : 'neg') : ''}">${pct}</td><td>${mv ? fmtVol(mv.vol) : '–'}</td><td>${r.shs_shares_outstanding ? fmtNum(r.shs_shares_outstanding, 0) : '–'}</td><td>${r.flg_last_form || '–'}</td><td class="dim">${flags}</td></tr>`;
     }).join('');
     const empty = !rows.length && App.replay ? '<div class="dim pad">No event has crossed yet at this clock.</div>'

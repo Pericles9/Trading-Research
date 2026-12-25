@@ -14,6 +14,11 @@ Read-only on the dataset (`src/data/paths.py` env precedence applies; nothing to
 catalog from `cache/events_catalog.parquet`. If that file is missing, build it once (about 7 minutes, it scans the whole
 DuckDB): `python -m Terminal.replay_terminal.scripts.build_events_catalog`.
 
+Every indicator and strategy is self-tested before it is offered. A pass is remembered (`passcache.py`) until that file, the shared indicator
+code or the Python / numpy / numba version changes, so a normal start takes seconds. After a change to the shared code the next start tests
+everything again in the background (minutes; the fitted-model indicators are the slow ones). The pages work meanwhile and the indicator menu fills
+in. To do it ahead of time: `python -m Terminal.replay_terminal.passcache`.
+
 ## The workspace (Stage 3)
 Everything is a dockable panel: drag a tab to split, tab or resize; the ⧉ button floats a panel or docks it back. Panel types
 (Panels ▾): **Chart**, **Clock** (transport and scrub bar), **Events**, **Scanner**, **Timeline**, **Quote**, **Tape**, **Fundamentals**, **MBO events** and **L2 book** (for the purchased Nasdaq MBO days). You can
@@ -464,8 +469,9 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
 Saved runs from agents are ordinary saved runs; they appear on the results page and in the library.
 
 ## Where things live
-- `cache/` is deletable and git-ignored: the events catalog and the processed-day cache (`cache/days/`, about 70 MB for a
-  3.6M-print day; it makes re-opening a huge day take 0.2 s instead of 4 s).
+- `cache/` is git-ignored: the events catalog, the remembered self-test passes (`cache/selftest/`) and the processed-day cache (`cache/days/`,
+  about 70 MB for a 3.6M-print day; it makes re-opening a huge day take 0.2 s instead of 4 s). **Do not delete `cache/days/`:** the 2020-2022 tick
+  folders are no longer in `data/filtered`, so for those years it is the only copy the Terminal has. The rest can be rebuilt.
 - `user/` is git-ignored: `settings.json` (sealed-2025 switch, start-at-end-of-yesterday, skip-halts, theme), `layouts/` (saved layouts), `annotations.json`, `bookmarks.json`, `composites.json`, `backtests/` (saved batch runs, one folder per run hash).
 - `indicators/` is the plug-in folder (tracked): one `.py` per indicator, see "Adding an indicator" above.
 - `strategies/` is the strategy plug-in folder (tracked), `backtest/` the engine (see "Backtesting" above); `static/backtest.html` + `static/app/backtest*.js` the results page and the panel.
@@ -477,6 +483,7 @@ Saved runs from agents are ordinary saved runs; they appear on the results page 
 
     python -m pytest Terminal/replay_terminal/tests -q                           # 460 tests: loader vs DuckDB, day cache, LOD vs brute force, quote age, calendar, minute-bar moves, layouts, tracks, multi-day, indicators (toolkit and library helpers vs brute force, scale-space kernel vs brute force, self-test catches each broken kind, loader, no look-ahead), print filter, halts (detector on synthetic and real tapes, active-clock invariance), annotations, bookmarks, HTTP
     python -m Terminal.replay_terminal.indicators check [ID ...]                 # indicator self-test report + a real-day run (look-ahead, timing); `list` shows what is offered and why not
+    python -m Terminal.replay_terminal.scripts.load_profile [--port N] [--event DATE/TICKER] [--pages]   # opens every layout and page: time to appear, time to settle, errors
     python -m Terminal.replay_terminal.scripts.bench_lod                          # server latency
     python -m Terminal.replay_terminal.scripts.frame_budget AMC 2021-06-02        # headless-Chrome frame budget (server must be running)
     python -m Terminal.replay_terminal.scripts.replay_check ABOS 2023-05-05 11:00:00   # replay no-peek + step-back + playback checks

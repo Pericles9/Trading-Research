@@ -21,6 +21,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
+import pyarrow.parquet as pq
 
 from . import config as C
 from .day_store import NS, FolderIndex, _read_side, session_window
@@ -52,9 +53,24 @@ class TrackBuilder:
         prior = prior_session(date)
         rb = rth_bounds(prior) if prior else None
         pfolder = self.folders.pick(ticker, prior, "trades") if rb else None
+        gone = [d for d, f in ((date, folder), (prior if rb else None, pfolder)) if d and not f and os.path.exists(self._day_file(ticker, d))]
         # v2: + cumulative print count; v3: + cumulative dollar volume; v4: + the prior session from its regular close (negative seconds)
-        return {"v": 4, "folder": folder, "files": self._files(folder), "prior": prior if rb else None, "close_ns": rb[1] if rb else None,
+        return {**({"day_cache": gone} if gone else {}), "v": 4, "folder": folder, "files": self._files(folder), "prior": prior if rb else None, "close_ns": rb[1] if rb else None,
                 "pfolder": pfolder, "pfiles": self._files(pfolder)}
+
+    @staticmethod
+    def _day_file(ticker: str, date: str) -> str:
+        """The processed copy of a day (day_store.py): the only prints left when the source folder is gone."""
+        return os.path.join(C.DAY_CACHE, date, f"{ticker}_trades.parquet")
+
+    @staticmethod
+    def _usable(old: dict, sig: dict) -> bool:
+        """Is a cached track still right? Yes when nothing changed, and when all that changed is that a source folder it was built from is no longer there."""
+        if old == sig:
+            return True
+        same = all(old.get(k) == sig.get(k) for k in ("v", "prior", "close_ns"))
+        kept = all((old.get(f) == sig[f] and old.get(x) == sig[x]) or (old.get(f) and not sig[f]) for f, x in (("folder", "files"), ("pfolder", "pfiles")))
+        return same and kept and bool(old.get("folder"))
 
     def _path(self, ticker: str, date: str) -> str:
         return os.path.join(self.cache_dir, date, f"{ticker}.npz")
@@ -62,16 +78,16 @@ class TrackBuilder:
     def get(self, ticker: str, date: str) -> dict | None:
         """{'s0': first second index, 'price': float32[n], 'vol': float32[n], 'dol': float64[n], 'cnt': uint32[n]} or None if the ticker has no trades that day."""
         sig = self._signature(ticker, date)
-        if not sig["folder"] and not sig["pfolder"]:
-            return None
         p = self._path(ticker, date)
         try:
             z = np.load(p, allow_pickle=False)
-            if json.loads(str(z["sig"])) == sig:
+            if self._usable(json.loads(str(z["sig"])), sig):
                 ds0 = int(z["ds0"])
                 return None if int(z["n"]) == 0 else {"s0": int(z["s0"]), "ds0": None if ds0 == NO_DAY else ds0, "price": z["price"], "vol": z["vol"], "dol": z["dol"], "cnt": z["cnt"]}
         except Exception:
             pass
+        if not sig["folder"] and not sig["pfolder"] and not sig.get("day_cache"):
+            return None
         tr = self._build(ticker, date, sig)
         try:
             os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -85,13 +101,16 @@ class TrackBuilder:
             pass                                                   # the cache is an optimisation, never a failure
         return tr
 
-    @staticmethod
-    def _prints(folder, date: str, lo_ns: int, hi_ns: int, ref_ns: int):
+    @classmethod
+    def _prints(cls, ticker: str, folder, date: str, lo_ns: int, hi_ns: int, ref_ns: int):
         """(seconds relative to ref_ns, price, size) of the prints of `date` stamped in [lo_ns, hi_ns), in tape order; None if none."""
-        if not folder:
+        if folder:
+            day_lo, day_hi, _, _ = session_window(date)
+            t, _ = _read_side(folder, "trades", ["sip_timestamp", "sequence_number", "price", "size"], day_lo, day_hi)
+        elif os.path.exists(cls._day_file(ticker, date)):
+            t = pq.read_table(cls._day_file(ticker, date), columns=["ts", "seq", "price", "size"]).rename_columns(["sip_timestamp", "sequence_number", "price", "size"])
+        else:
             return None
-        day_lo, day_hi, _, _ = session_window(date)
-        t, _ = _read_side(folder, "trades", ["sip_timestamp", "sequence_number", "price", "size"], day_lo, day_hi)
         if t is None:
             return None
         ts = t["sip_timestamp"].to_numpy()
@@ -107,11 +126,11 @@ class TrackBuilder:
 
     def _build(self, ticker: str, date: str, sig: dict) -> dict | None:
         _, _, t0400, t2000 = session_window(date)
-        day = self._prints(sig["folder"], date, t0400, t2000, t0400)
+        day = self._prints(ticker, sig["folder"], date, t0400, t2000, t0400)
         pre = None
         if sig["prior"]:
             p2000 = session_window(sig["prior"])[3]
-            pre = self._prints(sig["pfolder"], sig["prior"], sig["close_ns"], p2000, p2000)       # negative seconds: 16:00 yesterday = -14400
+            pre = self._prints(ticker, sig["pfolder"], sig["prior"], sig["close_ns"], p2000, p2000)       # negative seconds: 16:00 yesterday = -14400
         if day is None and pre is None:
             return None
         parts = [x for x in (pre, day) if x is not None]

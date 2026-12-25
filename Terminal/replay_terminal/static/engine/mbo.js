@@ -457,8 +457,9 @@ export class MboLayer {
     if (e.cfg.mboTrades && tb && tb.hdr.has) parts.push(`bubbles: ${fmtInt(tb.hdr.n_window)} Nasdaq prints in view, area = shares${tb.hdr.mode === 'agg' ? ' (summed per cell)' : ''}`);
     const txt = parts.join(' · ');
     ctx.font = T.font; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(17,18,19,0.72)'; ctx.fillRect(4, 3, ctx.measureText(txt).width + 8, 17);
-    ctx.fillStyle = T.text; ctx.fillText(txt, 8, 6);
+    const x = 6 + ctx.measureText(e.headerText()).width + 14, w = Math.min(ctx.measureText(txt).width + 8, e.L.pw - x - 4); if (w < 60) return;        // to the right of "TICKER sessions ET", cut at the pane's edge
+    ctx.fillStyle = 'rgba(17,18,19,0.72)'; ctx.fillRect(x, 1, w, 17);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, 0, w, 20); ctx.clip(); ctx.fillStyle = T.text; ctx.fillText(txt, x + 4, 4); ctx.restore();
   }
   /** A small colour key in real shares (bottom left of the price pane). */
   _drawLegend(ctx) {
