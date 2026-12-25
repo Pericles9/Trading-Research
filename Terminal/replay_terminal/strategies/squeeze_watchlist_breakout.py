@@ -10,6 +10,7 @@ from Terminal.replay_terminal.backtest.strategy import Exits, Int, Number, Plan,
                   Number("gain_pct", "Up at least (%)", 50.0, min=0.0, max=1000.0),
                   Number("max_spread_bp", "Minute spread under (bp)", 50.0, min=1.0, max=2000.0),
                   Number("trail_pct", "Trailing stop (%)", 25.0, min=1.0, max=90.0),
+                  Number("stop_pct", "Fixed stop below the entry (%), 0 = none", 0.0, min=0.0, max=90.0),
                   Number("notional", "Dollars per trade", 2000.0, min=100.0, max=1000000.0)),
           settings={"session": "rth", "step_s": 60, "fees": "retail"},
           anchors=("the day high, dollars traded and one-minute bars since 04:00", "the prior regular-hours close (gain on the day)", "09:35, 15:00 and 15:55 as entry window and flat time"))
@@ -21,4 +22,4 @@ def signals(ctx, p):
              & (ctx.u >= 335 * m) & (ctx.u <= 661 * m) & ~ctx.halted())
     if p["watchlist"]:
         enter = enter & (ctx.value("squeeze_watchlist.on") > 0)
-    return Plan(enter=enter, exits=Exits(trail_bp=p["trail_pct"] * 100.0, flat_at="15:55"), size=Size(notional=p["notional"]))
+    return Plan(enter=enter, exits=Exits(stop_bp=p["stop_pct"] * 100.0 or None, trail_bp=p["trail_pct"] * 100.0, flat_at="15:55"), size=Size(notional=p["notional"]))

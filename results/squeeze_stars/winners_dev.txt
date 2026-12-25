@@ -45,6 +45,9 @@ bad losers (worse than -10%): n 18 mean -1864 total -33559 hold 125 min, best po
 30 min, under VWAP: small n 6 from there on 858 (others 667, n 45) | wide n 20 202 (others -76)
 30 min, under EMA20: small n 27 from there on 771 (others 598, n 24) | wide n 108 68 (others -175)
 30 min, down 5%+: small n 19 from there on 122 (others 1027, n 32) | wide n 64 -64 (others -42)
+close under broken high: big winners 12, cut to under half 3, average 4975 -> 3911 | bad losers 18, average -1864 -> -455
+stop 8%: big winners 12, cut to under half 4, average 4975 -> 3533 | bad losers 18, average -1864 -> -865
+3x ATR trail: big winners 12, cut to under half 10, average 4975 -> 972 | bad losers 18, average -1864 -> -418
                        exit   mean  median   win  worst_quarter  over15   best5    wo5   gain    lo   hi  off_mean  off_worst_q
 0          today: trail 25%  581.0   -41.0  47.0        -2034.0      12  6756.0  -13.0    0.0     0    0    -181.0      -1918.0
 1                 trail 10%  239.0  -305.0  47.0         -962.0       0  4070.0 -129.0 -341.0  -930  172      11.0       -949.0
