@@ -1,0 +1,46 @@
+ 1 s late: n 93 mean 570 [ -84. 1255.] median -466 win 45% without top5 64 top10 -314 worst [-7282. -2868. -2686.]
+ 3 s late: n 93 mean 545 [-102. 1226.] median -511 win 46% without top5 36 top10 -340 worst [-7282. -2868. -2686.]
+10 s late: n 93 mean 535 [ -97. 1198.] median -466 win 43% without top5 28 top10 -317 worst [-7282. -2868. -2686.]
+30 s late: n 93 mean 449 [-166. 1109.] median -663 win 43% without top5 -54 top10 -407 worst [-7282. -2868. -2686.]
+minute vs tick correlation 0.918 | dollars showing at the ask, median 3213.0 | lost over 30%: 1
+read
+                set    n  mean   lo    hi  wo_top5
+0        rest 5 min  156   136 -319   634     -228
+1       rest 10 min  123   333 -184   883      -98
+2       rest 15 min  105   595   12  1286      100
+3       rest 20 min   93   642   32  1324      106
+4       rest 30 min   82   795  104  1536      193
+5       rest 40 min   71   780  110  1558      167
+6       rest 60 min   61   628 -116  1448       -6
+7    spread < 25 bp   17   103 -835  1144     -951
+8    spread < 35 bp   44   267 -474  1101     -469
+9    spread < 50 bp   93   642   32  1324      106
+10   spread < 65 bp  124   577   26  1216      115
+11   spread < 80 bp  164   406  -56   889       56
+12  spread < 120 bp  224   198 -175   593      -74
+13          up 30%+   98   547  -40  1220       35
+14          up 50%+   93   642   32  1324      106
+15          up 75%+   81   816  133  1569      207
+16         up 100%+   67   729    5  1566       50
+random watchlists of the same size: share below the real one 0.9586 | shifts bp of extra cost to break even: 655
+top 2% cut 0.120852 score.py had 0.120852
+dev
+                set    n  mean   lo    hi  wo_top5
+0        rest 5 min  105    24 -427   454     -327
+1       rest 10 min   83   309 -201   872     -111
+2       rest 15 min   74   420 -123   992      -47
+3       rest 20 min   66   448 -128  1047      -69
+4       rest 30 min   58   411 -210  1080     -184
+5       rest 40 min   51   259 -406   982     -400
+6       rest 60 min   38    60 -627   754     -641
+7    spread < 25 bp   13   628 -520  1949     -950
+8    spread < 35 bp   30   113 -555   888     -600
+9    spread < 50 bp   66   448 -128  1047      -69
+10   spread < 65 bp   98   317 -146   819      -75
+11   spread < 80 bp  132   291 -131   695      -62
+12  spread < 120 bp  162   251 -132   637      -51
+13          up 30%+   97   370  -52   833       16
+14          up 50%+   66   448 -128  1047      -69
+15          up 75%+   38   134 -535   890     -599
+16         up 100%+   25  -115 -927   815    -1066
+random watchlists of the same size: share below the real one 0.983 | shifts bp of extra cost to break even: 448
