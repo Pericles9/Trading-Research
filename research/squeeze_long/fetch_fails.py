@@ -23,6 +23,7 @@ def get(url, method="GET"):
             if pause is None or (code is not None and code not in (429, 500, 502, 503, 504)): raise
             print(f"  connection problem ({code or type(e).__name__}), waiting {pause} s", flush=True); time.sleep(pause)
 def main():
+    if not os.environ.get("SEC_CONTACT") and sys.stdin.isatty(): os.environ["SEC_CONTACT"] = input("Type your contact email for the SEC, then press Enter: ").strip()   # this process only
     if "@" not in os.environ.get("SEC_CONTACT", ""): sys.exit("SEC_CONTACT is not set to an email address; nothing was requested")
     try: _, b = get(PAGE)
     except OSError as e: sys.exit(f"could not read the SEC list page ({getattr(e, 'code', None) or type(e).__name__}); nothing downloaded")
