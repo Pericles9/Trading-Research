@@ -1,0 +1,6 @@
+signals pointing the same way for winners in both periods (small set): 15 of 23
+2020-22 candidate filters: 11 | still better in 2023-24: 2 ['above_level', 'atr_pct']
+Terminal, stop 0%: 0913a2fddd2a n 51 mean 1012 [165.0, 1964.0] median 26 win 51% worst quarter -1607 worst -2565 wo5 50 | change per day against no stop 0 [0.0, 0.0] | stop exits 0 their mean nan
+Terminal, stop 5%: 1e1f53c766bd n 59 mean 475 [-138.0, 1214.0] median -546 win 25% worst quarter -689 worst -861 wo5 -271 | change per day against no stop -472 [-1053.0, -21.0] | stop exits 40 their mean -576
+Terminal, stop 8%: 17246ac0b966 n 53 mean 806 [39.0, 1676.0] median -618 win 40% worst quarter -1030 worst -1609 wo5 -138 | change per day against no stop -179 [-569.0, 95.0] | stop exits 27 their mean -883
+Terminal, stop 12%: e7a4a5f9689c n 52 mean 932 [108.0, 1852.0] median -321 win 44% worst quarter -1313 worst -1609 wo5 -19 | change per day against no stop -63 [-233.0, 80.0] | stop exits 19 their mean -973

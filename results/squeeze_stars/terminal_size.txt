@@ -1,0 +1,10 @@
+trades 51 with a Nasdaq book 50 | best Nasdaq price vs the Terminal's fill, median bp: buy 0.0 sell 0.0
+   dollars   n  fills_whole  net_all  net_same_trades_at_touch  median_net  extra_buy_bp_med  extra_buy_bp_mean  extra_sell_bp_med  extra_sell_bp_mean
+0     1000  50           50    757.0                     785.0      -101.0               2.0               14.0                0.0                12.0
+1     2000  50           50    742.0                     785.0      -114.0              13.0               22.0               11.0                19.0
+2     5000  50           50    702.0                     785.0      -139.0              26.0               40.0               27.0                40.0
+3    10000  50           50    648.0                     785.0      -190.0              54.0               66.0               40.0                65.0
+4    25000  50           50    535.0                     785.0      -337.0              95.0              118.0               97.0               120.0
+5    50000  50           50    358.0                     785.0      -577.0             146.0              203.0              162.0               204.0
+6   100000  50           50     29.0                     785.0      -827.0             286.0              349.0              271.0               385.0
+14 s

@@ -1,0 +1,77 @@
+dropped, no earlier high that day: 0
+read small 51 mean 926 | off-list 97 -52
+            signal  auc_small  auc_wide  win_med  lose_med  keep   cand  n_keep  keep_mean  drop_mean  off_keep  off_drop
+0       above_vwap      0.478     0.433    0.196     0.179   low   True      12    529.094   1047.722    94.292  -190.304
+1      above_level      0.563     0.441    0.028     0.017  high   True      37   1165.907    290.836  -223.222    83.612
+2         bar_body      0.537     0.445    0.056     0.049   low   True      17   -465.710   1621.392    15.102  -189.535
+3     close_in_bar      0.363     0.442    0.750     0.837  high   True      18    431.821   1195.075  -160.189   114.939
+4        vol_surge      0.579     0.473    3.999     3.593  high  False      37   1450.128   -460.318    -5.682  -138.986
+5       base_depth      0.478     0.435    0.157     0.174  high   True      32    860.515   1035.464  -105.329   -27.550
+6         base_len      0.546     0.441   53.000    55.000   low  False      28   1124.333    683.867  -108.094    23.653
+7          range10      0.471     0.426    0.085     0.111   low  False      18   1187.325    782.983    61.422  -254.048
+8         base_vol      0.424     0.479    0.600     0.627   low  False      35    759.396   1289.463   -65.758   -17.792
+9       higher_low      0.466     0.500    0.010     0.013  high  False      22    505.913   1244.144    75.009  -149.707
+10             rsi      0.515     0.421   75.899    76.052  high  False      31   1274.680    384.760  -224.359    44.663
+11         ema9_20      0.421     0.417    0.022     0.026   low   True      16    892.505    940.863    28.732  -196.139
+12            macd      0.495     0.436    0.008     0.006  high  False      35   1225.591    269.661  -206.286    75.341
+13         atr_pct      0.485     0.441    0.030     0.029  high   True      37   1213.916    163.956  -120.125   -17.490
+14            gain      0.525     0.481    0.971     0.941   low  False      11   -505.005   1319.133    15.484  -134.185
+15          gain30      0.421     0.416    0.126     0.142  high  False      36    456.085   2052.747  -217.925    49.662
+16          minute      0.532     0.523  435.000   411.500  high  False      20    748.883   1039.762   -54.691   -48.175
+17           price      0.583     0.520    3.629     2.960  high   True       8    575.715    990.804   -86.586   -18.926
+18          spread      0.321     0.393   38.088    43.486  high   True      39    629.173   1889.378  -326.740   175.341
+19         to_half      0.561     0.487    0.090     0.069   low  False      11    178.475   1131.176    28.013  -113.818
+20    level_premkt      0.544     0.469    0.000     0.000  high   True      13    920.441    927.488  -397.724    26.273
+21  earlier_breaks      0.380     0.466    1.000     2.000   low  False      37    916.372    950.323  -157.971   118.778
+22        up_halts      0.444     0.459    0.000     0.000   low   True      43    913.474    991.361   -49.863   -85.116
+23           score      0.559     0.514    0.033     0.027   low  False       0        NaN    925.692  -104.264    43.681
+strongest separation, wide set 0.107 shuffled 95th percentile 0.144
+big winners (over +25%): n 10 mean 6115 total 61146 hold 212 min, best point 111%, worst point -2%, minutes to the best point 146
+small winners: n 17 mean 884 total 15036 hold 220 min, best point 32%, worst point -5%, minutes to the best point 131
+small losers: n 8 mean -656 total -5250 hold 150 min, best point 11%, worst point -7%, minutes to the best point 12
+bad losers (worse than -10%): n 16 mean -1483 total -23722 hold 122 min, best point 8%, worst point -17%, minutes to the best point 6
+5 min, under entry: small n 18 from there on 1247 (others 393, n 33) | wide n 70 496 (others -74)
+5 min, under broken high: small n 14 from there on 1445 (others 411, n 37) | wide n 51 578 (others -5)
+5 min, under VWAP: small n 1 from there on 785 (others 693, n 50) | wide n 1 785 (others 192)
+5 min, under EMA20: small n 5 from there on -249 (others 797, n 46) | wide n 17 -134 (others 238)
+5 min, down 5%+: small n 5 from there on -255 (others 798, n 46) | wide n 13 -329 (others 246)
+15 min, under entry: small n 21 from there on 492 (others 455, n 30) | wide n 76 211 (others -5)
+15 min, under broken high: small n 14 from there on -127 (others 696, n 37) | wide n 52 10 (others 158)
+15 min, under VWAP: small n 0 from there on nan (others 470, n 51) | wide n 2 -350 (others 112)
+15 min, under EMA20: small n 12 from there on -528 (others 777, n 39) | wide n 43 39 (others 133)
+15 min, down 5%+: small n 4 from there on -1145 (others 608, n 47) | wide n 11 -499 (others 154)
+30 min, under entry: small n 21 from there on 18 (others 566, n 27) | wide n 74 119 (others -81)
+30 min, under broken high: small n 15 from there on 230 (others 370, n 33) | wide n 59 69 (others -10)
+30 min, under VWAP: small n 0 from there on nan (others 326, n 48) | wide n 6 -575 (others 48)
+30 min, under EMA20: small n 18 from there on 259 (others 367, n 30) | wide n 61 -36 (others 66)
+30 min, down 5%+: small n 6 from there on -556 (others 453, n 42) | wide n 18 -385 (others 81)
+close under broken high: big winners 10, cut to under half 3, average 6115 -> 3465 | bad losers 16, average -1483 -> -447
+stop 8%: big winners 10, cut to under half 1, average 6115 -> 5436 | bad losers 16, average -1483 -> -885
+3x ATR trail: big winners 10, cut to under half 8, average 6115 -> 1350 | bad losers 16, average -1483 -> -196
+                       exit   mean  median   win  worst_quarter  over15   best5    wo5   gain    lo   hi  off_mean  off_worst_q
+0          today: trail 25%  926.0   142.0  53.0        -1612.0       5  8518.0  100.0    0.0     0    0     -52.0      -1442.0
+1                 trail 10%  351.0   103.0  53.0         -903.0       0  3212.0   41.0 -574.0 -1361  102     -75.0       -874.0
+2                 trail 15%  547.0   142.0  53.0        -1192.0       2  4255.0  144.0 -379.0 -1066  198      28.0      -1012.0
+3                 trail 20%  802.0   161.0  53.0        -1511.0       6  7841.0   37.0 -123.0  -582  218     -79.0      -1332.0
+4                 trail 35%  635.0  -275.0  49.0        -2045.0      10  7416.0 -102.0 -291.0  -551  -13     -50.0      -1679.0
+5                  no trail  882.0   161.0  53.0        -2333.0       8  9481.0  -53.0  -44.0  -529  462      -1.0      -1626.0
+6                   stop 5%  686.0  -561.0  31.0         -600.0       0  7420.0  -45.0 -239.0  -840  197    -206.0       -598.0
+7                   stop 8%  847.0  -829.0  41.0         -897.0       0  8464.0   19.0  -78.0  -467  174    -169.0       -892.0
+8                  stop 12%  872.0  -381.0  47.0        -1292.0       0  8518.0   41.0  -54.0  -215   82     -99.0      -1283.0
+9   close under broken high  533.0  -285.0  25.0         -728.0       0  6178.0  -80.0 -392.0 -1137  175     -82.0       -664.0
+10       same, first 15 min  458.0  -285.0  29.0        -1138.0       1  6178.0 -163.0 -467.0 -1199   85     -97.0       -956.0
+11         stop at base low  892.0  -188.0  47.0        -1601.0       6  8518.0   63.0  -34.0  -195   87    -146.0      -1281.0
+12               under VWAP  858.0  -381.0  45.0        -1444.0       4  8518.0   26.0  -67.0  -250   82     -66.0      -1236.0
+13               under EMA9  317.0   -11.0  49.0         -634.0       0  3250.0   -2.0 -609.0 -1497  148     -56.0       -485.0
+14              under EMA20  482.0   -25.0  49.0         -759.0       0  3589.0  145.0 -443.0 -1181  177     -55.0       -584.0
+15         5-min under EMA9  527.0  -225.0  45.0         -963.0       1  5388.0   -1.0 -398.0 -1021  133    -155.0       -905.0
+16             3x ATR trail  368.0   -80.0  47.0         -627.0       0  3233.0   57.0 -558.0 -1395  162    -115.0       -733.0
+17             6x ATR trail  356.0  -110.0  43.0        -1064.0       1  3959.0  -36.0 -570.0 -1237   29    -106.0       -947.0
+18            MACD negative  230.0   -32.0  47.0         -650.0       0  2983.0  -70.0 -696.0 -1543   33     -67.0       -551.0
+19        RSI back under 70   88.0  -135.0  43.0         -946.0       1  2524.0 -177.0 -838.0 -1643 -127      -9.0       -455.0
+20         not up at 15 min  690.0  -231.0  37.0        -1105.0       1  7420.0  -42.0 -236.0  -833  178    -147.0      -1010.0
+21         not up at 30 min  885.0  -263.0  39.0        -1055.0       2  8464.0   61.0  -41.0  -427  242    -173.0      -1061.0
+22          not up 5% at 30  930.0  -150.0  45.0         -868.0       1  8464.0  111.0    4.0  -405  326    -181.0       -960.0
+23    entry stop after +10%  856.0   -61.0  39.0        -1458.0       4  7991.0   80.0  -70.0  -487  222      79.0      -1130.0
+24         half off at +20%  778.0   783.0  65.0        -1612.0       5  5213.0  296.0 -148.0  -491  156      21.0      -1428.0
+picks were: close under broken high | close under broken high

@@ -1,0 +1,211 @@
+{
+ "title": "First squeeze strategies: chasing strength against a rested breakout",
+ "date": "2026-12-24",
+ "status": "inconclusive",
+ "messages": [
+  1,
+  3
+ ],
+ "answer": "Buying a stock because it is already flying loses 3-6% a trade. Waiting for a rest of 20 minutes and buying the next new high was the only lead: about zero in 2020-22 and +3% in 2023-24, not proven.",
+ "done": [
+  "Put 48 of the most extreme days of 2023-24 back, which the standard universe drops. The 2020-22 ones have no tapes here.",
+  "Tested eight entries with four exits each on minute bars, then eight variants of the rested breakout, after costs.",
+  "Replayed the lead's 212 trades of 2023-24 on ticks.",
+  "Trained a model on 2020-22 and read it on 2023-24."
+ ],
+ "numbers": [
+  "None of the 32 first entry and exit pairs had a positive average in either period.",
+  "After crossing +100%, 2.9% and 4.7% of stocks doubled before falling 25% or reaching the close; a fair game with no time limit would give 6.25%.",
+  "Rested breakout, tight spread: -0.3% [-2.8, +2.3] on 244 trades in 2020-22, and +3.0% [-0.1, +7.0] on 212 in 2023-24.",
+  "On ticks, 2023-24: +3.2% [-0.2, +6.9]. Without the best 10 trades: -1.0%. Worst trade: -73%.",
+  "The model could point at likely losers, but no group of its scores made money."
+ ],
+ "corrections": [
+  "The rule that found trading halts missed most of them (about 137 found per period). With a better rule, buying the reopening after an upward halt still loses: -6.8% on 646 trades and -3.7% on 617.",
+  "The comparison with random minutes on the same days is flawed by hindsight, because those days were chosen for having a breakout. It should not be quoted.",
+  "The breakout was picked after seeing both periods, as the best of eight variants."
+ ],
+ "findings": [
+  "2026-12-24-buying-squeezes-with-a-trailing-stop-chasing-strength-loses"
+ ],
+ "files": [
+  "research/squeeze_long/PLAN.md",
+  "research/squeeze_long/screen.py",
+  "research/squeeze_long/screen2.py",
+  "research/squeeze_long/tickcheck.py",
+  "results/squeeze_long/base.csv",
+  "results/squeeze_long/round2.csv",
+  "results/squeeze_long/nh20_tight_tick.csv",
+  "results/squeeze_stars/up_pause.csv"
+ ],
+ "sources": {
+  "first_ticks": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "results/squeeze_long/nh20_tight_tick.csv",
+   "date": "d",
+   "order": "m",
+   "ret": "tick",
+   "unit": "bp",
+   "years": 2
+  }
+ },
+ "charts": [
+  {
+   "id": "entries",
+   "kind": "intervals",
+   "title": "Eight ways to buy a squeeze, and a random minute",
+   "question": "Does buying strength pay after costs?",
+   "failure": "For the idea to hold, dots and their bars would sit right of zero. Left of zero means it loses.",
+   "filters": "25% trailing stop, minute bars; 2023-24 includes the days the universe filter drops.",
+   "parts": [
+    {
+     "file": "results/squeeze_long/base.csv",
+     "name": "2020-22",
+     "where": {
+      "per": [
+       "disc"
+      ],
+      "exit": [
+       "t25"
+      ]
+     },
+     "label": "entry",
+     "rename": {
+      "L50": "crosses +50%",
+      "L100": "crosses +100%",
+      "L200": "crosses +200%",
+      "O30": "up 30% from the open",
+      "O50": "up 50% from the open",
+      "O100": "up 100% from the open",
+      "NH": "new high after a rest",
+      "HU": "reopens after an upward halt (old halt rule)",
+      "RAND": "random minute"
+     }
+    },
+    {
+     "file": "results/squeeze_long/base.csv",
+     "name": "2023-24",
+     "where": {
+      "per": [
+       "check"
+      ],
+      "exit": [
+       "t25"
+      ]
+     },
+     "label": "entry",
+     "rename": {
+      "L50": "crosses +50%",
+      "L100": "crosses +100%",
+      "L200": "crosses +200%",
+      "O30": "up 30% from the open",
+      "O50": "up 50% from the open",
+      "O100": "up 100% from the open",
+      "NH": "new high after a rest",
+      "HU": "reopens after an upward halt (old halt rule)",
+      "RAND": "random minute"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rested",
+   "kind": "intervals",
+   "title": "The rested breakout: every variant tried",
+   "question": "Does the length of the rest or a tight spread matter?",
+   "failure": "Averages at or left of zero in either period, or one good variant among neighbours that disagree.",
+   "filters": "25% trailing stop, minute bars. Eight variants were tried.",
+   "parts": [
+    {
+     "file": "results/squeeze_long/round2.csv",
+     "name": "2020-22",
+     "where": {
+      "per": [
+       "2020-22"
+      ],
+      "cell": [
+       "NH10_tight",
+       "NH20_tight",
+       "NH40_tight",
+       "NH60_tight",
+       "NH10_any",
+       "NH20_any",
+       "NH40_any",
+       "NH60_any"
+      ]
+     },
+     "label": "cell",
+     "rename": {
+      "NH10_tight": "10 min rest, tight spread",
+      "NH20_tight": "20 min rest, tight spread",
+      "NH40_tight": "40 min rest, tight spread",
+      "NH60_tight": "60 min rest, tight spread",
+      "NH10_any": "10 min rest, any spread",
+      "NH20_any": "20 min rest, any spread",
+      "NH40_any": "40 min rest, any spread",
+      "NH60_any": "60 min rest, any spread"
+     }
+    },
+    {
+     "file": "results/squeeze_long/round2.csv",
+     "name": "2023-24",
+     "where": {
+      "per": [
+       "2023-24"
+      ],
+      "cell": [
+       "NH10_tight",
+       "NH20_tight",
+       "NH40_tight",
+       "NH60_tight",
+       "NH10_any",
+       "NH20_any",
+       "NH40_any",
+       "NH60_any"
+      ]
+     },
+     "label": "cell",
+     "rename": {
+      "NH10_tight": "10 min rest, tight spread",
+      "NH20_tight": "20 min rest, tight spread",
+      "NH40_tight": "40 min rest, tight spread",
+      "NH60_tight": "60 min rest, tight spread",
+      "NH10_any": "10 min rest, any spread",
+      "NH20_any": "20 min rest, any spread",
+      "NH40_any": "40 min rest, any spread",
+      "NH60_any": "60 min rest, any spread"
+     }
+    }
+   ]
+  },
+  {
+   "id": "equity",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "Rested breakout without a watchlist: account and drawdown",
+   "question": "Did the lead make money steadily?",
+   "failure": "A flat or falling line, or a rise made by one or two steps.",
+   "series": [
+    {
+     "name": "Rested breakout",
+     "source": "first_ticks"
+    }
+   ],
+   "filters": "20 minute rest, spread under 0.5%, 25% trailing stop."
+  },
+  {
+   "id": "trades",
+   "kind": "distribution",
+   "title": "Every trade of the rested breakout",
+   "question": "What does a typical trade look like next to the big winners?",
+   "failure": "A box below zero with a few dots far above.",
+   "series": [
+    {
+     "name": "Rested breakout",
+     "source": "first_ticks"
+    }
+   ]
+  }
+ ]
+}

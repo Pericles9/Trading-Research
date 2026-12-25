@@ -1,0 +1,47 @@
+{
+ "id": "2026-12-24-buying-squeezes-with-a-trailing-stop-chasing-strength-loses",
+ "date": "2026-12-24",
+ "title": "Buying squeezes with a trailing stop: chasing strength loses even with the dropped monster days back; a rested new high in a tight name is an unproven lead",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether a long with a capped loss and a trailing exit can collect the rare huge moves. First long study to put back the days the universe filter drops for being too extreme. 8 entries (level crossings +50/100/200% over the prior close, +30/50/100% over the open, new high after a rest, reopening after an upward pause) x 4 exits, 11 conditions, then 8 breakout variants, controls and one boosted-tree model. Plan and second-round rules committed before each read. Exploration, not confirmation: the second round was picked from the first, which had read both periods.",
+ "data": "Minute bars, 15,763 in-scope common-stock events 2020-24 plus 48 dropped 2023-24 days rebuilt from ticks (17 with the prior close recovered from the event row's ratio). The 2020-22 dropped days have no tapes here. Costs: half the time-weighted spread each side plus $0.013/share. The lead's 2023-24 trades were replayed on ticks (ask 1 s after the signal, bid 1 s after the stop, halts held to the reopen).",
+ "found": "0 of 32 base cells had a positive mean in 2020-22 or 2023-24; 5 of 264 condition cells were positive in both. Level crossings lost 3-8% per trade on the 25% trail, worse than a random eligible minute (-1.8%). After crossing +100%, 2.9% (15 of 523) and 4.7% (34 of 717) doubled before a 25% fall or the close; a fair game with no time limit gives 6.25%. High short interest, few shares outstanding and high turnover did not turn any of L50, L100, O50 or NH positive in both periods. Best entry, tight spread (<50 bp), up 50%+, new high after 20+ quiet minutes: 2020-22 -27 bp [-283, +235] n 244 / 202 tickers; 2023-24 +298 [-8, +700] n 212 / 173; without dropped days +129 [-156, +473] n 198. Pooled +124 [-76, +338] n 456 / 358. Ticks 2023-24: +324 [-15, +692], median -163, win 45%, average win +2,207, average loss -1,205; without the best 5 trades +86, best 10 -102; 2 of 212 lost over 30% (worst -73%, HCTI). Random tight-spread minutes across all events: -277 and -1 bp. Boosted trees trained on 2020-22: no score decile positive in 2023-24 (top 1% -7 [-242, +227]); they rank losers (worst decile -409), not winners. The control 'random tight minute on the same events' (+199 / +555) is contaminated by hindsight, since those events were chosen because they later broke out: do not quote it.",
+ "not_tried": "Holding a squeeze overnight or into the following sessions; entering on order-level Nasdaq book signs at the breakout; adding to winners; causal universe option inside the Terminal so the engine can run the dropped days; borrow fee, utilisation and failures-to-deliver data (not on disk; short interest here is the twice-monthly count and is missing for the added days); a proper halt-reopen entry from the Terminal's halt detector (the minute-bar stand-in found only 137 per period); any unread data.",
+ "evidence": [
+  "research/squeeze_long/PLAN.md",
+  "research/squeeze_long/build.py",
+  "research/squeeze_long/screen.py",
+  "research/squeeze_long/screen2.py",
+  "research/squeeze_long/tickcheck.py",
+  "results/squeeze_long/base.csv",
+  "results/squeeze_long/cond.csv",
+  "results/squeeze_long/round2.csv",
+  "results/squeeze_long/model.csv",
+  "results/squeeze_long/nh20_tight_tick.csv",
+  "research/squeeze_stars/why.py",
+  "results/squeeze_stars/up_pause.csv"
+ ],
+ "strategies": [],
+ "tags": [
+  "squeeze",
+  "long",
+  "convex",
+  "survivorship",
+  "exits"
+ ],
+ "author": "agent",
+ "created": 1798141308.5820553,
+ "updated": 1798230636.1001089,
+ "updates": [
+  {
+   "t": 1798230636.1001089,
+   "author": "agent",
+   "text": "Correction: the stand-in for an upward volatility pause required five empty minute bars, but a five-minute pause usually leaves four, so it missed most pauses (about 137 events a period). With silences timed from trade timestamps (checked on 60 events against the Terminal's detector: 42 of 59 pauses found, 42 of 48 calls right), buying the first reopen after an upward pause in names already eligible gives -675 bp [97.5% interval -842, -516], n 646, in 2020-22 and -367 [-630, -83], n 617, in 2023-24. The conclusion (it loses) stands with about five times the sample; the 'upward halts so far' condition cells in that study were undercounted and should not be used.",
+   "evidence_added": [
+    "research/squeeze_stars/why.py",
+    "results/squeeze_stars/up_pause.csv"
+   ]
+  }
+ ]
+}

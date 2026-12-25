@@ -1,0 +1,63 @@
+                         mean_20  sd_20  sharpe_20  f_20  growth_20  growth_half_20  mean_23  sd_23  sharpe_23  f_23  growth_23  growth_half_23
+exit                                                                                                                                           
+today: trail 25%            5.81  26.99       0.94  1.00      72.43           48.82     9.26  30.61       1.53   1.0     325.82          150.25
+trail 10%                   2.39  15.20       0.69  1.00      31.49           19.48     3.51  12.86       1.38   1.0     102.11           48.69
+trail 15%                   1.51  18.15       0.36  0.54       7.72            5.79     5.47  16.81       1.64   1.0     189.35           83.65
+trail 20%                   2.41  22.40       0.47  0.58      13.36           10.05     8.02  28.83       1.41   1.0     256.09          121.92
+trail 35%                   4.59  29.55       0.68  0.64      30.24           22.24     6.35  29.55       1.08   1.0     111.97           76.36
+no trail                    3.87  28.89       0.58  0.57      21.67           16.19     8.82  35.31       1.26   1.0     191.78          120.24
+stop 5%                     4.16  22.27       0.81  1.00      57.08           34.58     6.86  25.34       1.37   1.0     216.66          101.41
+stop 8%                     3.92  24.17       0.71  1.00      40.39           29.20     8.47  28.90       1.48   1.0     297.56          134.29
+stop 12%                    3.17  25.71       0.54  0.64      19.21           14.50     8.72  30.48       1.44   1.0     281.49          135.09
+close under broken high     5.72  22.67       1.10  1.00     106.56           55.05     5.33  21.86       1.23   1.0     148.70           73.27
+same, first 15 min          5.62  23.21       1.06  1.00      98.08           52.71     4.58  22.51       1.03   1.0      99.30           56.35
+stop at base low            3.98  26.22       0.66  0.78      30.81           22.95     8.92  30.60       1.47   1.0     294.46          140.23
+under VWAP                  2.72  21.87       0.54  0.71      18.71           14.00     8.58  30.61       1.42   1.0     265.20          130.58
+under EMA9                  0.20   8.09       0.11  0.33       0.63            0.47     3.17  11.63       1.38   1.0      92.10           43.65
+under EMA20                -0.24  10.87      -0.10  0.00       0.00            0.00     4.82  13.70       1.78   1.0     173.09           74.07
+5-min under EMA9            0.76  16.74       0.20  0.30       2.12            1.60     5.27  20.03       1.33   1.0     158.53           75.04
+3x ATR trail                0.35  11.90       0.13  0.27       0.89            0.67     3.68  11.99       1.55   1.0     116.10           52.80
+6x ATR trail                0.90  18.98       0.21  0.28       2.34            1.77     3.56  15.87       1.13   1.0      87.61           45.99
+MACD negative               0.34   8.72       0.17  0.48       1.53            1.15     2.30  10.92       1.06   1.0      57.38           29.33
+RSI back under 70          -0.65   9.36      -0.30  0.00       0.00            0.00     0.88  10.59       0.42   0.9      10.22            7.65
+not up at 15 min            4.76  23.86       0.87  1.00      64.61           39.97     6.90  25.51       1.37   1.0     214.47          101.59
+not up at 30 min            3.94  25.17       0.68  0.89      34.69           25.86     8.85  28.41       1.57   1.0     347.53          147.23
+not up 5% at 30             2.44  23.78       0.45  0.57      12.91            9.79     9.30  27.94       1.68   1.0     414.23          163.44
+entry stop after +10%       3.75  22.06       0.74  0.95      37.48           27.46     8.56  27.73       1.56   1.0     320.77          139.96
+half off at +20%            3.87  20.45       0.83  1.00      44.67           31.35     7.78  20.91       1.88   1.0     330.73          134.09
+rank agreement between periods, sharpe: 0.01
+rank agreement between periods, growth: 0.43
+2020-22 best other exit: {'sharpe': 'close under broken high', 'growth': 'close under broken high'} | today's rank in 2020-22 {'sharpe': 3, 'growth': 3}
+close under broken high vs today, dev: volatility view diff +0.16 [-0.47, 0.79] better in 70% | log growth a year diff +18 [-45.0, 67.0] better in 70%; rank 1 / 1 of 25
+close under broken high vs today, read: volatility view diff -0.30 [-1.34, 0.61] better in 27% | log growth a year diff -54 [-198.0, 60.0] better in 22%; rank 20 / 17 of 25
+stop 8% vs today, dev: volatility view diff -0.23 [-0.92, 0.25] better in 17% | log growth a year diff -21 [-74.0, 23.0] better in 18%; rank 8 / 7 of 25
+stop 8% vs today, read: volatility view diff -0.05 [-0.61, 0.41] better in 45% | log growth a year diff -7 [-83.0, 54.0] better in 46%; rank 9 / 6 of 25
+stop 12% vs today, dev: volatility view diff -0.40 [-1.1, 0.07] better in 5% | log growth a year diff -37 [-87.0, 5.0] better in 6%; rank 15 / 14 of 25
+stop 12% vs today, read: volatility view diff -0.08 [-0.43, 0.18] better in 29% | log growth a year diff -11 [-56.0, 25.0] better in 30%; rank 11 / 8 of 25
+half off at +20% vs today, dev: volatility view diff -0.11 [-0.33, 0.22] better in 23% | log growth a year diff -18 [-47.0, 6.0] better in 8%; rank 5 / 6 of 25
+half off at +20% vs today, read: volatility view diff +0.35 [-0.06, 0.96] better in 95% | log growth a year diff +1 [-61.0, 54.0] better in 51%; rank 1 / 3 of 25
+
+reality checks
+today: trail 25%: both periods f* 1.00 (resampled 90% 0.66 to 1.00); 2020-22 f 1.00 on 2023-24 326%/yr, half 150% | with a -60% trade f* 1.00 | edge <= 0 in 0.3% | same risk (1 year in 20 falls over 20%): f 0.18, median year 28.9%, average 33.9%, losing years 12% | at f*: typical year's worst fall 48%, 1 in 20 75%
+close under broken high: both periods f* 1.00 (resampled 90% 1.00 to 1.00); 2020-22 f 1.00 on 2023-24 149%/yr, half 73% | with a -60% trade f* 1.00 | edge <= 0 in 0.2% | same risk (1 year in 20 falls over 20%): f 0.33, median year 37.7%, average 48.5%, losing years 13% | at f*: typical year's worst fall 29%, 1 in 20 50%
+stop 8%: both periods f* 1.00 (resampled 90% 0.61 to 1.00); 2020-22 f 1.00 on 2023-24 298%/yr, half 134% | with a -60% trade f* 1.00 | edge <= 0 in 0.3% | same risk (1 year in 20 falls over 20%): f 0.21, median year 26.2%, average 32.1%, losing years 15% | at f*: typical year's worst fall 41%, 1 in 20 66%
+stop 12%: both periods f* 1.00 (resampled 90% 0.40 to 1.00); 2020-22 f 0.64 on 2023-24 178%/yr, half 82% | with a -60% trade f* 0.85 | edge <= 0 in 0.8% | same risk (1 year in 20 falls over 20%): f 0.17, median year 19.8%, average 24.0%, losing years 18% | at f*: typical year's worst fall 49%, 1 in 20 75%
+half off at +20%: both periods f* 1.00 (resampled 90% 0.76 to 1.00); 2020-22 f 1.00 on 2023-24 331%/yr, half 134% | with a -60% trade f* 1.00 | edge <= 0 in 0.2% | same risk (1 year in 20 falls over 20%): f 0.20, median year 25.6%, average 28.4%, losing years 11% | at f*: typical year's worst fall 43%, 1 in 20 71%
+dev days with more than one trade 5 of 50 most 4
+read days with more than one trade 2 of 49 most 2
+
+fixed stops on ticks, 2023-24, one bet per trade
+stop 0%: {'mean': 10.12, 'sd': 33.81, 'sharpe': 1.51, 'f': 1.0, 'growth': 363.96, 'growth_half': 166.97, 'per_yr': 25.5}
+stop 5%: {'mean': 4.75, 'sd': 27.26, 'sharpe': 0.95, 'f': 1.0, 'growth': 100.76, 'growth_half': 62.84, 'per_yr': 29.5}
+stop 8%: {'mean': 8.06, 'sd': 31.72, 'sharpe': 1.31, 'f': 1.0, 'growth': 243.02, 'growth_half': 121.84, 'per_yr': 26.5}
+stop 12%: {'mean': 9.32, 'sd': 33.43, 'sharpe': 1.42, 'f': 1.0, 'growth': 306.39, 'growth_half': 148.06, 'per_yr': 26.0}
+
+average dollars made per trade by position size (50 trades, without HOLO, today's exit)
+ dollars  net_all  profit
+    1000    757.0    76.0
+    2000    742.0   148.0
+    5000    702.0   351.0
+   10000    648.0   648.0
+   25000    535.0  1338.0
+   50000    358.0  1792.0
+  100000     29.0   293.0

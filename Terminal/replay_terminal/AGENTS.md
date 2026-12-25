@@ -326,6 +326,7 @@ def signals(ctx, p):
 - `{kind: "dev"}`: the dev sample v3.
 - `{kind: "list", events: ["TICKER:YYYY-MM-DD", ...]}`: an explicit list.
 - `{kind: "filter", date_from, date_to, min_momentum, max_momentum, segments, coverage, exclude_eth_dominant, sample, seed}`: full tier.
+- `include_dropped: true` in a list or filter also admits the common-stock days `in_scope` leaves out (the most extreme squeeze days), and reports `n_dropped_added`.
 
 **Settings** (`settings`): `step_s` (1-60), `signal_lag_ms`, `order_latency_ms`, `fill_model` (`touch` | `next_print` | `eff_spread`; marketable orders), `session` (`rth` | `all` | `pre` | `post`),
 `max_stale_ms`, `eff_window_s`, `limit_fill` (`through` | `queue` | `touch`; resting orders), `fees` (`none` | `retail` | `retail_high`). Sweeps and grids can vary any of these, or any strategy parameter.
@@ -363,6 +364,7 @@ A dataset build or fit that fails ends its task with status `error` and the reas
   - `Terminal/replay_terminal/findings/<date>-<slug>.json` (`record_finding`): the findings library, **tracked in git**, one file per finding so sessions never edit the same file. A new finding appears as an untracked file until committed; an amendment changes that file.
     Evidence entries are links: one path per entry (committed, repo-relative), or `run:<hash>` for a saved batch run. `test_fileview.py` fails on anything the Terminal cannot open.
   - `user/agent_runs/` (`agent/runs.py`): what each agent did, step by step, read from its own transcript when the Backtest page's **Agent runs** tab opens; clear `description`s on your commands make it readable. `thoughts.jsonl` in it is what `record_thought` appends to.
+  - `Terminal/replay_terminal/studies/<collection>/` (`backtest/studies.py`): the Backtest page's **Studies** tab, tracked in git: a line of work in order, one JSON file per study, with equity curves and other charts computed from committed files. `studies/README.md` says how to add a study or commit a copy of a saved run.
   - `Terminal/replay_terminal/agent_accounts/<run id>.json` (`agent/thinking.py` has the format): a run's question, answer, lessons and each agent's line of thought, written up afterwards from the transcripts and labelled so on the page; tracked in git. Write one only for a run whose agents did not record their thoughts, and point every thought at the steps it rests on.
   - `Terminal/replay_terminal/cache/market/` (the panels, deletable).
   

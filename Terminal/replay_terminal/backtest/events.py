@@ -6,7 +6,10 @@
 
 A set is resolved against the catalog's visible events: 2025 is sealed (D40) and a filter never reaches it; naming a 2025 event in a list is refused like on every other route.
 The events are the catalog's in-scope rows with trades AND quotes ingested (a strategy trades on quotes). `first_seen` marks an event whose ticker has no earlier in-scope event in the catalog: D38's
-"first-seen tickers" read, computed from the whole catalog, not from the chosen set, so it does not depend on what else was selected."""
+"first-seen tickers" read, computed from the whole catalog, not from the chosen set, so it does not depend on what else was selected.
+
+`include_dropped: true` in a list or a filter also admits the common-stock and ADR days that `in_scope` leaves out (in practice the most extreme squeeze days: Data-Rules.md), with the same
+trades-and-quotes requirement. Off by default, so every earlier set is unchanged; the result says how many it added (`n_dropped_added`), and each such event carries `dropped: True`."""
 from __future__ import annotations
 
 import hashlib
@@ -21,6 +24,7 @@ from ..meta import SEALED_FROM
 DEV_PATH = Path(__file__).resolve().parents[3] / "config" / "dev_sample_v3.json"
 MAX_ADHOC = 50
 MAX_EVENTS = 20000                              # one job may cover every in-scope pre-2025 event (15,621 on 2026-12-07); 2020-22 alone is 7,604
+COMMON = ("common", "common_adr")
 SEGMENTS = ("premarket", "rth", "post", "none")
 
 
@@ -52,8 +56,12 @@ def resolve(spec: dict | None, cat, show_sealed: bool = False) -> dict:
     spec = spec or {"kind": "dev"}
     kind = str(spec.get("kind") or "dev")
     df = cat.df
-    ok = df[df.in_scope & df.trades_ingested.fillna(False).astype(bool) & df.quotes_ingested.fillna(False).astype(bool)]
-    ok = ok.sort_values(["ticker", "date", "momentum_pct"], ascending=[True, True, False]).drop_duplicates(["ticker", "date"], keep="first")
+    inside = df.in_scope.astype(bool)
+    extra = bool(spec.get("include_dropped")) and kind in ("list", "filter")
+    if extra:
+        inside = inside | df.instrument_class.isin(COMMON)
+    ok = df[inside & df.trades_ingested.fillna(False).astype(bool) & df.quotes_ingested.fillna(False).astype(bool)]
+    ok = ok.sort_values(["ticker", "date", "in_scope", "momentum_pct"], ascending=[True, True, False, False]).drop_duplicates(["ticker", "date"], keep="first")
     key = {(t, d): i for i, (t, d) in enumerate(zip(ok.ticker, ok.date))}
     excluded: dict[str, int] = {}
     if kind == "dev":
@@ -111,7 +119,7 @@ def resolve(spec: dict | None, cat, show_sealed: bool = False) -> dict:
             continue
         r = rows.loc[(tk, d)]
         events.append({"ticker": tk, "date": d, "momentum_pct": float(r.momentum_pct), "segment": (r.tau_session_segment if isinstance(r.tau_session_segment, str) else "none"),
-                       "first_seen": bool(fs.get((tk, d), False))})
+                       "first_seen": bool(fs.get((tk, d), False)), **({} if bool(r.in_scope) else {"dropped": True})})
     if not events:
         raise EventSetError("no event in this set can be run (" + (", ".join(f"{v} {k}" for k, v in excluded.items()) or "empty") + ")")
     dev = {(e["ticker"], e["date"]) for e in dev_sample()}
@@ -122,4 +130,5 @@ def resolve(spec: dict | None, cat, show_sealed: bool = False) -> dict:
         tier = "adhoc"
     else:
         tier = "full"
-    return {"kind": kind, "tier": tier, "events": events, "n_excluded": int(sum(excluded.values())), "excluded": excluded, "description": desc, "hash": events_hash(names)}
+    return {"kind": kind, "tier": tier, "events": events, "n_excluded": int(sum(excluded.values())), "excluded": excluded, "description": desc, "hash": events_hash(names),
+            **({"n_dropped_added": sum(1 for e in events if e.get("dropped"))} if extra else {})}

@@ -1,0 +1,35 @@
+{
+ "title": "Squeeze watchlist + rested breakout in the Terminal: +10% a trade on 51 trades in 2023-24, beats fair controls, but five trades make nearly all of it",
+ "looked_at": "The frozen all-stars watchlist with the rested-breakout entry, rebuilt as the Terminal strategy squeeze_watchlist_breakout (rules unchanged: up 50%+, new day high after 20+ minutes, minute spread under 50 bp, 25% trail, flat 15:55), compared trade by trade with the study's own simulation, then late entries, fair random controls, the same breakouts without the watchlist, and size against the Nasdaq book. Exploration.",
+ "data": "All 1,222 stock-days of 2023-24 that joined the watchlist, including the extreme days in_scope leaves out (new event-set option include_dropped). The list is scored outside the Terminal and read from a frozen file. 2020-22 cannot be run here: its ticks are on disk only for the dev sample.",
+ "found": "51 trades, 47 tickers: mean +1,012 bp after spread and retail fees, 95% interval by ticker [165, 1,964], median +26, win 51%, worst -2,565, 6 trades at least doubled at their peak. Without the best 5 trades +50 bp; without the best 10 -365. 2023: +437 [-460, 1,676] n 20; 2024: +1,383 [178, 2,706] n 31. The study had 93 trades: 49 are shared (correlation 0.95), 30 were signalled in the minute a trading halt began (the Terminal does not enter inside a known halt; at the reopening they lost 7.3% on average), 11 passed the spread rule only because quotes from inside a halt looked tight (+4.1%), 2 had no prior session on disk (TPST, both large winners) and one was a halt-blocked winner (BTCT). Order 3, 10 and 30 s late: +1,001, +1,017, +791 [-164, 1,833]. Every rested breakout without the watchlist: n 147, +320 [-30, 690]; on the list +1,060, off it -62, difference +1,122 [145, 2,136]. Fair random entries: watchlist stocks at the same time of day -236, the same stock 1-60 minutes after the signal +285; none of 2,000 draws of either reached the real mean. The built-in random-entry control says otherwise (p 0.62) because on days picked for having a breakout it also buys before the breakout. Size, 50 trades with a Nasdaq book (HOLO, the largest winner, has none): +757 at $1,000, +648 at $10,000, +535 at $25,000, +358 at $50,000, +29 at $100,000. Prior close: the study used the last trade before 16:00, not the official close, off by more than 2% on 13% of days; the list re-scored with official closes gives +1,025 [215, 1,943] n 52 here, but on the study's own minute bars it turns 2023-24 into +571 [-31, 1,248], which no longer passes the pre-set line.",
+ "status": "inconclusive",
+ "not_tried": "Data neither part has seen: the breakout was chosen after seeing 2020-24, and at about 25 trades a year a forward test is slow. 2020-22 on ticks. Scoring the 23 stars live inside the Terminal, so that it can score a new day. A wider or scaled exit for the few big winners. Buying the reopening when a signal lands in a halt, as an idea of its own.",
+ "evidence": [
+  "run:9d19517cf247",
+  "run:1daec3fe4163",
+  "run:41c5400f26e5",
+  "run:8b3a19428394",
+  "research/squeeze_stars/PLAN_watchlist.md",
+  "research/squeeze_stars/terminal_compare.py",
+  "research/squeeze_stars/fair_control.py",
+  "research/squeeze_stars/size.py",
+  "results/squeeze_stars/terminal_compare.txt",
+  "results/squeeze_stars/terminal_extra.txt",
+  "results/squeeze_stars/terminal_control.txt",
+  "results/squeeze_stars/terminal_size.txt",
+  "results/squeeze_stars/terminal_sensitivity.txt",
+  "results/squeeze_stars/terminal_trades.csv"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "watchlist",
+  "breakout",
+  "halts",
+  "lead",
+  "long"
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "med": {
+  "above_vwap": 0.14578807641707736,
+  "above_level": 0.012820501064172207,
+  "bar_body": 0.03663615272494436,
+  "close_in_bar": 0.8454559956720465,
+  "vol_surge": 3.1267124624613767,
+  "base_depth": 0.13909923275780411,
+  "base_len": 63.0,
+  "range10": 0.07224327396741193,
+  "base_vol": 0.8409922820639193,
+  "higher_low": 0.011178826724745239,
+  "rsi": 73.98477286969823,
+  "ema9_20": 0.01781253422643503,
+  "macd": 0.004822336411919736,
+  "atr_pct": 0.022803657291759212,
+  "gain": 0.6650775074958801,
+  "gain30": 0.10439556732714506,
+  "minute": 449.0,
+  "price": 6.40500020980835,
+  "spread": 35.88640594482422,
+  "to_half": 0.0273972334300725,
+  "level_premkt": 0.0,
+  "earlier_breaks": 2.0,
+  "up_halts": 0.0,
+  "score": 0.0023933397606015205
+ },
+ "side": {
+  "above_vwap": [
+   false,
+   true
+  ],
+  "above_level": [
+   true,
+   true
+  ],
+  "bar_body": [
+   false,
+   true
+  ],
+  "close_in_bar": [
+   true,
+   true
+  ],
+  "vol_surge": [
+   true,
+   false
+  ],
+  "base_depth": [
+   true,
+   true
+  ],
+  "base_len": [
+   false,
+   false
+  ],
+  "range10": [
+   false,
+   false
+  ],
+  "base_vol": [
+   false,
+   false
+  ],
+  "higher_low": [
+   true,
+   false
+  ],
+  "rsi": [
+   true,
+   false
+  ],
+  "ema9_20": [
+   false,
+   true
+  ],
+  "macd": [
+   true,
+   false
+  ],
+  "atr_pct": [
+   true,
+   true
+  ],
+  "gain": [
+   false,
+   false
+  ],
+  "gain30": [
+   true,
+   false
+  ],
+  "minute": [
+   true,
+   false
+  ],
+  "price": [
+   true,
+   true
+  ],
+  "spread": [
+   true,
+   true
+  ],
+  "to_half": [
+   false,
+   false
+  ],
+  "level_premkt": [
+   true,
+   true
+  ],
+  "earlier_breaks": [
+   false,
+   false
+  ],
+  "up_halts": [
+   false,
+   true
+  ],
+  "score": [
+   false,
+   false
+  ]
+ },
+ "best_mean": "close under broken high",
+ "softest": "close under broken high"
+}

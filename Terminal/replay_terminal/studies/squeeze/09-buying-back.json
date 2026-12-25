@@ -1,0 +1,266 @@
+{
+ "title": "Sell failed breakouts, then buy back",
+ "date": "2026-12-25",
+ "status": "not_supported_here",
+ "messages": [
+  26
+ ],
+ "answer": "Buying back wins back over half of the profit that selling failed breakouts gives up, but it does not beat simply holding with the 25% trailing stop. It failed the test set beforehand, so it stays off by default.",
+ "done": [
+  "Wrote down nine buy-back rules before computing any result: a close back above the old high, the same after a five-minute wait, or a close at a new day high; each once, up to three times, or any number of times.",
+  "Picked on 2020-22 by return per unit of volatility (new day high, up to three times), froze it, then ran 2023-24.",
+  "Compared it with buying back at random minutes, and ran the pick on ticks in the Terminal."
+ ],
+ "numbers": [
+  "2023-24 on ticks, 50 stock-days: +10.3% for the current exit, +6.1% for selling failures, +8.8% with buy-backs. Average of the worst quarter: -15.8%, -8.9% and -10.8%.",
+  "Return per unit of volatility on minute bars, 2023-24, buy-back minus the current exit: -0.022 [-0.173, +0.108]; minus selling without buying back: +0.036 [-0.084, +0.191]. The test needed both above zero.",
+  "With bets sized on 2020-22 to the same simulated drawdown (17%, 35% and 32% of the account), 2023-24 on minute bars ends at 210, 228 and 287 from 100, for the current exit, selling failures, and buying back. The deepest falls are 9%, 16% and 16%, so the bigger bets did carry more risk in practice, and two trades decide the order.",
+  "2020-22: none of the nine rules beat selling and staying out.",
+  "22 buy-backs in 2023-24 on minute bars averaged +5.3%, but only 14% made money and two trades carry the whole gain. The 17 in 2020-22 averaged -0.4%.",
+  "Return per unit of volatility beat 65% of fair random draws in 2020-22 and 92.5% in 2023-24, below the 95% needed."
+ ],
+ "corrections": [
+  "The random control in the plan only used signals that did break out again, so it knew the future. A fair version was added after 2020-22 was seen and before 2023-24 was run."
+ ],
+ "limits": [
+  "Exploration: 2023-24 had already been studied for this strategy.",
+  "Only the picked rule was run on ticks; the other eight are minute bars only.",
+  "The strategy follows its trailing stop on trade prices and the engine on the bid, so they can occasionally disagree about whether a buy-back is allowed. How often was not counted."
+ ],
+ "findings": [
+  "2026-12-25-buying-back-a-failed-squeeze-breakout-at-the-next-new-high-r"
+ ],
+ "runs": {
+  "2a89f465a529": "current exit",
+  "d10ac80260df": "sell when the breakout fails",
+  "c97ce6c53770": "sell, then buy back"
+ },
+ "files": [
+  "research/squeeze_stars/PLAN_reentry.md",
+  "research/squeeze_stars/reentry.py",
+  "research/squeeze_stars/reentry_ticks.py",
+  "results/squeeze_stars/frozen_reentry.json",
+  "results/squeeze_stars/reentry_dev.txt",
+  "results/squeeze_stars/reentry_read.txt",
+  "results/squeeze_stars/reentry_ticks.txt",
+  "results/squeeze_stars/reentry_dev.csv",
+  "results/squeeze_stars/reentry_read.csv",
+  "results/squeeze_stars/reentry_legs_dev.csv",
+  "results/squeeze_stars/reentry_legs_read.csv",
+  "results/squeeze_stars/reentry_ticks_trades.csv"
+ ],
+ "sources": {
+  "bb20": {
+   "period": "2020-22",
+   "basis": "minute bars",
+   "file": "results/squeeze_stars/reentry_returns_dev.csv",
+   "date": "date",
+   "order": "m",
+   "ret": "25% trail",
+   "unit": "fraction",
+   "years": 3
+  },
+  "bb23": {
+   "period": "2023-24",
+   "basis": "minute bars",
+   "file": "results/squeeze_stars/reentry_returns_read.csv",
+   "date": "date",
+   "order": "m",
+   "ret": "25% trail",
+   "unit": "fraction",
+   "years": 2
+  },
+  "bbt": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "results/squeeze_stars/reentry_ticks_days.csv",
+   "date": "date",
+   "ret": "25% trail",
+   "unit": "fraction",
+   "years": 2
+  }
+ },
+ "charts": [
+  {
+   "id": "ticks",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "On ticks: account and drawdown",
+   "question": "Does buying back beat today's exit when filled on real quotes?",
+   "failure": "The buy-back line ends below the current exit without shallower falls.",
+   "series": [
+    {
+     "name": "25% trailing stop (current)",
+     "source": "bbt",
+     "column": "25% trail"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "bbt",
+     "column": "sell when it fails"
+    },
+    {
+     "name": "sell, then buy back at a new high",
+     "source": "bbt",
+     "column": "new high, 3 times"
+    }
+   ],
+   "filters": "One result per stock-day, all purchases of the day added together, each for the same dollars."
+  },
+  {
+   "id": "bars",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "On minute bars, both periods",
+   "question": "Does it help in both periods?",
+   "failure": "Lines that swap places from one period to the other.",
+   "series": [
+    {
+     "name": "25% trailing stop (current)",
+     "source": "bb20",
+     "column": "25% trail"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "bb20",
+     "column": "sell when it fails"
+    },
+    {
+     "name": "sell, then buy back at a new high",
+     "source": "bb20",
+     "column": "new high, 3 times"
+    },
+    {
+     "name": "25% trailing stop (current)",
+     "source": "bb23",
+     "column": "25% trail"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "bb23",
+     "column": "sell when it fails"
+    },
+    {
+     "name": "sell, then buy back at a new high",
+     "source": "bb23",
+     "column": "new high, 3 times"
+    }
+   ],
+   "filters": "One result per original signal, all its purchases added together. The rule was picked on 2020-22."
+  },
+  {
+   "id": "same_risk",
+   "kind": "equity",
+   "bets": {
+    "file": "results/squeeze_stars/reentry_dev.csv",
+    "key": "rule",
+    "value": "f_same_dd"
+   },
+   "title": "Sized to the same drawdown",
+   "question": "Is it better once each exit is sized to the same risk?",
+   "failure": "The buy-back line below either of the other two.",
+   "series": [
+    {
+     "name": "25% trailing stop (current)",
+     "source": "bb20",
+     "column": "25% trail"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "bb20",
+     "column": "sell when it fails"
+    },
+    {
+     "name": "sell, then buy back at a new high",
+     "source": "bb20",
+     "column": "new high, 3 times"
+    },
+    {
+     "name": "25% trailing stop (current)",
+     "source": "bb23",
+     "column": "25% trail"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "bb23",
+     "column": "sell when it fails"
+    },
+    {
+     "name": "sell, then buy back at a new high",
+     "source": "bb23",
+     "column": "new high, 3 times"
+    }
+   ],
+   "filters": "Bets set on 2020-22 only (one simulated year in 20 falls more than 20%), then used unchanged in 2023-24."
+  },
+  {
+   "id": "trades",
+   "kind": "distribution",
+   "title": "Every result",
+   "question": "Does it keep the small losses and get the big winners back?",
+   "failure": "Big winners still missing at the top.",
+   "series": [
+    {
+     "name": "25% trailing stop (current)",
+     "source": "bb20",
+     "column": "25% trail"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "bb20",
+     "column": "sell when it fails"
+    },
+    {
+     "name": "sell, then buy back at a new high",
+     "source": "bb20",
+     "column": "new high, 3 times"
+    },
+    {
+     "name": "25% trailing stop (current)",
+     "source": "bb23",
+     "column": "25% trail"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "bb23",
+     "column": "sell when it fails"
+    },
+    {
+     "name": "sell, then buy back at a new high",
+     "source": "bb23",
+     "column": "new high, 3 times"
+    }
+   ],
+   "filters": "Same signals as above."
+  },
+  {
+   "id": "rules",
+   "kind": "pairs",
+   "title": "All nine buy-back rules",
+   "question": "Does any rule beat both exits in both periods?",
+   "failure": "No rule to the right of both exits in both periods.",
+   "item": "rule",
+   "x_title": "average return divided by its volatility, per signal",
+   "parts": [
+    {
+     "file": "results/squeeze_stars/reentry_dev.csv",
+     "name": "2020-22",
+     "key": "rule",
+     "value": "ret_vol"
+    },
+    {
+     "file": "results/squeeze_stars/reentry_read.csv",
+     "name": "2023-24",
+     "key": "rule",
+     "value": "ret_vol"
+    }
+   ],
+   "rename": {
+    "25% trail": "25% trailing stop (current)",
+    "sell when it fails": "sell when the breakout fails",
+    "new high, 3 times": "sell, then buy back at a new high"
+   },
+   "filters": "Two exits without buy-back and the nine rules, minute bars."
+  }
+ ]
+}

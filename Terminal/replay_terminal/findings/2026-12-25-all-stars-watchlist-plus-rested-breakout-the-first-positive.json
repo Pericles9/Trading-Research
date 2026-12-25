@@ -1,0 +1,47 @@
+{
+ "id": "2026-12-25-all-stars-watchlist-plus-rested-breakout-the-first-positive",
+ "date": "2026-12-25",
+ "title": "All-stars watchlist plus rested breakout: the first positive squeeze long, about +5.7% a trade on ticks in 2023-24, but a few big winners carry it",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Using the frozen all-stars doubling score only to choose which names to watch, and a rested breakout to decide when to buy: a new day high after 20+ quiet minutes, up 50%+, spread under 50 bp. 25% trailing stop, flat 15:55. Watchlist size chosen and committed on 2020-22 out-of-fold scores (top 20% of events, 5 sizes tried), then 2023-24 read once. Exploration.",
+ "data": "2020-22: 66 trades, 61 tickers. 2023-24: 93 trades, 86 tickers, 91 events, with the extreme days the universe filter drops added back. Minute bars for both; 2023-24 also replayed on ticks (buy the ask 1 s after the signal, sell the bid 1 s after the stop).",
+ "found": "Passes its pre-set line on minute bars: 2023-24 +642 bp [32, 1,324], +106 without the best 5, +523 without the added days, against +32 for rested breakouts off the watchlist (n 121). On ticks the same trades give +570 [-84, +1,255], so the interval then touches zero; median -466, win 45%; without the best 5 +64, best 10 -314. 10 s late +535, 30 s late +449. 2020-22: +448 [-128, +1,047]. Both periods on minute bars: +568 [108, 1,037], n 157 / 143 tickers, positive mean in each of the five years (n 13, 28, 25, 28, 63), +240 without the best 5, +21 without the best 10. All five watchlist sizes positive in both periods; 33 of 34 nearby settings positive (rest 5-60 min, spread 25-120 bp, gain 30-100%). Random watchlists of the same size did worse 96% (2023-24) and 98% (2020-22) of the time. Both parts are needed: watchlist names bought at a random tight minute lose 6%. Against it: the difference on minus off the watchlist is +623 [-138, +1,385] in 2023-24; within all rested breakouts the score's rank correlation with the result is -0.12 there; one trade lost 73%.",
+ "not_tried": "Data neither part has seen. The breakout was chosen after seeing 2020-24 and the score's 2023-24 result was known, so this is a lead and not a confirmation; at about 60 trades a year one more year would not settle it either. The Terminal engine (needs an option to include the dropped extreme days). Size: how many shares the quoted size can fill. Holding past the close. Scaling out, or a wider trail for the big winners.",
+ "evidence": [
+  "research/squeeze_stars/PLAN_watchlist.md",
+  "research/squeeze_stars/watchlist.py",
+  "research/squeeze_stars/wl_ticks.py",
+  "research/squeeze_stars/wl_break.py",
+  "results/squeeze_stars/frozen_watchlist.json",
+  "results/squeeze_stars/watchlist_dev.txt",
+  "results/squeeze_stars/watchlist_read.txt",
+  "results/squeeze_stars/watchlist_break.txt",
+  "results/squeeze_stars/watchlist_trades_ticks.csv",
+  "results/squeeze_stars/terminal_compare.txt",
+  "results/squeeze_stars/terminal_sensitivity.txt"
+ ],
+ "strategies": [],
+ "tags": [
+  "squeeze",
+  "holistic",
+  "watchlist",
+  "breakout",
+  "lead",
+  "long"
+ ],
+ "author": "agent",
+ "created": 1798230929.768348,
+ "updated": 1798232563.1895711,
+ "updates": [
+  {
+   "t": 1798232563.1895711,
+   "author": "agent",
+   "text": "Correction after rebuilding it in the Terminal: 30 of the 93 trades of 2023-24 were signalled in the minute a trading halt began, and the tick replay here filled them at frozen quotes, so its +570 bp is not a valid fill; 11 more passed the spread rule on quotes from inside a halt. The prior close used was the last trade before 16:00, not the official close; with official closes the minute-bar result for 2023-24 is +571 bp [-31, 1,248], n 87, -8 without the best 5, which does not pass the pre-set line. The Terminal's own run (51 trades, +1,012 bp) replaces these numbers.",
+   "evidence_added": [
+    "results/squeeze_stars/terminal_compare.txt",
+    "results/squeeze_stars/terminal_sensitivity.txt"
+   ]
+  }
+ ]
+}

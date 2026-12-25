@@ -1,0 +1,130 @@
+{
+ "title": "The score as a watchlist, the rested breakout as the entry",
+ "date": "2026-12-25",
+ "status": "inconclusive",
+ "messages": [
+  18
+ ],
+ "answer": "The first version with a positive average after costs. The tick result first reported for it (+5.7% a trade) was wrong and was replaced by the Terminal's own run in the next study.",
+ "done": [
+  "Stocks join a watchlist when the score reaches the level of the top 20% of stock-days in 2020-22.",
+  "Buy the first close at a new day high after 20 quiet minutes, up 50% or more, with a spread under 0.5%. Sell on a 25% trailing stop or at 15:55.",
+  "Chose the watchlist size from five on 2020-22, froze it, then read 2023-24."
+ ],
+ "numbers": [
+  "Minute bars: +4.5% [-1.3, +10.5] on 66 trades in 2020-22, and +6.4% [+0.3, +13.2] on 93 in 2023-24. That passed the line set beforehand.",
+  "Watchlist stocks bought at random moments lost about 6%, so both parts are needed.",
+  "33 of 34 nearby settings were positive."
+ ],
+ "corrections": [
+  "The tick fills were not valid. 30 of the 93 trades were signalled in the minute a halt began and were filled at frozen prices, and 11 more passed the spread rule only on quotes from inside a halt.",
+  "The previous close was the last trade before 16:00, not the official close. With official closes, 2023-24 gives +5.7% [-0.3, +12.5] on 87 trades, which no longer passes the line."
+ ],
+ "findings": [
+  "2026-12-25-all-stars-watchlist-plus-rested-breakout-the-first-positive"
+ ],
+ "files": [
+  "research/squeeze_stars/PLAN_watchlist.md",
+  "research/squeeze_stars/watchlist.py",
+  "research/squeeze_stars/wl_ticks.py",
+  "research/squeeze_stars/wl_break.py",
+  "results/squeeze_stars/frozen_watchlist.json",
+  "results/squeeze_stars/watchlist_dev.txt",
+  "results/squeeze_stars/watchlist_read.txt",
+  "results/squeeze_stars/watchlist_break.txt",
+  "results/squeeze_stars/watchlist_trades_ticks.csv"
+ ],
+ "sources": {
+  "old_fills": {
+   "period": "2023-24",
+   "basis": "ticks, INVALID fills",
+   "file": "results/squeeze_stars/watchlist_trades_ticks.csv",
+   "date": "d",
+   "order": "m",
+   "ret": "tick",
+   "unit": "bp",
+   "years": 2,
+   "warning": "These fills are wrong and are kept only as a record: 30 of the 93 trades were bought at frozen prices as a halt began. Use the Terminal study instead."
+  }
+ },
+ "charts": [
+  {
+   "id": "sizes",
+   "kind": "intervals",
+   "title": "The watchlist: every size tried, and what is left without it",
+   "question": "Does the watchlist pick better breakouts?",
+   "failure": "Watchlist dots no further right than the breakouts off the list.",
+   "filters": "Minute bars, 25% trailing stop. Includes the trades later found to be signalled as a halt began.",
+   "parts": [
+    {
+     "file": "results/squeeze_stars/watchlist_dev.csv",
+     "name": "2020-22",
+     "where": {
+      "cell": [
+       "watchlist top 2%, tight",
+       "watchlist top 5%, tight",
+       "watchlist top 10%, tight",
+       "watchlist top 20%, tight",
+       "watchlist top 40%, tight",
+       "off the watchlist (top 20%)",
+       "all rested breakouts, tight",
+       "watchlist, random tight minute after joining"
+      ]
+     },
+     "label": "cell",
+     "rename": {
+      "watchlist top 2%, tight": "watchlist, top 2%",
+      "watchlist top 5%, tight": "watchlist, top 5%",
+      "watchlist top 10%, tight": "watchlist, top 10%",
+      "watchlist top 20%, tight": "watchlist, top 20%",
+      "watchlist top 40%, tight": "watchlist, top 40%",
+      "off the watchlist (top 20%)": "not on the watchlist (top 20%)",
+      "all rested breakouts, tight": "every rested breakout",
+      "watchlist, random tight minute after joining": "watchlist stock, random minute"
+     }
+    },
+    {
+     "file": "results/squeeze_stars/watchlist_read.csv",
+     "name": "2023-24",
+     "where": {
+      "cell": [
+       "watchlist top 2%, tight",
+       "watchlist top 5%, tight",
+       "watchlist top 10%, tight",
+       "watchlist top 20%, tight",
+       "watchlist top 40%, tight",
+       "off the watchlist (top 20%)",
+       "all rested breakouts, tight",
+       "watchlist, random tight minute after joining"
+      ]
+     },
+     "label": "cell",
+     "rename": {
+      "watchlist top 2%, tight": "watchlist, top 2%",
+      "watchlist top 5%, tight": "watchlist, top 5%",
+      "watchlist top 10%, tight": "watchlist, top 10%",
+      "watchlist top 20%, tight": "watchlist, top 20%",
+      "watchlist top 40%, tight": "watchlist, top 40%",
+      "off the watchlist (top 20%)": "not on the watchlist (top 20%)",
+      "all rested breakouts, tight": "every rested breakout",
+      "watchlist, random tight minute after joining": "watchlist stock, random minute"
+     }
+    }
+   ]
+  },
+  {
+   "id": "old_equity",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "WITHDRAWN: the first tick replay of 2023-24",
+   "question": "What did the first report rest on?",
+   "failure": "It is wrong whatever its shape: the fills were not possible.",
+   "series": [
+    {
+     "name": "First tick replay (withdrawn)",
+     "source": "old_fills"
+    }
+   ]
+  }
+ ]
+}

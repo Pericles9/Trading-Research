@@ -1,0 +1,6 @@
+learned picks 2023-24: 174 | doubled 15 average result with 25% trail 79.7 % held to close 94.6 % peak 200 % | rest 159 -10.6 %
+break-even doubling rate at these averages 11.7 % against 8.6 %
+trade result % quantiles {0.05: -25.7, 0.25: -20.5, 0.5: -13.4, 0.75: -0.7, 0.9: 31.5, 0.95: 59.1} | lost over 30%: 0
+                      cell    n  tickers  huge  huge_pct   mean     lo     hi  median   win  wo_top5  no_added    t40  close
+0  up-pause reopen 2020-22  646      397    27       4.2 -675.0 -841.9 -516.3 -1176.3  24.0   -748.0    -675.0 -755.2 -780.9
+1  up-pause reopen 2023-24  617      376    49       7.9 -366.7 -629.9  -83.2 -1182.2  28.0   -544.6    -656.3 -651.2 -639.9

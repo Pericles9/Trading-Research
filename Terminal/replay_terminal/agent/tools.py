@@ -15,7 +15,7 @@ def _d(base: dict, doc: str, **kw) -> dict:
 
 EVENTS = _d(O, "The event set. {kind: 'dev'} = the dev sample v3 (50 events; where all development runs). {kind: 'list', events: ['TICKER:YYYY-MM-DD', ...]} = an explicit list "
                "(up to 50 not in the dev sample = 'adhoc' tier). {kind: 'filter', date_from, date_to, min_momentum, max_momentum, segments, coverage, exclude_eth_dominant, sample, seed} = "
-               "FULL tier (any number of pre-2025 events; follow the full-tier protocol in the guide). 2025 is always refused (D40).")
+               "FULL tier (any number of pre-2025 events; follow the full-tier protocol in the guide). A list or filter with include_dropped: true also admits the common-stock days in_scope leaves out (the most extreme squeezes). 2025 is always refused (D40).")
 PARAMS = _d(O, "The strategy's parameters by key (see list_strategies / get_strategy); missing keys take their defaults.")
 SETTINGS = _d(O, "Engine settings overriding the strategy's own: step_s (1-60), signal_lag_ms, order_latency_ms, fill_model (touch | next_print | eff_spread; marketable orders), session (rth | all | pre | post), "
                  "max_stale_ms, eff_window_s, limit_fill (through | queue | touch; resting orders: Plan.limit, Exits.take_*), fees (none | retail | retail_high). strategy_docs lists them with their defaults.")

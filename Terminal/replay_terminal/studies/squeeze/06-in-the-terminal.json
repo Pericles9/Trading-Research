@@ -1,0 +1,234 @@
+{
+ "title": "Built in the Replay Terminal: fills, controls, late orders and size",
+ "date": "2026-12-25",
+ "status": "inconclusive",
+ "messages": [
+  20
+ ],
+ "answer": "On the Terminal's own fills the strategy made +10.1% a trade after costs in 2023-24, on 51 trades. It beats fair random entries, but five trades make nearly all of it.",
+ "done": [
+  "Built the watchlist and the rested breakout as Terminal indicators and a strategy, squeeze_watchlist_breakout.",
+  "Ran all 1,222 watchlist days of 2023-24 on ticks, with spread and fees paid and no entries inside a halt.",
+  "Checked it against breakouts off the list, random entries, late orders and larger positions."
+ ],
+ "numbers": [
+  "+10.1% [+1.7, +19.6] on 51 trades in 47 tickers; median +0.3%; 51% winners; worst -25.7%.",
+  "Without the best 5 trades +0.5%, without the best 10 -3.6%.",
+  "2023: +4.4% [-4.6, +16.8] on 20 trades. 2024: +13.8% [+1.8, +27.1] on 31.",
+  "Breakouts off the watchlist: -0.6% [-3.4, +2.4] on 97 trades.",
+  "Fair random entries: -2.4% in other watchlist stocks at the same time of day, +2.9% in the same stock up to an hour later. None of 2,000 draws matched the strategy.",
+  "Order 10 seconds late: +10.2%. 30 seconds late: +7.9% [-1.6, +18.3]."
+ ],
+ "corrections": [
+  "This run replaced the first tick replay, whose fills were not valid.",
+  "The Terminal's built-in random-entry test disagrees (p = 0.62), but on days picked for having a breakout it also buys before the breakout, so it uses hindsight."
+ ],
+ "limits": [
+  "2020-22 cannot be run here, because its ticks are no longer on this computer.",
+  "The size test uses the Nasdaq book only and leaves out HOLO, the largest winner, which has no book data.",
+  "The watchlist is a fixed file for 2020-24, so the strategy cannot judge a new day."
+ ],
+ "findings": [
+  "2026-12-25-squeeze-watchlist-rested-breakout-in-the-terminal-10-a-trade"
+ ],
+ "runs": {
+  "9d19517cf247": "the strategy, all watchlist days",
+  "1daec3fe4163": "every rested breakout, no watchlist",
+  "ea658f8ee787": "order 3 s late",
+  "41c5400f26e5": "order 10 s late",
+  "8b3a19428394": "order 30 s late"
+ },
+ "files": [
+  "Terminal/replay_terminal/strategies/squeeze_watchlist_breakout.py",
+  "Terminal/replay_terminal/indicators/rested_breakout.py",
+  "research/squeeze_stars/terminal_compare.py",
+  "research/squeeze_stars/fair_control.py",
+  "research/squeeze_stars/size.py",
+  "results/squeeze_stars/terminal_trades.csv",
+  "results/squeeze_stars/terminal_compare.txt",
+  "results/squeeze_stars/terminal_control.txt",
+  "results/squeeze_stars/terminal_extra.txt",
+  "results/squeeze_stars/terminal_sensitivity.txt",
+  "results/squeeze_stars/terminal_size.txt"
+ ],
+ "sources": {
+  "on": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_1daec3fe4163.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2,
+   "in": "results/squeeze_stars/terminal_trades.csv",
+   "match": [
+    "ticker",
+    "date",
+    "entry_t"
+   ]
+  },
+  "off": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_1daec3fe4163.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2,
+   "not_in": "results/squeeze_stars/terminal_trades.csv",
+   "match": [
+    "ticker",
+    "date",
+    "entry_t"
+   ]
+  },
+  "base": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_9d19517cf247.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "none": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_1daec3fe4163.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "l3": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_ea658f8ee787.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "l10": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_41c5400f26e5.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "l30": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_8b3a19428394.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  }
+ },
+ "charts": [
+  {
+   "id": "equity",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "The strategy: account and drawdown",
+   "question": "Does it make money across the sample, and how deep are the falls?",
+   "failure": "A flat or falling line, or a rise made by one or two steps.",
+   "series": [
+    {
+     "name": "Strategy",
+     "source": "strategy_bars"
+    },
+    {
+     "name": "Strategy",
+     "source": "strategy_ticks"
+    }
+   ],
+   "filters": "Strategy trades whose signal is clear of trading halts, 25% trailing stop, out by 15:55."
+  },
+  {
+   "id": "watchlist",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "With the watchlist against without it",
+   "question": "Does the watchlist earn its place?",
+   "failure": "The two lines rise together, or the breakouts off the list do as well as those on it.",
+   "series": [
+    {
+     "name": "On the watchlist",
+     "source": "base"
+    },
+    {
+     "name": "Every breakout",
+     "source": "none"
+    },
+    {
+     "name": "Off the watchlist",
+     "source": "off"
+    }
+   ],
+   "filters": "Same breakout rule, exit and costs. Off the watchlist = the no-watchlist run without the strategy's own trades."
+  },
+  {
+   "id": "watchlist_trades",
+   "kind": "distribution",
+   "title": "Trades on and off the watchlist",
+   "question": "Where are the big winners?",
+   "failure": "The same spread of dots on both sides.",
+   "series": [
+    {
+     "name": "On the watchlist",
+     "source": "on"
+    },
+    {
+     "name": "Off the watchlist",
+     "source": "off"
+    }
+   ],
+   "filters": "Both halves of the no-watchlist run, so it holds 50 of the strategy's 51 trades."
+  },
+  {
+   "id": "late",
+   "kind": "distribution",
+   "title": "Orders sent late",
+   "question": "Does the result need an instant order?",
+   "failure": "An average that falls quickly with a few seconds of delay.",
+   "series": [
+    {
+     "name": "as built (0.5 s)",
+     "source": "base"
+    },
+    {
+     "name": "3 s late",
+     "source": "l3"
+    },
+    {
+     "name": "10 s late",
+     "source": "l10"
+    },
+    {
+     "name": "30 s late",
+     "source": "l30"
+    }
+   ]
+  },
+  {
+   "id": "size",
+   "kind": "size",
+   "file": "results/squeeze_stars/terminal_size.csv",
+   "title": "How much money a bigger position makes",
+   "question": "Where does the order book take the edge back?",
+   "failure": "Dollars made that stop growing, or fall, at a position too small to matter.",
+   "filters": "2023-24, orders walked through the Nasdaq book, HOLO left out because it has no book data."
+  }
+ ]
+}

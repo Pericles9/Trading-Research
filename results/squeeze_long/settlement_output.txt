@@ -1,0 +1,78 @@
+events 15476 {'2020-22': 7514, '2023-May24': 4705, 'after': 3257} flagged overnights {1: 156, 2: 63, 3: 52}
+pain cuts 0.25 0.64
+      group         per win  day    due     n  mean_all  mean    lo    hi  median
+0       all     2020-22  ON    1  False  7405       416     4   -24    32     -87
+1       all     2020-22  ON    2  False  7429       117    19 -1.00    36     -24
+2       all     2020-22  ON    3   True  7412       162    47    32    64      -4
+9       all  2023-May24  ON    1  False  4626       753   -49   -80   -16     -50
+10      all  2023-May24  ON    2  False  4650       150   -50   -71   -30     -44
+11      all  2023-May24  ON    3   True  4635       283   -10   -31    10     -28
+18      all       after  ON    1  False  3200       594   -11   -52    31     -49
+19      all       after  ON    2   True  3212        85    -8   -40    24     -34
+20      all       after  ON    3  False  3185       411    -6   -34    20     -27
+27  pain hi     2020-22  ON    1  False  2480       269    61    12   116     -59
+28  pain hi     2020-22  ON    2  False  2502        93    14   -12    44    0.00
+29  pain hi     2020-22  ON    3   True  2494       236    77    48   109       4
+36  pain hi  2023-May24  ON    1  False  1607      1136    -8   -52    43     -14
+37  pain hi  2023-May24  ON    2  False  1618       179   -27   -61     7     -16
+38  pain hi  2023-May24  ON    3   True  1615        25    13   -18    41    0.00
+45  pain hi       after  ON    1  False  1119       311   126    54   200      16
+46  pain hi       after  ON    2   True  1125        52    25   -20    73    0.00
+47  pain hi       after  ON    3  False  1106       413    28   -11    73    0.00
+54  pain lo     2020-22  ON    1  False  2462       844   -82  -124   -36    -135
+55  pain lo     2020-22  ON    2  False  2465       136 -0.00   -31    33     -59
+56  pain lo     2020-22  ON    3   True  2459       187    22    -6    52     -16
+63  pain lo  2023-May24  ON    1  False  1473       380  -137  -186   -84    -109
+64  pain lo  2023-May24  ON    2  False  1473       -35  -102  -143   -60    -110
+65  pain lo  2023-May24  ON    3   True  1470       706   -34   -69 -1.00     -60
+72  pain lo       after  ON    1  False  1005      1218  -114  -175   -52    -100
+73  pain lo       after  ON    2   True  1014        28   -42   -92    15     -81
+74  pain lo       after  ON    3  False  1004       696   -69  -109   -26     -87
+      group         per win  day    due     n  mean_all  mean   lo   hi  median
+30  pain hi     2020-22  H1    1  False  2481       -94   -85 -122  -46    -150
+31  pain hi     2020-22  H1    2  False  2496       -38   -32  -63    2     -69
+32  pain hi     2020-22  H1    3   True  2502       -19   -16  -44   15     -68
+33  pain hi     2020-22  DY    1  False  2477      -172  -159 -220  -87    -292
+34  pain hi     2020-22  DY    2  False  2492         7    14  -56   85     -99
+35  pain hi     2020-22  DY    3   True  2494       -36   -32  -81   13    -111
+39  pain hi  2023-May24  H1    1  False  1610        15     1  -55   57    -100
+40  pain hi  2023-May24  H1    2  False  1614       -52   -45  -83 0.00     -69
+41  pain hi  2023-May24  H1    3   True  1615       -49   -48  -83  -13     -75
+42  pain hi  2023-May24  DY    1  False  1604        -4     9  -61   89    -124
+43  pain hi  2023-May24  DY    2  False  1613       -40   -32 -104   30    -114
+44  pain hi  2023-May24  DY    3   True  1612       -49   -44  -90   17    -108
+48  pain hi       after  H1    1  False  1117      -168  -154 -226  -88    -253
+49  pain hi       after  H1    2   True  1128       -54   -52 -108    9    -132
+50  pain hi       after  H1    3  False  1122       -57   -55 -103   -5     -99
+51  pain hi       after  DY    1  False  1114       -98   -82 -245  171    -324
+52  pain hi       after  DY    2   True  1111       -32   -29 -128   75    -167
+53  pain hi       after  DY    3  False  1108       -49   -52 -122   22    -145
+
+PRIMARY jump (bp), interval, n before, n after, jump in medians
+pain hi untrimmed (np.float64(-338.86813665147315), array([-835.,   91.]), 4097, 1104, np.float64(31.124596994542834)) | no flagged (np.float64(49.54726602692607), array([-19., 116.]), 4078, 1095, np.float64(34.36660788473157))
+pain mid untrimmed (np.float64(-60.62081455031062), array([-368.,  240.]), 4003, 1068, np.float64(-18.347554090708556)) | no flagged (np.float64(-26.97681470040891), array([-101.,   53.]), 3974, 1055, np.float64(-18.175813447782737))
+pain lo untrimmed (np.float64(-359.8871812509641), array([-1454.,   611.]), 3922, 1010, np.float64(54.27081126995973)) | no flagged (np.float64(57.70599290935388), array([-13., 132.]), 3891, 996, np.float64(53.57964405152462))
+all untrimmed (np.float64(-249.32335493491564), array([-678.,  100.]), 12022, 3182, np.float64(20.144111518893848)) | no flagged (np.float64(26.42152363492639), array([-13.,  65.]), 11943, 3146, np.float64(21.240504824575055))
+placebo dates 41 quantiles [-39.  -5.  26.  58. 111.] real 50 share of placebos below real 0.732
+     cond  bin        a        b   n_d  gross_d  net_d  vs_other_d   n_c  gross_c  net_c  vs_other_c   n_a  gross_a  net_a  vs_other_a
+0    pain   lo     0.25     0.64  2484       22   -234          22  1489      -34   -464          67  1017      -42   -468          27
+1    pain  mid     0.25     0.64  2489       41   -198       -0.93  1564       -9   -385          16  1088      -10   -385         -27
+2    pain   hi     0.25     0.64  2491       74   -133          62  1620       15   -354          42  1120       20   -319         -10
+3    turn   lo     0.07     0.52  1807      116   -181          40  1446       41   -418          12   851       52   -410          25
+4    turn  mid     0.07     0.52  1806       37   -161        0.37  1182       29   -280          53   784       66   -240          38
+5    turn   hi     0.07     0.52  1819      -15   -185          51  1124      -79   -436         113  1043     -127   -484         -79
+6      so   lo 18669927 54732938  1812       30   -252          36  1560        6   -409          83  1320      -48   -452         -16
+7      so  mid 18669927 54732938  1809       28   -199          36  1195     3.95   -387          64   740    -2.45   -384        1.99
+8      so   hi 18669927 54732938  1811       79    -78          19   997      -10   -325        0.82   618       45   -262         -18
+9     sir   lo     0.01     0.04  1798       51   -287          95  1721     1.51   -459          72   942      -21   -484           6
+10    sir  mid     0.01     0.04  1802       47   -157          33  1194    -0.47   -366          51   876      -17   -413       -4.88
+11    sir   hi     0.01     0.04  1822       38    -87         -35   833     2.89   -236          24   854    -2.48   -259         -34
+12  price   lo     2.44        7  2490       70   -311          29  2440      -16   -539          47  1683      -52   -536          -8
+13  price  mid     2.44        7  2490       50   -135          46  1370      -15   -276          24   945       59   -245        4.90
+14  price   hi     2.44        7  2496       21   -118           9   865       16   -191          46   600        9   -185        3.18
+15   gain   lo     0.20     0.32  2489       68   -235          16  1430       10   -486          38  1044       -7   -509       -0.15
+16   gain  mid     0.20     0.32  2494       54   -163          24  1573       23   -347       -2.30   982       25   -345           5
+17   gain   hi     0.20     0.32  2491       20   -165          44  1669      -58   -371          81  1201      -36   -313         -10
+18  since   lo    -0.09     0.02  2476       32   -221         210  1519       -6   -422         202   843       54   -332          75
+19  since  mid    -0.09     0.02  2477       36   -208          14  1504      -20   -412          14  1210      -25   -411         -28
+20  since   hi    -0.09     0.02  2471       73   -133        -139  1620    -4.75   -362         -88  1154      -36   -398         -28

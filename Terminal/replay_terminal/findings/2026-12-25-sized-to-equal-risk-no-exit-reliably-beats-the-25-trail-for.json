@@ -1,0 +1,35 @@
+{
+ "id": "2026-12-25-sized-to-equal-risk-no-exit-reliably-beats-the-25-trail-for",
+ "date": "2026-12-25",
+ "title": "Sized to equal risk, no exit reliably beats the 25% trail for the squeeze breakout; long-run growth is limited by drawdown and by book depth, not by the exit",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "25 exits of the squeeze watchlist breakout compared as bets sized to risk: return per unit of volatility, long-run (Kelly) growth rate, and return at the same drawdown. Scoring committed first; the exits' plain means were already known. Exploration.",
+ "data": "57 trades of 2020-22 and 51 of 2023-24 on minute bars, compounded trade by trade, no borrowing; fixed stops also on ticks; position size from the Nasdaq book (50 trades, HOLO missing).",
+ "found": "Best of 2020-22 on both views: selling when price closes back under the broken high (volatility ratio 1.10 a year against 0.94 for the 25% trail). In 2023-24 it ranks 20th and 17th of 25 (1.23 against 1.53, difference -0.30 [-1.34, 0.61]). Ranking by volatility ratio does not carry over between the periods at all (rank agreement 0.01; by growth 0.43). Best in 2023-24: half off at +20% (1.88 against 1.53, difference +0.35 [-0.06, 0.96]), but 0.83 against 0.94 in 2020-22. Sized so that one year in 20 falls more than 20%: 25% trail 18% of the account per trade, median year +30%, account volatility 24%; failed-breakout exit 34%, +39%, 35%; half off at +20% 21%, +27%, 20%; 8% stop 22%, +28%, 27%. With the edge cut in half all are close: 12%, 19%, 16% and 15% per trade, median years +8.6, +8.8, +8.9 and +7.6%, losing years about 3 in 10. The growth-maximising bet is at or above the whole account for almost every exit (1.0 with no borrowing), which at that size means a typical worst yearly fall of 48% and over 75% one year in 20 for the 25% trail; with the edge halved it falls to 0.56. Depth: average dollars made per trade by position size $10,000 $648, $25,000 $1,338, $50,000 $1,792, $100,000 $293, so compounding stops near $50,000 a trade.",
+ "not_tried": "Bets scaled to each stock's own volatility or to the score; several positions on one day managed together (up to 4 occurred); depth cost for the tighter exits, which need larger positions for the same risk; halving at other levels.",
+ "evidence": [
+  "research/squeeze_stars/PLAN_sizing.md",
+  "research/squeeze_stars/sizing.py",
+  "research/squeeze_stars/sizing_checks.py",
+  "results/squeeze_stars/sizing.txt",
+  "results/squeeze_stars/sizing_checks.txt",
+  "results/squeeze_stars/sizing.csv",
+  "results/squeeze_stars/terminal_size.txt"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "sizing",
+  "kelly",
+  "volatility",
+  "drawdown",
+  "exits"
+ ],
+ "author": "agent",
+ "created": 1798234282.8320606,
+ "updated": 1798234282.8320606,
+ "updates": []
+}

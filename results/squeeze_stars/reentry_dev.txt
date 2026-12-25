@@ -1,0 +1,37 @@
+dev same as winners.py: [0.0, 0.0]
+signals 57 tickers 53 big winners 12 bad losers 18 | off-list 162
+                        rule    mean  median    win  worst_q    worst       sd  ret_vol  ret_vol_year  kelly  growth_year  f_same_dd  median_year  buybacks  most  extra_cost  big_win  cut_half  bad_lose  off_mean
+0                  25% trail  580.82  -41.17  47.37 -2034.07 -2455.05  2698.94     0.22          0.94   1.00        72.43       0.17        17.21      0.00     0        0.00  4975.37         0  -1864.37   -181.42
+1         sell when it fails  572.18 -242.10  22.81  -700.04 -1217.65  2267.09     0.25          1.10   1.00       106.56       0.35        34.61      0.00     0        0.00  3910.68         3   -454.80    -20.06
+2             old high, once  521.46 -389.78  28.07  -884.53 -1683.98  2327.70     0.22          0.98   1.00        83.73       0.27        23.69      0.58     1       35.88  3871.54         3   -670.01    -89.16
+3          old high, 3 times  362.38 -541.03  29.82 -1433.55 -2262.84  2461.12     0.15          0.64   0.85        29.95       0.18         9.71      1.30     3       81.10  4078.64         2   -970.51   -216.16
+4              old high, any  375.77 -432.15  31.58 -1773.12 -2663.48  2613.98     0.14          0.63   0.73        26.93       0.16         8.99      1.79    10      114.34  4555.92         1  -1088.37   -223.74
+5      old high +5 min, once  503.66 -394.07  28.07  -919.51 -1683.98  2332.30     0.22          0.94   1.00        77.50       0.27        22.12      0.54     1       33.06  3871.54         3   -649.87   -113.71
+6   old high +5 min, 3 times  524.00 -432.15  31.58 -1261.93 -2233.29  2487.76     0.21          0.92   1.00        73.17       0.22        18.79      1.05     3       66.46  4534.21         1   -786.18   -183.81
+7       old high +5 min, any  494.67 -432.15  31.58 -1376.11 -2501.59  2511.21     0.20          0.86   1.00        62.19       0.20        16.16      1.23     6       78.27  4534.21         1   -839.82   -179.99
+8             new high, once  546.96 -275.28  24.56  -825.81 -1243.72  2289.00     0.24          1.04   1.00        95.54       0.31        28.78      0.23     1       15.13  3862.65         3   -454.80   -102.95
+9          new high, 3 times  560.99 -259.09  26.32  -847.01 -1243.72  2291.72     0.24          1.07   1.00       100.30       0.32        30.34      0.30     3       18.07  3815.92         3   -454.80   -126.99
+10             new high, any  560.99 -259.09  26.32  -847.01 -1243.72  2291.72     0.24          1.07   1.00       100.30       0.32        30.34      0.30     3       18.07  3815.92         3   -454.80   -130.35
+
+pick: new high, 3 times
+mean interval {'25% trail': [-48.0, 1273.0], 'sell when it fails': [46.0, 1194.0], 'new high, 3 times': [33.0, 1189.0]}
+pick against 25% trail: return per volatility +0.030 [-0.128, 0.169] | mean -20 [-396.0, 326.0]
+pick against sell when it fails: return per volatility -0.008 [-0.051, 0.036] | mean -11 [-94.0, 76.0]
+random minute instead: mean 666 [537, 761], real 561, above 5.4% of draws | return per volatility 0.281, real 0.245, above 5.4%
+fair random control (42 failed signals, 13 bought back): mean 560 [490, 697], real above 63.6% of draws | return per volatility 0.241, real above 64.6%
+the 17 buy-backs themselves: mean -38, median -206, winners 18%, cost 61 each; best 3 [919.0, 1330.0, 1360.0]; total without them -4248
+
+big winners
+ticker       date  25% trail  sell when it fails  new high, 3 times  buybacks_pick
+  POLA 2020-06-30      0.385               0.385              0.385              0
+  WIMI 2020-07-10      0.578              -0.017             -0.071              3
+  PRPO 2021-05-03      0.622               0.622              0.622              0
+  INDP 2021-09-15      0.599               0.599              0.599              0
+  CRVS 2021-09-17      0.266              -0.031             -0.091              2
+  BKKT 2021-10-25      1.059               1.059              1.059              0
+  LGVN 2021-11-18      0.520               0.520              0.520              0
+  SOPA 2021-12-20      0.419               0.419              0.419              0
+  GNPX 2022-01-03      0.505               0.505              0.505              0
+  SIDU 2022-06-15      0.325              -0.060             -0.060              0
+  PALI 2022-11-22      0.333               0.333              0.333              0
+  PHVS 2022-12-08      0.360               0.360              0.360              0
