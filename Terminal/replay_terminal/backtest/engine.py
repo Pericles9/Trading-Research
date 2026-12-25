@@ -10,6 +10,10 @@ Rules, in the order they bite:
   exits    stop / target / trailing / giveback are evaluated on every QUOTE after the fill (so a gap is realised: the exit pays the bid it meets, not the stop level); max hold, flat-at and session end are times;
            the Plan's `exit` signal is read on the decision grid. The earliest trigger wins (ties: stop, trail, giveback, target, signal, max hold, flat-at, session end). The exit order arrives at trigger
            + order_latency and fills at the bid of the last valid quote (or after the reopen if it lands in a halt: halts are a forced hold through the reopen).
+  placeholders  As a halt starts and as a stock reopens the book is empty for an instant and only token quotes far from the market are left (BBBY 2023-02-06 15:37:32: 3.15 / 6.68, 100 shares, between
+           a 5.74 bid and a reopening cross at 5.75). Such a quote is not a market: it triggers no exit and fills no order. An order that arrives on one waits for the next real quote and pays that, better or
+           worse. It is one when its spread is at least PLACEHOLDER_MIN of the midpoint AND PLACEHOLDER_X times the median of the PLACEHOLDER_N valid quotes before it, so an always-wide stock is left alone.
+           The wait is capped: a wide market still there after PLACEHOLDER_WAIT_MS is the market from then on, for orders and for stops. Only quotes up to the moment itself are used.
   clock    With `clock_ms` (Replay) the market is cut there: nothing after it exists. A trade whose exit has not FILLED by the clock is reported open, marked at the last bid. Everything that is reported closed
            is identical to the full run (the replay-equivalence the self-test checks).
 Fill models: `touch` (default), `next_print` (the first print after the order arrives, with the 3% V-spike guard from research/participation_exit_overlay/common.py), `eff_spread` (the midpoint plus / minus half the
@@ -42,7 +46,10 @@ import numpy as np
 from ..indicators._feed import DAY_MS, H, RTH_CLOSE, RTH_OPEN, slot_start
 from .strategy import Plan, flat_at_ms
 
-ENGINE_VERSION = "1"                                            # unchanged for plans that use no resting order and no fees (their trades are identical); see Settings.hash_dict
+ENGINE_VERSION = "2"                                            # part of every config hash. "2" (2026-12-25): placeholder quotes neither trigger an exit nor fill an order (module docstring); "1" traded on them
+PLACEHOLDER_MIN, PLACEHOLDER_X = 0.05, 10.0                     # a placeholder quote's spread: at least this share of the midpoint, and this many times the usual one
+PLACEHOLDER_N, PLACEHOLDER_N_MIN = 100, 20                      # "usual" = the median of this many valid quotes before it (needs at least this many)
+PLACEHOLDER_WAIT_MS = 1000.0                                    # longest an order waits for a real quote. On 45 days (9.8 million regular-hours quotes) every run outside a pause ended sooner
 FILL_MODELS = ("touch", "next_print", "eff_spread")
 LIMIT_FILL_MODELS = ("through", "queue", "touch")
 FEES = {                                                        # per share, $: commission each side, taker access fee per taker leg, maker rebate per maker leg (a credit), SEC per $ of sell value, TAF per share sold
@@ -163,7 +170,57 @@ class Market:
         h = np.asarray(halts if halts is not None else [], dtype=np.float64).reshape(-1, 3)
         h = h[np.argsort(h[:, 0], kind="stable")] if len(h) else h
         self.hs, self.he, self.hk = h[:, 0], h[:, 1], h[:, 2]
+        self._drop_placeholders()
         self.slot_dates: dict[int, str] = {}                        # slot index -> session date (set by moon_md_sessions for overnight holds: borrow is charged per calendar day)
+
+    def _drop_placeholders(self) -> None:
+        """Take the placeholder quotes (module docstring) out of the book. `gap_s` / `gap_e`: the times an order finds no real market and waits for the next quote that is left. A run that outlasts
+        PLACEHOLDER_WAIT_MS is put back from that moment on: its prevailing quote is stamped there. A halt ends a run (the pause itself does not count as the quote standing)."""
+        self.gap_s = self.gap_e = np.zeros(0)
+        n = self.qt.size
+        if n <= PLACEHOLDER_N_MIN:
+            return
+        rel = (self.ask - self.bid) / ((self.ask + self.bid) / 2.0)
+        wide = rel >= PLACEHOLDER_MIN
+        if not wide.any():
+            return
+        usual = np.full(n, np.nan)
+        i = np.flatnonzero(wide)
+        if i.size > 2000:
+            import pandas as pd
+            usual = pd.Series(rel).rolling(PLACEHOLDER_N, min_periods=PLACEHOLDER_N_MIN).median().shift(1).to_numpy()
+        else:
+            for k in i[i >= PLACEHOLDER_N_MIN]:
+                usual[k] = np.median(rel[max(0, k - PLACEHOLDER_N):k])
+        ph = wide & (rel >= PLACEHOLDER_X * usual)                  # NaN (too little history): not one
+        if not ph.any():
+            return
+        done = np.searchsorted(self.he, self.qt, "left")            # halts over before each quote: a run does not reach across a halt
+        first = np.flatnonzero(ph & np.concatenate([[True], ~ph[:-1] | (done[1:] != done[:-1])]))
+        last = np.flatnonzero(ph & np.concatenate([~ph[1:] | (done[1:] != done[:-1]), [True]]))
+        keep = ~ph
+        qt = self.qt.copy()
+        gs, ge = [], []
+        for a, b in zip(first, last):
+            s, d = float(qt[a]), float(qt[a]) + PLACEHOLDER_WAIT_MS
+            end = float(self.qt[b + 1]) if b + 1 < n else np.inf
+            stop = min(end, float(self.hs[done[a]])) if done[a] < self.hs.size else end
+            gs.append(s)
+            if d < stop:                                            # it stood: the quote prevailing at s + wait is stamped there, the later ones stay as they are
+                k = int(np.searchsorted(self.qt[a:b + 1], d, "right")) - 1 + a
+                keep[k:b + 1] = True
+                qt[k] = d
+                ge.append(d)
+            else:
+                ge.append(end)
+        self.gap_s, self.gap_e = np.array(gs), np.array(ge)
+        self.qt = qt[keep]
+        self.bid, self.ask, self.bsz, self.asz = (x[keep] for x in (self.bid, self.ask, self.bsz, self.asz))
+
+    def in_gap(self, t: float) -> bool:
+        """Whether an order arriving at t finds only a placeholder quote."""
+        k = int(np.searchsorted(self.gap_s, t, "right")) - 1
+        return k >= 0 and t < self.gap_e[k]
 
     @staticmethod
     def _ev(feed, name, default, n):
@@ -192,10 +249,13 @@ class Market:
 
     # ---------------------------------------------------------------- fills
     def _prevailing(self, t: float):
-        """(quote index, waited for a reopen) for an order arriving at t: the last valid quote at or before t, or the first one after the reopen when t is inside a halt."""
+        """(quote index, waited) for an order arriving at t: the last valid quote at or before t, or the first real one after the reopen when t is inside a halt, or after a placeholder quote."""
         e = self.halt_end_at(t)
         if e is not None:
             j = int(np.searchsorted(self.qt, e, "right"))
+            return (j if j < self.qt.size else None), True
+        if self.gap_s.size and self.in_gap(t):
+            j = int(np.searchsorted(self.qt, t, "right"))
             return (j if j < self.qt.size else None), True
         j = int(np.searchsorted(self.qt, t, "right")) - 1
         return (j if j >= 0 else None), False
@@ -220,19 +280,21 @@ class Market:
     def fill(self, t_send: float, side: str, st: Settings, entry: bool):
         """A fill for an order arriving at t_send: dict(price, t, qi, stale_ms, reopen) or None (no quote, a stale quote on entry, or no print).
         With hold_sessions > 0 an EXIT whose prevailing quote is from an EARLIER session (last night's book at the next morning) waits for the first quote after it arrives instead."""
-        j, reopen = self._prevailing(t_send)
+        j, waited = self._prevailing(t_send)
         if j is None:
-            return {"pending": True} if reopen else None            # the reopen is not in the data (yet): in Replay the order simply has not filled
-        if not entry and not reopen and st.hold_sessions and float(slot_start(self.qt[j])) < float(slot_start(t_send)):
+            return {"pending": True} if waited else None            # the reopen is not in the data (yet): in Replay the order simply has not filled
+        next_day = False
+        if not entry and not waited and st.hold_sessions and float(slot_start(self.qt[j])) < float(slot_start(t_send)):
             jn = int(np.searchsorted(self.qt, t_send, "right"))
             if jn >= self.qt.size:
                 return {"pending": True}
-            j, reopen = jn, True                                     # filled at the first fresh quote, like a reopen
+            j, waited, next_day = jn, True, True                                     # filled at the first fresh quote, like a reopen
         tq = float(self.qt[j])
-        stale = 0.0 if reopen else t_send - tq
+        reopen = waited and (next_day or self.spans_halt(t_send, tq))                # a wait for a real quote with no halt in it is not a reopen
+        stale = 0.0 if waited else t_send - tq
         if entry and stale > st.max_stale_ms:
             return None
-        t_eff = tq if reopen else t_send
+        t_eff = tq if waited else t_send
         if st.fill_model == "next_print":
             p = self._print_after(t_eff)
             if p is None:
