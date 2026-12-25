@@ -6,4 +6,4 @@ export const setBest = (collections) => { BEST = collections.filter((c) => c.bes
 export const loadBest = () => (LOAD = LOAD || fetch('/api/studies').then((r) => (r.ok ? r.json() : { collections: [] })).then((d) => setBest(d.collections)).catch(() => { LOAD = null; }));
 /** The best version a run, a strategy or a study belongs to, or undefined. */
 export const bestFor = (kind, id, collection) => BEST.find((b) => b[kind] === id && (!collection || b.collection === collection));
-export const bestTag = (b, text = 'best so far') => mk('span', { className: 'badge best', textContent: `★ ${text}`, title: `${b.about}: ${b.title}` });
+export const bestTag = (b, text = 'best so far') => mk('span', { className: 'badge best', textContent: `★ ${text}`, title: `${b.about ? `${b.about}: ` : ""}${b.title}` });
