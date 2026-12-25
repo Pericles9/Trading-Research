@@ -44,7 +44,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 // ---------------------------------------------------------------- the list (left)
 async function loadList() {
   [LIST] = await Promise.all([api('/api/backtest/library'), loadBest()]);
-  drawList();
 }
 function match(s, q) {
   if (!q) return true;
@@ -331,7 +330,16 @@ function drawPlot(div, rows) {
 // ---------------------------------------------------------------- entry point
 export async function show(env) {
   ENV = env;
-  try { await loadList(); } catch (e) { env.main.textContent = ''; env.main.append(mk('div', { className: 'err', textContent: `could not load the library: ${e.message}` })); return; }
+  const here = location.hash;
+  if (!LIST) {                                                     // the first load after a restart can take up to a minute: say so, or the page looks empty
+    env.side.textContent = ''; env.main.textContent = '';
+    env.main.append(mk('div', { className: 'dim', style: 'padding:16px 0', role: 'status', textContent: 'Loading the strategies. After a restart or an update each one is checked first, which can take up to a minute.' }));
+  }
+  let err = null;
+  try { await loadList(); } catch (e) { err = e; }
+  if (location.hash !== here) return;                              // another page was opened meanwhile: do not draw over it
+  if (err) { const e = err; env.main.textContent = ''; env.main.append(mk('div', { className: 'err', textContent: `could not load the library: ${e.message}` })); return; }
+  drawList();
   if (env.sid) await showStrategy(env.sid); else { await flushAll(); SAVERS.clear(); CUR = null; OVERVIEW = null; drawList(); intro(); }
 }
 export const leave = () => flushAll();
