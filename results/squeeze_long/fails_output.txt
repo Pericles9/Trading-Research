@@ -1,0 +1,47 @@
+fail rows 6830453 symbols 29685 settlement dates 1249 non-data lines 240 2020-01-02 2024-12-31
+events 15476 | settlement dates not both on file 333 | price mismatch 36 of 12492 | median price ratio 1.001
+new-fails cuts, share of event-day volume [0.00195594 0.00939752]
+        era fails               win     n  tickers  mean   lo    hi  median  p95  untrimmed
+0   2020-22  none    deadline night  2840     1234   100   74   128      18 1183        189
+1   2020-22  none    night before S  2845     1237    66   40    95       2 1247        261
+2   2020-22  none  first hour after  2843     1234   -61  -87   -36     -94  974        -65
+3   2020-22    lo    deadline night  1462      882     1  -35    36     -33  900         57
+4   2020-22    lo    night before S  1466      884    -8  -43    29     -37 1069          1
+5   2020-22    lo  first hour after  1465      883   -53  -85   -23     -79  907        -48
+6   2020-22   mid    deadline night  1465      756    12  -24    49     -34 1162        150
+7   2020-22   mid    night before S  1469      758   -17  -62    37     -81 1274         46
+8   2020-22   mid  first hour after  1468      757   -62 -104   -22    -119 1038        -63
+9   2020-22    hi    deadline night  1446      762    39   -2    83    0.00 1042        252
+10  2020-22    hi    night before S  1458      767    -7  -46    33     -41 1116         39
+11  2020-22    hi  first hour after  1456      763   -36  -73 -0.00     -65 1107        -40
+12  2023-24  none    deadline night  2523     1184    20   -5    48    0.00  958        498
+13  2023-24  none    night before S  2529     1189    55   23    89       5 1282        858
+14  2023-24  none  first hour after  2518     1185   -52  -84   -22     -75 1136        -51
+15  2023-24    lo    deadline night  1177      772   -12  -51    23     -15  886         73
+16  2023-24    lo    night before S  1175      775   -34  -84    27     -14 1496          8
+17  2023-24    lo  first hour after  1177      771   -42  -83  1.00     -80 1100        -42
+18  2023-24   mid    deadline night  1692      808   -37  -75     3     -58 1069         33
+19  2023-24   mid    night before S  1697      810  -171 -221  -123    -160 1201       -132
+20  2023-24   mid  first hour after  1700      809   -21  -65    19    -106 1307        -19
+21  2023-24    hi    deadline night  2298      884   -19  -52    12     -48  977         71
+22  2023-24    hi    night before S  2307      891   -37  -79     4     -76 1274        270
+23  2023-24    hi  first hour after  2310      887   -32  -66  1.00     -83 1292        -34
+
+A. top third minus no new fails
+2020-22 deadline night -60 [-106.  -16.] n 1446 2840
+2020-22 night before S -72 [-120.  -25.] n 1458 2845
+   shuffled within month: share below real 0.097
+2023-24 deadline night -39 [-78.  -3.] n 2298 2523
+2023-24 night before S -93 [-149.  -42.] n 2307 2529
+   shuffled within month: share below real 0.052
+
+B. already published fails / shares outstanding, cuts [4.22294481e-05 4.06262456e-04]
+       era published     n  tickers  gross   lo  hi  median  net
+0  2020-22      none  2692     1052     52   26  80    0.00 -199
+1  2020-22        lo   843      542     67   17 121   -0.67 -126
+2  2020-22       mid   842      453     48 0.00  99    0.00 -153
+3  2020-22        hi   847      324     20  -40  77     -11 -170
+4  2023-24      none  3310     1119    -18  -43  10     -35 -403
+5  2023-24        lo   997      570      9  -31  49   -0.89 -350
+6  2023-24       mid   914      487     15  -31  61      -6 -319
+7  2023-24        hi  1045      368      2  -48  52     -31 -405

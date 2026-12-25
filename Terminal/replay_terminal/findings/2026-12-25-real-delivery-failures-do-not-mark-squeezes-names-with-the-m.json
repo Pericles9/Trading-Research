@@ -1,0 +1,32 @@
+{
+ "id": "2026-12-25-real-delivery-failures-do-not-mark-squeezes-names-with-the-m",
+ "date": "2026-12-25",
+ "title": "Real delivery failures do not mark squeezes: names with the most new fails did worse, not better, on the night before the close-out deadline",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Whether momentum names whose event-day trades really went undelivered rise on the night before the legal close-out deadline (part A, mechanism), and whether fails already published before the event day predict that night (part B, tradeable). Follows the settlement-clock test, which had to infer failures. Plan and pass lines committed before the files were obtained. Exploration: the overnight returns had been seen before, without the fails split.",
+ "data": "SEC fails-to-deliver files 2020-01 to 2024-12 (120 half-month files, 6.83M rows, E:/Trading Research/data/raw/sec_fails, with a sha256 manifest), joined by symbol and settlement date to 15,476 in-scope events. Dropped: 333 events whose settlement dates are not both on file, 36 of 12,492 on a price mismatch (median file price / our close 1.001). New fails = rise in the undelivered balance on the settlement date of the event day's trades / event-day volume. Moves with |log ratio| >= ln 1.8 flagged. The most extreme event days are not in this set.",
+ "found": "A FAILS, with the wrong sign. Deadline night, top third of new fails minus no new fails: -60 bp [-106, -16] in 2020-22 (n 1,446 against 2,840) and -39 [-78, -3] in 2023-24 (n 2,298 against 2,523). The night before settlement shows a similar gap (-72 [-120, -25] and -93 [-149, -42]), so it is not tied to the deadline. Top-third deadline night by itself, before costs: +39 [-2, 83] and -19 [-52, 12]. First hour after the deadline is negative in every group. B FAILS: already published fails, top third, +20 bp [-40, 77] and +2 [-48, 52] before costs, no better than names with none; every group is negative after assumed costs in both periods.",
+ "not_tried": "Later deadlines for long sales and market makers (outside the T+3 window on disk). Names that stay on the exchanges' threshold lists for many days. The dropped extreme days. Fails as a feature for other questions, such as which names keep falling.",
+ "evidence": [
+  "research/squeeze_long/PLAN_fails.md",
+  "research/squeeze_long/fetch_fails.py",
+  "research/squeeze_long/fails.py",
+  "results/squeeze_long/fails_output.txt",
+  "results/squeeze_long/fails_grid.csv",
+  "results/squeeze_long/fails_published.csv"
+ ],
+ "strategies": [],
+ "tags": [
+  "squeeze",
+  "settlement",
+  "fails-to-deliver",
+  "reg-sho",
+  "overnight",
+  "long"
+ ],
+ "author": "agent",
+ "created": 1798229921.2655778,
+ "updated": 1798229921.2655778,
+ "updates": []
+}
