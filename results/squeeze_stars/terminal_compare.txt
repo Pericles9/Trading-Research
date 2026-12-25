@@ -1,0 +1,26 @@
+Terminal, all: n 51 tickers 47 mean 1012 [165.0, 1964.0] median 26 win 51% wo5 50 wo10 -365 worst [-2565. -2110. -2052.] best [ 9476. 10125. 12389.]
+  2023: n 20 tickers 18 mean 437 [-460.0, 1676.0] median -388 win 45% wo5 -646 wo10 -1176 worst [-2052. -1478. -1444.] best [1801. 3663. 9476.]
+  2024: n 31 tickers 30 mean 1383 [178.0, 2706.0] median 154 win 55% wo5 -107 wo10 -641 worst [-2565. -2110. -1609.] best [ 9174. 10125. 12389.]
+in both, Terminal: n 49 tickers 46 mean 1135 [297.0, 2111.0] median 32 win 53% wo5 143 wo10 -281 worst [-2110. -2052. -1609.] best [ 9476. 10125. 12389.]
+in both, study minute bars: n 49 tickers 46 mean 1047 [291.0, 1938.0] median 146 win 55% wo5 198 wo10 -252 worst [-2074. -1969. -1818.] best [9208. 9401. 9781.]
+correlation 0.955
+only in the Terminal: n 2 tickers 2 mean -2004 [-2565.0, -1444.0] median -2004 win 0% wo5 nan wo10 nan worst [-2565. -1444.] best [-2565. -1444.]
+only in the study:
+                                   size     mean
+why                                             
+gain+elig                             2   6056.0
+halted+rest+gain+elig+spread+list    30   -732.0
+ok                                    1  13686.0
+spread                               11    410.0
+trades on added extreme days 1
+without them: n 50 tickers 47 mean 785 [23.0, 1670.0] median -46 win 50% wo5 -78 wo10 -419 worst [-2565. -2110. -2052.] best [ 9174.  9476. 10125.]
+exits {'flat_at': 26, 'trail': 25} | doubled 6
+   ticker        date    m  entry_px  exit_px        net_bp exit_reason
+21   HOLO  2024-02-07  400      5.93    13.29  12388.641717     flat_at
+27   CADL  2024-04-04  515      2.94     5.93  10124.724986     flat_at
+6    CXAI  2023-04-13  393      3.69     7.20   9475.972466       trail
+38   GLMD  2024-09-17  401      9.12    17.50   9173.626645       trail
+48   SIDU  2024-12-16  435      2.80     5.10   8166.757929       trail
+45   VCIG  2024-11-27  393      3.65     5.78   5799.104975       trail
+9    UCAR  2023-06-01  379      5.86     8.02   3663.158778       trail
+50   AIRE  2024-12-26  475      2.58     3.32   2816.828310       trail

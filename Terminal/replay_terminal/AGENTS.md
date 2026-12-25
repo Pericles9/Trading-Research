@@ -326,6 +326,7 @@ def signals(ctx, p):
 - `{kind: "dev"}`: the dev sample v3.
 - `{kind: "list", events: ["TICKER:YYYY-MM-DD", ...]}`: an explicit list.
 - `{kind: "filter", date_from, date_to, min_momentum, max_momentum, segments, coverage, exclude_eth_dominant, sample, seed}`: full tier.
+- `include_dropped: true` in a list or filter also admits the common-stock days `in_scope` leaves out (the most extreme squeeze days), and reports `n_dropped_added`.
 
 **Settings** (`settings`): `step_s` (1-60), `signal_lag_ms`, `order_latency_ms`, `fill_model` (`touch` | `next_print` | `eff_spread`; marketable orders), `session` (`rth` | `all` | `pre` | `post`),
 `max_stale_ms`, `eff_window_s`, `limit_fill` (`through` | `queue` | `touch`; resting orders), `fees` (`none` | `retail` | `retail_high`). Sweeps and grids can vary any of these, or any strategy parameter.

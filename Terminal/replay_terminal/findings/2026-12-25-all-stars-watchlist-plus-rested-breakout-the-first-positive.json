@@ -17,7 +17,9 @@
   "results/squeeze_stars/watchlist_dev.txt",
   "results/squeeze_stars/watchlist_read.txt",
   "results/squeeze_stars/watchlist_break.txt",
-  "results/squeeze_stars/watchlist_trades_ticks.csv"
+  "results/squeeze_stars/watchlist_trades_ticks.csv",
+  "results/squeeze_stars/terminal_compare.txt",
+  "results/squeeze_stars/terminal_sensitivity.txt"
  ],
  "strategies": [],
  "tags": [
@@ -30,6 +32,16 @@
  ],
  "author": "agent",
  "created": 1798230929.768348,
- "updated": 1798230929.768348,
- "updates": []
+ "updated": 1798232563.1895711,
+ "updates": [
+  {
+   "t": 1798232563.1895711,
+   "author": "agent",
+   "text": "Correction after rebuilding it in the Terminal: 30 of the 93 trades of 2023-24 were signalled in the minute a trading halt began, and the tick replay here filled them at frozen quotes, so its +570 bp is not a valid fill; 11 more passed the spread rule on quotes from inside a halt. The prior close used was the last trade before 16:00, not the official close; with official closes the minute-bar result for 2023-24 is +571 bp [-31, 1,248], n 87, -8 without the best 5, which does not pass the pre-set line. The Terminal's own run (51 trades, +1,012 bp) replaces these numbers.",
+   "evidence_added": [
+    "results/squeeze_stars/terminal_compare.txt",
+    "results/squeeze_stars/terminal_sensitivity.txt"
+   ]
+  }
+ ]
 }

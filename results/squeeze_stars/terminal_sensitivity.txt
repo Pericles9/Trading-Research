@@ -1,0 +1,10 @@
+dev joined 1067 my trades 66 731
+read joined 1202 my trades 87 571
+Terminal 2023-24, list re-scored with official closes: n 52 tickers 47 mean 1025 [215.0, 1943.0] median 29 wo5 85
+  off that list: n 95 tickers 80 mean -66 [-346.0, 250.0] median -224 wo5 -287
+minute bars, frozen list, signals clear of halts: n 57 tickers 53 mean 581 [-79.0, 1317.0] median -41 wo5 -13
+   in or right after a halt: n 9 mean -392.0
+minute bars, official closes, signals clear of halts: n 59 tickers 55 mean 838 [130.0, 1630.0] median 29 wo5 178
+   in or right after a halt: n 7 mean -174.0
+minute bars, frozen list 2023-24 (same rough rule), signals clear of halts: n 55 tickers 51 mean 1311 [482.0, 2303.0] median 161 wo5 435
+   in or right after a halt: n 38 mean -328.0

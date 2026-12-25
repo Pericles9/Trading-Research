@@ -1,0 +1,12 @@
+"""The Terminal's 2023-24 run against the study's own trades: what is shared, what each has alone, and why.  terminal_compare.py RUN_HASH DIR"""
+import sys, numpy as np, pandas as pd
+rh, D = sys.argv[1:3]; T = pd.read_parquet(f"Terminal/replay_terminal/user/backtests/{rh}/trades.parquet"); T = T[T.status == "closed"].copy(); T["m"] = np.floor(T.t_dec / 6e4).astype(int) - 1; T.to_csv("results/squeeze_stars/terminal_trades.csv", index=False)
+def ci(x, t, lv=95):
+    g = pd.DataFrame(dict(x=np.asarray(x, float), n=1., t=np.asarray(t))).groupby("t").sum().values; q = g[np.random.default_rng(1).integers(0, len(g), (4000, len(g)))].sum(1); return np.percentile(q[:, 0] / q[:, 1], [(100 - lv) / 2, 50 + lv / 2]).round().tolist()
+def line(nm, x, t): s = np.sort(np.asarray(x, float)); print(f"{nm}: n {len(s)} tickers {pd.Series(t).nunique()} mean {s.mean():.0f} {ci(x, t)} median {np.median(s):.0f} win {100 * (s > 0).mean():.0f}% wo5 {s[:-5].mean():.0f} wo10 {s[:-10].mean():.0f} worst {s[:3].round()} best {s[-3:].round()}")
+line("Terminal, all", T.net_bp, T.ticker); J = pd.read_csv("Terminal/replay_terminal/indicators/_squeeze_watchlist.csv", keep_default_na=False)
+for y in ("2023", "2024"): u = T[T.date.str[:4] == y]; line("  " + y, u.net_bp, u.ticker)
+R = pd.read_csv(D + "/diag_read.csv", keep_default_na=False).rename(columns={"tk": "ticker", "d": "date"}); a = T.merge(R[["ticker", "date", "m", "net", "tick", "why"]], on=["ticker", "date", "m"], how="outer", indicator=True)
+b = a[a._merge == "both"]; line("in both, Terminal", b.net_bp, b.ticker); line("in both, study minute bars", b.net, b.ticker); print("correlation", round(b.net_bp.corr(b.net), 3)); o = a[a._merge == "left_only"]; line("only in the Terminal", o.net_bp, o.ticker); s = a[a._merge == "right_only"]; print("only in the study:"); print(s.groupby("why").net.agg(["size", "mean"]).round().to_string())
+ev = pd.read_parquet(D + "/ev2.parquet", columns=["ticker", "d", "in_scope"]); dr = set(zip(ev.ticker[~ev.in_scope.astype(bool)], ev.d[~ev.in_scope.astype(bool)].dt.strftime("%Y-%m-%d"))); k = np.array([(x, y) in dr for x, y in zip(T.ticker, T.date)]); print("trades on added extreme days", int(k.sum())); line("without them", T.net_bp[~k], T.ticker[~k])
+print("exits", T.exit_reason.value_counts().to_dict(), "| doubled", int((T.mfe_bp >= 1e4).sum()) if "mfe_bp" in T else list(T.columns)); print(T.nlargest(8, "net_bp")[["ticker", "date", "m", "entry_px", "exit_px", "net_bp", "exit_reason"]].to_string())
