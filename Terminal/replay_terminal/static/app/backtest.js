@@ -238,8 +238,14 @@ async function loadTrades() {
 }
 
 $('#find').addEventListener('input', drawList);
-const setTab = (lib, finds = false, agents = false) => { $('#wrap').classList.toggle('lib', lib); $('#tabAgents').classList.toggle('on', agents); $('#tabLib').classList.toggle('on', lib && !finds && !agents); $('#tabFind').classList.toggle('on', finds); $('#tabRuns').classList.toggle('on', !lib); };
-let FINDMOD = null;
+const setTab = (lib, finds = false, agents = false, studies = false) => { if (STUDYMOD && !studies) STUDYMOD.leave(); $('#tabStudies').classList.toggle('on', studies); $('#wrap').classList.toggle('lib', lib); $('#tabAgents').classList.toggle('on', agents); $('#tabLib').classList.toggle('on', lib && !finds && !agents && !studies); $('#tabFind').classList.toggle('on', finds); $('#tabRuns').classList.toggle('on', !lib); };
+let FINDMOD = null, STUDYMOD = null;
+async function showStudies(cid, sid, msg) {
+  setTab(true, false, false, true);
+  try { STUDYMOD = STUDYMOD || await import('/static/app/studies.js'); } catch (e) { status(`could not load the studies: ${e.message}`, true); return; }
+  status('');
+  await STUDYMOD.show({ side: $('#libside'), main: $('#libmain'), cid, sid, msg });
+}
 async function showFindings(fid) {
   setTab(true, true);
   try { FINDMOD = FINDMOD || await import('/static/app/findingspanel.js'); } catch (e) { status(`could not load the findings: ${e.message}`, true); return; }
@@ -270,6 +276,7 @@ const fromHash = () => {
   if (h.startsWith('file/')) { if (LIBMOD) LIBMOD.leave(); showFile(h.slice(5).split('/').map(decodeURIComponent).join('/')); return; }
   if (h === 'library' || h.startsWith('library/')) { showLibrary(h.split('/')[1] || null); return; }
   if (h === 'findings' || h.startsWith('findings/')) { if (LIBMOD) LIBMOD.leave(); showFindings(h.split('/')[1] || null); return; }
+  if (h === 'studies' || h.startsWith('studies/')) { if (LIBMOD) LIBMOD.leave(); showStudies(...h.split('/').slice(1, 4)); return; }
   if (h === 'agents' || h.startsWith('agents/')) { if (LIBMOD) LIBMOD.leave(); showAgents(h.split('/')[1] || null, h.split('/')[2] || null); return; }
   if (LIBMOD) LIBMOD.leave();
   setTab(false);

@@ -1,0 +1,307 @@
+{
+ "title": "Bet size: volatility, drawdown and long-run growth",
+ "date": "2026-12-25",
+ "status": "inconclusive",
+ "messages": [
+  24
+ ],
+ "answer": "Once bets are sized to equal risk, no exit reliably beats the 25% trailing stop. The size of the bet matters far more than the exit.",
+ "done": [
+  "Fixed the scoring before computing it: return per unit of volatility, long-run growth, and return at the same drawdown.",
+  "Compared 25 exits on 57 trades of 2020-22 and 51 of 2023-24.",
+  "Repeated it with half the edge, because past results usually flatter a strategy."
+ ],
+ "numbers": [
+  "Best exit of 2020-22 on both views: selling when the breakout fails. In 2023-24 it ranks 20th and 17th of 25.",
+  "Sized so that one year in 20 falls more than 20%: 18% of the account a trade for the 25% trail, 34% for the failed-breakout exit, 21% for half off at +20%, 22% for the 8% stop.",
+  "With half the edge those become 12%, 19%, 16% and 15%, and the typical year is +8% to +9% for all of them.",
+  "The growth formula alone says to bet the whole account. At that size the typical year has a 48% fall, and one year in 20 a fall of 75% or more.",
+  "Above about $50,000 a trade a bigger position makes less money."
+ ],
+ "limits": [
+  "Trades are compounded one at a time, although up to four fell on one day.",
+  "The same-drawdown sizes were found on these same trades, so they are optimistic.",
+  "A research result, not personal financial advice."
+ ],
+ "findings": [
+  "2026-12-25-sized-to-equal-risk-no-exit-reliably-beats-the-25-trail-for"
+ ],
+ "files": [
+  "research/squeeze_stars/PLAN_sizing.md",
+  "research/squeeze_stars/sizing.py",
+  "research/squeeze_stars/sizing_checks.py",
+  "results/squeeze_stars/sizing.txt",
+  "results/squeeze_stars/sizing.csv",
+  "results/squeeze_stars/sizing_checks.txt",
+  "results/squeeze_stars/sizing_checks.csv",
+  "results/squeeze_stars/winners_returns_dev.csv",
+  "results/squeeze_stars/winners_returns_read.csv"
+ ],
+ "charts": [
+  {
+   "id": "equal_bet",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "The main exits at the same bet size",
+   "question": "Which exit grows the account most when each trade gets the same share of it?",
+   "failure": "Lines that swap places from one period to the other.",
+   "series": [
+    {
+     "name": "25% trailing stop (current)",
+     "source": "exits_2020_22",
+     "column": "today: trail 25%"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "exits_2020_22",
+     "column": "close under broken high"
+    },
+    {
+     "name": "8% fixed stop",
+     "source": "exits_2020_22",
+     "column": "stop 8%"
+    },
+    {
+     "name": "12% fixed stop",
+     "source": "exits_2020_22",
+     "column": "stop 12%"
+    },
+    {
+     "name": "sell half at +20%",
+     "source": "exits_2020_22",
+     "column": "half off at +20%"
+    },
+    {
+     "name": "25% trailing stop (current)",
+     "source": "exits_2023_24",
+     "column": "today: trail 25%"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "exits_2023_24",
+     "column": "close under broken high"
+    },
+    {
+     "name": "8% fixed stop",
+     "source": "exits_2023_24",
+     "column": "stop 8%"
+    },
+    {
+     "name": "12% fixed stop",
+     "source": "exits_2023_24",
+     "column": "stop 12%"
+    },
+    {
+     "name": "sell half at +20%",
+     "source": "exits_2023_24",
+     "column": "half off at +20%"
+    }
+   ],
+   "filters": "Same entries, exits simulated on minute bars in both periods. Five of the 25 exits."
+  },
+  {
+   "id": "same_risk",
+   "kind": "equity",
+   "bets": {
+    "file": "results/squeeze_stars/sizing_checks.csv",
+    "key": "exit",
+    "value": "f_same_risk",
+    "where": {
+     "edge": [
+      "as measured"
+     ],
+     "period": [
+      "both"
+     ]
+    }
+   },
+   "title": "The main exits sized to the same drawdown",
+   "question": "Which exit is best once each is sized to the same risk?",
+   "failure": "Lines that swap places from one period to the other.",
+   "series": [
+    {
+     "name": "25% trailing stop (current)",
+     "source": "exits_2020_22",
+     "column": "today: trail 25%"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "exits_2020_22",
+     "column": "close under broken high"
+    },
+    {
+     "name": "8% fixed stop",
+     "source": "exits_2020_22",
+     "column": "stop 8%"
+    },
+    {
+     "name": "12% fixed stop",
+     "source": "exits_2020_22",
+     "column": "stop 12%"
+    },
+    {
+     "name": "sell half at +20%",
+     "source": "exits_2020_22",
+     "column": "half off at +20%"
+    },
+    {
+     "name": "25% trailing stop (current)",
+     "source": "exits_2023_24",
+     "column": "today: trail 25%"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "exits_2023_24",
+     "column": "close under broken high"
+    },
+    {
+     "name": "8% fixed stop",
+     "source": "exits_2023_24",
+     "column": "stop 8%"
+    },
+    {
+     "name": "12% fixed stop",
+     "source": "exits_2023_24",
+     "column": "stop 12%"
+    },
+    {
+     "name": "sell half at +20%",
+     "source": "exits_2023_24",
+     "column": "half off at +20%"
+    }
+   ],
+   "filters": "Each exit's bet is the one at which one simulated year in 20 falls more than 20%, found on both periods together."
+  },
+  {
+   "id": "same_risk_half",
+   "kind": "equity",
+   "bets": {
+    "file": "results/squeeze_stars/sizing_checks.csv",
+    "key": "exit",
+    "value": "f_same_risk",
+    "where": {
+     "edge": [
+      "half"
+     ],
+     "period": [
+      "both"
+     ]
+    }
+   },
+   "title": "The same, with bets set for half the measured edge",
+   "question": "What do the more careful bet sizes look like?",
+   "failure": "Falls that are still too deep to live with.",
+   "series": [
+    {
+     "name": "25% trailing stop (current)",
+     "source": "exits_2020_22",
+     "column": "today: trail 25%"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "exits_2020_22",
+     "column": "close under broken high"
+    },
+    {
+     "name": "8% fixed stop",
+     "source": "exits_2020_22",
+     "column": "stop 8%"
+    },
+    {
+     "name": "12% fixed stop",
+     "source": "exits_2020_22",
+     "column": "stop 12%"
+    },
+    {
+     "name": "sell half at +20%",
+     "source": "exits_2020_22",
+     "column": "half off at +20%"
+    },
+    {
+     "name": "25% trailing stop (current)",
+     "source": "exits_2023_24",
+     "column": "today: trail 25%"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "exits_2023_24",
+     "column": "close under broken high"
+    },
+    {
+     "name": "8% fixed stop",
+     "source": "exits_2023_24",
+     "column": "stop 8%"
+    },
+    {
+     "name": "12% fixed stop",
+     "source": "exits_2023_24",
+     "column": "stop 12%"
+    },
+    {
+     "name": "sell half at +20%",
+     "source": "exits_2023_24",
+     "column": "half off at +20%"
+    }
+   ],
+   "filters": "Only the bets assume half the edge; the trades are the ones that happened."
+  },
+  {
+   "id": "growth",
+   "kind": "growth",
+   "title": "Long-run growth against bet size",
+   "question": "How big a bet grows the account fastest, and how much does that depend on the edge being real?",
+   "failure": "A best bet that drops sharply when the edge is cut in half.",
+   "series": [
+    {
+     "name": "25% trailing stop",
+     "source": "exits_2020_22"
+    },
+    {
+     "name": "25% trailing stop",
+     "source": "exits_2023_24"
+    }
+   ],
+   "filters": "Minute bars in both periods."
+  },
+  {
+   "id": "sharpe",
+   "kind": "pairs",
+   "title": "Return per unit of volatility, all 25 exits",
+   "question": "Does the best exit of one period stay the best in the next?",
+   "failure": "No agreement between the two rankings.",
+   "item": "exit",
+   "x_title": "average return divided by its volatility, per year (a Sharpe ratio)",
+   "parts": [
+    {
+     "file": "results/squeeze_stars/sizing.csv",
+     "name": "2020-22",
+     "key": "exit",
+     "value": "sharpe_20"
+    },
+    {
+     "file": "results/squeeze_stars/sizing.csv",
+     "name": "2023-24",
+     "key": "exit",
+     "value": "sharpe_23"
+    }
+   ],
+   "rename": {
+    "today: trail 25%": "25% trailing stop (current)",
+    "close under broken high": "sell when the breakout fails",
+    "half off at +20%": "sell half at +20%",
+    "stop 8%": "8% fixed stop",
+    "stop 12%": "12% fixed stop"
+   },
+   "filters": "All 25 exits, minute bars."
+  },
+  {
+   "id": "size",
+   "kind": "size",
+   "file": "results/squeeze_stars/terminal_size.csv",
+   "title": "Dollars made against position size",
+   "question": "Where does compounding stop because the order book runs out?",
+   "failure": "Dollars made that stop growing at a small position.",
+   "filters": "2023-24 on ticks, orders walked through the Nasdaq book, HOLO left out because it has no book data."
+  }
+ ]
+}

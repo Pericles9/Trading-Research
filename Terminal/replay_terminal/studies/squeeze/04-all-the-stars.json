@@ -1,0 +1,150 @@
+{
+ "title": "All the stars together: one score for the whole picture",
+ "date": "2026-12-25",
+ "status": "not_supported_here",
+ "messages": [
+  16
+ ],
+ "answer": "Scoring everything together does find huge squeezes: 8.6% of the top picks doubled, against 0.8% of random moments. Bought straight away it still loses, because the misses cost more than the hits pay.",
+ "done": [
+  "Listed 23 signs in 8 groups first: fuel, catalyst, crowd, price action, halts, spread, how hot the market is, and setup.",
+  "Built a simple count and a learned score on 2020-22, froze both, then read 2023-24 once.",
+  "Checked the Nasdaq order book at each entry."
+ ],
+ "numbers": [
+  "Learned score, top picks: 15 of 174 doubled; average -2.8% [-8.0, +3.2].",
+  "Simple count, four or more groups: -2.6% on 4,363 trades.",
+  "The 15 that doubled made 80% on average and the other 159 lost 10.6%. About 12% would have to double to break even.",
+  "Removing any one of the 8 groups barely changed the result.",
+  "Entries where the order book looked bullish did worse in both years."
+ ],
+ "limits": [
+  "Borrow fees, headlines, social media, options and the broad market are not on disk.",
+  "Float, news and short interest are stand-ins: shares outstanding, SEC filings and the twice-monthly count."
+ ],
+ "findings": [
+  "2026-12-25-all-squeeze-ingredients-together-lined-up-stars-do-find-doub"
+ ],
+ "files": [
+  "research/squeeze_stars/PLAN.md",
+  "research/squeeze_stars/build.py",
+  "research/squeeze_stars/score.py",
+  "research/squeeze_stars/book.py",
+  "research/squeeze_stars/why.py",
+  "results/squeeze_stars/read_output.txt",
+  "results/squeeze_stars/dev_output.txt",
+  "results/squeeze_stars/book_output.txt",
+  "results/squeeze_stars/read.csv",
+  "results/squeeze_stars/trades_learned.csv"
+ ],
+ "sources": {
+  "learned": {
+   "period": "2023-24",
+   "basis": "minute bars",
+   "file": "results/squeeze_stars/trades_learned.csv",
+   "date": "d",
+   "order": "m",
+   "ret": "net",
+   "unit": "bp",
+   "years": 2
+  }
+ },
+ "charts": [
+  {
+   "id": "rules",
+   "kind": "intervals",
+   "title": "The score as a buy signal",
+   "question": "Does buying when the stars line up pay after costs?",
+   "failure": "Averages left of zero, no better than a random minute.",
+   "filters": "25% trailing stop, minute bars, extreme days added back.",
+   "parts": [
+    {
+     "file": "results/squeeze_stars/dev.csv",
+     "name": "2020-22",
+     "where": {
+      "cell": [
+       "hand G=4",
+       "hand G=5",
+       "hand G=6",
+       "hand G=7",
+       "learned top 1%",
+       "learned top 2%",
+       "learned top 5%",
+       "learned top 10%",
+       "random minute, 5 per event"
+      ]
+     },
+     "label": "cell",
+     "rename": {
+      "hand G=4": "4 or more groups lined up",
+      "hand G=5": "5 or more groups lined up",
+      "hand G=6": "6 or more groups lined up",
+      "hand G=7": "7 or more groups lined up",
+      "learned top 1%": "learned score, top 1%",
+      "learned top 2%": "learned score, top 2%",
+      "learned top 5%": "learned score, top 5%",
+      "learned top 10%": "learned score, top 10%",
+      "random minute, 5 per event": "random minute"
+     }
+    },
+    {
+     "file": "results/squeeze_stars/read.csv",
+     "name": "2023-24",
+     "where": {
+      "cell": [
+       "(all) hand G=4",
+       "(all) hand G=5",
+       "(all) hand G=6",
+       "(all) hand G=7",
+       "(all) learned top 1%",
+       "(all) learned top 2%",
+       "(all) learned top 5%",
+       "(all) learned top 10%",
+       "random minute, 5 per event"
+      ]
+     },
+     "label": "cell",
+     "rename": {
+      "(all) hand G=4": "4 or more groups lined up",
+      "(all) hand G=5": "5 or more groups lined up",
+      "(all) hand G=6": "6 or more groups lined up",
+      "(all) hand G=7": "7 or more groups lined up",
+      "(all) learned top 1%": "learned score, top 1%",
+      "(all) learned top 2%": "learned score, top 2%",
+      "(all) learned top 5%": "learned score, top 5%",
+      "(all) learned top 10%": "learned score, top 10%",
+      "random minute, 5 per event": "random minute"
+     }
+    }
+   ]
+  },
+  {
+   "id": "equity",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "Buying the learned score's top picks: account and drawdown",
+   "question": "Did finding the doublings make money?",
+   "failure": "A flat or falling line, or a rise made by one or two steps.",
+   "series": [
+    {
+     "name": "Learned score, top 2%",
+     "source": "learned"
+    }
+   ],
+   "filters": "Bought the first minute the score is high, 25% trailing stop."
+  },
+  {
+   "id": "trades",
+   "kind": "distribution",
+   "title": "Every top pick",
+   "question": "Do the doublings pay for the misses?",
+   "failure": "A box well below zero that the few high dots cannot make up for.",
+   "series": [
+    {
+     "name": "Learned score, top 2%",
+     "source": "learned"
+    }
+   ]
+  }
+ ]
+}

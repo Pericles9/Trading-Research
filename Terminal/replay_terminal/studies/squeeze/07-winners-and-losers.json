@@ -1,0 +1,254 @@
+{
+ "title": "Winners against losers, and whether chart signals can cut the bad ones",
+ "date": "2026-12-25",
+ "status": "not_supported_here",
+ "messages": [
+  22
+ ],
+ "answer": "Winners and losers look the same at the moment of buying. They split within minutes. Chart-based exits halve the bad losses but cost more in big winners than they save, so the rules were left alone.",
+ "done": [
+  "Listed 24 entry signals and 24 exits before looking.",
+  "Picked on 2020-22 (57 trades), froze the picks, then read 2023-24 (51 trades).",
+  "Ran fixed stops on ticks in the Terminal."
+ ],
+ "numbers": [
+  "The strongest entry signal separated winners from losers no better than shuffled data, in both periods.",
+  "Of 11 filters that looked good in 2020-22, 2 still helped in 2023-24.",
+  "Big winners dipped 2-4% at most in the typical case and peaked after about two and a half hours. Bad losers peaked within 2 to 6 minutes, up 4-8%.",
+  "Selling when price closes back under the broken high, 2023-24: average +5.3% against +9.3%, worst quarter of trades -7.3% against -16.1%. It cut 3 of the 10 big winners to under half.",
+  "Fixed stops on ticks, 2023-24: none +10.1%, 12% stop +9.3%, 8% stop +8.1%, 5% stop +4.8%."
+ ],
+ "limits": [
+  "With 22 big winners in all, only large differences could be seen.",
+  "The failed-breakout exit was not run on ticks in this study."
+ ],
+ "findings": [
+  "2026-12-25-squeeze-breakout-winners-and-losers-look-alike-at-entry-char"
+ ],
+ "runs": {
+  "0913a2fddd2a": "no fixed stop",
+  "1e1f53c766bd": "5% stop",
+  "17246ac0b966": "8% stop",
+  "e7a4a5f9689c": "12% stop"
+ },
+ "files": [
+  "research/squeeze_stars/PLAN_winners.md",
+  "research/squeeze_stars/winners.py",
+  "research/squeeze_stars/winners_extra.py",
+  "results/squeeze_stars/frozen_winners.json",
+  "results/squeeze_stars/winners_dev.txt",
+  "results/squeeze_stars/winners_read.txt",
+  "results/squeeze_stars/winners_extra.txt",
+  "results/squeeze_stars/winners_signals_dev.csv",
+  "results/squeeze_stars/winners_signals_read.csv",
+  "results/squeeze_stars/winners_exits_dev.csv",
+  "results/squeeze_stars/winners_exits_read.csv"
+ ],
+ "sources": {
+  "s0": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_0913a2fddd2a.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "s5": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_1e1f53c766bd.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "s8": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_17246ac0b966.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "s12": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_e7a4a5f9689c.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  }
+ },
+ "charts": [
+  {
+   "id": "signals",
+   "kind": "pairs",
+   "title": "Can an entry signal tell winners from losers?",
+   "question": "Which signals separate them, and do they agree across periods?",
+   "failure": "Dots close to 0.5, or the two periods on opposite sides of it.",
+   "ref": 0.5,
+   "item": "signal",
+   "x_title": "how well the signal separates winners from losers (0.5 = not at all, 1 = winners always higher, 0 = always lower)",
+   "rename": {
+    "above_vwap": "distance above VWAP",
+    "above_level": "close above the broken high",
+    "bar_body": "size of the breakout candle",
+    "close_in_bar": "close near the candle's top",
+    "vol_surge": "breakout volume",
+    "base_depth": "depth of the base",
+    "base_len": "length of the base",
+    "range10": "range, last 10 minutes",
+    "base_vol": "volume in the base",
+    "higher_low": "higher low in the base",
+    "rsi": "RSI",
+    "ema9_20": "EMA 9 over EMA 20",
+    "macd": "MACD",
+    "atr_pct": "ATR (volatility)",
+    "gain": "gain on the day",
+    "gain30": "gain, last 30 minutes",
+    "minute": "time of day",
+    "price": "price",
+    "spread": "spread",
+    "to_half": "distance to the next half dollar",
+    "level_premkt": "broken high set premarket",
+    "earlier_breaks": "earlier breakouts today",
+    "up_halts": "upward halts today",
+    "score": "all-stars score"
+   },
+   "filters": "The strategy's 57 trades of 2020-22 and 51 of 2023-24.",
+   "parts": [
+    {
+     "file": "results/squeeze_stars/winners_signals_dev.csv",
+     "name": "2020-22",
+     "key": "signal",
+     "value": "auc_small"
+    },
+    {
+     "file": "results/squeeze_stars/winners_signals_read.csv",
+     "name": "2023-24",
+     "key": "signal",
+     "value": "auc_small"
+    }
+   ]
+  },
+  {
+   "id": "exit_trades",
+   "kind": "distribution",
+   "title": "What each exit does to the trades",
+   "question": "Does an exit cut the bad losers without cutting the big winners?",
+   "failure": "Fewer dots far below zero, but also fewer far above.",
+   "series": [
+    {
+     "name": "25% trailing stop (current)",
+     "source": "exits_2020_22",
+     "column": "today: trail 25%"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "exits_2020_22",
+     "column": "close under broken high"
+    },
+    {
+     "name": "8% fixed stop",
+     "source": "exits_2020_22",
+     "column": "stop 8%"
+    },
+    {
+     "name": "12% fixed stop",
+     "source": "exits_2020_22",
+     "column": "stop 12%"
+    },
+    {
+     "name": "sell half at +20%",
+     "source": "exits_2020_22",
+     "column": "half off at +20%"
+    },
+    {
+     "name": "25% trailing stop (current)",
+     "source": "exits_2023_24",
+     "column": "today: trail 25%"
+    },
+    {
+     "name": "sell when the breakout fails",
+     "source": "exits_2023_24",
+     "column": "close under broken high"
+    },
+    {
+     "name": "8% fixed stop",
+     "source": "exits_2023_24",
+     "column": "stop 8%"
+    },
+    {
+     "name": "12% fixed stop",
+     "source": "exits_2023_24",
+     "column": "stop 12%"
+    },
+    {
+     "name": "sell half at +20%",
+     "source": "exits_2023_24",
+     "column": "half off at +20%"
+    }
+   ],
+   "filters": "Same entries, exits simulated on minute bars. Five of the 25 exits; all are in the files."
+  },
+  {
+   "id": "stops",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "Fixed stops on ticks: account and drawdown",
+   "question": "Is a fixed stop worth having?",
+   "failure": "Lines that end lower without shallower falls.",
+   "series": [
+    {
+     "name": "no fixed stop",
+     "source": "s0"
+    },
+    {
+     "name": "12% stop",
+     "source": "s12"
+    },
+    {
+     "name": "8% stop",
+     "source": "s8"
+    },
+    {
+     "name": "5% stop",
+     "source": "s5"
+    }
+   ],
+   "filters": "All keep the 25% trailing stop. A stopped stock can be bought again, so the number of trades differs."
+  },
+  {
+   "id": "stop_trades",
+   "kind": "distribution",
+   "title": "Fixed stops on ticks: every trade",
+   "question": "What does a stop change, trade by trade?",
+   "failure": "Losses that still go past the stop, and winners missing at the top.",
+   "series": [
+    {
+     "name": "no fixed stop",
+     "source": "s0"
+    },
+    {
+     "name": "12% stop",
+     "source": "s12"
+    },
+    {
+     "name": "8% stop",
+     "source": "s8"
+    },
+    {
+     "name": "5% stop",
+     "source": "s5"
+    }
+   ]
+  }
+ ]
+}

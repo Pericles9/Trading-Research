@@ -1,0 +1,112 @@
+{
+ "title": "Targeting squeezes on the long side",
+ "summary": "Every study of one conversation (24 and 25 December 2026), in order. It started from \"target the squeezes with the data we have\". Buying strength lost money, forced short covering led nowhere, and scoring all the squeeze ingredients together found the right stocks at the wrong moments. Using that score as a watchlist and buying only a rested breakout is the one version that made money after costs. It is a lead, not a proven edge: a handful of trades make nearly all of it.",
+ "limits": [
+  "Everything here is exploration on 2020-24, years that were already studied. The breakout rule was chosen after seeing them, so no chart here is a fresh test.",
+  "2020-22 is priced on minute bars, because its ticks are no longer on this computer. 2023-24 is priced on ticks where the chart says so. The two are never joined into one curve.",
+  "On minute bars, only 22 trades across both periods gained more than 25%, so results move a lot with a few trades.",
+  "2025 is sealed and has not been read."
+ ],
+ "sources": {
+  "strategy_bars": {
+   "period": "2020-22",
+   "basis": "minute bars",
+   "file": "results/squeeze_stars/winners_returns_dev.csv",
+   "date": "d",
+   "order": "m",
+   "ret": "today: trail 25%",
+   "unit": "fraction",
+   "years": 3
+  },
+  "strategy_ticks": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "results/squeeze_stars/terminal_trades.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  },
+  "exits_2020_22": {
+   "period": "2020-22",
+   "basis": "minute bars",
+   "file": "results/squeeze_stars/winners_returns_dev.csv",
+   "date": "d",
+   "order": "m",
+   "ret": "today: trail 25%",
+   "unit": "fraction",
+   "years": 3
+  },
+  "exits_2023_24": {
+   "period": "2023-24",
+   "basis": "minute bars",
+   "file": "results/squeeze_stars/winners_returns_read.csv",
+   "date": "d",
+   "order": "m",
+   "ret": "today: trail 25%",
+   "unit": "fraction",
+   "years": 2
+  }
+ },
+ "message_notes": {
+  "2": "Corrected later: this study's halt rule missed most trading halts. See the all-stars study.",
+  "19": "Corrected later: the tick fills behind +5.7% were not valid (30 of 93 trades were signalled as a halt began). See the Terminal study."
+ },
+ "charts": [
+  {
+   "id": "equity",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "The strategy: account and drawdown",
+   "question": "Would the watchlist breakout have grown an account, and how deep were the falls?",
+   "failure": "A flat or falling line, or a rise made by one or two steps.",
+   "series": [
+    {
+     "name": "Strategy",
+     "source": "strategy_bars"
+    },
+    {
+     "name": "Strategy",
+     "source": "strategy_ticks"
+    }
+   ],
+   "filters": "Strategy trades whose signal is clear of trading halts, 25% trailing stop, out by 15:55."
+  },
+  {
+   "id": "trades",
+   "kind": "distribution",
+   "title": "Every trade of the strategy",
+   "question": "Is the average made by many trades or by a few?",
+   "failure": "An average above zero carried by a few dots far above a box that sits at or below zero.",
+   "series": [
+    {
+     "name": "Strategy",
+     "source": "strategy_bars"
+    },
+    {
+     "name": "Strategy",
+     "source": "strategy_ticks"
+    }
+   ],
+   "filters": "Same trades as the curve above."
+  },
+  {
+   "id": "without_best",
+   "kind": "without_best",
+   "title": "The average without its best trades",
+   "question": "How many trades does the profit depend on?",
+   "failure": "A line that reaches zero after leaving out only a few trades.",
+   "series": [
+    {
+     "name": "Strategy",
+     "source": "strategy_bars"
+    },
+    {
+     "name": "Strategy",
+     "source": "strategy_ticks"
+    }
+   ]
+  }
+ ]
+}

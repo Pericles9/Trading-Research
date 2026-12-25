@@ -1,0 +1,109 @@
+{
+ "title": "Forced short covering on the settlement clock",
+ "date": "2026-12-25",
+ "status": "not_supported_here",
+ "messages": [
+  5
+ ],
+ "answer": "Buying the night before short sellers must close out failed deliveries did not work. The effect moved the right way when settlement got a day shorter, but failed the test set beforehand and is far smaller than the costs.",
+ "done": [
+  "Worked out the close-out deadline for sales on the spike day: the third session after it, or the second from 28 May 2024.",
+  "Compared overnight returns on 15,476 events, split by how much of the day's volume was under water at 15:55.",
+  "Compared the real change date with 41 fake ones, with the pass line set beforehand at 95%."
+ ],
+ "numbers": [
+  "The jump at the change was +0.50% [-0.19, +1.16], larger than 73% of the fake dates. The line was 95%, so it fails.",
+  "Stocks whose short sellers were probably winning showed the same jump (+0.58%), so it does not look like trapped shorts.",
+  "Costs were assumed at 2-4% a round trip. All 21 groups lost money after them in all three periods."
+ ],
+ "limits": [
+  "The most extreme squeeze days were not in this set.",
+  "Costs use spreads from the spike day, because later days have none on disk."
+ ],
+ "findings": [
+  "2026-12-25-forced-short-covering-on-the-settlement-clock-the-overnight"
+ ],
+ "files": [
+  "research/squeeze_long/PLAN_settlement_clock.md",
+  "research/squeeze_long/settlement.py",
+  "results/squeeze_long/settlement_output.txt",
+  "results/squeeze_long/settlement_grid.csv",
+  "results/squeeze_long/settlement_conditions.csv"
+ ],
+ "charts": [
+  {
+   "id": "deadline",
+   "kind": "intervals",
+   "title": "The night before the close-out deadline",
+   "question": "Do stocks with trapped short sellers rise before the deadline?",
+   "failure": "The same average for every group, and averages well under the 2-4% cost of a round trip.",
+   "filters": "Before costs; split-sized jumps left out; minute bars.",
+   "x_title": "average overnight return before costs, %, with its 95% interval",
+   "parts": [
+    {
+     "file": "results/squeeze_long/settlement_grid.csv",
+     "name": "2020-22",
+     "where": {
+      "win": [
+       "ON"
+      ],
+      "due": [
+       true
+      ],
+      "per": [
+       "2020-22"
+      ]
+     },
+     "label": "group",
+     "rename": {
+      "all": "all events",
+      "pain hi": "most shorts losing",
+      "pain lo": "most shorts winning"
+     }
+    },
+    {
+     "file": "results/squeeze_long/settlement_grid.csv",
+     "name": "2023 to May 2024",
+     "where": {
+      "win": [
+       "ON"
+      ],
+      "due": [
+       true
+      ],
+      "per": [
+       "2023-May24"
+      ]
+     },
+     "label": "group",
+     "rename": {
+      "all": "all events",
+      "pain hi": "most shorts losing",
+      "pain lo": "most shorts winning"
+     }
+    },
+    {
+     "file": "results/squeeze_long/settlement_grid.csv",
+     "name": "after the change",
+     "where": {
+      "win": [
+       "ON"
+      ],
+      "due": [
+       true
+      ],
+      "per": [
+       "after"
+      ]
+     },
+     "label": "group",
+     "rename": {
+      "all": "all events",
+      "pain hi": "most shorts losing",
+      "pain lo": "most shorts winning"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -7,6 +7,7 @@
     GET  /api/backtest/jobs[/{id}]   progress (polled); DELETE /api/backtest/jobs/{id} cancels
     GET  /api/backtest/runs[/{hash}[/trades|/figures]]   saved runs (user/backtests/): list, one run (config, summary, events), its trades (paged), its figure cards
     GET  /api/file?path= , /api/file/raw/<path>   read-only viewer for a repository file (a finding's evidence): text, parquet head, folder listing; charts and images raw (backtest/fileview.py)
+    GET  /api/studies[/{collection}/{study}[/charts/{chart}?bet=]] , /api/studies/{collection}/conversation   study collections: work written up in order, with charts computed from committed files (backtest/studies.py)
     GET  /backtest                   the results page
 
 `clock` (ms on the chart axis) runs the strategy as it would have unfolded up to the Replay clock: the market and the signals are cut there, a trade whose exit has not filled is open."""
@@ -412,6 +413,34 @@ def add_routes(routes, A, run, _json) -> None:
         b = await body_json(req)
         return await _find_call(FND.amend, req.match_info["fid"], text=b.get("text"), status=b.get("status") or None, evidence=b.get("evidence"), not_tried=b.get("not_tried") or "",
                                 author="human")
+
+    # ------------------------------------------------------------------ study collections (backtest/studies.py): work written up in order, its charts and its conversation; read-only
+    async def _study_call(fn):
+        from . import studies as ST
+        try:
+            return _json(await run(lambda: fn(ST)))
+        except ST.StudyError as e:
+            return _json({"error": str(e)}, e.status)
+
+    @routes.get("/api/studies")
+    async def bt_studies(req):
+        return await _study_call(lambda ST: {"collections": ST.listing()})
+
+    @routes.get("/api/studies/{cid}/conversation")
+    async def bt_study_conversation(req):
+        return await _study_call(lambda ST: ST.conversation_page(req.match_info["cid"]))
+
+    @routes.get("/api/studies/{cid}/{sid}")
+    async def bt_study(req):
+        return await _study_call(lambda ST: ST.study(req.match_info["cid"], req.match_info["sid"]))
+
+    @routes.get("/api/studies/{cid}/{sid}/charts/{chart}")
+    async def bt_study_chart(req):
+        try:
+            bet = float(req.query["bet"]) if "bet" in req.query else None
+        except ValueError:
+            return _json({"error": "bet must be a number"}, 400)
+        return await _study_call(lambda ST: ST.chart(req.match_info["cid"], req.match_info["sid"], req.match_info["chart"], bet))
 
     # ------------------------------------------------------------------ agent runs (agent/runs.py): every step the agents took, from their transcripts; read-only
     async def _runs_call(fn, *a):

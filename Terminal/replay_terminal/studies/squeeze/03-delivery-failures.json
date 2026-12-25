@@ -1,0 +1,133 @@
+{
+ "title": "Real delivery failures from the SEC's files",
+ "date": "2026-12-25",
+ "status": "not_supported_here",
+ "messages": [
+  7,
+  9,
+  11,
+  13
+ ],
+ "answer": "No. Stocks with the most new delivery failures did worse than the others on the night before the deadline, in both periods. The forced-covering idea was dropped, as the plan said it would be.",
+ "done": [
+  "Downloaded the SEC's fails-to-deliver files for 2020-24: 120 files, 156 MB.",
+  "Matched them to the same 15,476 events. Only 36 of 12,492 price checks disagreed.",
+  "Asked two questions: is forced covering real, and do failures that were already published help? Only the second could be traded."
+ ],
+ "numbers": [
+  "Most failures minus none, deadline night: -0.60% [-1.06, -0.16] in 2020-22 and -0.39% [-0.78, -0.03] in 2023-24.",
+  "The gap was as large one night earlier, so it is not about the deadline.",
+  "Already published failures, largest third: +0.20% and +0.02% before costs."
+ ],
+ "corrections": [
+  "The SEC refused the first requests, which carried no contact address. Cooper agreed to use an email address and typed it into their own terminal.",
+  "The first download script had no retry and crashed when one connection dropped. It was fixed and rehearsed before the second run."
+ ],
+ "findings": [
+  "2026-12-25-real-delivery-failures-do-not-mark-squeezes-names-with-the-m"
+ ],
+ "files": [
+  "research/squeeze_long/PLAN_fails.md",
+  "research/squeeze_long/fetch_fails.py",
+  "research/squeeze_long/fails.py",
+  "results/squeeze_long/fails_output.txt",
+  "results/squeeze_long/fails_grid.csv",
+  "results/squeeze_long/fails_published.csv"
+ ],
+ "charts": [
+  {
+   "id": "deadline",
+   "kind": "intervals",
+   "title": "Night before the deadline, by size of new failures",
+   "question": "Do stocks with the most undelivered shares rise the most?",
+   "failure": "No rise from \"none\" to \"largest third\", or a fall.",
+   "filters": "Before costs; split-sized jumps left out; minute bars.",
+   "x_title": "average overnight return before costs, %, with its 95% interval",
+   "parts": [
+    {
+     "file": "results/squeeze_long/fails_grid.csv",
+     "name": "2020-22",
+     "where": {
+      "era": [
+       "2020-22"
+      ],
+      "win": [
+       "deadline night"
+      ]
+     },
+     "label": "fails",
+     "rename": {
+      "none": "no new failures",
+      "lo": "smallest third",
+      "mid": "middle third",
+      "hi": "largest third"
+     }
+    },
+    {
+     "file": "results/squeeze_long/fails_grid.csv",
+     "name": "2023-24",
+     "where": {
+      "era": [
+       "2023-24"
+      ],
+      "win": [
+       "deadline night"
+      ]
+     },
+     "label": "fails",
+     "rename": {
+      "none": "no new failures",
+      "lo": "smallest third",
+      "mid": "middle third",
+      "hi": "largest third"
+     }
+    }
+   ]
+  },
+  {
+   "id": "published",
+   "kind": "intervals",
+   "title": "Overnight return by failures already published",
+   "question": "Could the published numbers be traded?",
+   "failure": "No difference between the groups, or averages far under the cost of a round trip.",
+   "filters": "Before costs, assumed at 2-4% a round trip.",
+   "x_title": "average overnight return before costs, %, with its 95% interval",
+   "parts": [
+    {
+     "file": "results/squeeze_long/fails_published.csv",
+     "name": "2020-22",
+     "where": {
+      "era": [
+       "2020-22"
+      ]
+     },
+     "label": "published",
+     "mean": "gross",
+     "rename": {
+      "none": "none published",
+      "lo": "smallest third",
+      "mid": "middle third",
+      "hi": "largest third"
+     }
+    },
+    {
+     "file": "results/squeeze_long/fails_published.csv",
+     "name": "2023-24",
+     "where": {
+      "era": [
+       "2023-24"
+      ]
+     },
+     "label": "published",
+     "mean": "gross",
+     "rename": {
+      "none": "none published",
+      "lo": "smallest third",
+      "mid": "middle third",
+      "hi": "largest third"
+     }
+    }
+   ]
+  }
+ ]
+}
