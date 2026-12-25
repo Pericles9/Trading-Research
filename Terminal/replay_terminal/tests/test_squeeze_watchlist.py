@@ -69,6 +69,38 @@ def _join(tk, d):
     return int(L[(L.ticker == tk) & (L.date == d)].join_minute.iloc[0])
 
 
+def _bars(src, cx):
+    t = src.feed(None, 500.0, None, cx).trades
+    k = (t.t >= 0) & (t.t < 16 * 60 * MIN)
+    g = pd.DataFrame({"m": (t.t[k] // MIN).astype(int), "p": t.col("price")[k]}).groupby("m").p
+    return g.max(), g.last()
+
+
+@pytest.mark.parametrize("tk,d", [("CXAI", "2023-04-13"), ("CADL", "2024-04-04")])
+def test_a_failed_breakout_is_sold_and_bought_back_only_at_a_new_day_high(app, tk, d):
+    src, cx = _day(app, tk, d)
+    s = B.get("squeeze_watchlist_breakout")
+    st = Settings.from_dict(s.settings)
+    hi, cl = _bars(src, cx)
+    base, sold, back = (run_event(src, s, q, st, context=cx) for q in ({}, {"fail_exit": True}, {"fail_exit": True, "rebuys": 3}))
+    assert run_event(src, s, {"rebuys": 3}, st, context=cx)["trades"] == base["trades"]            # buy-backs need the sale
+    assert base["trades"][0]["t_dec"] == sold["trades"][0]["t_dec"] == back["trades"][0]["t_dec"]
+    assert back["trades"][0]["exit_reason"] == sold["trades"][0]["exit_reason"] == "signal" and len(back["trades"]) > 1
+    assert back["trades"][1]["t_dec"] < min([t["t_dec"] for t in sold["trades"][1:]], default=np.inf)      # without buy-backs only a new rested breakout is bought
+    for t in back["trades"]:
+        m = int(t["t_dec"] // MIN) - 1                                                            # the closed minute the purchase was decided on
+        level = hi[hi.index < m].max()
+        assert cl[m] > level
+        held = cl[(cl.index > m) & ((cl.index + 1) * MIN < t["exit_t"])]
+        if t["exit_reason"] == "signal":
+            assert held.iloc[-1] < level and (held.iloc[:-1] >= level).all()
+        else:
+            assert (held >= level).all()
+    e, x = back["trades"][-1]["entry_t"], back["trades"][0]["exit_t"]
+    for clock in (x - 1.0, x + 1.0, e - 1500.0, e + 1.0):
+        assert equivalence(run_event(src, s, {"fail_exit": True, "rebuys": 3}, st, context=cx, clock_ms=clock), back, clock) == []
+
+
 def test_a_signal_whose_minute_ends_inside_a_halt_is_not_traded(app):
     src, cx = _day(app, "BTCT", "2024-11-12")
     r = run_event(src, B.get("squeeze_watchlist_breakout"), {}, None, context=cx)

@@ -1,0 +1,6 @@
+stock-days 50 tickers 47 days without a trade {'25% trail': 0, 'sell when it fails': 0, 'new high, 3 times': 0}
+25% trail 2a89f465a529: trades 51, mean per trade 1012 | per stock-day mean 1032 [168.121, 2001.01] median 29 win 52% worst quarter -1584 worst -2565 return per volatility 0.305 without best 5 51 | 8 big winners 7564, cut to under half 0 | 14 bad losers -1507 | exits {'flat_at': 26, 'trail': 25}
+sell when it fails d10ac80260df: trades 59, mean per trade 513 | per stock-day mean 606 [-27.642, 1357.825] median -265 win 28% worst quarter -890 worst -1412 return per volatility 0.230 without best 5 -132 | 8 big winners 3931, cut to under half 4 | 14 bad losers -519 | exits {'signal': 42, 'trail': 10, 'flat_at': 7}
+new high, 3 times c97ce6c53770: trades 72, mean per trade 612 | per stock-day mean 881 [114.4, 1734.248] median -300 win 32% worst quarter -1079 worst -1525 return per volatility 0.284 without best 5 -60 | 8 big winners 6157, cut to under half 2 | 14 bad losers -519 | exits {'signal': 53, 'trail': 10, 'flat_at': 9}
+buy-back against 25% trail: return per volatility -0.021 [-0.173, 0.095] | mean -151 [-597.239, 211.908]
+buy-back against sell when it fails: return per volatility +0.055 [-0.042, 0.192] | mean +276 [-90.286, 791.314]
