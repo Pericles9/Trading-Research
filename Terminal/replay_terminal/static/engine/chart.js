@@ -502,6 +502,8 @@ export class ChartEngine {
     return fmtPrice(p);
   }
 
+  headerText() { return this.multi ? `${this.meta.ticker}  ${this.sessions.length} sessions  ET` : `${this.meta.ticker}  ${this.meta.date}  ET`; }
+
   _drawAxes(ctx) {
     const { L, theme: T, view: v } = this;
     ctx.fillStyle = T.bg; ctx.fillRect(L.pw, 0, AXIS_R, L.H); ctx.fillRect(0, L.H - AXIS_B, L.W, AXIS_B);
@@ -523,7 +525,7 @@ export class ChartEngine {
       if (x > 28 && x < L.pw - 28) ctx.fillText(lab, x, L.H - AXIS_B / 2);
     }
     ctx.textAlign = 'left'; ctx.fillStyle = T.text;
-    ctx.fillText(this.multi ? `${this.meta.ticker}  ${this.sessions.length} sessions  ET` : `${this.meta.ticker}  ${this.meta.date}  ET`, 6, 10);
+    ctx.fillText(this.headerText(), 6, 10);
     if (this.multi) {                                                                              // one date label per visible session
       for (const s of this.sessions) {
         const xa = this._X(s.off_ms), xb = this._X(s.off_ms + this.dayMs); if (xb < 0 || xa > L.pw - 40 || xb - xa < 70) continue;

@@ -11,6 +11,10 @@ Anything not listed here either works or has not been built yet.
 - Everything else in the brief's Stage 5 is built; the items below are its limits.
 
 ## Data limits
+- **The 2020-2022 tick folders are missing from `data/filtered`** (seen 2026-12-25; 2023 and 2024 are complete). Those days open only if they were
+  opened before and a processed copy is in `cache/days/`; the event list marks the others "no ticks". Some of those copies had their header
+  blanked by an earlier bug. They are read back from the data files, without condition codes of 64 and up and without the count of prints
+  outside the session.
 - **Row-capped days.** Some of the busiest sessions are missing their start (AMC 2021-06-02 has no trades before
   12:16 ET). The chart flags it with a banner but cannot recover the prints. A stored "+30% crossing" on such a day can
   equal the first available print; the marker says so.
