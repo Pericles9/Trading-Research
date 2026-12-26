@@ -1,0 +1,41 @@
+read list trades 51 second tier 42 mean 144
+
+Sharpe, tier list
+exit     today  next open  today+open  today+fail  thirds  open+fail
+size                                                                
+equal     1.50       1.78        1.69        1.52    1.69       1.74
+atr       1.44       1.77        1.66        1.52    1.70       1.79
+range30   1.35       1.67        1.54        1.48    1.61       1.73
+sd60      1.39       1.71        1.61        1.50    1.66       1.76
+score     1.51       1.74        1.67        1.52    1.67       1.70
+
+Sharpe, tier both
+exit     today  next open  today+open  today+fail  thirds  open+fail
+size                                                                
+equal     1.57       1.84        1.75        1.59    1.76       1.81
+atr       1.52       1.85        1.73        1.62    1.78       1.87
+range30   1.41       1.72        1.59        1.55    1.68       1.80
+sd60      1.45       1.76        1.67        1.56    1.72       1.82
+score     1.56       1.79        1.72        1.58    1.72       1.75
+
+size {'atr': 1.69, 'equal': 1.69, 'score': 1.66, 'sd60': 1.64, 'range30': 1.6}
+exit {'open+fail': 1.78, 'next open': 1.76, 'thirds': 1.7, 'today+open': 1.66, 'today+fail': 1.54, 'today': 1.47}
+tier {'both': 1.68, 'list': 1.62}
+
+pick ['atr', 'open+fail', 'both']
+                             n  mean  median     sd  m_sd  sharpe  worstQ   wo1   wo5   total  tot_dd
+equal / today / list      51.0  9.26    1.42  30.31  0.31    1.50  -16.12  7.49  1.00  472.10    8.63
+atr / today / list        51.0  8.12    1.07  27.71  0.29    1.44  -17.16  6.27  0.91  413.92    6.64
+equal / open+fail / list  51.0  9.10   -1.04  25.29  0.36    1.74  -10.98  7.40  2.45  464.03   11.04
+equal / today / both      93.0  6.98   -2.06  30.49  0.23    1.57  -16.99  5.68  1.12  648.94    8.94
+atr / open+fail / list    51.0  8.17   -1.28  21.99  0.37    1.79  -10.03  6.71  2.62  416.57   14.49
+atr / open+fail / both    93.0  5.76   -2.18  21.06  0.27    1.87  -10.58  4.77  2.07  535.47   11.59
+Sharpe minus today's, atr / today / list -0.06 [-0.32, 0.19]
+Sharpe minus today's, equal / open+fail / list 0.24 [-0.04, 0.63]
+Sharpe minus today's, equal / today / both 0.07 [-0.25, 0.42]
+Sharpe minus today's, atr / open+fail / both 0.37 [-0.24, 0.97]
+without the pick's largest winner GLMD 0.42 [-0.28, 1.11] | without flagged jumps 0.3 [-0.32, 0.93]
+sizes dealt at random: Sharpe mean 1.68 95th pct 1.9 | real 1.87 beats 0.923
+rank correlation, atr with result 0.01 with |result| 0.02
+rank correlation, range30 with result -0.04 with |result| 0.08
+rank correlation, sd60 with result 0.01 with |result| 0.13

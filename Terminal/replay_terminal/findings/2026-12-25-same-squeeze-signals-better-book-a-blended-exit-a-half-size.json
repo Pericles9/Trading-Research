@@ -1,0 +1,43 @@
+{
+ "id": "2026-12-25-same-squeeze-signals-better-book-a-blended-exit-a-half-size",
+ "date": "2026-12-25",
+ "title": "Same squeeze signals, better book: a blended exit, a half-size second tier and volatility sizing raised the Sharpe ratio in both periods, but not beyond doubt",
+ "kind": "study",
+ "status": "inconclusive",
+ "looked_at": "Whether the squeeze watchlist breakout can earn more per unit of risk without any new forecast: five ways to size a trade, six exits or blends of exits, and adding breakouts of the list's 20-40% band at half size on days without a list trade. 60 books; plan and pass line committed first, pick frozen on 2020-22 by averages over settings, then 2023-24 read. Exploration: each single exit's result was already known for both periods; the sizing, blends and mixes were not.",
+ "data": "Minute bars: 57 list trades + 63 second-tier trades in 2020-22, 51 + 42 in 2023-24. Real quotes for 2023-24: 50 list days and 40 of the 42 second-tier trades.",
+ "found": "Pick: size inversely to the 14-minute average true range (0.5 to 2 times), half sold at the next open and half on a close back under the broken high (both with the 25% trail), plus the second tier at half size with today's exit. Yearly Sharpe 1.34 against 0.92 in 2020-22 (+0.42 [-0.20, 1.09]) and 1.87 against 1.50 in 2023-24 (+0.37 [-0.24, 0.97]): misses the pass line (interval above zero), meets the pre-set line for a lead: higher in both periods, gain over deepest fall 4.5 against 3.4 and 11.6 against 8.6, worst quarter of trades -13.6% against -20.3% and -10.6% against -16.1%, still higher without the largest winner (+0.42) and without flagged overnight jumps (+0.30). None of the 59 other 2020-22 books was below today's. By part, both periods together (flattering, 2020-22 chose them): blend +0.24 [-0.02, 0.52], second tier +0.10 [-0.16, 0.40], volatility size +0.07 [-0.08, 0.22], all three +0.33 [-0.07, 0.78]. Volatility sizing alone was slightly worse in 2023-24 (-0.06), and the real sizes beat randomly dealt ones in only 75% and 92% of draws, short of 95%. On real quotes, 2023-24: the pick 1.63 against 1.50 (+0.14 [-0.26, 0.83]), worst quarter -10.8% against -16.4%, average per trade 8.2% against 10.6% on 90 trades instead of 50; without HOLO, whose overnight jump alone is most of the gain and also most of the volatility, 1.70 against 1.38 (+0.32 [-0.20, 0.97]). The blend alone on real quotes: 1.35 against 1.50, without HOLO 1.57 against 1.38. The median trade is a small loss either way.",
+ "not_tried": "Building it as one Terminal strategy (half positions with different exits, holding overnight). How much size the bid takes at the next open. A cap on the overnight half after a very large day. Other tier sizes. The list scored with published short interest. Data neither part has seen: 2025 is sealed.",
+ "evidence": [
+  "research/squeeze_book/PLAN.md",
+  "research/squeeze_book/run.py",
+  "research/squeeze_book/ticks.py",
+  "research/squeeze_book/pooled.py",
+  "results/squeeze_book/frozen.json",
+  "results/squeeze_book/dev.txt",
+  "results/squeeze_book/read.txt",
+  "results/squeeze_book/ticks.txt",
+  "results/squeeze_book/pooled.txt",
+  "results/squeeze_book/books_dev.csv",
+  "results/squeeze_book/books_read.csv",
+  "run:463488c8627e",
+  "run:6c755075adf6",
+  "run:bf0b3dc17699"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "sizing",
+  "exits",
+  "overnight",
+  "portfolio",
+  "lead",
+  "long"
+ ],
+ "author": "agent",
+ "created": 1798256621.0280478,
+ "updated": 1798256621.0280478,
+ "updates": []
+}

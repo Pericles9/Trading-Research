@@ -1,0 +1,6 @@
+"""Both periods together (minute bars): Sharpe of each part minus today's, by-ticker interval.  2020-22 helped choose the pick, so this flatters it."""
+import numpy as np, pandas as pd
+T = pd.concat([pd.read_csv(f"results/squeeze_book/trades_{m}.csv", keep_default_na=False) for m in ("dev", "read")], ignore_index=True); one = (T.tier == 1).values; tk = pd.factorize(T.ticker)[0]; n = tk.max() + 1; rng = np.random.default_rng(1); BW = [np.bincount(rng.integers(0, n, n), minlength=n)[tk] for _ in range(5000)]; nd = 252 * 5
+def sh(p, w=1.): a, b = (p * w).sum() / nd, (p * p * w).sum() / nd; return a / np.sqrt(b - a * a) * np.sqrt(252)
+a, o, f = (T[c].values.astype(float) for c in ("today", "open_", "fail")); w = T.w_atr.values; bl = (o + f) / 2; l, b = one * 1., np.where(one, 1., .5); p0 = a * l
+for nm, p in {"next open": o * l, "failed breakout": f * l, "blend": bl * l, "second tier": a * b, "volatility size": a * l * w, "blend + tier": bl * b, "pick": bl * b * w}.items(): d = np.array([sh(p, x) - sh(p0, x) for x in BW]); print(f"{nm}: Sharpe {sh(p):.2f} against {sh(p0):.2f}, difference {sh(p) - sh(p0):+.2f} {np.percentile(d, [2.5, 97.5]).round(2).tolist()}, better in {100 * (d > 0).mean():.0f}% of resamples")
