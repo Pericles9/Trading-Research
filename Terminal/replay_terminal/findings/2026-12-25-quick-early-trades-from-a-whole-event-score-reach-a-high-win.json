@@ -1,0 +1,47 @@
+{
+ "id": "2026-12-25-quick-early-trades-from-a-whole-event-score-reach-a-high-win",
+ "date": "2026-12-25",
+ "title": "Quick early trades from a whole-event score reach a high win rate but not a profit: costs of 0.6-0.8% a trade are larger than any edge found",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Cooper's premise: judge the whole event at once, enter early, take a few percent, get out; high win rate, no reliance on a few huge winners, and enough trades that profit per WEEK is what counts. New scores trained on the trade itself (24 inputs plus price shape; not the old doubling score, not limited to its list). Four rounds, 162 settings, each with rules and pass line committed first, pick frozen on 2020-22, then 2023-24 read. Exploration; 2023-24 was read once per round.",
+ "data": "Minute bars, all common-stock events with $2M traded, price $1+, spread under 50 bp, from the +30% crossing: 4,384 stock-days and 581,074 minutes in 2020-22. Targets 2-5% (8% as a bridge), stops 3-8%, 30 to 120 minutes. The stop counts when a minute touches both; the target fills only if traded through.",
+ "found": "No round passed. (1) First hour, score = chance of a win: pick 2% target / 4% stop / 30 min won 70% at -3 bp a trade in 2020-22 (n 168 [-45, 38]; random entries -78) and 80% at +31 bp in 2023-24 but on only 15 trades [-92, 153]; looser cuts of the same trade lost 49-75 bp. (2) $5+ stocks, buying a 1% dip, score = net result, moving cut: pick 60% wins and -36 bp (n 155), then 53% and -57 bp (n 91). (3) All day, buy whenever predicted profit is positive, judged per week: every one of the 23 settings with trades lost in 2020-22; pick 6.8 trades a week, 62% wins, -31 bp a trade, -2.1% of a position a week [-3.9, -0.5]; 2023-24: 4.8 a week, 55%, -45 bp, -2.2% a week [-3.9, -0.6], no better than random minutes. (4) Quick exits on nine chart triggers: 1 of 90 settings above zero in 2020-22 and it then lost 68 bp a trade; 4 of 90 in 2023-24, none of them the same. Why: the 3% / 6% / 60 min trade at any allowed minute makes -23 and -22 bp BEFORE costs and -86 and -100 after. Even the score's best bands moved only about -60 to +25 bp in 30 minutes before costs. Win rates of 55-60% come free with a stop wider than the target and are paid for in the losses. Beside it, on the same measure, the breakout with the 25% trail: today's list +2.1% of a position a week in 2020-22 [-0.3, 4.7] and +6.9% in 2023-24 [2.6, 11.9]; the wider list (top 40%, already known to be positive in both) +3.3% [0.2, 6.7] and +7.6% [2.6, 12.8] with about twice the trades (0.8 and 0.9 a week). Those gains do depend on a few large winners.",
+ "not_tried": "Entries and exits both resting in the book on tick data (the dip entry here is a minute-bar approximation). Nasdaq order-book inputs. The short side: the 2020-22 archive leaves out the most extreme squeezes, which would flatter it. Stocks before the +30% crossing: not in the archive. A few single dip trades show very large gains in 2023-24 that were not checked; none is in a pick.",
+ "evidence": [
+  "research/squeeze_quick/PLAN.md",
+  "research/squeeze_quick/PLAN2.md",
+  "research/squeeze_quick/PLAN3.md",
+  "research/squeeze_quick/PLAN4.md",
+  "research/squeeze_quick/run.py",
+  "research/squeeze_quick/run2.py",
+  "research/squeeze_quick/run3.py",
+  "research/squeeze_quick/run4.py",
+  "research/squeeze_quick/costs.py",
+  "results/squeeze_quick/dev.txt",
+  "results/squeeze_quick/read.txt",
+  "results/squeeze_quick/dev2.txt",
+  "results/squeeze_quick/read2.txt",
+  "results/squeeze_quick/dev3.txt",
+  "results/squeeze_quick/read3.txt",
+  "results/squeeze_quick/dev4.txt",
+  "results/squeeze_quick/read4.txt",
+  "results/squeeze_quick/costs.txt"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "scalp",
+  "win-rate",
+  "costs",
+  "profit-per-week",
+  "model",
+  "long"
+ ],
+ "author": "agent",
+ "created": 1798257130.3163056,
+ "updated": 1798257130.3163056,
+ "updates": []
+}
