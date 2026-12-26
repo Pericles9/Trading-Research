@@ -1,0 +1,22 @@
+check: largest difference to the saved trades, bp 0.0 on 6 | not run []
+
+old trades on days that left the list or moved
+   ticker        date       net_bp
+30   BNAI  2024-05-29  -985.333751
+31   NAAS  2024-07-18  -420.702462
+40   HOLO  2024-10-09 -1788.290949
+
+trades on new or moved days
+  ticker        date      net_bp exit_reason     entry_t      why
+6   LUCY  2023-04-11 -957.206698     flat_at  34921000.0  new day
+7   BNAI  2024-05-29 -985.333751       trail  25741000.0    moved
+8   NAAS  2024-07-18 -420.702462     flat_at  39001000.0    moved
+
+           list   n  tickers    mean     lo      hi  median   win   worst  wo_top5
+0        frozen  50       47  1058.0  190.0  2023.0    29.0  52.0 -2565.0     79.0
+1       morning  50       48  1074.0  183.0  2092.0    29.0  52.0 -2565.0     97.0
+2   frozen 2023  19       18   580.0 -442.0  1953.0  -206.0  47.0 -2052.0   -589.0
+3   frozen 2024  31       30  1350.0  181.0  2621.0   154.0  55.0 -2565.0   -146.0
+4  morning 2023  20       19   503.0 -462.0  1802.0  -388.0  45.0 -2052.0   -614.0
+5  morning 2024  30       30  1455.0  190.0  2925.0   183.0  57.0 -2565.0    -81.0
+18 s

@@ -30,6 +30,24 @@ def _event_id_parts(eid: str):
     return t, d, _mom_key(float(m))
 
 
+def split_adjusted(cat: pd.DataFrame, fund: pd.DataFrame | None) -> pd.DataFrame:
+    """The prior close on the event day's own shares. The stored close is as traded, so a split that takes effect overnight reads as a price move (HOLO 2024-10-09, 1 for 20: a stock up 43% read as up
+    28-fold). Where the last split took effect after the prior session, up to the event day, `prior_close_exact` is divided by its ratio; `prior_split` keeps the ratio (NaN = none) and `prior_close_traded` the
+    price as traded. The split was announced before the open, so this is not hindsight."""
+    cat = cat.copy()
+    cat["prior_close_traded"], cat["prior_split"] = cat.prior_close_exact, np.nan
+    if fund is None:
+        return cat
+    f = fund[["ticker", "date", "mk", "spl_last_split_ratio", "spl_last_split_ns"]].dropna().drop_duplicates(["ticker", "date", "mk"])
+    m = cat[["ticker", "date", "mk", "prior_session_date"]].merge(f, on=["ticker", "date", "mk"], how="left")
+    on = pd.to_datetime(m.spl_last_split_ns.astype("float64"), unit="ns").dt.strftime("%Y-%m-%d")
+    k = (on.notna() & m.prior_session_date.notna() & (on > m.prior_session_date.astype(str)) & (on <= m.date) & (m.spl_last_split_ratio > 0)).to_numpy()
+    r = m.spl_last_split_ratio.to_numpy(dtype=float)
+    cat.loc[k, "prior_split"] = r[k]
+    cat.loc[k, "prior_close_exact"] = cat.prior_close_exact.to_numpy(dtype=float)[k] / r[k]
+    return cat
+
+
 class Catalog:
     def __init__(self):
         cat = pd.read_parquet(C.EVENTS_CATALOG, columns=[
@@ -60,7 +78,7 @@ class Catalog:
             cat = cat.merge(f[key + ["shs_shares_outstanding", "flg_last_form", "spl_reverse_split_365d"]], on=key, how="left")
         except Exception:                                          # fundamentals are optional for charting
             self.fund = None
-        self.df = cat
+        self.df = split_adjusted(cat, self.fund)
         self.dates = sorted(cat.date.dropna().unique())
         self._snap = None
 
@@ -171,7 +189,7 @@ def prior_close_for(cat: Catalog, store: DayStore, ticker: str, date: str) -> di
     session's ticks with the same rule (listing-venue code 8, then 15) and labelled; last RTH print as fallback."""
     ev = cat.event(ticker, date)
     if ev and ev.get("prior_close_available") and ev.get("prior_close_exact") is not None and not pd.isna(ev.get("prior_close_exact")):
-        return {"price": ev["prior_close_exact"], "source": f"b1:{ev['prior_close_source']}", "ts": ev.get("prior_close_ts"),
+        return {"price": ev["prior_close_exact"], "source": f"b1:{ev['prior_close_source']}" + (f", split {ev['prior_split']:g}" if ev.get("prior_split") else ""), "ts": ev.get("prior_close_ts"),
                 "session": ev.get("prior_session_date")}
     ps = prior_session(date)
     if ps is None:

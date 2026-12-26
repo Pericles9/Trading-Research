@@ -1,0 +1,35 @@
+{
+ "id": "2026-12-25-the-squeeze-watchlist-can-be-scored-live-replayed-minute-by",
+ "date": "2026-12-25",
+ "title": "The squeeze watchlist can be scored live: replayed minute by minute it gives the frozen list; dating short interest by publication changes little",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Whether the frozen all-stars score behind squeeze_watchlist_breakout can be computed one closed minute at a time from what is known then (Terminal/replay_terminal/live/squeeze_score.py), and what the hindsight found in one input was worth. Pass lines committed before the replay. The code test is pass or fail; the short-interest part is exploration.",
+ "data": "2023-24. All 4,502 stock-days the study scored, from stored minute bars (502 sessions), and 326 of them on 40 random sessions rebuilt from raw trades and quotes. Slow inputs from the study's own files; published short interest from the vendor archive.",
+ "found": "Code: from bars, 1,222 of 1,222 listed stock-days join at the same minute and none is added. From raw ticks, 99.7% agree on listed or not (line 99%) and all 94 listed in both join at the same minute; the one miss (AMIX 2024-07-17) had scored 0.0082 against a cut of 0.0081. Hindsight: the study dated short interest by its settlement date, but it is published about two weeks later; 89% of events with short interest known used a figure settled less than 14 days before. Using only figures settled more than 14 days before: 1,236 stock-days join (39 new, 25 gone, 44 at another minute). The strategy on that list, rules unchanged: n 51, 48 tickers, mean +1,018 bp [171, 1,940] by ticker, median +26, win 51%, without the best five +56; frozen list n 50, 47 tickers, +1,058 [190, 2,023], median +29, without the best five +79. The only difference is one new losing trade (LUCY 2023-04-11, -957). Without any short interest 1,366 join (219 new, 75 gone); the strategy was not run on that list. Also seen: the study gave the last quote of a minute its full life past the minute's end; stopping it there (raw-tick test) changed at most the one stock-day above. In the first run a rounding error in one input moved one join by 3 minutes (GSUN 2023-02-01); it was fixed and everything was run again.",
+ "not_tried": "A live data connection, and building the slow inputs (shares, short interest, filings, fails, prior sessions) each morning. The counts of other stocks up 50% or recently doubled include only stocks the archive kept, so their live values may differ and this cannot be tested here. Refitting the model on published short interest. The 2020-22 list with published short interest, so the cut was still chosen with the hindsight in it. Official closes on fill engine 2.",
+ "evidence": [
+  "run:463488c8627e",
+  "research/squeeze_live/PLAN.md",
+  "research/squeeze_live/replay.py",
+  "research/squeeze_live/compare.py",
+  "research/squeeze_live/strategy_pub.py",
+  "Terminal/replay_terminal/live/squeeze_score.py",
+  "results/squeeze_live/compare.txt",
+  "results/squeeze_live/strategy.txt"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "watchlist",
+  "live",
+  "look-ahead",
+  "short-interest"
+ ],
+ "author": "agent",
+ "created": 1798255924.7908208,
+ "updated": 1798255924.7908208,
+ "updates": []
+}
