@@ -468,6 +468,10 @@ and press **Docs ?** for the full documentation: the contract, how a trade happe
 
 Saved runs from agents are ordinary saved runs; they appear on the results page and in the library.
 
+## The live squeeze scorer
+`live/squeeze_score.py` computes the frozen squeeze watchlist score forward in time: raw trades and quotes in, one closed minute at a time, stocks joining the list out. Its docstring says how to feed it and what the
+caller must supply (shares, short interest from its publication date, filings, prior sessions). It connects to no data vendor and sends no orders. `research/squeeze_live/` holds the replay against the frozen list.
+
 ## Where things live
 - `cache/` is git-ignored: the events catalog, the remembered self-test passes (`cache/selftest/`) and the processed-day cache (`cache/days/`,
   about 70 MB for a 3.6M-print day; it makes re-opening a huge day take 0.2 s instead of 4 s). **Do not delete `cache/days/`:** the 2020-2022 tick

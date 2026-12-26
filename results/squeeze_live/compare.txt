@@ -1,0 +1,13 @@
+
+ticks: stock-days 326, sessions 40 | frozen list 95, replay 94 | agree 99.69% (line 99) | of 94 in both: same minute 100.0%, within one 100.00% (line 98), largest 0
+    ticker        date  in_scope     m0      s0   m   s      best
+372   AMIX  2024-07-17      True  347.0  0.0082 NaN NaN  0.000299
+
+bars: stock-days 4502, sessions 502 | frozen list 1222, replay 1222 | agree 100.00% (line 99) | of 1222 in both: same minute 100.0%, within one 100.00% (line 98), largest 0
+Empty DataFrame
+Columns: [ticker, date, in_scope, m0, s0, m, s, best]
+Index: []
+
+short interest known: research 4388 published 4285 | both 4282 same figure within 0.1% 4.4 %
+pub: joins 1236 (research inputs 1222) | new 39, gone 25, both 1197 of which same minute 1153, earlier 26, later 18
+none: joins 1366 (research inputs 1222) | new 219, gone 75, both 1147 of which same minute 972, earlier 108, later 67

@@ -1,0 +1,19 @@
+check: largest difference to the saved trades, bp 0.0 on 6 | not run []
+
+old trades on days that left the list or moved
+   ticker        date      net_bp
+31   NAAS  2024-07-18 -420.702462
+
+trades on new or moved days
+  ticker        date      net_bp exit_reason     entry_t      why
+6   LUCY  2023-04-11 -957.206698     flat_at  34921000.0  new day
+7   NAAS  2024-07-18 -420.702462     flat_at  39001000.0    moved
+
+                       list   n  tickers    mean     lo      hi  median   win   worst  wo_top5
+0                    frozen  50       47  1058.0  190.0  2023.0    29.0  52.0 -2565.0     79.0
+1  published short interest  51       48  1018.0  171.0  1940.0    26.0  51.0 -2565.0     56.0
+2               frozen 2023  19       18   580.0 -442.0  1953.0  -206.0  47.0 -2052.0   -589.0
+3               frozen 2024  31       30  1350.0  181.0  2621.0   154.0  55.0 -2565.0   -146.0
+4            published 2023  20       19   503.0 -462.0  1802.0  -388.0  45.0 -2052.0   -614.0
+5            published 2024  31       30  1350.0  181.0  2621.0   154.0  55.0 -2565.0   -146.0
+16 s
