@@ -4,7 +4,7 @@ From then on, buy each one-minute close at a new day high after at least 20 minu
 Two options, off by default (research/squeeze_stars/PLAN_reentry.md): sell when a minute closes back under the high that was broken, and after such a sale buy back a close at a new day high, at most `rebuys` times."""
 import numpy as np
 
-from Terminal.replay_terminal.backtest.strategy import Exits, Int, Number, Plan, Size, Toggle, strategy
+from Terminal.replay_terminal.backtest.strategy import Choice, Exits, Int, Number, Plan, Size, Toggle, strategy
 
 
 def failed_breakouts(ctx, p, enter, may_buy):
@@ -40,6 +40,7 @@ def failed_breakouts(ctx, p, enter, may_buy):
 
 @strategy(id="squeeze_watchlist_breakout", name="Squeeze watchlist + rested breakout (long)", category="Agent",
           params=(Toggle("watchlist", "Only stocks on the watchlist", True),
+                  Choice("list_top", "Watchlist: top % of stock-days by score", "20", ("20", "40")),
                   Int("rest_min", "The broken high had stood at least (min)", 20, min=1, max=240),
                   Number("gain_pct", "Up at least (%)", 50.0, min=0.0, max=1000.0),
                   Number("max_spread_bp", "Minute spread under (bp)", 50.0, min=1.0, max=2000.0),
@@ -57,7 +58,7 @@ def signals(ctx, p):
     enter = ((ctx.value("rested_breakout.rest") >= p["rest_min"]) & (ctx.value("rested_breakout.gain") >= p["gain_pct"] / 100.0) & (ctx.value("rested_breakout.rth_high") >= 0.3)
              & (ctx.value("rested_breakout.dollars") >= 2e6) & (ctx.value("rested_breakout.close") >= 1.0) & ok)
     if p["watchlist"]:
-        enter = enter & (ctx.value("squeeze_watchlist.on") > 0)
+        enter = enter & (ctx.value("squeeze_watchlist.on" if p["list_top"] == "20" else "squeeze_watchlist{top=40}.on") > 0)
     leave = None
     if p["fail_exit"]:
         enter, leave = failed_breakouts(ctx, p, enter, ok)

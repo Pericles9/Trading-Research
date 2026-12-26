@@ -137,3 +137,27 @@ def test_include_dropped_adds_only_common_stock_days_and_changes_nothing_when_of
     with pytest.raises(EV.Sealed):
         EV.resolve({"kind": "list", "events": [f"{tk}:2025-03-03"], "include_dropped": True}, cat)
     assert max(e["date"] for e in EV.resolve({"kind": "filter", "include_dropped": True}, cat)["events"]) < "2025-01-01"
+
+
+def test_the_wider_list_holds_every_stock_of_the_list_at_the_same_minute_or_sooner():
+    from Terminal.replay_terminal.indicators.rested_breakout import watchlist
+    a, b = watchlist(), watchlist("40")
+    assert len(a) == 2281 and len(b) == 4362
+    assert all(k in b and b[k] <= m for k, m in a.items())
+
+
+def test_the_strategy_reads_the_wider_list_only_when_asked(app):
+    from Terminal.replay_terminal.indicators.rested_breakout import watchlist
+    a, b = watchlist(), watchlist("40")
+    tk, d = "CXAI", "2023-04-13"
+    src, cx = _day(app, tk, d)
+    f = src.feed(None, 500.0, None, cx)
+    grid = np.arange(300, 720) * MIN + 500.0
+    ind = IND.get("squeeze_watchlist")
+    for top, L in (("20", a), ("40", b)):
+        np.testing.assert_array_equal(ind.evaluate(f, grid, {"delay_min": 0, "top": top})["on"], (f.u(grid) >= (L[tk, d] + 1) * MIN).astype(float))
+    s = B.get("squeeze_watchlist_breakout")
+    st = Settings.from_dict(s.settings)
+    base, same, wide = (run_event(src, s, p, st, context=cx)["trades"] for p in ({}, {"list_top": "20"}, {"list_top": "40"}))
+    assert base == same
+    assert wide and wide[0]["t_dec"] <= base[0]["t_dec"]

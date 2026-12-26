@@ -1,0 +1,6 @@
+today's list rebuilt: 2281 of 2281 | only in one 0 | other minute 0
+wide 4362 {'2020': 793, '2021': 637, '2022': 688, '2023': 801, '2024': 1443} sha fc3786cc461c0622
+scores reproduced, largest difference 0.0
+sir against si / so, median ratio 0.9999999998507176
+published 20 1236 | the live scorer's list: 1236, same day and minute 1236
+published 40 2251 
