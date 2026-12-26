@@ -1,0 +1,22 @@
+dev {'n': 59.0, 'tickers': 55.0, 'mean': 5.54, 'median': -0.41, 'win': 47.46, 'sd': 26.45, 'm_sd': 0.21, 'm_dsd': 0.51, 'worstQ': -20.42, 'wo5': -0.2, 'sharpe': 0.91, 'total': 326.98, 'maxdd': 96.49, 'tot_dd': 3.39, 'gain_in': 74.26, 'min_in': 418.0}
+median minute after 04:00: {'cross30': 330.0, 'usd2m': 240.0, 'up50': 345.0, 'listed': 335.0, 'tight': 335.0, 'entry': 418.0}
+start = +30% crossing (09:34 at the earliest). minutes start->entry quantiles [ 10.4  37.5  83.  152.5 250.2]
+entry over price at start, %:  [10. 14. 21. 33. 48.]
+share of prior close -> day peak already done at entry, %: [41. 59. 76. 91. 95.]
+gain at entry % [ 51.  57.  74. 105. 145.]
+peak over entry % [ 2.  4. 15. 35. 67.]
+minutes: all level gates met (up 50, $2M, listed) after start, median 24.0 | then wait for the tight rested breakout, median 40.0 ; price moved in the wait, median % 9.7
+gate that came last among levels: {'up50': 33, 'cross30': 13, 'listed': 12, 'usd2m': 1}
+rank corr result vs gain at entry -0.08  vs minute 0.06
+result by share-of-move is outcome-based, not shown
+read {'n': 55.0, 'tickers': 51.0, 'mean': 13.11, 'median': 1.61, 'win': 56.36, 'sd': 34.38, 'm_sd': 0.38, 'm_dsd': 1.51, 'worstQ': -15.61, 'wo5': 4.35, 'sharpe': 1.9, 'total': 721.29, 'maxdd': 49.51, 'tot_dd': 14.57, 'gain_in': 96.37, 'min_in': 417.0}
+median minute after 04:00: {'cross30': 330.0, 'usd2m': 220.0, 'up50': 334.0, 'listed': 334.0, 'tight': 340.0, 'entry': 417.0}
+start = +30% crossing (09:34 at the earliest). minutes start->entry quantiles [ 31.4  50.5  83.  157.  202.6]
+entry over price at start, %:  [16. 20. 28. 41. 58.]
+share of prior close -> day peak already done at entry, %: [28. 51. 66. 81. 90.]
+gain at entry % [ 62.  79.  96. 138. 314.]
+peak over entry % [  5.  11.  26.  59. 148.]
+minutes: all level gates met (up 50, $2M, listed) after start, median 3.0 | then wait for the tight rested breakout, median 60.0 ; price moved in the wait, median % 22.2
+gate that came last among levels: {'up50': 23, 'cross30': 20, 'listed': 10, 'usd2m': 2}
+rank corr result vs gain at entry 0.17  vs minute 0.01
+result by share-of-move is outcome-based, not shown
