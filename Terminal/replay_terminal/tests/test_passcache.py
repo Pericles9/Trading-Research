@@ -74,3 +74,13 @@ def test_the_runs_list_follows_the_files(tmp_path, monkeypatch):
     import shutil
     shutil.rmtree(tmp_path / "bb")
     assert [r["hash"] for r in store.listing()] == ["aa"]
+
+
+def test_the_server_prepares_the_strategies_after_the_indicators(monkeypatch):
+    from Terminal.replay_terminal import backtest as BT
+    order = []
+    monkeypatch.setattr(PC, "ENABLED", False)
+    monkeypatch.setattr(IND, "refresh", lambda: order.append("indicators"))
+    monkeypatch.setattr(BT, "refresh", lambda: order.append("strategies"))
+    PC.load_for_server()
+    assert order == ["indicators", "strategies"]

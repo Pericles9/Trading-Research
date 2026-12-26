@@ -108,7 +108,7 @@ def _all_key() -> str:
 
 
 def load_for_server() -> None:
-    """What the server runs in the background at start: load every indicator. When the code changed since they last passed, the tests run first in separate low-priority processes
+    """What the server runs in the background at start: load every indicator, then every strategy. When the code changed since they last passed, the tests run first in separate low-priority processes
     (a minute or two instead of nine, and the server stays responsive); until then /api/indicators says `loading`."""
     import subprocess
     import sys
@@ -123,6 +123,8 @@ def load_for_server() -> None:
                 pass                                                   # the load below then tests them here
         IND.refresh()
         put(k, {"n": len(IND._registry)})
+    from . import backtest as BT
+    BT.refresh()                                                       # then the strategies (self-tested again after a code change, about half a minute), so the strategy library is ready when it is opened
 
 
 if __name__ == "__main__":
