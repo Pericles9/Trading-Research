@@ -1,0 +1,87 @@
+{
+ "title": "The version going forward",
+ "date": "2026-12-26",
+ "status": "inconclusive",
+ "question": "figure out which iteration we determined we would go forewards with\nfigure out what the next steps before taking it to live paper trading should be",
+ "answer": "The watchlist breakout with the 25% trailing stop, on the watchlist dated as a live morning has it. It is not ready to paper trade and not proven. The steps and decisions before paper trading are in docs/squeeze/Squeeze-Guide.pdf.",
+ "done": [
+  "Ran the exact version once, start to finish, on all 1,218 watchlist days of 2023-24 with the corrected fill engine.",
+  "Compared it with the earlier figure, which had been put together from two runs."
+ ],
+ "numbers": [
+  "+10.7% a trade [+1.8, +20.9] on 50 trades in 48 tickers, median +0.3%, 52% winners, worst -25.6%.",
+  "Without the best five trades: +1.0%.",
+  "2023: +5.0% on 20 trades. 2024: +14.5% on 30.",
+  "All 50 trades are the same as in the earlier figure."
+ ],
+ "limits": [
+  "The rule was chosen on 2020-24. This run repeats known data; it is not a fresh test.",
+  "2025 is sealed and has not been read.",
+  "Nothing here is connected to live data or a broker."
+ ],
+ "findings": [
+  "2026-12-25-inputs-prepared-before-the-open-give-nearly-the-same-squeeze"
+ ],
+ "runs": {
+  "0c18bcf72458": "the version going forward (best so far)"
+ },
+ "files": [
+  "docs/squeeze/Squeeze-Guide.pdf",
+  "docs/squeeze/README.md",
+  "research/squeeze_live/DEMO_RULES.md"
+ ],
+ "sources": {
+  "go": {
+   "period": "2023-24",
+   "basis": "ticks",
+   "file": "Terminal/replay_terminal/studies/squeeze/data/run_0c18bcf72458.csv",
+   "date": "date",
+   "order": "entry_t",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2
+  }
+ },
+ "charts": [
+  {
+   "id": "equity",
+   "kind": "equity",
+   "bet": 0.1,
+   "title": "Account and drawdown",
+   "question": "Would it have grown an account, and how deep were the falls?",
+   "failure": "A flat or falling line, or a rise made by one or two steps.",
+   "series": [
+    {
+     "name": "Going forward",
+     "source": "go"
+    }
+   ]
+  },
+  {
+   "id": "trades",
+   "kind": "distribution",
+   "title": "Every trade",
+   "question": "Is the average made by many trades or by a few?",
+   "failure": "An average carried by a few dots far above a box around zero.",
+   "series": [
+    {
+     "name": "Going forward",
+     "source": "go"
+    }
+   ]
+  },
+  {
+   "id": "without_best",
+   "kind": "without_best",
+   "title": "The average without its best trades",
+   "question": "How many trades does the profit depend on?",
+   "failure": "A line that reaches zero after leaving out only a few trades.",
+   "series": [
+    {
+     "name": "Going forward",
+     "source": "go"
+    }
+   ]
+  }
+ ]
+}

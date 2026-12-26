@@ -1,17 +1,17 @@
 {
  "title": "Targeting squeezes on the long side",
- "summary": "Every study of one conversation (24 and 25 December 2026), in order. It started from \"target the squeezes with the data we have\". Buying strength lost money, forced short covering led nowhere, and scoring all the squeeze ingredients together found the right stocks at the wrong moments. Using that score as a watchlist and buying only a rested breakout is the one version that made money after costs. It is a lead, not a proven edge: a handful of trades make nearly all of it. Changing the exit, adding stops and buying back after failures did not reliably improve it.",
+ "summary": "Every squeeze study of 24 to 26 December 2026, in order. It started from \"target the squeezes with the data we have\". Buying strength lost money, forced short covering led nowhere, and scoring all the squeeze ingredients together found the right stocks at the wrong moments. Using that score as a watchlist and buying only a rested breakout is the one version that made money after costs. It is a lead, not a proven edge: a handful of trades make nearly all of it. Changing the exit, entering earlier, widening the list and trading quickly did not reliably improve it. Study 18 is the version going forward; the steps to paper trading are in docs/squeeze/Squeeze-Guide.pdf.",
  "best": {
-  "title": "Watchlist + rested breakout, with a 25% trailing stop",
-  "study": "06-in-the-terminal",
-  "run": "463488c8627e",
+  "title": "Watchlist + rested breakout, 25% trailing stop, live-dated list",
+  "study": "18-going-forward",
+  "run": "0c18bcf72458",
   "strategy": "squeeze_watchlist_breakout",
   "rules": [
-   "Watch only stocks the all-stars score has put on its list.",
+   "Watch only stocks the all-stars score has put on its list, scored from what was public that morning (setting \"Which watchlist\": inputs dated as on a live morning).",
    "Buy when a minute closes at a new day high after at least 20 minutes without one, with the stock up at least 50% on the day and the spread under 0.5%, between 09:35 and 15:00.",
    "Sell on a 25% trailing stop, or at 15:55."
   ],
-  "why": "It is the only entry here that made money after costs in both periods. Of the exits and add-ons tried since (24 other exits, fixed stops, nine buy-back rules), none reliably beat its 25% trailing stop in both periods.",
+  "why": "It is the only entry here that made money after costs in both periods. None of the other exits, earlier entries, wider lists or quick trades tried since reliably beat it. The live-dated list is used because the first list relied on short interest before it was published.",
   "sure": "Not proven. Five trades make nearly all of the profit, and the rule was chosen on years that were already studied. In 2020-22 its 95% interval still includes zero."
  },
  "limits": [

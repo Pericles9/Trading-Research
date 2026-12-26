@@ -28,7 +28,7 @@
   "1daec3fe4163": "every breakout, before",
   "bf0b3dc17699": "every breakout, after",
   "9d19517cf247": "the strategy, before",
-  "463488c8627e": "the strategy, after (best so far)"
+  "463488c8627e": "the strategy, after (research list)"
  },
  "files": [
   "Terminal/replay_terminal/backtest/engine.py",

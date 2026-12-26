@@ -158,7 +158,7 @@ def test_routes_and_page():
 
 def test_the_best_mark_is_one_real_run_and_a_wrong_one_is_reported():
     b = next(c for c in ST.listing() if c["id"] == "squeeze")["best"]
-    assert (b["study"], b["run"], b["strategy"]) == ("06-in-the-terminal", "463488c8627e", "squeeze_watchlist_breakout")
+    assert (b["study"], b["run"], b["strategy"]) == ("18-going-forward", "0c18bcf72458", "squeeze_watchlist_breakout")
     assert ST._check_best("squeeze", b) == [] and ST._check_best("squeeze", None) == []
     assert ST._check_best("squeeze", {**b, "run": "000000000000"}) and ST._check_best("squeeze", {**b, "study": "99-none"}) and ST._check_best("squeeze", {**b, "strategy": "other"}) and ST._check_best("squeeze", {**b, "sure": ""})
 

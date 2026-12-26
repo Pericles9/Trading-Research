@@ -1,0 +1,34 @@
+{
+ "title": "Quick trades with a high win rate",
+ "date": "2026-12-26",
+ "status": "not_supported_here",
+ "question": "perhaps i was unclear, i didnt mean take the strategy and copy it verbatim to entering early. i wanted you to take the premise, evaluating events wholeistically, and use it to enter early, make a few pct, and get out with a high ish wr and not relying on a skewed distribution",
+ "answer": "It does not work with these signals. 226 settings in five rounds were tried and none passed. Win rates of 55 to 80% are easy to get, but costs and the size of the losses take more than the wins make.",
+ "done": [
+  "Four rounds on minute bars (162 settings): fixed targets, buying dips, all-day entries judged by profit per week, and exits on nine chart triggers.",
+  "One round on ticks (64 settings) with both the buy and the sell order resting in the market."
+ ],
+ "numbers": [
+  "Best all-day pick, 2023-24: 55% winners, -0.45% a trade, -2.2% of a position a week [-3.9, -0.6].",
+  "Resting orders, 2024: 58% winners, -0.95% a trade [-1.19, -0.79] on 1,596 trades. Even with optimistic fills, 0 of 64 settings made money in either year.",
+  "A simple backtest that fills an order as soon as the price touches it shows +0.7% a trade and 78% winners. That result is false."
+ ],
+ "limits": [
+  "Nasdaq order-book inputs were not tried for deciding when to rest or cancel an order.",
+  "2020-22 has no ticks on disk, so the resting-order round covers 2023-24 only."
+ ],
+ "findings": [
+  "2026-12-25-quick-early-trades-from-a-whole-event-score-reach-a-high-win",
+  "2026-12-26-quick-squeeze-trade-with-both-orders-resting-in-the-book-los"
+ ],
+ "runs": {},
+ "files": [
+  "research/squeeze_quick/PLAN.md",
+  "research/squeeze_quick/PLAN2.md",
+  "research/squeeze_quick/PLAN3.md",
+  "research/squeeze_quick/PLAN4.md",
+  "research/squeeze_rest/PLAN.md",
+  "results/squeeze_quick/read3.txt",
+  "results/squeeze_rest/read.txt"
+ ]
+}

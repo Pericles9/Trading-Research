@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-26-squeeze-strategy-the-broker-s-kind-of-stop-hardly-matters-bu",
+ "date": "2026-12-26",
+ "title": "Squeeze strategy: the broker's kind of stop hardly matters, but counting more rising stocks than the archive does would lose trades",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Two open questions before paper trading. (1) The backtest sells on the bid, brokers' stops usually act on the last trade. (2) Two of the score's 25 inputs count other stocks (up 50% now; doubled in 5 sessions) and the archive counts only stocks it kept, so a live scan will count more. Plans committed before the outcomes. Also: the go-forward version run once in one piece.",
+ "data": "2023-24. Stops: the 50 trades (48 tickers) on the morning-step list, real quotes and halts, fill engine 3. Counts: all scored stock-days from stored minute bars, morning-step inputs, frozen model; trades = the 145 breakout trades of run bf0b3dc17699 (fill engine 2) that each list lets in.",
+ "found": "Clean run of the go-forward version (list = live, all defaults, engine 3, 1,218 list days): n 50, 48 tickers, mean +1,074 bp, median +29, the same 50 trades as the earlier stitched figure. Stops, 8 variants against the base +1,074: set off by a trade and sold 0.5 s later +1,106, change +32 [0, 97], 2 of 50 trades changed; the broker's own 25% trail on trades +1,106, change +31 [-25, 107], worst single change -714; set off by the bid with 0.5 s delay: no change, so the earlier +46 for a broker stop came from assuming no delay. Counts, 12 variants against 50 trades at +1,066 bp: up-50% count x1.5 same trades, x2 49, x3 47, +5 at all times 36 trades (14 lost, 133 stock-days gone) at +1,390 [260, 2,571]; doubled count x2 or x3 50 trades (one swapped); both x3 47 at +1,075 [163, 2,060]; both unknown 48 at +1,039. The average stays positive in all 12, but the list and the number of trades follow the count.",
+ "not_tried": "Which other stocks a live scan would really list (the archive cannot say). Counts that are wrong only on busy days. Real broker stops. The count variants on fill engine 3 as full Terminal runs.",
+ "evidence": [
+  "run:0c18bcf72458",
+  "research/squeeze_live/PLAN_stop_trigger.md",
+  "research/squeeze_live/stop_trigger.py",
+  "results/squeeze_live/stop_trigger.txt",
+  "research/squeeze_live/PLAN_market_counts.md",
+  "research/squeeze_live/market_counts.py",
+  "results/squeeze_live/market_counts.txt"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "live",
+  "orders",
+  "paper trading"
+ ],
+ "author": "agent",
+ "created": 1798321920.533013,
+ "updated": 1798321920.533013,
+ "updates": []
+}

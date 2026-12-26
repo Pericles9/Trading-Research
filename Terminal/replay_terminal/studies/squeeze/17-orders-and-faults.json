@@ -1,0 +1,37 @@
+{
+ "title": "Orders, faults and wrong inputs",
+ "date": "2026-12-26",
+ "status": "supported",
+ "question": "do everything you can without building a live trading system and getting a data provider and order api hooked up",
+ "answer": "Late orders and short data losses cost little, and it does not matter whether the broker's stop acts on the bid or on the last trade. The count of other rising stocks does matter: count too many and trades disappear.",
+ "done": [
+  "Replayed the 50 trades of 2023-24 with late stops, late orders, lost data, limit orders and other exit times (16 scenarios).",
+  "Compared nine kinds of stop, including the broker's own.",
+  "Scored all of 2023-24 again with 12 other counts of rising stocks."
+ ],
+ "numbers": [
+  "Selling up to 60 seconds late: no clear harm. Data lost for 15 minutes: -0.4% a trade [-0.7, -0.1]; with a stop at the broker +0.1% [-0.3, +0.5].",
+  "Broker's stop set off by the last trade: +11.1% against +10.7%, 2 of 50 trades changed.",
+  "Counting 5 more stocks as up 50% at all times: 14 of 50 trades disappear. The average of those left was +13.9% [+2.6, +25.7]. Doubling the count costs 1 trade.",
+  "Both counts tripled: +10.8% on 47 trades. Both unknown: +10.4% on 48."
+ ],
+ "limits": [
+  "Exploration on years already studied. It sets operating rules, not an edge.",
+  "The count test uses trades of a run on fill engine 2.",
+  "Real broker behaviour is untested."
+ ],
+ "findings": [
+  "2026-12-25-the-squeeze-strategy-holds-up-under-late-orders-and-lost-dat",
+  "2026-12-26-squeeze-strategy-the-broker-s-kind-of-stop-hardly-matters-bu"
+ ],
+ "runs": {},
+ "files": [
+  "research/squeeze_live/DEMO_RULES.md",
+  "research/squeeze_live/PLAN_orders.md",
+  "research/squeeze_live/PLAN_stop_trigger.md",
+  "research/squeeze_live/PLAN_market_counts.md",
+  "results/squeeze_live/order_rules.txt",
+  "results/squeeze_live/stop_trigger.txt",
+  "results/squeeze_live/market_counts.txt"
+ ]
+}
