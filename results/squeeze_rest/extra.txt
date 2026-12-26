@@ -1,0 +1,67 @@
+2024: settings gaining 0 of 64 a week, 0 a trade; best three by trade:
+                         n   win  trade_bp  week_pct
+job                                                 
+40|6|5/10/120|strong  1518  63.1     -82.9     -25.9
+20|6|5/10/120|strong   854  63.1     -85.4     -15.2
+40|3|3/6/60|strong    3435  60.8     -87.7     -61.0
+rank agreement of settings, 2023 with 2024: 0.52
+
+2023 other fill rules and fees
+             n   win  trade_bp  before_fees   a10   a60
+job                                                    
+fees       658  57.9    -113.9        -68.9 -26.5  24.1
+market    6285  53.1    -135.1        -95.0 -31.6 -39.9
+nofees     658  57.9     -68.9        -68.9 -26.5  24.1
+queue      738  68.7     -32.5          0.4   8.8  55.9
+queue|0  21525  60.5     -72.6        -41.5   4.1   2.4
+queue|1  12934  62.4     -60.8        -30.0  -0.4   5.6
+queue|3   6535  65.5     -45.8        -14.4  -6.0  22.5
+touch      799  78.2      52.1         84.0  44.7  90.4
+touch|0  27167  70.1     -10.2         19.8  36.7  35.1
+touch|1  15336  71.7      -0.1         30.1  16.8  22.2
+touch|3   7301  75.7      23.7         54.3  16.0  40.9
+  buy 0% under: before fees -111, fees 31, spread at fill 71 median 85 mean; leaves by {'max_hold': (4, '%', -93), 'stop': (47, '%', -463), 'take': (49, '%', 220)} | halts 0.2 %, without them -141
+     by price {'$1-3': (7685, -177), '$3-5': (3658, -132), '$5-10': (3752, -113), '$10-20': (1408, -97), '$20-9999': (756, -50)}
+  buy 1% under: before fees -88, fees 30, spread at fill 80 median 106 mean; leaves by {'max_hold': (4, '%', -90), 'stop': (43, '%', -466), 'take': (53, '%', 224)} | halts 0.4 %, without them -117
+     by price {'$1-3': (4645, -155), '$3-5': (2303, -112), '$5-10': (2440, -84), '$10-20': (908, -67), '$20-9999': (418, -56)}
+  buy 3% under: before fees -78, fees 31, spread at fill 87 median 125 mean; leaves by {'max_hold': (2, '%', -91), 'stop': (42, '%', -473), 'take': (56, '%', 225)} | halts 0.8 %, without them -106
+     by price {'$1-3': (2472, -146), '$3-5': (1196, -102), '$5-10': (1209, -68), '$10-20': (456, -50), '$20-9999': (192, -42)}
+  buy 6% under: before fees -72, fees 32, spread at fill 101 median 153 mean; leaves by {'max_hold': (1, '%', -98), 'stop': (42, '%', -469), 'take': (57, '%', 225)} | halts 2.2 %, without them -97
+     by price {'$1-3': (923, -157), '$3-5': (420, -93), '$5-10': (459, -53), '$10-20': (161, -15), '$20-9999': (54, -13)}
+
+2024 other fill rules and fees
+             n   win  trade_bp  before_fees   a10    a60
+job                                                     
+fees      1596  58.1    -105.3        -63.6 -15.6   14.1
+market   12497  52.9    -135.3        -97.8 -31.7  -36.6
+nofees    1596  58.2     -63.6        -63.6 -15.6   14.1
+queue     1743  67.1     -36.5         -5.7  16.0   44.9
+queue|0  46269  60.4     -73.7        -43.0  -3.6   -3.2
+queue|1  27781  62.2     -62.7        -32.2  -6.0    4.9
+queue|3  14295  64.9     -49.2        -17.9  -6.6   16.9
+touch     1969  78.0      70.2         99.2  81.1  105.5
+touch|0  57955  70.0     -11.7         17.9  31.3   29.1
+touch|1  32725  71.4      -2.5         27.2  14.5   23.9
+touch|3  15982  74.9      19.3         49.5  15.0   37.2
+  buy 0% under: before fees -108, fees 30, spread at fill 64 median 79 mean; leaves by {'max_hold': (3, '%', -89), 'stop': (47, '%', -462), 'take': (50, '%', 220)} | halts 0.3 %, without them -138
+     by price {'$1-3': (15915, -185), '$3-5': (8923, -118), '$5-10': (8135, -101), '$10-20': (3446, -84), '$20-9999': (1396, -81)}
+  buy 1% under: before fees -87, fees 30, spread at fill 73 median 98 mean; leaves by {'max_hold': (3, '%', -87), 'stop': (44, '%', -463), 'take': (53, '%', 223)} | halts 0.5 %, without them -116
+     by price {'$1-3': (9688, -157), '$3-5': (5502, -101), '$5-10': (5047, -80), '$10-20': (2050, -73), '$20-9999': (833, -74)}
+  buy 3% under: before fees -81, fees 31, spread at fill 78 median 111 mean; leaves by {'max_hold': (1, '%', -68), 'stop': (44, '%', -464), 'take': (55, '%', 224)} | halts 0.9 %, without them -109
+     by price {'$1-3': (5321, -155), '$3-5': (2847, -93), '$5-10': (2582, -71), '$10-20': (1043, -68), '$20-9999': (400, -57)}
+  buy 6% under: before fees -67, fees 32, spread at fill 84 median 126 mean; leaves by {'max_hold': (1, '%', -75), 'stop': (42, '%', -467), 'take': (57, '%', 228)} | halts 2.2 %, without them -91
+     by price {'$1-3': (2217, -152), '$3-5': (1089, -67), '$5-10': (980, -50), '$10-20': (412, -38), '$20-9999': (141, -17)}
+
+2023, optimistic fills, all settings: gaining a week 0 of 64, before fees 1; best three by trade:
+                       n   win  before_fees  trade_bp  week_pct
+job                                                            
+40|6|2/4/30|strong   738  68.7          0.4     -32.5      -4.7
+40|3|2/4/30|strong  2032  67.2         -5.0     -36.3     -15.0
+20|3|2/4/30|strong  1039  67.7         -4.3     -36.7      -7.6
+
+2024, optimistic fills, all settings: gaining a week 0 of 64, before fees 5; best three by trade:
+                         n   win  before_fees  trade_bp  week_pct
+job                                                              
+20|6|5/10/120|strong   939  67.1          5.4     -28.3      -5.6
+40|6|3/6/60|strong    1713  67.8          2.3     -28.6     -10.3
+40|6|3/6/60|any       5191  67.7          1.3     -30.9     -33.7

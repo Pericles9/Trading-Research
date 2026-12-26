@@ -1,0 +1,7 @@
+next open: Sharpe 1.38 against 1.18, difference +0.20 [-0.07, 0.52], better in 92% of resamples
+failed breakout: Sharpe 1.13 against 1.18, difference -0.04 [-0.55, 0.43], better in 43% of resamples
+blend: Sharpe 1.41 against 1.18, difference +0.24 [-0.02, 0.52], better in 96% of resamples
+second tier: Sharpe 1.28 against 1.18, difference +0.10 [-0.16, 0.4], better in 77% of resamples
+volatility size: Sharpe 1.24 against 1.18, difference +0.07 [-0.08, 0.22], better in 82% of resamples
+blend + tier: Sharpe 1.50 against 1.18, difference +0.33 [-0.05, 0.74], better in 96% of resamples
+pick: Sharpe 1.51 against 1.18, difference +0.33 [-0.07, 0.78], better in 95% of resamples

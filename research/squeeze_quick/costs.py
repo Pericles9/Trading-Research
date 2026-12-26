@@ -1,0 +1,6 @@
+"""What costs take: per-trade cost of a random allowed minute, 3/6/60, by price and spread (market entry, target sold passively), and the result with costs scaled.  costs.py SRC OUT mode"""
+import sys, contextlib, io
+r3 = open("research/squeeze_quick/run3.py", encoding="utf8").read(); src = open("research/squeeze_quick/run.py", encoding="utf8").read(); exec(compile(src[:src.index("ok60 = D.ok")], "r1", "exec"))
+el = np.flatnonzero(D.ok & (D.spread < 50) & (since >= 0) & (M % 5 == 0)); jt, mt, px, sp = J[el], M[el], P0[el], D.spread[el]; a = (.03, .06, 60); full = quick(D.HI, D.LO, D.FP, D.LP, D.SP, jt, mt, *a)[0]; nos = quick(D.HI, D.LO, D.FP, D.LP, np.where(np.isfinite(D.SP), 0., 0.), jt, mt, *a)[0] + .013 / px * 1e4; w = 1 / pd.Series(jt).groupby(jt).transform("size").values
+f = lambda v, q: np.average(v[q & np.isfinite(v)], weights=w[q & np.isfinite(v)]); print(MODE, "3/6/60 at every fifth allowed minute, stock-days equal: before costs", round(f(nos, px > 0)), "| after", round(f(full, px > 0)))
+for lo, hi in ((1, 3), (3, 5), (5, 10), (10, 20), (20, 1e9)): q = (px >= lo) & (px < hi); print(f"  ${lo}-{hi if hi < 1e8 else 'up'}: minutes {q.sum()}, stock-days {len(np.unique(jt[q]))}, before costs {f(nos, q):.0f}, after {f(full, q):.0f}, fee {np.mean(130 / px[q]):.0f}, spread {np.mean(sp[q]):.0f}")

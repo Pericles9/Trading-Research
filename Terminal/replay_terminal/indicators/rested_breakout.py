@@ -3,7 +3,8 @@
 `rested_breakout`: the minutes the day high (from 04:00) had stood when the last closed one-minute bar closed above it (blank on every other minute), that bar's close against the prior
 close, the highest regular-hours price so far against the prior close, the dollars traded so far, and the bar's close. A minute without a trade shows blank.
 `squeeze_watchlist`: 1 from the end of the minute the stock joined the watchlist, 0 before and on every stock-day that never joined. The list is a FILE (`_squeeze_watchlist.csv`), scored outside the
-Terminal from 23 stars known at each minute: 2020-22 out of fold, 2023-24 by the model frozen on 2020-22. It cannot score a new day; a stock-day that is not in the study reads 0."""
+Terminal from 23 stars known at each minute: 2020-22 out of fold, 2023-24 by the model frozen on 2020-22. It cannot score a new day; a stock-day that is not in the study reads 0.
+`top` = 40 reads the wider list (`_squeeze_watchlist_wide.csv`, same score, the lower cut frozen at the same time; research/squeeze_wide)."""
 import csv
 import hashlib
 from pathlib import Path
@@ -15,18 +16,31 @@ from .base import RTH_CLOSE, RTH_OPEN, Int, Output, indicator
 MIN = 60_000.0
 LIST_FILE = Path(__file__).with_name("_squeeze_watchlist.csv")
 LIST_SHA = "282f7f75acac43b8"          # the file is part of this version: a changed list must change this line, and with it the hash of every run that reads it
+WIDE_FILE = Path(__file__).with_name("_squeeze_watchlist_wide.csv")
+WIDE_SHA = "fc3786cc461c0622"
 _LIST = None
+_WIDE = None
 
 
-def watchlist() -> dict:
+def _read(path: Path, want: str) -> dict:
+    raw = path.read_bytes().replace(b"\r\n", b"\n")
+    sha = hashlib.sha256(raw).hexdigest()[:16]
+    if sha != want:
+        raise ValueError(f"{path.name} is not the frozen list (sha {sha}, expected {want})")
+    return {(r["ticker"], r["date"]): int(r["join_minute"]) for r in csv.DictReader(raw.decode("utf-8").splitlines())}
+
+
+def watchlist(top: int = 20) -> dict:
     """{(ticker, date): minute after 04:00 whose close put the stock on the list}."""
-    global _LIST
+    global _LIST, _WIDE
+    if top not in (20, 40):
+        raise ValueError(f"there is a frozen list for the top 20% and the top 40%, not for {top}%")
+    if top == 40:
+        if _WIDE is None:
+            _WIDE = _read(WIDE_FILE, WIDE_SHA)
+        return _WIDE
     if _LIST is None:
-        raw = LIST_FILE.read_bytes().replace(b"\r\n", b"\n")
-        sha = hashlib.sha256(raw).hexdigest()[:16]
-        if sha != LIST_SHA:
-            raise ValueError(f"{LIST_FILE.name} is not the frozen list (sha {sha}, expected {LIST_SHA})")
-        _LIST = {(r["ticker"], r["date"]): int(r["join_minute"]) for r in csv.DictReader(raw.decode("utf-8").splitlines())}
+        _LIST = _read(LIST_FILE, LIST_SHA)
     return _LIST
 
 
@@ -60,10 +74,10 @@ def compute(feed, grid, p):
 
 
 @indicator(id="squeeze_watchlist", name="Squeeze watchlist (frozen, research file)", pane="sub", unit="0/1", color="#d9a441", category="Agent", outputs=(Output("on", "on the watchlist"),),
-           params=(Int("delay_min", "Join this many minutes later", 0, min=0, max=120),))
+           params=(Int("delay_min", "Join this many minutes later", 0, min=0, max=120), Int("top", "List: top % of stock-days by score (20 or 40)", 20, min=20, max=40)))
 def compute_list(feed, grid, p):
     """1 from the end of the minute that put the stock on the list."""
     c = feed.context or {}
-    m = watchlist().get((c.get("ticker"), c.get("date")))
+    m = watchlist(p["top"]).get((c.get("ticker"), c.get("date")))
     u = np.asarray(feed.u(grid), dtype=float)
     return np.zeros(len(u)) if m is None else ((u >= (m + 1 + p["delay_min"]) * MIN)).astype(float)
