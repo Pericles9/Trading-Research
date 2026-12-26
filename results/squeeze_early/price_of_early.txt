@@ -1,0 +1,4 @@
+dev up 50%: all n 399 mean -482 median -1122 win 28% | breakout came later: n 58 mean 1488 median 266 win 60% (today's rule on those days 564) | never came: n 341 mean -817 median -1318 win 23%
+dev up 30%: all n 652 mean -379 median -828 win 29% | breakout came later: n 58 mean 2239 median 1434 win 66% (today's rule on those days 564) | never came: n 594 mean -634 median -958 win 26%
+read up 50%: all n 547 mean -315 median -1065 win 29% | breakout came later: n 54 mean 3175 median 1162 win 70% (today's rule on those days 1336) | never came: n 493 mean -697 median -1235 win 24%
+read up 30%: all n 695 mean -225 median -802 win 33% | breakout came later: n 54 mean 3436 median 1639 win 80% (today's rule on those days 1336) | never came: n 641 mean -534 median -910 win 29%

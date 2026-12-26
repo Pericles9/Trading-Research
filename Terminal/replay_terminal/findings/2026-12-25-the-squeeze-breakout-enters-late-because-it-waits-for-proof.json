@@ -1,0 +1,45 @@
+{
+ "id": "2026-12-25-the-squeeze-breakout-enters-late-because-it-waits-for-proof",
+ "date": "2026-12-25",
+ "title": "The squeeze breakout enters late because it waits for proof: no earlier entry tried kept its return per unit of risk",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "How late the squeeze watchlist breakout enters, which rule causes it, and whether an earlier entry can keep the risk-adjusted result. Two rounds, each with triggers, pick rule and pass line committed before its outcomes; picks frozen on 2020-22, then 2023-24 read. Round one: 14 triggers (shorter rest, near the high, 15/30/60-minute range break, VWAP reclaim, half of the pullback recovered, regular-hours high, straight on listing) at up 50% or 30% and two list sizes, plus an 8% stop and half-now-half-at-the-breakout: 84 runs, a few of them duplicates. Round two: a buy-stop resting at the day high (4) and a model that learns which early triggers to trust (6). Exploration.",
+ "data": "All watchlist stock-days of 2020-22 and 2023-24 on minute bars, signals clear of halts: today's rule has 59 and 55 trades. The round-one pick and one sibling also on ticks, 1,222 days of 2023-24.",
+ "found": "Late: the entry comes a median 83 minutes after the +30% crossing (09:34 at the earliest) in both periods, 21% and 28% above the price then, with 76% and 66% of the way from prior close to day peak done. The wait is mostly for the new day high. Why it matters: buying each listed stock at its first tradable minute (up 50%) makes +1,488 and +3,175 bp on days when the breakout comes later (n 58 and 54; today's rule makes +564 and +1,336 on them), but loses 817 and 697 bp on days when it never comes (n 341 and 493), so -482 and -315 overall. Which days those are is only known afterwards. Round one: in 2020-22 triggers that fire before the new high had mean / sd per trade of -0.18 to +0.15 against 0.21 today. The pick (rest 15 min, up 30%) FAILS on 2023-24: 11.5 minutes sooner instead of 20, mean / sd 0.34 against 0.38 (difference -0.04 [-0.13, 0.05]), and on shared days it is a median 0 minutes sooner; the 11.5 comes from extra days. Mean +1,367 bp [462, 2,406], n 66. On ticks: +1,065 bp [200, 2,090] n 59 against +1,058 n 50, yearly Sharpe 1.49 against 1.50, mean / sd 0.28 against 0.31; sooner on 1 of 50 shared days; of 9 added trades 7 lose and one makes +17,293. The half-now-half-later pick is worse in 2023-24 (mean / sd -0.19 [-0.29, -0.11]). Buy-stop: 2.0% and 2.8% cheaper on shared days but false breaks take it back: mean / sd 0.09 and 0.21 against 0.21 and 0.38 (2023-24 difference -0.18 [-0.36, -0.02]). Learned filter: rank correlation with results 0.15 out of fold in 2020-22 and 0.00 in 2023-24, and it bought later than today. Lateness does not visibly hurt within today's trades: the earliest third by minutes made +713 and +1,687 bp, the latest +695 and +975, with mean / sd 0.20 and 0.40 against 0.28 and 0.38 (n 18-20 each). Some settings beat today in 2023-24 only (close within 2% of the high, smaller list: mean / sd 0.51, n 33) but had 0.10 in 2020-22.",
+ "not_tried": "Order-book signals of a coming breakout (Nasdaq book, 2023-24 only). A watchlist score trained to predict that a breakout will come, rather than that the price doubles. Early entry on names with fresh news. Entries before the +30% crossing: the archive holds only stocks that reached it, so they cannot be tested here. Tick runs of the other triggers. With about 50 trades a period only large differences can be seen.",
+ "evidence": [
+  "research/squeeze_early/PLAN.md",
+  "research/squeeze_early/PLAN2.md",
+  "research/squeeze_early/run.py",
+  "research/squeeze_early/run2.py",
+  "research/squeeze_early/price_of_early.py",
+  "research/squeeze_early/tick_compare.py",
+  "results/squeeze_early/variants_dev.csv",
+  "results/squeeze_early/variants_read.csv",
+  "results/squeeze_early/dev.txt",
+  "results/squeeze_early/read.txt",
+  "results/squeeze_early/dev2.txt",
+  "results/squeeze_early/read2.txt",
+  "results/squeeze_early/price_of_early.txt",
+  "results/squeeze_early/ticks.txt",
+  "run:463488c8627e",
+  "run:ddd23e693043",
+  "run:0d9905ed0cd5"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "entries",
+  "timing",
+  "breakout",
+  "watchlist",
+  "long"
+ ],
+ "author": "agent",
+ "created": 1798254237.0932946,
+ "updated": 1798254237.0932946,
+ "updates": []
+}
