@@ -1,0 +1,10 @@
+# Quick trades judged by profit per week (written after round two's 2020-22 table, before its 2023-24 read and before any outcome below was computed)
+**Goal (Cooper, 2026-12-25).** Not only win rate and profit per trade but expected profit per week and per year, with more trades. Rounds one and two took at most one trade per stock-day in the first hour and cut on a percentile; every setting lost in 2020-22 with volume.
+**Rule.** Any stock past its start, any minute 09:35-15:00, price $1+ or $5+, $2M traded, spread under 50 bp, no halt. Predict the net result after all costs; buy whenever the prediction is above 0, 20 or 50 bp. One position per stock at a time, any number per day. This is the rule that would maximise total profit if the prediction were right.
+**Trades.** Target % / stop % / minutes: 2/4/30, 3/3/30, 3/6/60, 4/4/60, bought at the market. Costs, fills and inputs as in round one. Trained on every fifth minute of the whole day, stock-days weighted equally, 2020-22 out of fold by year with tickers on one side; 2023-24 from 2020-22 without that period's tickers.
+4 trades x 2 prices x 3 thresholds = 24 settings, all reported, beside buying at every chance.
+**Measures.** Trades per week; net per trade; win rate; **net per week in % of one position's size** with a 95% interval by ticker; share of weeks that gain; yearly Sharpe of weekly results; most positions open at once; total without the best 5% of trades.
+**Pick on 2020-22.** Highest net per week among settings with 3+ trades a week and a win rate of 50%+. If none gains, the one with the highest net per trade is still read.
+**Pass on 2023-24.** Net per week above zero with its interval; 3+ trades a week; win rate 50%+; total positive without the best 5% of trades; above random allowed minutes (same time-of-day mix) in 95% of draws.
+**Short side: not run.** The 2020-22 days left out of the archive are the most extreme squeezes, which would flatter any short there.
+**If it fails:** show what is missing, that is, the gross result before costs by score, and how much cheaper trading would have to be.
