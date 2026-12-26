@@ -1,0 +1,8 @@
+                n  tickers   mean  median    win     sd  m_sd  m_dsd  worstQ   wo5  sharpe   total  maxdd  tot_dd  min_in
+today        50.0     47.0  10.58    0.29  52.00  33.91  0.31   1.16  -16.36  0.79    1.50  528.76  56.73    9.32  412.51
+rest15 up50  54.0     51.0   9.38   -0.46  50.00  33.03  0.28   1.01  -16.48  0.27    1.43  506.69  63.91    7.93  403.01
+rest15 up30  59.0     56.0  10.65   -2.06  47.46  38.55  0.28   1.11  -16.93  0.81    1.49  628.10  70.78    8.87  403.01
+rest15 up50 | shared days 50 of 50 | entered sooner on 1 by median min 29.0 price saved % 1.8 | result there -638 against -806 | new days 4 results bp [1083, -511, -1147, -1802]
+   mean by-ticker interval [ 154. 1829.] | mean/sd minus today's, interval [-0.079  0.005]
+rest15 up30 | shared days 50 of 50 | entered sooner on 1 by median min 29.0 price saved % 1.8 | result there -638 against -806 | new days 9 results bp [17293, 1083, -511, -687, -1055, -1142, -1147, -1802, -2268]
+   mean by-ticker interval [ 200. 2090.] | mean/sd minus today's, interval [-0.13   0.072]

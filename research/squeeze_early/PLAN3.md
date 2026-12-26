@@ -1,0 +1,12 @@
+# Third round: a score for "the breakout is still to come" (written before any outcome below was computed)
+Exploration; 2023-24 has been read for entry timing twice already, so a pass would be a lead, not proof. 2025 stays sealed.
+**Known beforehand.** First-minute buys (up 50%) made +1,488 bp when today's breakout came later and -817 when it did not (2020-22). Break-even needs the breakout to come in about 35% of the buys; the base rate is 15%.
+**Target.** At an eligible minute before today's rule has fired that day: (1) today's signal (new day high after 20+ min, up 50%, spread under 50 bp, by 15:00) fires later that day; (2) it fires at least 5% above the current price, so that being early is worth something.
+**Model.** Boosted trees, every fifth minute, stock-days weighted equally. Inputs known at the minute's close: the 23 stars, minute, minutes the high has stood, distance to it, depth of the pullback, share of the pullback recovered, 10- and 30-minute return and range,
+last 10 minutes' volume against the 30 before, share of day volume at the high's age, room to +50%. Not the old list score (its fits overlap the folds). Trained on (a) all eligible minutes or (b) list minutes only. 2020-22 out of fold by year, tickers on one side; for 2023-24 one model from 2020-22 without that period's tickers.
+**Trade.** On the list, tight, up 30%+, no halt: buy the first minutes the score is over the cut (top 5, 10 or 20% of stock-days by their best score before the breakout), otherwise today's breakout as now. Exit: 25% trail, alone or with a 10% fixed stop on every trade.
+2 targets x 2 training sets x 3 cuts x 2 exits = 24 settings, all reported.
+**Pick on 2020-22:** best yearly Sharpe among settings with 20+ early entries.
+**Pass on 2023-24:** mean / sd, Sharpe and gain / deepest fall no lower than today's, worst quarter no worse; mean above zero with its 95% interval by ticker; the early entries alone have a positive mean and beat random early minutes on the list (same number, same time-of-day mix) in 95% of
+1,000 draws; at least a quarter of today's days entered early at a lower price. A pass is then built in the Terminal and run on ticks.
+**Shown too.** How often the breakout came after an early buy, against the base rate and the break-even rate; ranking quality (AUC) between stock-days, not only between minutes; the pick with labels shuffled between stock-days (20 shuffles, 2020-22); the perfect-knowledge ceiling (the true label as the score).
