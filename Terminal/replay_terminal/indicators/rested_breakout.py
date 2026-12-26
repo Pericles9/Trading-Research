@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .base import RTH_CLOSE, RTH_OPEN, Choice, Int, Output, indicator
+from .base import RTH_CLOSE, RTH_OPEN, Int, Output, indicator
 
 MIN = 60_000.0
 LIST_FILE = Path(__file__).with_name("_squeeze_watchlist.csv")
@@ -30,10 +30,12 @@ def _read(path: Path, want: str) -> dict:
     return {(r["ticker"], r["date"]): int(r["join_minute"]) for r in csv.DictReader(raw.decode("utf-8").splitlines())}
 
 
-def watchlist(top: str = "20") -> dict:
+def watchlist(top: int = 20) -> dict:
     """{(ticker, date): minute after 04:00 whose close put the stock on the list}."""
     global _LIST, _WIDE
-    if top == "40":
+    if top not in (20, 40):
+        raise ValueError(f"there is a frozen list for the top 20% and the top 40%, not for {top}%")
+    if top == 40:
         if _WIDE is None:
             _WIDE = _read(WIDE_FILE, WIDE_SHA)
         return _WIDE
@@ -72,7 +74,7 @@ def compute(feed, grid, p):
 
 
 @indicator(id="squeeze_watchlist", name="Squeeze watchlist (frozen, research file)", pane="sub", unit="0/1", color="#d9a441", category="Agent", outputs=(Output("on", "on the watchlist"),),
-           params=(Int("delay_min", "Join this many minutes later", 0, min=0, max=120), Choice("top", "List: top % of stock-days by score", "20", ("20", "40"))))
+           params=(Int("delay_min", "Join this many minutes later", 0, min=0, max=120), Int("top", "List: top % of stock-days by score (20 or 40)", 20, min=20, max=40)))
 def compute_list(feed, grid, p):
     """1 from the end of the minute that put the stock on the list."""
     c = feed.context or {}

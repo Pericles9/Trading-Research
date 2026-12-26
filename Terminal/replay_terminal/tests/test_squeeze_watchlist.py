@@ -141,23 +141,37 @@ def test_include_dropped_adds_only_common_stock_days_and_changes_nothing_when_of
 
 def test_the_wider_list_holds_every_stock_of_the_list_at_the_same_minute_or_sooner():
     from Terminal.replay_terminal.indicators.rested_breakout import watchlist
-    a, b = watchlist(), watchlist("40")
+    a, b = watchlist(), watchlist(40)
     assert len(a) == 2281 and len(b) == 4362
     assert all(k in b and b[k] <= m for k, m in a.items())
 
 
 def test_the_strategy_reads_the_wider_list_only_when_asked(app):
     from Terminal.replay_terminal.indicators.rested_breakout import watchlist
-    a, b = watchlist(), watchlist("40")
+    a, b = watchlist(), watchlist(40)
     tk, d = "CXAI", "2023-04-13"
     src, cx = _day(app, tk, d)
     f = src.feed(None, 500.0, None, cx)
     grid = np.arange(300, 720) * MIN + 500.0
     ind = IND.get("squeeze_watchlist")
-    for top, L in (("20", a), ("40", b)):
+    for top, L in ((20, a), (40, b)):
         np.testing.assert_array_equal(ind.evaluate(f, grid, {"delay_min": 0, "top": top})["on"], (f.u(grid) >= (L[tk, d] + 1) * MIN).astype(float))
     s = B.get("squeeze_watchlist_breakout")
     st = Settings.from_dict(s.settings)
     base, same, wide = (run_event(src, s, p, st, context=cx)["trades"] for p in ({}, {"list_top": "20"}, {"list_top": "40"}))
     assert base == same
     assert wide and wide[0]["t_dec"] <= base[0]["t_dec"]
+
+
+def test_a_day_only_on_the_wider_list_trades_only_with_the_wider_list(app):
+    """Goes through the strategy's own expression: a value the indicator does not accept would silently give the default list."""
+    from Terminal.replay_terminal.indicators.rested_breakout import watchlist
+    k = ("LUCY", "2023-04-11")
+    assert k in watchlist(40) and k not in watchlist()
+    src, cx = _day(app, *k)
+    s = B.get("squeeze_watchlist_breakout")
+    st = Settings.from_dict(s.settings)
+    assert run_event(src, s, {}, st, context=cx)["trades"] == []
+    assert len(run_event(src, s, {"list_top": "40"}, st, context=cx)["trades"]) == 1
+    with pytest.raises(ValueError):
+        watchlist(30)
