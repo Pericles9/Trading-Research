@@ -115,7 +115,7 @@ def test_a_changed_list_file_is_refused(tmp_path, monkeypatch):
     bad = tmp_path / "_squeeze_watchlist.csv"
     bad.write_bytes(mod.LIST_FILE.read_bytes() + b"ZZZZ,2024-01-02,400,0.5\n")
     monkeypatch.setattr(mod, "LIST_FILE", bad)
-    monkeypatch.setattr(mod, "_LIST", None)
+    monkeypatch.setattr(mod, "_LISTS", {})
     with pytest.raises(ValueError, match="not the frozen list"):
         mod.watchlist()
 
