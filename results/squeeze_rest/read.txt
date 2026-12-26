@@ -1,0 +1,42 @@
+
+2023  40|6|2/4/30|strong
+                                      n  tickers  per_week   win  trade_bp   t_lo   t_hi  sized_bp  median_bp  week_pct   w_lo   w_hi  weeks_up  sharpe  week_wo_best5
+the pick                          658.0    236.0      12.7  57.9    -102.3 -136.9  -80.7    -107.8      174.4     -13.6  -17.7  -10.0      13.5    -7.4          -15.2
+queue fills                       738.0    245.0      14.2  68.7     -32.5  -59.3   -9.2     -33.4      184.4      -4.7   -8.5   -1.3      34.6    -2.8           -6.4
+touch fills (naive)               799.0    252.0      15.4  78.2      52.1   25.3   77.6      52.1      188.9       8.0    3.8   12.3      73.1     4.1            3.5
+higher fees                       658.0    236.0      12.7  57.9    -113.9 -148.5  -91.9    -119.1      158.4     -15.1  -19.2  -11.3      13.5    -7.8          -16.5
+buys at the ask                  6285.0    316.0     120.9  53.1    -135.1 -147.8 -122.0    -135.0      148.9    -163.2 -183.9 -143.2       0.0   -13.5         -175.1
+stocks not on the list (sample)   120.0     69.0       2.3  61.7     -42.2 -115.5    5.7     -49.1      188.5      -1.1   -2.4    0.1      34.6    -1.7           -1.4
+result quantiles 1/5/25/50/75/95/99, bp [-869.0, -655.0, -470.0, 174.0, 197.0, 208.0, 331.0] | exits {'max_hold': {'size': 8, 'mean': -140.0}, 'stop': {'size': 273, 'mean': -517.0}, 'take': {'size': 377, 'mean': 199.0}}
+middle price after a fill against ours, bp: {'a10': (-27, 0), 'a60': (24, 39), 'a300': (-23, -47), 'a1800': (-167, -294)}
+  minute of day (split 399): low n 331 -89 bp, win 59%; high n 327 -115 bp, win 57%
+  minutes since joining (split 32): low n 332 -107 bp, win 57%; high n 326 -98 bp, win 59%
+  price (split 2.96): low n 331 -144 bp, win 53%; high n 327 -60 bp, win 63%
+  spread (split 89.55): low n 329 -97 bp, win 59%; high n 329 -108 bp, win 57%
+  gain so far (split 0.7871): low n 329 -115 bp, win 55%; high n 329 -90 bp, win 61%
+  distance from the high (split -0.06296): low n 329 -81 bp, win 60%; high n 329 -124 bp, win 55%
+  above VWAP (split 0.1365): low n 329 -92 bp, win 59%; high n 329 -113 bp, win 57%
+  seconds until filled (split 131.5): low n 329 -100 bp, win 58%; high n 329 -104 bp, win 57%
+  score (split 0.002637): low n 329 -89 bp, win 59%; high n 329 -116 bp, win 57%
+  halts before (split 0): low n 461 -115 bp, win 56%; high n 197 -74 bp, win 63%
+
+2024  40|6|2/4/30|strong
+                                       n  tickers  per_week   win  trade_bp   t_lo   t_hi  sized_bp  median_bp  week_pct   w_lo   w_hi  weeks_up  sharpe  week_wo_best5
+the pick                          1596.0    403.0      30.7  58.1     -94.6 -119.1  -78.6     -98.6      180.6     -30.3  -36.8  -24.1       7.5    -8.0          -35.1
+queue fills                       1743.0    422.0      33.5  67.1     -36.5  -57.7  -21.7     -39.6      186.4     -13.3  -19.4   -7.3      32.1    -3.7          -17.6
+touch fills (naive)               1969.0    433.0      37.9  78.0      70.2   33.8  113.2      69.9      191.8      26.5   12.2   45.4      79.2     2.6           12.1
+higher fees                       1596.0    403.0      30.7  58.1    -105.3 -129.8  -88.9    -109.1      166.4     -33.5  -40.2  -27.2       5.7    -8.6          -38.1
+buys at the ask                  12497.0    501.0     240.3  52.9    -135.3 -144.8 -126.7    -135.1      149.6    -324.8 -355.5 -295.9       0.0   -18.5         -348.8
+stocks not on the list (sample)    108.0     77.0       2.1  57.4    -116.0 -196.8  -42.8    -120.1      184.7      -2.5   -3.9   -0.9      26.9    -3.0           -2.7
+result quantiles 1/5/25/50/75/95/99, bp [-902.0, -640.0, -464.0, 181.0, 197.0, 209.0, 494.0] | exits {'max_hold': {'size': 6, 'mean': -234.0}, 'stop': {'size': 667, 'mean': -511.0}, 'take': {'size': 923, 'mean': 208.0}}
+middle price after a fill against ours, bp: {'a10': (-16, 0), 'a60': (14, 18), 'a300': (41, -37), 'a1800': (-32, -254)}
+  minute of day (split 399): low n 837 -90 bp, win 59%; high n 759 -100 bp, win 57%
+  minutes since joining (split 32): low n 818 -97 bp, win 58%; high n 778 -92 bp, win 58%
+  price (split 2.96): low n 730 -134 bp, win 53%; high n 866 -62 bp, win 62%
+  spread (split 89.55): low n 896 -97 bp, win 57%; high n 700 -91 bp, win 59%
+  gain so far (split 0.7871): low n 753 -90 bp, win 57%; high n 843 -99 bp, win 59%
+  distance from the high (split -0.06296): low n 708 -97 bp, win 58%; high n 888 -92 bp, win 58%
+  above VWAP (split 0.1365): low n 720 -91 bp, win 57%; high n 876 -97 bp, win 59%
+  seconds until filled (split 131.5): low n 840 -78 bp, win 61%; high n 756 -112 bp, win 55%
+  score (split 0.002637): low n 799 -76 bp, win 60%; high n 797 -114 bp, win 56%
+  halts before (split 0): low n 949 -84 bp, win 58%; high n 647 -109 bp, win 58%

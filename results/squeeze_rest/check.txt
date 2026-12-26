@@ -1,0 +1,2 @@
+events run 2219 excluded 25 {'not in scope, or trades / quotes not ingested': 25}
+shared trades 2192 mean -97.5 | only in the driver 62 mean -73.1 | of those on days the saved run did play: 0

@@ -1,0 +1,132 @@
+[
+[
+"queue",
+{
+"list_top": "40",
+"buy": "6",
+"sell": "2/4/30",
+"strong": true
+},
+{
+"limit_fill": "queue"
+}
+],
+[
+"touch",
+{
+"list_top": "40",
+"buy": "6",
+"sell": "2/4/30",
+"strong": true
+},
+{
+"limit_fill": "touch"
+}
+],
+[
+"fees",
+{
+"list_top": "40",
+"buy": "6",
+"sell": "2/4/30",
+"strong": true
+},
+{
+"fees": "retail_high"
+}
+],
+[
+"nofees",
+{
+"list_top": "40",
+"buy": "6",
+"sell": "2/4/30",
+"strong": true
+},
+{
+"fees": "none"
+}
+],
+[
+"market",
+{
+"list_top": "40",
+"buy": "market",
+"sell": "2/4/30",
+"strong": true
+},
+{}
+],
+[
+"touch|0",
+{
+"list_top": "40",
+"buy": "0",
+"sell": "2/4/30",
+"strong": false
+},
+{
+"limit_fill": "touch"
+}
+],
+[
+"touch|1",
+{
+"list_top": "40",
+"buy": "1",
+"sell": "2/4/30",
+"strong": false
+},
+{
+"limit_fill": "touch"
+}
+],
+[
+"touch|3",
+{
+"list_top": "40",
+"buy": "3",
+"sell": "2/4/30",
+"strong": false
+},
+{
+"limit_fill": "touch"
+}
+],
+[
+"queue|0",
+{
+"list_top": "40",
+"buy": "0",
+"sell": "2/4/30",
+"strong": false
+},
+{
+"limit_fill": "queue"
+}
+],
+[
+"queue|1",
+{
+"list_top": "40",
+"buy": "1",
+"sell": "2/4/30",
+"strong": false
+},
+{
+"limit_fill": "queue"
+}
+],
+[
+"queue|3",
+{
+"list_top": "40",
+"buy": "3",
+"sell": "2/4/30",
+"strong": false
+},
+{
+"limit_fill": "queue"
+}
+]
+]
