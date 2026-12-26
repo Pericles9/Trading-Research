@@ -1,0 +1,24 @@
+cap 5000 candidates 3870 stock-days 425 | rank correlation of prediction and result 0.145 | result by fifth of prediction, bp [-242.0, -170.0, -95.0, 67.0, 203.0]
+cap 30000 candidates 3870 stock-days 425 | rank correlation of prediction and result 0.089 | result by fifth of prediction, bp [-182.0, -179.0, 22.0, 72.0, 30.0]
+               trigger   n  tickers  mean  median   win    sd  m_sd  m_dsd  worstQ   wo5  sharpe  total  maxdd  tot_dd  gain_in  min_in  late
+                 today  59       55  5.54   -0.41 47.46 26.45  0.21   0.51  -20.42 -0.20    0.91 326.98  96.49    3.39    74.26   418.0  83.0
+   buystop rest20 up50  86       77  0.80   -2.02 40.70 25.83  0.03   0.06  -22.50 -4.07    0.16  68.75 234.11    0.29    72.07   450.0  98.0
+   buystop rest20 up30 124      109  2.22   -1.82 43.55 24.41  0.09   0.19  -21.03 -1.05    0.54 274.91 210.07    1.31    54.79   428.0  66.0
+   buystop rest15 up50  93       83  0.55   -2.68 39.78 25.42  0.02   0.04  -22.22 -3.94    0.12  51.53 249.58    0.21    67.18   428.0  87.0
+   buystop rest15 up30 135      119  2.07   -1.99 42.22 24.00  0.09   0.18  -20.79 -0.93    0.53 279.67 242.35    1.15    54.24   412.0  63.0
+  learned cap5000 top5  22       22  0.38    0.05 50.00 15.92  0.02   0.04  -16.12 -5.69    0.06   8.37  42.11    0.20    63.23   473.0 137.5
+ learned cap5000 top10  44       42  1.86   -1.13 45.45 15.87  0.12   0.23  -13.95 -2.47    0.43  81.65  79.04    1.03    57.11   493.5 137.5
+ learned cap5000 top20  87       78  2.97   -1.04 45.98 21.10  0.14   0.35  -15.49 -1.22    0.73 258.16 123.78    2.09    53.69   481.0 133.0
+ learned cap30000 top5  23       21 -1.42   -2.85 39.13 12.53 -0.11  -0.15  -18.33 -6.63   -0.32 -32.77  80.80   -0.41    64.17   460.0 122.0
+learned cap30000 top10  46       41 -0.46   -3.94 36.96 21.32 -0.02  -0.04  -19.08 -5.75   -0.09 -20.98 132.20   -0.16    57.33   472.5 122.0
+learned cap30000 top20  92       80 -0.18   -2.11 40.22 20.29 -0.01  -0.02  -18.04 -3.92   -0.05 -16.22 181.39   -0.09    52.79   458.5 107.5
+picks buystop rest20 up30 | None
+
+ buystop rest20 up30 | mean 222 [-196.  698.] | without added days 222 | per stock-day minus today -41 [-380.  313.] days 127
+  shared days: n 53 mean 783 (today's own 570); minutes sooner median 0, price saved median 2.0% | other days: n 71 mean -198 win 35% | missed days of today's 5 mean 494
+  mean / sd minus today's -0.119 [-0.296  0.07 ]
+
+C. today's trades in thirds
+minutes after start | low (median 27.00) n 20 mean 713 m/sd 0.20; mid (median 83.00) n 19 mean 239 m/sd 0.14; high (median 214.00) n 20 mean 695 m/sd 0.28
+gain at entry | low (median 0.53) n 20 mean 881 m/sd 0.30; mid (median 0.74) n 19 mean 526 m/sd 0.20; high (median 1.33) n 20 mean 254 m/sd 0.10
+run-up since start | low (median 0.11) n 20 mean 575 m/sd 0.17; mid (median 0.21) n 19 mean 648 m/sd 0.26; high (median 0.40) n 20 mean 444 m/sd 0.20
