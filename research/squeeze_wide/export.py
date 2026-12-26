@@ -1,0 +1,14 @@
+"""The wider list as the Terminal reads it, and the event list; checks today's list comes out identical.  export.py SRC OUT   (SRC = bars / stars, OUT = the cached scores of research/squeeze_early/prep.py)"""
+import sys, json, hashlib, glob, pickle, numpy as np, pandas as pd
+S, O = sys.argv[1:3]; ev = pd.read_parquet(S + "/ev2.parquet"); C = json.load(open("results/squeeze_stars/frozen_watchlist.json"))["cuts"]; dt = ev.d.dt.strftime("%Y-%m-%d").values; I = "Terminal/replay_terminal/indicators/"
+def join(x, s, c): k = np.flatnonzero(s >= c); k = k[np.unique(x.i.values[k], return_index=True)[1]]; i = x.i.values[k]; return pd.DataFrame(dict(ticker=ev.ticker.values[i], date=dt[i], join_minute=x.m.values[k].astype(int), score=s[k])).sort_values(["date", "ticker"], ignore_index=True)
+X = {m: pd.read_parquet(f"{O}/x_{m}.parquet") for m in ("dev", "read")}; L = {c: pd.concat([join(x, x.score.values, C[c]) for x in X.values()]).sort_values(["date", "ticker"], ignore_index=True) for c in ("20", "40")}
+old = pd.read_csv(I + "_squeeze_watchlist.csv", keep_default_na=False); a = L["20"].merge(old, on=["ticker", "date"], how="outer", indicator=True); print("today's list rebuilt:", len(L["20"]), "of", len(old), "| only in one", int((a._merge != "both").sum()), "| other minute", int((a.join_minute_x != a.join_minute_y).sum()))
+f = I + "_squeeze_watchlist_wide.csv"; open(f, "w", newline="\n").write(L["40"].to_csv(index=False, lineterminator="\n", float_format="%.4f")); print("wide", len(L["40"]), L["40"].date.str[:4].value_counts().sort_index().to_dict(), "sha", hashlib.sha256(open(f, "rb").read()).hexdigest()[:16])
+w = L["40"][L["40"].date >= "2023"]; json.dump([f"{t}:{d}" for t, d in zip(w.ticker, w.date)], open(O + "/wide_events.json", "w"))
+# short interest dated by publication (figures from research/squeeze_live, 2023-24), same frozen model
+x = X["read"]; q = pd.concat([pd.read_csv(p, keep_default_na=False) for p in glob.glob(S + "/live_bars_*.csv")]); q = q.set_index(["ticker", "date"]); n = lambda c: pd.to_numeric(q[c], errors="coerce")
+key = pd.MultiIndex.from_arrays([ev.ticker.values[x.i.values], dt[x.i.values]]); pub = n("si_pub").reindex(key).values; mdl = pickle.load(open(S + "/model.pkl", "rb")); FE = [c for c in x.columns[2:] if c not in ("score", "arm")] + ["m"]
+F = x[FE].values.astype(np.float32); print("scores reproduced, largest difference", np.abs(mdl.predict_proba(F)[:, 1] - x.score.values).max()); so = x["so"].values; print("sir against si / so, median ratio", np.nanmedian(x.sir.values / (n("si").reindex(key).values / so)))
+F[:, FE.index("sir")] = pub / so; s = mdl.predict_proba(F)[:, 1]; b = pd.read_csv(S + "/list_pub.csv", keep_default_na=False)
+for c in ("20", "40"): j = join(x, s, C[c]); j.to_csv(f"{O}/pub_{c}.csv", index=False); print("published", c, len(j), "" if c == "40" else f"| the live scorer's list: {len(b)}, same day and minute {len(j.merge(b, on=['ticker', 'date', 'join_minute']))}")

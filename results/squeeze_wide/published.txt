@@ -1,0 +1,5 @@
+changed days 92 | check: largest difference to saved trades 1.1368683772161603e-13 on 6
+trades lost [['FEMY', '2023-09-29', 2565.0]] | trades on changed days [['FEMY', '2023-09-29', 2565.0], ['TVGN', '2024-10-18', -1837.0]]
+wider list, published short interest: n 91 tickers 78 mean 656 [139.0, 1176.0] | per week 5.74%
+  on today's list, published: n 50 tickers 48 mean 1066 [225.0, 1998.0] | per week 5.13%
+  added: n 41 tickers 39 mean 156 [-306.0, 758.0] | per week 0.62%

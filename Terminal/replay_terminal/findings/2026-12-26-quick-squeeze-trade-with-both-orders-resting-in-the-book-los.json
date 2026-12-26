@@ -1,0 +1,37 @@
+{
+ "id": "2026-12-26-quick-squeeze-trade-with-both-orders-resting-in-the-book-los",
+ "date": "2026-12-26",
+ "title": "Quick squeeze trade with both orders resting in the book loses too: 0 of 64 settings gain in 2023 or 2024, even with optimistic fills",
+ "kind": "study",
+ "status": "not_supported_here",
+ "looked_at": "Cooper's quick trade (whole-event score, enter, take a few percent, get out, judged by profit per week), with the buy and the profit-taking sell both resting so no spread is paid on either. Rules, 64 settings, controls, conditions and pass line committed before outcomes. Different from research/agent_passive_liquidity: only stocks chosen by the frozen squeeze score, bids 0, 1, 3 or 6% under the bid, targets 2-5%, holds 30-120 minutes. Exploration.",
+ "data": "Tick data, frozen lists (top 20% and top 40% of scores): 801 stock-days in 2023 (picks), 1,443 in 2024 (reads the pick), extreme days the universe filter drops included. $2,000 an order, 500 ms signal lag and 500 ms order latency, retail fees, holds through halts, 09:35-15:00, price $1+, spread under 150 bp. Both years had been read before for other trades on these lists.",
+ "found": "Strict fills (only exchange prints beyond our price): 0 of 64 settings gain in 2023 and 0 of 64 in 2024, per trade or per week; every 2023 interval is below zero. Pick on 2023 (top 40% list, bid 6% under, 2% target, 4% stop, 30 min, above VWAP and near the high): 58% wins, -102 bp a trade [-137, -81], n 658, 236 tickers; 2024: 58% wins, -95 bp [-119, -79], n 1,596, 403 tickers, -30% of a position a week [-37, -24]. FAIL. Optimistic fills: still 0 of 64 in both years (pick -33 [-59, -9] and -37 [-58, -22]); before fees 1 and 5 of 64 are above zero, by 5 bp at most. Naive fills (filled the moment the price touches) show +52 and +70 bp and 78% wins: a simple backtest would have passed this. Resting is better than buying at the ask (-135 both years), not enough. Why: a target of 2% and a stop of 4% need about 70% wins before fees; it wins 57-58% of the time by target, the stop costs about 4.7% rather than 4% because it sells into a falling bid, and fees take about 0.3%. Stocks not on the list (random 400 stock-days a year): -42 [-116, 6] n 120 and -116 [-197, -43] n 108, so the score shows no consistent help for this trade. For the pick, halves at the 2023 median, every half loses in both years: minute of day, minutes since joining, price, spread, gain so far, distance from the high, distance from VWAP, seconds until filled, score, earlier halts. Price matters most: under $2.96 -144 and -134 bp, above it -60 and -62.",
+ "not_tried": "Nasdaq order-book inputs to decide when to rest or cancel an order. Resting sells other than a fixed target. The short side of the same move. 2020-22 (no tick data on disk). How our own order would change the tape cannot be known from this data; the truth lies between the strict and the optimistic fills, and both lose.",
+ "evidence": [
+  "research/squeeze_rest/PLAN.md",
+  "research/squeeze_rest/run.py",
+  "research/squeeze_rest/judge.py",
+  "research/squeeze_rest/extra.py",
+  "results/squeeze_rest/pick_2023.txt",
+  "results/squeeze_rest/read.txt",
+  "results/squeeze_rest/extra.txt",
+  "results/squeeze_rest/check.txt",
+  "run:dc5071a61d97"
+ ],
+ "strategies": [
+  "squeeze_quick_rest"
+ ],
+ "tags": [
+  "squeeze",
+  "scalp",
+  "resting-orders",
+  "costs",
+  "profit-per-week",
+  "long"
+ ],
+ "author": "agent",
+ "created": 1798296468.3575802,
+ "updated": 1798296468.3575802,
+ "updates": []
+}

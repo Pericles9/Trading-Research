@@ -1,0 +1,16 @@
+                                  n  tickers  per_week    win     mean    m_lo     m_hi  median  week  w_lo   w_hi  weeks_up  sharpe  week_wo5pct  week_wo5  deepest_fall  most_open
+today's list                   50.0     47.0      0.48  52.00  1057.53  206.04  2013.45   28.71  5.08  1.00   9.63     22.12    1.63         2.92      0.34         56.73        1.0
+wider list                     90.0     77.0      0.87  46.67   684.10  168.95  1193.77 -134.81  5.92  1.44  10.73     29.81    1.78         1.96      1.13         59.11        3.0
+added trades                   41.0     39.0      0.39  39.02   177.92 -273.70   769.80 -250.10  0.70 -1.10   2.99     11.54    0.46        -0.38     -0.99         58.72        2.0
+wider, on today's list         49.0     47.0      0.47  53.06  1107.65  255.59  2056.47   31.80  5.22  1.20   9.77     22.12    1.65         3.05      0.48         56.73        1.0
+breakouts below the wider cut  55.0     51.0      0.53  45.45  -144.96 -455.76   150.09  -52.60 -0.77 -2.35   0.82     20.19   -0.74        -1.38     -1.73        138.01        4.0
+added 2023                     15.0     15.0      0.14  33.33   421.35 -639.39  1887.82 -305.04  0.61 -0.92   2.72      3.85    0.44        -0.22     -0.81         58.72        2.0
+added 2024                     26.0     24.0      0.25  42.31    37.48 -308.77   422.51 -201.13  0.09 -0.80   1.02      7.69    0.14        -0.12     -0.67         33.66        2.0
+
+wider minus today's, % of a position a week: 0.84 [-1.05  3.16]
+added minus breakouts below the cut, bp a trade: 323 [-230.  967.]
+days of today's list traded in both 50 of 50 | missing []
+bought sooner on 1 shared days: ticker       date   m  m0  net_bp  net_bp0
+  RGTI 2024-11-25 340 375  -466.0  -1398.0
+added trades, quantiles 5/25/50/75/95: [-1371.0, -633.0, -250.0, 574.0, 2453.0] | best [['MLGO', '2023-12-06', 8656.0], ['FEMY', '2023-09-29', 2565.0], ['CCCC', '2023-12-13', 2453.0], ['LASE', '2024-10-08', 2237.0], ['RUM', '2024-12-23', 1643.0], ['GLUE', '2024-10-28', 1616.0]]
+exits {'flat_at': 33, 'trail': 8} | extreme days 0 without them 178

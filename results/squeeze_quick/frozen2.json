@@ -1,0 +1,20 @@
+{
+ "pick": [
+  5,
+  "dip",
+  "3/6/60",
+  10
+ ],
+ "med": {
+  "minute of day": 380.0,
+  "minutes since start": 22.0,
+  "price": 10.9399995803833,
+  "spread": 32.46579360961914,
+  "gain so far": 0.29121536016464233,
+  "dollars last 10 min": 10057760.0,
+  "distance from high": -0.08562201261520386,
+  "above VWAP": -0.003425419330596924,
+  "score": 63.10468780272932,
+  "halts before": 0.0
+ }
+}

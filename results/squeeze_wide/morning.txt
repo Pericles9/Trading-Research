@@ -1,0 +1,14 @@
+quotes 2023-24 | added | before 11:35: n 21 tickers 21 mean 470 [-379.0, 1580.0] median -304 win 38% without best 61 | 0.95% a week
+quotes 2023-24 | added | after: n 20 tickers 19 mean -129 [-444.0, 211.0] median -199 win 40% without best -203 | -0.25% a week
+quotes 2023-24 | today's list | before 11:35: n 30 tickers 28 mean 1272 [87.0, 2597.0] median -162 win 47% without best 889 | 3.67% a week
+quotes 2023-24 | today's list | after: n 19 tickers 19 mean 848 [-227.0, 2166.0] median 373 win 63% without best 333 | 1.55% a week
+minute bars 2020-22 | added | before 11:35: n 32 tickers 32 mean 886 [-53.0, 2059.0] median 140 win 53% without best 559 | 1.82% a week
+minute bars 2020-22 | added | after: n 31 tickers 31 mean -291 [-731.0, 177.0] median -517 win 42% without best -424 | -0.58% a week
+minute bars 2020-22 | today's list | before 11:35: n 35 tickers 34 mean 422 [-427.0, 1396.0] median -193 win 43% without best 122 | 0.95% a week
+minute bars 2020-22 | today's list | after: n 24 tickers 24 mean 748 [-160.0, 1744.0] median 142 win 54% without best 510 | 1.15% a week
+minute bars 2023-24 | added | before 11:35: n 22 tickers 22 mean 556 [-291.0, 1613.0] median -493 win 41% without best 193 | 1.18% a week
+minute bars 2023-24 | added | after: n 21 tickers 20 mean -316 [-642.0, 53.0] median -318 win 33% without best -396 | -0.64% a week
+minute bars 2023-24 | today's list | before 11:35: n 32 tickers 30 mean 1639 [401.0, 3063.0] median 144 win 53% without best 1250 | 5.04% a week
+minute bars 2023-24 | today's list | after: n 22 tickers 21 mean 958 [36.0, 2107.0] median 698 win 64% without best 565 | 2.03% a week
+quotes | today's list + added before 11:35: n 70 tickers 62 mean 916 [274.0, 1576.0] median -94 win 49% without best 750 | 6.17% a week
+added without MLGO -34

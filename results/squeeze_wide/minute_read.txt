@@ -1,0 +1,13 @@
+== read
+today's list: n 55 tickers 51 mean 1311 [482.0, 2303.0] median 161 win 56% without best 5 435 | per week 6.94% | without extreme days 1211
+wider list: n 97 tickers 83 mean 816 [283.0, 1352.0] median -201 win 48% without best 5 312 | per week 7.61% | without extreme days 729
+added trades: n 43 tickers 41 mean 130 [-362.0, 719.0] median -384 win 37% without best 5 -359 | per week 0.54% | without extreme days 130
+breakouts below the wider cut: n 58 tickers 53 mean -44 [-344.0, 283.0] median -40 win 48% without best 5 -283 | per week -0.24% | without extreme days -132
+  minute of day (split 455): low n 22 mean 556 [-293.0, 1612.0] win 41%; high n 21 mean -316 [-640.0, 52.0] win 33%
+  price (split 6.77): low n 27 mean 127 [-579.0, 1057.0] win 37%; high n 16 mean 135 [-255.0, 577.0] win 38%
+  gain (split 0.7216): low n 24 mean 272 [-226.0, 791.0] win 42%; high n 19 mean -49 [-840.0, 1081.0] win 32%
+  spread (split 37.09): low n 22 mean 416 [-301.0, 1350.0] win 50%; high n 21 mean -169 [-712.0, 481.0] win 24%
+  score (split 0.003986): low n 23 mean 356 [-355.0, 1302.0] win 39%; high n 20 mean -130 [-680.0, 482.0] win 35%
+  dollars last 10 min (split 2.378e+07): low n 29 mean 399 [-224.0, 1225.0] win 45%; high n 14 mean -427 [-951.0, 150.0] win 21%
+  random: band stocks, same time of day: matched 43, real 130, control -81 [-705.0, 815.0], draws below the real 0.732
+  random: same stock, 1-60 min later: matched 41, real 208, control 131 [-14.0, 276.0], draws below the real 0.849

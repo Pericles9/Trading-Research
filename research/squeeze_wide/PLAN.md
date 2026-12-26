@@ -1,0 +1,10 @@
+# The wider watchlist on real quotes (written before the run and before any per-week figure on real quotes)
+Same strategy (rested breakout, up 50%, 25% trail, flat 15:55), but a stock is watched once its score reaches the top 40% cut (0.0019) instead of the top 20% (0.0081). Both cuts were frozen on 2020-22. One setting, no search.
+**Known beforehand, so this is NOT a fresh test.** Minute bars: +3.3% of a position a week against +2.1% in 2020-22, +7.6% against +6.9% in 2023-24. Real quotes, 2023-24: today's list +1,058 bp on 50 trades; all 96 breakouts off that list together -7 bp. The trades of the 20-40% band
+on quotes were part of an earlier book study and were not looked at on their own. Exploration on read data; 2020-22 has no ticks. 2025 stays sealed.
+**Run.** Terminal, fill engine 2, every 2023-24 stock-day that reaches the wider cut, extreme days included, $2,000 a trade, all costs as in run 463488c8627e.
+**Main measure:** net per week in % of one position over 104 weeks. **Pass:** wider minus today's above zero with a 95% interval by ticker (paired). **Lead:** wider higher, its own interval above zero, yearly Sharpe of weekly results no lower, and still higher than today's without each list's best 5% of trades.
+**The test of the idea is the ADDED trades** (on the wider list, not on today's): their mean with interval must be above zero by itself. If it is not, more trades add risk, not profit.
+**Controls.** (a) Added trades against breakouts below the wider cut (run without a list): does the 20-40% band beat the rest? (b) Added trades against random minutes in band stocks at the same time of day, and against the same stock 1 to 60 minutes later (minute bars, 2,000 draws).
+(c) The list with short interest dated by publication, both cuts. (d) By year.
+**Conditions for the added trades,** all reported, minute bars in both periods, split at the 2020-22 median: minute of day, price, gain, spread, score, dollars in the last 10 minutes. One counts only if it is positive in both periods.

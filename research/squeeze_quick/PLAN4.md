@@ -1,0 +1,5 @@
+# Quick exits on chart triggers, all stocks (written after round three's 2020-22 table, before its 2023-24 read and before any outcome below)
+Round three: no score band had a positive price change worth the name before costs. New-high breakouts are the one place where an upward drift was found (held long, with a trail). Does a quick exit turn that into frequent small gains?
+**Entries,** every stock past its start, no list and no score, 09:35-15:00, spread under 50 bp, up 30%+: new day high after a rest of 1, 5, 10 or 20 minutes; close to within 2% of a high standing 20+ minutes; 15-, 30-, 60-minute range break; VWAP reclaim. **Exits:** 2/4/30, 3/3/30, 3/6/60, 4/4/60, and 8/8/120 as a bridge to longer holds.
+Price $1+ or $5+. 9 x 5 x 2 = 90 settings, same costs and fills, one position per stock at a time. **Pick on 2020-22:** highest net per week with 2+ trades a week and a win rate of 50%+; if none gains, the highest net per trade among those. **Pass on 2023-24:** as in round three, with 2+ trades a week.
+**Beside it:** profit per week of today's strategy and of all rested breakouts with the 25% trail, on the same measure.
