@@ -115,7 +115,7 @@ def test_a_changed_list_file_is_refused(tmp_path, monkeypatch):
     bad = tmp_path / "_squeeze_watchlist.csv"
     bad.write_bytes(mod.LIST_FILE.read_bytes() + b"ZZZZ,2024-01-02,400,0.5\n")
     monkeypatch.setattr(mod, "LIST_FILE", bad)
-    monkeypatch.setattr(mod, "_LIST", None)
+    monkeypatch.setattr(mod, "_LISTS", {})
     with pytest.raises(ValueError, match="not the frozen list"):
         mod.watchlist()
 
@@ -141,21 +141,21 @@ def test_include_dropped_adds_only_common_stock_days_and_changes_nothing_when_of
 
 def test_the_wider_list_holds_every_stock_of_the_list_at_the_same_minute_or_sooner():
     from Terminal.replay_terminal.indicators.rested_breakout import watchlist
-    a, b = watchlist(), watchlist(40)
+    a, b = watchlist(), watchlist(top=40)
     assert len(a) == 2281 and len(b) == 4362
     assert all(k in b and b[k] <= m for k, m in a.items())
 
 
 def test_the_strategy_reads_the_wider_list_only_when_asked(app):
     from Terminal.replay_terminal.indicators.rested_breakout import watchlist
-    a, b = watchlist(), watchlist(40)
+    a, b = watchlist(), watchlist(top=40)
     tk, d = "CXAI", "2023-04-13"
     src, cx = _day(app, tk, d)
     f = src.feed(None, 500.0, None, cx)
     grid = np.arange(300, 720) * MIN + 500.0
     ind = IND.get("squeeze_watchlist")
     for top, L in ((20, a), (40, b)):
-        np.testing.assert_array_equal(ind.evaluate(f, grid, {"delay_min": 0, "top": top})["on"], (f.u(grid) >= (L[tk, d] + 1) * MIN).astype(float))
+        np.testing.assert_array_equal(ind.evaluate(f, grid, {"delay_min": 0, "source": "research", "top": top})["on"], (f.u(grid) >= (L[tk, d] + 1) * MIN).astype(float))
     s = B.get("squeeze_watchlist_breakout")
     st = Settings.from_dict(s.settings)
     base, same, wide = (run_event(src, s, p, st, context=cx)["trades"] for p in ({}, {"list_top": "20"}, {"list_top": "40"}))
@@ -167,11 +167,40 @@ def test_a_day_only_on_the_wider_list_trades_only_with_the_wider_list(app):
     """Goes through the strategy's own expression: a value the indicator does not accept would silently give the default list."""
     from Terminal.replay_terminal.indicators.rested_breakout import watchlist
     k = ("LUCY", "2023-04-11")
-    assert k in watchlist(40) and k not in watchlist()
+    assert k in watchlist(top=40) and k not in watchlist()
     src, cx = _day(app, *k)
     s = B.get("squeeze_watchlist_breakout")
     st = Settings.from_dict(s.settings)
     assert run_event(src, s, {}, st, context=cx)["trades"] == []
     assert len(run_event(src, s, {"list_top": "40"}, st, context=cx)["trades"]) == 1
     with pytest.raises(ValueError):
-        watchlist(30)
+        watchlist(top=30)
+
+
+def test_the_live_list_and_the_wider_list_are_separate_choices_and_cannot_be_combined(app):
+    """`list` (input dates) and `list_top` (cut) were added side by side. Each reads its own file, and the pair without a file is refused instead of answered with another list."""
+    from Terminal.replay_terminal.indicators.rested_breakout import watchlist
+    base, live, wide = watchlist(), watchlist("live"), watchlist(top=40)
+    assert base == watchlist("research", 20) and base != live and live != wide and len(live) == 1218
+    with pytest.raises(ValueError, match="no frozen watchlist"):
+        watchlist("live", 40)
+    with pytest.raises(ValueError, match="no frozen watchlist"):
+        watchlist("other")
+    tk, d = next(k for k in live if k in base and base[k] != live[k])
+    src, cx = _day(app, tk, d)
+    f = src.feed(None, 500.0, None, cx)
+    grid = np.arange(0, 720) * MIN + 500.0
+    ind = IND.get("squeeze_watchlist")
+    for q, L in (({"source": "research", "top": 20}, base), ({"source": "live", "top": 20}, live), ({"source": "research", "top": 40}, wide)):
+        np.testing.assert_array_equal(ind.evaluate(f, grid, {"delay_min": 0, **q})["on"], (f.u(grid) >= (L[tk, d] + 1) * MIN).astype(float))
+    s = B.get("squeeze_watchlist_breakout")
+    with pytest.raises(Exception, match="only for the top 20%"):
+        run_event(src, s, {"list": "live", "list_top": "40"}, Settings.from_dict(s.settings), context=cx)
+
+
+def test_a_list_swapped_in_under_its_key_is_the_one_read(monkeypatch):
+    """research/squeeze_live/strategy_pub.py and research/squeeze_wide/published.py score another list by putting it in the cache; under any other key they would silently score the committed one."""
+    from Terminal.replay_terminal.indicators import rested_breakout as mod
+    own = {"research": {("AAA", "2024-01-02"): 1}, "live": {("BBB", "2024-01-02"): 2}, "research40": {("CCC", "2024-01-02"): 3}}
+    monkeypatch.setattr(mod, "_LISTS", dict(own))
+    assert (mod.watchlist(), mod.watchlist("live"), mod.watchlist(top=40)) == (own["research"], own["live"], own["research40"])

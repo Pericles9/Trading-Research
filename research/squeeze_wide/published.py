@@ -8,7 +8,7 @@ if sys.argv[3] != "join":
     from Terminal.replay_terminal.backtest.engine import Settings
     from Terminal.replay_terminal.backtest.runner import run_event
     from Terminal.replay_terminal.plotting.load import Loader
-    a, n = int(sys.argv[3]), int(sys.argv[4]); L = Loader(True); s = B.get("squeeze_watchlist_breakout"); st = Settings.from_dict(s.settings); ind = IND.get("squeeze_watchlist"); G = next(getattr(ind, x).__globals__ for x in dir(ind) if getattr(getattr(ind, x), "__name__", "") == "compute_list"); G["_WIDE"] = {k: int(v) for k, v in new.items()}; out, bad = [], []
+    a, n = int(sys.argv[3]), int(sys.argv[4]); L = Loader(True); s = B.get("squeeze_watchlist_breakout"); st = Settings.from_dict(s.settings); ind = IND.get("squeeze_watchlist"); G = next(getattr(ind, x).__globals__ for x in dir(ind) if getattr(getattr(ind, x), "__name__", "") == "compute_list"); G["_LISTS"]["research40"] = {k: int(v) for k, v in new.items()}; out, bad = [], []
     for k in ([k for k in key if k in same][:6] if a == 0 else []) + chg[a::n]:
         try: src, cx = L.source(*k, s.sessions_back); out += [dict(ticker=k[0], date=k[1], net_bp=t["net_bp"], t_dec=t["t_dec"], why="changed" if k in chg else "check") for t in run_event(src, s, {"list_top": "40"}, st, context=cx)["trades"]]
         except Exception as e: bad.append((k, repr(e)[:90]))

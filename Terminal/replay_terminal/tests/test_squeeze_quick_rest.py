@@ -49,7 +49,7 @@ def test_fills_are_real_and_nothing_happens_before_the_list(day, buy):
     t, px = f.t, f.col("price")
     assert r["trades"]
     for x in r["trades"]:
-        assert x["t_dec"] >= (watchlist(20)[(tk, d)] + 1) * MIN
+        assert x["t_dec"] >= (watchlist(top=20)[(tk, d)] + 1) * MIN
         seen = px[(t >= x["t_send"]) & (t <= x["entry_t"])]
         assert x["entry_t"] > x["t_send"] and seen.min() < x["entry_px"]
         if x["exit_reason"] == "take" and x["status"] == "closed":
