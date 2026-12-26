@@ -58,7 +58,7 @@ def signals(ctx, p):
     enter = ((ctx.value("rested_breakout.rest") >= p["rest_min"]) & (ctx.value("rested_breakout.gain") >= p["gain_pct"] / 100.0) & (ctx.value("rested_breakout.rth_high") >= 0.3)
              & (ctx.value("rested_breakout.dollars") >= 2e6) & (ctx.value("rested_breakout.close") >= 1.0) & ok)
     if p["watchlist"]:
-        enter = enter & (ctx.value("squeeze_watchlist.on" if p["list_top"] == "20" else "squeeze_watchlist{top=40}.on") > 0)
+        enter = enter & (ctx.value("squeeze_watchlist.on" if p["list_top"] == "20" else "squeeze_watchlist.on{top=40}") > 0)
     leave = None
     if p["fail_exit"]:
         enter, leave = failed_breakouts(ctx, p, enter, ok)
