@@ -30,7 +30,7 @@ import numpy as np
 
 from ._feed import DAY_MS, H, slot_start
 
-VERSION = 1
+VERSION = 2
 BAR_MS = 1000.0
 SUMS = ("n", "volume", "dollar")
 PRICES = ("first", "last", "high", "low")

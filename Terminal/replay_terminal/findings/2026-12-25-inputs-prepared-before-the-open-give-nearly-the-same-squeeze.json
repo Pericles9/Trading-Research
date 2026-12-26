@@ -1,0 +1,37 @@
+{
+ "id": "2026-12-25-inputs-prepared-before-the-open-give-nearly-the-same-squeeze",
+ "date": "2026-12-25",
+ "title": "Inputs prepared before the open give nearly the same squeeze watchlist and trades; overnight reverse splits had made some gains false",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Whether the slow inputs of the squeeze score can be prepared at 09:25 from files dated by publication (Terminal/replay_terminal/live/morning.py), and what that does to the watchlist and to squeeze_watchlist_breakout. Pass lines committed first. Also the strategy with the official previous close, on fill engine 3.",
+ "data": "2023-24, all 4,502 stock-days the study scored (4,469 in scope). Watchlist replayed from stored minute bars, trades from ticks and quotes.",
+ "found": "The line was 98% agreement on each of nine inputs at the study's own moment. Seven passed (98.2% to 100%). Two missed it: shares outstanding 97.5% (the study applied only the last of several splits, or did not use a count whose acceptance time was missing; the morning step's figure looks the better one in the cases read) and stocks doubled in 5 sessions 97.6% (off by one on 108 stock-days, from two extra doubles, ZJYL 2023-12-18 and HCMA 2024-03-06, most likely because the morning step selects them by the stored gain). FLAW FOUND: when a split took effect overnight, the study and the Terminal compared the new price with the unadjusted old close, so the stock looked up many times over. 42 scored stock-days, 16 of 1,222 watchlist days, 1 of 50 trades (HOLO 2024-10-09, -1,788 bp). The Terminal now adjusts the prior close (80 event days before 2025; engine 3); older saved runs that use the prior close on those days carry the error. Morning inputs at 09:25: 1,218 join (45 new, 49 gone, 61 at another minute). Strategy, rules unchanged: n 50, 48 tickers, mean +1,074 bp [183, 2,092] by ticker, median +29, win 52%, worst -2,565, without the best five +97; 2023 +503 [-462, 1,802] n 20, 2024 +1,455 [190, 2,925] n 30. Frozen list: n 50, +1,058 [190, 2,023]. Official previous close instead of the last regular trade: n 48, +1,191 [290, 2,230]; model refitted on official closes: n 50, +1,127 [262, 2,132]. All three lists reported; the morning one was fixed as the live list before the other two were run.",
+ "not_tried": "Files downloaded on a real morning: this uses the archive's copies. A whole-market list: counts of other stocks use only stocks the archive kept. Refitting the model on split-correct closes and published short interest; its cut was chosen on 2020-22 data with both errors in it. The older strategies that use the prior close were not rerun. 2025 was not read.",
+ "evidence": [
+  "research/squeeze_live/PLAN_morning.md",
+  "research/squeeze_live/morning_check.py",
+  "research/squeeze_live/compare_morning.py",
+  "research/squeeze_live/strategy_pub.py",
+  "Terminal/replay_terminal/live/morning.py",
+  "results/squeeze_live/morning_check.txt",
+  "results/squeeze_live/compare_morning.txt",
+  "results/squeeze_live/strategy_morning.txt",
+  "results/squeeze_live/strategy_official.txt",
+  "results/squeeze_live/strategy_refit_official.txt"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "watchlist",
+  "live",
+  "splits",
+  "prior-close"
+ ],
+ "author": "agent",
+ "created": 1798257788.2636378,
+ "updated": 1798257788.2636378,
+ "updates": []
+}

@@ -1,0 +1,25 @@
+{
+"title": "The squeeze strategy holds up under late orders and lost data; a stop resting at the broker limits long outages",
+"kind": "study",
+"status": "supported",
+"looked_at": "What ordinary faults cost squeeze_watchlist_breakout: a stop checked less often, late exits, lost data, a broker-side stop, a limit entry, entry limited to the shares shown, another flat time. Scenarios written before any outcome; each changes one thing. Exploration on read data: it sets operating rules, not an edge.",
+"data": "The 50 trades of 2023-24 on the morning-step watchlist (48 tickers), real quotes and halts, fill engine 3, retail fees. Lost data: 200 random start times per trade.",
+"found": "Base +1,074 bp a trade. Change in the mean, 95% interval by ticker. Stop looked at every 1 / 5 / 60 s: +30 [-1, 82], +21 [-13, 75], -33 [-103, 40]. Exit 5 / 30 / 60 s late: +42 [12, 76], +40 [-39, 121], +55 [-40, 162]. Data lost 1 / 5 / 15 min with nothing at the broker: -1, -7 [-16, 3], -36 [-72, -7], worst single draw -1,866; with a broker stop raised once a minute: +45, +38, +9 [-34, 54], worst draw -1,712. Broker stop alone: +46 [17, 83]. Entry as a limit at the ask + 1% for 5 s: -84 [-275, 12], because one missed fill was a +4,499 winner. Only the shares shown at the ask, 5 s: -1, all 50 filled in full. Out at 15:50: -29 [-221, 116]; at 15:58: +179 [-30, 568], nearly all one trade (+9,039). 10 of 50 trades were held through a halt; none was halted at 15:55; one stock (GLMD 2024-09-17) had a halt after the entry that ran to the close. The small gains from being late are not a reason to be late: 16 scenarios on 50 trades.",
+"not_tried": "The broker stop is assumed to fill at the bid that set it off, with no delay, which flatters it. Two faults at once, a rejected entry, faults that cluster on fast days, orders larger than $2,000, real broker behaviour.",
+"evidence": [
+"research/squeeze_live/PLAN_orders.md",
+"research/squeeze_live/order_rules.py",
+"results/squeeze_live/order_rules.txt",
+"research/squeeze_live/DEMO_RULES.md"
+],
+"strategies": [
+"squeeze_watchlist_breakout"
+],
+"tags": [
+"squeeze",
+"execution",
+"live",
+"stops",
+"halts"
+]
+}

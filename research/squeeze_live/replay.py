@@ -1,5 +1,6 @@
 """PLAN.md, both tests. `replay.py DIR bars K N` = part K of N of all 2023-24 stock-days from stored minute bars, with three short-interest versions; `replay.py DIR ticks K N` = part K of N of the 40 random
-sessions from raw ticks. DIR = the arrays of research/squeeze_long/build.py and research/squeeze_stars/build.py. Writes DIR/live_{mode}_{K}.csv."""
+sessions from raw ticks. DIR = the arrays of research/squeeze_long/build.py and research/squeeze_stars/build.py. Writes DIR/live_{mode}_{K}.csv.
+`replay.py DIR morning K N` = the bars replay on the inputs of the morning step (DIR/slow_morning.csv, from morning_check.py); `official` = the same with the exchange official close (split-adjusted) as prior close."""
 import sys, os, json, glob, time, datetime as dt, zoneinfo; sys.path.insert(0, os.getcwd())
 import numpy as np, pandas as pd, duckdb
 from Terminal.replay_terminal.live import squeeze_score as Q
@@ -21,16 +22,20 @@ def published(t, d):   # the newest short interest settled more than 14 days bef
     if not a: return np.nan
     s, v = max(a); return v * float(np.prod([q for e, q in b if s < e <= d]) if b else 1)
 ev["si_pub"] = [published(t, d) for t, d in zip(ev.ticker, ev.d)]
+if MODE in ("morning", "official"):
+    z = pd.read_csv(D + f"/slow_{MODE}.csv", keep_default_na=False).set_index(["ticker", "date"]).apply(pd.to_numeric, errors="coerce"); k = list(zip(ev.ticker, ev.d.dt.strftime("%Y-%m-%d"))); have = np.array([q in z.index for q in k]); z = z.reindex(k)
+    for c in ("pc", "v3", "ssr1", "fil", "dil", "so", "ftd", "hot5", "serial", "si"): ev[c] = np.where(have, z[c].values, ev[c].astype(float))   # a stock-day the research never scored keeps its own: it only counts as a neighbour
 class Three(Q.Model):   # the same minute scored with the short interest of the research, the published one, and none
     def score(self, X):
         who = [t for t, s in self.sc.stocks.items() if s.eligible(self.sc.minute)]; out = super().score(X); so = X[:, 0]
+        if MODE in ("morning", "official"): return out
         for nm, si in (("pub", np.array([self.pub[t] for t in who])), ("none", np.nan)):
             Y = X.copy(); Y[:, 1] = si / so
             for t, v in zip(who, super().score(Y)):
                 if v >= self.cut: self.first[nm].setdefault(t, (self.sc.minute, v))
         return out
 slow = lambda r: Q.SlowInputs(prior_close=r.pc, shares_outstanding=r.so, short_interest=r.si, fails=r.ftd, volume_3d=r.v3, filings_24h=r.fil, offering=r.dil, ssr_carried=bool(r.ssr1), doubled_5d=r.hot5, doubled_180d=r.serial)
-if MODE == "bars":
+if MODE != "ticks":
     Z = np.load(D + "/bars.npz"); A = {k: Z[k][ev.i.values].astype(np.float64) for k in ("HI", "LO", "FP", "LP", "VO", "SP")}
     c = duckdb.connect(R + "duckdb/main.duckdb", read_only=True); c.execute("set threads=3; set memory_limit='900MB'"); e2 = ev[ev.in_scope][["ticker", "d"]].assign(j=ev.index[ev.in_scope]); c.register("e2", e2)
     b = c.execute("""select e2.j, minute_index m, first_trade_ts f, last_trade_ts l from event_minute_bars_v2 b join e2 on b.ticker=e2.ticker and cast(b.event_date_canonical as date)=cast(e2.d as date) where session_offset=0 and minute_index between 0 and 959""").df()

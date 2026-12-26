@@ -46,7 +46,7 @@ import numpy as np
 from ..indicators._feed import DAY_MS, H, RTH_CLOSE, RTH_OPEN, slot_start
 from .strategy import Plan, flat_at_ms
 
-ENGINE_VERSION = "2"                                            # part of every config hash. "2" (2026-12-25): placeholder quotes neither trigger an exit nor fill an order (module docstring); "1" traded on them
+ENGINE_VERSION = "3"                                            # part of every config hash. "3" (2026-12-26): the prior close is adjusted for a split that took effect overnight (meta.split_adjusted; 80 event days before 2025), fills unchanged. "2" (2026-12-25): placeholder quotes neither trigger an exit nor fill an order (module docstring); "1" traded on them
 PLACEHOLDER_MIN, PLACEHOLDER_X = 0.05, 10.0                     # a placeholder quote's spread: at least this share of the midpoint, and this many times the usual one
 PLACEHOLDER_N, PLACEHOLDER_N_MIN = 100, 20                      # "usual" = the median of this many valid quotes before it (needs at least this many)
 PLACEHOLDER_WAIT_MS = 1000.0                                    # longest an order waits for a real quote. On 45 days (9.8 million regular-hours quotes) every run outside a pause ended sooner
