@@ -1,0 +1,14 @@
+trades 50 | tickers 48 | largest difference to the saved trades, bp 0.0
+                                            rule   n  mean  median  change  lo  hi  changed  worst_change  best_change  worst_trade
+0                 1. own watch on the bid, 0.5 s  50  1074      29       0   0   0        0             0            0        -2565
+1         2. broker stop set off by the bid, 0 s  50  1120     128      46  17  83       17           -68          615        -2565
+2       2. broker stop set off by the bid, 0.5 s  50  1074      29       0   0   0        0             0            0        -2565
+3         2. broker stop set off by the bid, 2 s  50  1089      95      15   0  32       14          -142          246        -2565
+4         3. broker stop set off by a trade, 0 s  50  1145     128      70  19 145       18           -68         1555        -2565
+5       3. broker stop set off by a trade, 0.5 s  50  1106      93      32   0  97        2             0         1555        -2565
+6         3. broker stop set off by a trade, 2 s  50  1120     140      46   5 112       13          -142         1484        -2565
+7     4. broker's own 25% trail on trades, 0.5 s  50  1106     146      31 -25 107        9          -714         1555        -2565
+8  5. own watch and broker stop on trades, 0.5 s  50  1106      93      32   0  97        2             0         1555        -2565
+
+stop set off by a trade although the bid never reached the level: 0 []
+28 s

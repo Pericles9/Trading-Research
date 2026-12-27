@@ -1,0 +1,37 @@
+{
+ "title": "Scoring stocks as a live day would",
+ "date": "2026-12-25",
+ "status": "supported",
+ "question": "Build the scorer",
+ "answer": "The watchlist can be computed one minute at a time from only what was public. It gives nearly the same list and the same result as the research file. This dated list is the one going forward.",
+ "done": [
+  "Rebuilt the score as code that sees one closed minute at a time, and replayed 4,502 stock-days through it.",
+  "Built a morning step that dates every slow input (shares, short interest, filings, fails, earlier sessions) by when it became public.",
+  "Found and fixed an error: after an overnight reverse split the new price was compared with the old close. One of the 50 trades was false because of it."
+ ],
+ "numbers": [
+  "Same code, same inputs: 1,222 of 1,222 listed stock-days join in the same minute.",
+  "From raw ticks: 99.7% agree on listed or not (line 99%).",
+  "Morning inputs: 1,218 stock-days join, 45 new and 49 gone. Average trade +10.7% [+1.8, +20.9] on 50 trades, +1.0% without the best five.",
+  "Seven of nine inputs met the 98% line; shares outstanding (97.5%) and stocks doubled that week (97.6%) just missed."
+ ],
+ "limits": [
+  "It has never read a live feed or files downloaded on a real morning.",
+  "The command only prepares past days up to 2024. Preparing today still has to be built.",
+  "Counts of other stocks use only stocks the archive kept."
+ ],
+ "findings": [
+  "2026-12-25-the-squeeze-watchlist-can-be-scored-live-replayed-minute-by",
+  "2026-12-25-inputs-prepared-before-the-open-give-nearly-the-same-squeeze"
+ ],
+ "runs": {},
+ "files": [
+  "Terminal/replay_terminal/live/squeeze_score.py",
+  "Terminal/replay_terminal/live/morning.py",
+  "research/squeeze_live/PLAN.md",
+  "research/squeeze_live/PLAN_morning.md",
+  "results/squeeze_live/compare.txt",
+  "results/squeeze_live/morning_check.txt",
+  "results/squeeze_live/strategy_morning.txt"
+ ]
+}

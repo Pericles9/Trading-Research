@@ -1,0 +1,71 @@
+{
+ "title": "Same signals, different sizing and exits",
+ "date": "2026-12-25",
+ "status": "inconclusive",
+ "question": "create a pr then work on how we can enhance this even more",
+ "answer": "A lead, not a pass. Selling half at the next open and half when the breakout fails, sizing by volatility and adding a half-size second group of stocks raised the return for the risk taken in both periods, but the improvement is not clear of zero. It also holds positions overnight. It is not part of the version going forward.",
+ "done": [
+  "Compared 60 books: 5 sizing rules, 6 exits, with and without a second group of stocks.",
+  "Picked on 2020-22, froze it, read 2023-24, then priced 2023-24 on real quotes."
+ ],
+ "numbers": [
+  "Yearly Sharpe ratio on minute bars: 1.34 against 0.92 in 2020-22 (+0.42 [-0.20, 1.09]) and 1.87 against 1.50 in 2023-24 (+0.37 [-0.24, 0.97]).",
+  "On real quotes, 2023-24: 1.63 against 1.50 (+0.14 [-0.26, 0.83]), average trade +8.2% on 90 trades against +10.6% on 50.",
+  "The blended exit alone on real quotes: 1.35 against 1.50; without the one stock HOLO, 1.57 against 1.38."
+ ],
+ "limits": [
+  "Exploration on years already studied.",
+  "The next-open sale assumes the whole position sells at the first bid.",
+  "No Terminal strategy trades this mix yet, so it could not be paper traded as it is."
+ ],
+ "findings": [
+  "2026-12-25-same-squeeze-signals-better-book-a-blended-exit-a-half-size"
+ ],
+ "runs": {},
+ "files": [
+  "research/squeeze_book/PLAN.md",
+  "results/squeeze_book/read.txt",
+  "results/squeeze_book/ticks.txt",
+  "results/squeeze_book/frozen.json"
+ ],
+ "sources": {
+  "mix": {
+   "period": "2023-24",
+   "basis": "real quotes",
+   "file": "results/squeeze_book/tick_trades.csv",
+   "date": "date",
+   "unit": "bp",
+   "years": 2,
+   "where": {
+    "tier": 1
+   }
+  }
+ },
+ "charts": [
+  {
+   "id": "trades",
+   "kind": "distribution",
+   "title": "The strategy's signals under three exits",
+   "question": "Does another exit make the profit less dependent on a few trades?",
+   "failure": "The same few dots far above a box around zero.",
+   "filters": "The 50 signals of the original list on real quotes. Equal size, no second group.",
+   "series": [
+    {
+     "name": "25% trail, out 15:55 (going forward)",
+     "source": "mix",
+     "column": "today"
+    },
+    {
+     "name": "held to the next open",
+     "source": "mix",
+     "column": "open_"
+    },
+    {
+     "name": "sold when the breakout fails",
+     "source": "mix",
+     "column": "fail"
+    }
+   ]
+  }
+ ]
+}

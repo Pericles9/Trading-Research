@@ -1,0 +1,73 @@
+{
+ "title": "A wider watchlist",
+ "date": "2026-12-25",
+ "status": "not_supported_here",
+ "question": "Test wider list",
+ "answer": "Doubling the watchlist nearly doubles the trades, but the added trades do not earn a profit of their own. The list stays at the top 20%.",
+ "done": [
+  "Wrote the pass line first, then ran the strategy on every 2023-24 day that reaches the wider cut (top 40%), at real quotes."
+ ],
+ "numbers": [
+  "Added trades: +1.8% [-2.7, +7.7] on 41 trades, median -2.5%, 39% winners. Without the single best one: -0.3%.",
+  "Per week, in % of one position: +5.9 [1.4, 10.7] with the wider list against +5.1 [1.0, 9.6]; the difference is +0.8 [-1.1, 3.2]."
+ ],
+ "limits": [
+  "Added trades bought before 11:35 did better in both periods. That was seen in both, so it needs new data."
+ ],
+ "findings": [
+  "2026-12-25-the-wider-squeeze-watchlist-on-real-quotes-nearly-twice-the"
+ ],
+ "runs": {},
+ "files": [
+  "research/squeeze_wide/PLAN.md",
+  "results/squeeze_wide/quotes.txt",
+  "results/squeeze_wide/minute_read.txt"
+ ],
+ "sources": {
+  "in": {
+   "period": "2023-24",
+   "basis": "real quotes",
+   "file": "results/squeeze_wide/trades_quotes.csv",
+   "date": "date",
+   "order": "m",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2,
+   "where": {
+    "added": false
+   }
+  },
+  "added": {
+   "period": "2023-24",
+   "basis": "real quotes",
+   "file": "results/squeeze_wide/trades_quotes.csv",
+   "date": "date",
+   "order": "m",
+   "ret": "net_bp",
+   "unit": "bp",
+   "years": 2,
+   "where": {
+    "added": true
+   }
+  }
+ },
+ "charts": [
+  {
+   "id": "trades",
+   "kind": "distribution",
+   "title": "Trades on the list, and the ones the wider list adds",
+   "question": "Do the added trades earn anything by themselves?",
+   "failure": "An added group centred below zero.",
+   "series": [
+    {
+     "name": "top 20% (going forward)",
+     "source": "in"
+    },
+    {
+     "name": "added by top 40%",
+     "source": "added"
+    }
+   ]
+  }
+ ]
+}

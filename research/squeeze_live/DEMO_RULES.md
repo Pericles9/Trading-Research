@@ -2,9 +2,13 @@
 
 Agreed on: ______  Commit: ______
 
+**Before day one:** steps 1 to 7 of `docs/squeeze/Squeeze-Guide.pdf` are done. Today the morning step prepares past days only, and the live buy signal, the order code and the evening replay do not exist yet.
+
 ## What is frozen
 - Strategy `squeeze_watchlist_breakout` with its default settings and `list = live`: 25% trailing stop, no fixed stop, out at 15:55, $2,000 a trade, entries 09:35 to 15:00. The failed-breakout sale and its buy-backs stay off.
 - Score `Terminal/replay_terminal/live/squeeze_model.npz` (sha256 starts 18fb51c1b6c23a79), join cut 0.0081. Fill engine 3.
+- Stocks: US common stocks and ADRs only, as in the backtest. No warrants, preferred shares, units, rights or funds, neither traded nor counted in "other stocks up 50%" and "stocks that doubled this week".
+- Every signal is taken, also when another stock is held. In the backtest two stocks were bought on the same day once in two years; the account must have room for at least four positions.
 - Inputs from the morning step, `live/morning.py`, as of 09:25 New York. Any change to the above starts a new demo from zero.
 
 ## Every morning
@@ -14,7 +18,7 @@ Agreed on: ______  Commit: ______
 
 ## Orders
 - Entry: market order as soon as the minute closes with a signal. Only when not already holding the stock; after a sale, a fresh signal later the same day counts again, as in the backtest.
-- On the fill, place a stop order at the broker for the whole position, 25% under the highest bid since the fill. Raise it once a minute, never lower it.
+- On the fill, place a stop order at the broker for the whole position, 25% under the highest bid since the fill. Raise it once a minute, never lower it. It may be set off by the bid or by the last trade: on the 50 backtest trades this changed 2 (`results/squeeze_live/stop_trigger.txt`).
 - Also watch every quote ourselves and sell at the same 25%. Cancel the other order first, so that the position is never sold twice.
 - 15:55: cancel the stop, sell at market.
 - Rejected exit: send again at once, then every 5 seconds, and raise an alarm after the third.
@@ -39,5 +43,5 @@ The numbers in 1 to 4 are chosen by judgement, before any demo day exists.
 
 ## Known limits
 - 2025 has not been read. It can be read once, for the frozen set above, and only when Cooper says so.
-- The archive holds only days of big movers. A live scan sees every stock, so the counts "other stocks up 50%" and "stocks that doubled this week" can differ, and more or fewer stocks may join than here.
+- The archive holds only days of big movers. A live scan sees every stock, so the counts "other stocks up 50%" and "stocks that doubled this week" can differ. Counting 5 more stocks up 50% at all times would drop 14 of the 50 backtest trades (`results/squeeze_live/market_counts.txt`), so the counting rule must be written here before the demo starts: ______
 - Results rest on few trades: without the best five of 50 the average is +97 bp.

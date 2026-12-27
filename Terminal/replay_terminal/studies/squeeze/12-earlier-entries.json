@@ -1,0 +1,35 @@
+{
+ "title": "Getting in earlier",
+ "date": "2026-12-25",
+ "status": "not_supported_here",
+ "question": "look at the squeeze targeting strategy, it seems to enter stocks very late into the move, your goal is to get it entering earlier without sacrificing the risk adjusted metrics",
+ "answer": "No. The entry is late because it waits for proof, and the proof is what makes it pay. Every earlier entry tried gave up return per unit of risk. A score that predicts a coming breakout does rank stocks well, but not surely enough to buy on.",
+ "done": [
+  "Measured how late it is: a median 83 minutes after the stock is first up 30%.",
+  "Tried 84 earlier triggers, then a buy-stop at the old high and a learned filter, then 24 settings of a score for a coming breakout. Each pick was made on 2020-22 and read once on 2023-24."
+ ],
+ "numbers": [
+  "Buying each listed stock as soon as it can be traded: +14.9% and +31.8% on days when the breakout later comes (58 and 54 trades), -8.2% and -7.0% on days when it never comes (341 and 493). Together -4.8% and -3.2%.",
+  "Best earlier trigger on 2023-24 minute bars: average divided by spread of results 0.34 against 0.38 for the strategy, difference -0.04 [-0.13, 0.05]. On ticks: +10.7% on 59 trades against +10.6% on 50, with a lower return per unit of risk.",
+  "Early buys from the coming-breakout score, 2023-24: +4.4% [-0.4, +9.8] on 118 trades against +13.1% on 55 for the strategy."
+ ],
+ "limits": [
+  "Exploration: these years had been studied before.",
+  "With about 50 trades a period only large differences can be seen.",
+  "The archive holds only stocks that rose 30%, so buying before that cannot be tested here."
+ ],
+ "findings": [
+  "2026-12-25-the-squeeze-breakout-enters-late-because-it-waits-for-proof",
+  "2026-12-25-a-score-can-tell-which-listed-stocks-are-likelier-to-break-o"
+ ],
+ "runs": {},
+ "files": [
+  "research/squeeze_early/PLAN.md",
+  "research/squeeze_early/PLAN2.md",
+  "research/squeeze_early/PLAN3.md",
+  "results/squeeze_early/read.txt",
+  "results/squeeze_early/read2.txt",
+  "results/squeeze_early/read3.txt",
+  "results/squeeze_early/ticks.txt"
+ ]
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Squeeze strategy: the version going forward and the steps to paper trading</title>
+<style>
+@page{size:letter;margin:0.75in}
+body{font:12pt/1.4 Helvetica,Arial,sans-serif;color:#000;background:#fff;max-width:7.2in;margin:0.5in auto;padding:0 12px}
+@media print{body{margin:0;max-width:none;padding:0}}
+h1{font-size:18pt;margin:0 0 4pt}h2{font-size:14pt;margin:18pt 0 5pt;break-after:avoid}h3{font-size:12pt;margin:11pt 0 3pt;break-after:avoid}
+p{margin:0 0 6pt}ul,ol{margin:0 0 7pt;padding-left:20pt}li{margin:0 0 3pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 9pt;font-size:10pt;line-height:1.25}th,td{border:1px solid #000;padding:3pt 5pt;text-align:left;vertical-align:top}tr{break-inside:avoid}thead{display:table-header-group}
+code{font:10pt Consolas,monospace;overflow-wrap:anywhere}pre{font:9.5pt/1.35 Consolas,monospace;white-space:pre-wrap;margin:2pt 0 8pt;overflow-wrap:anywhere}a{color:#000}
+</style></head><body>
+<h1>Squeeze strategy: the version going forward and the steps to paper trading</h1>
+<p>26 December 2026. All results are backtests on 2020-24. 2025 has not been read.</p>
+
+<h2>1. Where things stand</h2>
+<ul>
+<li><b>Version going forward:</b> the squeeze watchlist, plus a breakout after a rest, with a 25% trailing stop, out by 15:55. It uses the watchlist built only from information that was public that morning.</li>
+<li><b>It is not ready to paper trade.</b> The score works one minute at a time. The live data connection, today's morning data, the live buy signal and the order handling do not exist yet.</li>
+<li><b>It is not proven.</b> In 2023-24 it averaged +10.7% a trade on 50 trades. Without the best five trades the average is +1.0%.</li>
+<li><b>It does not meet your usual goal yet.</b> You asked for frequent trades, a high win rate and no reliance on a few big winners. This makes about one trade every two weeks, wins half the time and depends on a few big winners. The versions built to meet that goal all lost money (section 4).</li>
+<li><b>Next:</b> five decisions from you (section 6), then seven steps (section 5).</li>
+</ul>
+
+<h2>2. The version going forward</h2>
+<h3>How it was settled</h3>
+<p>The records contain no message where you named one version. The choice below comes from three places that agree: the "best so far" mark you asked for in the Terminal, the last conclusion of both squeeze sessions, and the draft demo rules, which freeze exactly this version.</p>
+<h3>The exact rules</h3>
+<table><thead><tr><th style="width:27%">Part</th><th>Rule</th></tr></thead>
+<tr><td>Stocks</td><td>US common stocks and ADRs. No warrants, preferred shares, units, rights or funds.</td></tr>
+<tr><td>Watchlist</td><td>Scored every minute from 09:35 to 15:01, once the stock is at $1 or more, has traded $2 million since 04:00 and has been up 30% in regular hours. It joins when its score reaches 0.0081 and stays on for the day.</td></tr>
+<tr><td>Buy</td><td>A one-minute bar closes above the day high, and that high had stood at least 20 minutes. The stock is up at least 50% on the previous close. The average spread over the last minute is under 0.50%. The minute closes between 09:35 and 15:01. No halt is running and the stock is not already held.</td></tr>
+<tr><td>Buy order</td><td>Market order, $2,000 of stock, sent as soon as the minute closes.</td></tr>
+<tr><td>Sell</td><td>When the bid is 25% under its highest level since the buy, or at 15:55. Nothing is held overnight unless a halt prevents the sale.</td></tr>
+<tr><td>After a sale</td><td>A fresh signal later the same day may buy the stock again.</td></tr>
+<tr><td>Switched off</td><td>Fixed stop, selling a failed breakout, buying back, the wider list, overnight holds, sizing by volatility.</td></tr>
+</table>
+<h3>How to recognise it</h3>
+<table>
+<tr><td style="width:27%">Strategy</td><td><code>squeeze_watchlist_breakout</code></td></tr>
+<tr><td>Setting to change</td><td>"Which watchlist" = <b>inputs dated as on a live morning</b> (<code>list = live</code>). The Terminal's default is still the older research list. Every other setting stays at its default.</td></tr>
+<tr><td>Score model</td><td><code>live/squeeze_model.npz</code>, sha256 starts <code>18fb51c1b6c23a79</code></td></tr>
+<tr><td>Fill engine</td><td>Version 3</td></tr>
+<tr><td>Reference run</td><td><code>0c18bcf72458</code>, 1,218 stock-days of 2023-24</td></tr>
+</table>
+<p>Two watchlists give nearly the same result. The older one used short-interest figures up to two weeks before they were published. The live-dated one does not, so it is the only one that can be traded.</p>
+<p>For a full explanation with two worked trades, read <a href="https://claude.ai/artifact/L2Kd4zX38f9wKxifN7j3dK">How the squeeze strategy works</a>.</p>
+
+<h2>3. What the evidence says</h2>
+<table><thead><tr><th>Period</th><th>Trades</th><th>Average</th><th>95% interval</th><th>Median</th><th>Winners</th><th>Without best 5</th></tr></thead>
+<tr><td>2020-22, minute bars, research list</td><td>57</td><td>+5.8%</td><td>-0.5% to +12.8%</td><td>-0.4%</td><td>47%</td><td>-0.1%</td></tr>
+<tr><td>2023-24, real quotes, live-dated list</td><td>50</td><td>+10.7%</td><td>+1.8% to +20.9%</td><td>+0.3%</td><td>52%</td><td>+1.0%</td></tr>
+</table>
+<table><thead><tr><th>Year</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th></tr></thead>
+<tr><td>Trades</td><td>11</td><td>21</td><td>25</td><td>20</td><td>30</td></tr>
+<tr><td>Average</td><td>+4.8%</td><td>+12.8%</td><td>+0.4%</td><td>+5.0%</td><td>+14.5%</td></tr></table>
+<p>Returns are after the spread and fees. Intervals are resampled by ticker. The two periods are priced differently, so do not join them.</p>
+<ul>
+<li><b>Spread of results, 2023-24:</b> worst trade -25.6%, a quarter of trades below -10.6%, a quarter above +16.6%, best +123.9%. The longest losing streak was 4 trades and the longest gap between trades 50 days.</li>
+<li><b>In dollars:</b> about $10,700 over the two years at $2,000 a trade, before paying for market data. A live data subscription comes out of that.</li>
+<li><b>For it:</b> it made money in all five years. The same breakouts off the watchlist did not (-0.1% on 96 trades). Random buys in the same kind of stock did not come close.</li>
+<li><b>Against it:</b> the rule was chosen after seeing 2020-24, and it is the best of many ideas. Expect the real average to be lower.</li>
+<li><b>Size:</b> on the 49 trades with Nasdaq book data, the average falls from +7.8% at $2,000 to +4.0% at $50,000 and +0.6% at $100,000.</li>
+</ul>
+
+<h2>4. What else was tried, and why it is not used</h2>
+<table><thead><tr><th style="width:25%">Idea</th><th style="width:16%">Outcome</th><th>Why</th></tr></thead>
+<tr><td>Buying strength directly</td><td>Rejected</td><td>None of 32 basic versions had a positive average in either period.</td></tr>
+<tr><td>Forced short covering, delivery fails</td><td>Rejected</td><td>Stocks with the most new fails did worse, not better.</td></tr>
+<tr><td>Buying on the score alone</td><td>Rejected</td><td>The score finds the right stocks but at the wrong moments. It became the watchlist.</td></tr>
+<tr><td><b>Watchlist plus breakout, 25% trail</b></td><td><b>Going forward</b></td><td>The only entry that made money after costs in both periods.</td></tr>
+<tr><td>Fixed stops, chart exits</td><td>Rejected</td><td>They halve the bad losses but cut the big winners by more.</td></tr>
+<tr><td>Selling failures and buying back</td><td>Rejected</td><td>+7.6% against +9.3% for simply holding (2023-24, minute bars).</td></tr>
+<tr><td>Holding to the next open</td><td>Lead</td><td>Made more in both periods but just missed its test. One stock makes two thirds of the gain. Adds overnight risk.</td></tr>
+<tr><td>Pre-market and evening buys</td><td>Rejected</td><td>Lost 4% to 12% a trade.</td></tr>
+<tr><td>Entering earlier</td><td>Rejected</td><td>Returns per unit of risk fell. The wait is what makes the trade work.</td></tr>
+<tr><td>Blended exit, volatility sizing, second group</td><td>Lead</td><td>Better return for the risk in both periods, but not clear of zero. Needs overnight holds.</td></tr>
+<tr><td>Wider watchlist (top 40%)</td><td>Rejected</td><td>The 41 added trades made +1.8% [-2.7%, +7.7%], and nothing without the best one.</td></tr>
+<tr><td>Quick trades, high win rate</td><td>Rejected</td><td>226 settings, none passed. Costs are larger than the edge.</td></tr>
+</table>
+<p>The two leads wait. Adding either now would restart the paper test from zero. Each has its own page in the Terminal's Studies tab.</p>
+
+<h2>5. Steps before paper trading, in order</h2>
+<h3>What exists and what does not</h3>
+<table><thead><tr><th style="width:34%">Part</th><th style="width:16%">State</th><th>Detail</th></tr></thead>
+<tr><td>Rules and score model</td><td>Done</td><td>Frozen and saved in git.</td></tr>
+<tr><td>Minute-by-minute score</td><td>Done</td><td>Matches the frozen list on 1,222 of 1,222 stock-days. Never fed by a live connection.</td></tr>
+<tr><td>Morning data</td><td>Half done</td><td>Works for past days up to 2024. It cannot prepare today, and nothing downloads the files.</td></tr>
+<tr><td>Live buy signal</td><td>Missing</td><td>The breakout, spread and halt checks exist only inside the backtest.</td></tr>
+<tr><td>Live data connection and recorder</td><td>Missing</td><td>No provider chosen.</td></tr>
+<tr><td>Orders, stops, restart, alarms</td><td>Missing</td><td>The rules are written and their cost was simulated. There is no code.</td></tr>
+<tr><td>Evening check</td><td>Missing</td><td>The paper test is judged on it.</td></tr>
+</table>
+
+<h3>Step 1. Settle the decisions in section 6</h3>
+<ul><li><b>Done when:</b> the date is filled in at the top of the demo rules and the provider and paper account are chosen.</li></ul>
+<h3>Step 2. Build the live buy signal and prove it on past days</h3>
+<ul><li>Write the breakout, gain, spread and halt checks so they see only closed minutes, next to the score.</li>
+<li>No provider is needed, so this can start now.</li>
+<li><b>Done when:</b> replaying all 1,218 list days of 2023-24 gives the same trades as the reference run, each in the same minute.</li></ul>
+<h3>Step 3. Make the morning data work for today</h3>
+<ul><li>Download each morning: SEC filings and share counts, short interest, splits, delivery fails, and the last sessions of every common stock and ADR.</li>
+<li>Take the previous close as the last regular-hours trade, adjusted for a split overnight. Do not mix in the official close.</li>
+<li>Rebuild "stocks that doubled this week" from the whole market, and compare it with the archive's count.</li>
+<li><b>Done when:</b> five mornings in a row finish by 09:25 with today's date, every stale or missing input is listed, and 20 stocks checked by hand agree.</li></ul>
+<h3>Step 4. Connect live data and record everything</h3>
+<ul><li>All trades and quotes from 04:00, for every stock that could reach +30%, plus official halt messages.</li>
+<li>Settle how to count other stocks up 50%: common stocks and ADRs only, with a minimum volume like the archive's. Compare the daily counts with the archive's before trusting the list.</li>
+<li>Record the raw data and its arrival time. Without the recording a mismatch cannot be explained.</li>
+<li>Load the day so far for a stock that starts moving late.</li>
+<li><b>Done when:</b> for five full days, scoring the recording again in the evening gives the same list as the live run, on at least 99% of scored stock-days.</li></ul>
+<h3>Step 5. Build the orders and test them with faults</h3>
+<ul><li>Buy, stop at the broker, raise the stop each minute, sell at 15:55, recover after a restart, raise an alarm, and one switch that sells everything and stops.</li>
+<li>Test against a pretend broker first: rejected, partial and duplicate orders, lost data, a halt while holding, a halt into the close, a restart while holding, and two faults at once.</li>
+<li><b>Done when:</b> no fault ever leaves a position without a stop for more than 60 seconds, a wrong size, or a double sale.</li></ul>
+<h3>Step 6. Build the evening check</h3>
+<ul><li>One command replays the recorded day and compares list, signals, orders and fills with what happened live.</li>
+<li><b>Done when:</b> it finds every one of ten errors planted on purpose.</li></ul>
+<h3>Step 7. Dry run with no orders, 10 trading days</h3>
+<ul><li>Run the whole day live and write down the orders it would have sent.</li>
+<li>Expect about one signal in ten days, so also play five past trade days through the live system.</li>
+<li><b>Done when:</b> ten days in a row pass the evening check with no manual fixes. Any fix to the code restarts the ten days.</li></ul>
+<p>Then paper trading starts.</p>
+
+<h3>Checked while writing this guide</h3>
+<ul>
+<li><b>One clean run.</b> The +10.7% had been put together from two runs. The exact version, run once from start to finish, gives the same 50 trades and the same average. That run is now the reference and carries the "best so far" mark.</li>
+<li><b>What sets off the broker's stop.</b> The backtest sells on the bid; brokers usually act on the last trade. On the 50 trades this changed 2, and the average was +11.1% against +10.7%. Either kind works.</li>
+<li><b>Different counts of other stocks.</b> The score counts how many other stocks are up 50%. The archive counts only the stocks it kept, so a live scan will count more. If it always counted five more, 14 of the 50 trades would disappear, though the rest still average +13.9%. How the live system counts must be settled in step 4.</li>
+</ul>
+
+<h2>6. Decisions that are yours</h2>
+<table><thead><tr><th style="width:24%">Decision</th><th>Suggested default</th></tr></thead>
+<tr><td>1. Agree to the demo rules</td><td>Agree to <code>research/squeeze_live/DEMO_RULES.md</code> now. One blank stays open until step 4: how other rising stocks are counted. Changing a rule later restarts the test.</td></tr>
+<tr><td>2. Data provider</td><td>Start with Massive, which supplied the archive, so live and past data are built the same way. It must offer every US trade and quote live from 04:00, not one exchange only. Check the price first: it is paid out of a small expected profit.</td></tr>
+<tr><td>3. Paper account</td><td>Any broker whose practice account takes stop orders on stocks under $5, lets a stop be changed every minute, and reports orders and positions to a program. Check its day-trading rules for your account size.</td></tr>
+<tr><td>4. When to read 2025</td><td>Keep it sealed; paper trading does not need it. Read it once, after every strategy you want to test on it is frozen and before any real money. It holds about 25 trades, so it can show a clear failure but not prove the edge.</td></tr>
+<tr><td>5. Where it runs</td><td>A machine that stays on and online from 04:00 to 16:00 New York time. This computer often has under 5 GB of memory free and E: has about 25 GB left, which is tight for recording the whole market.</td></tr>
+</table>
+
+<h2>7. The paper test</h2>
+<p>At least 60 trading days <b>and</b> 10 trades, which is about five months. All four must hold:</p>
+<ol>
+<li><b>Same list:</b> 99% of scored stock-days agree with the evening replay, and 98% of joins fall in the same minute.</li>
+<li><b>Same trades:</b> every trade in the replay was taken live, and no other.</li>
+<li><b>Same prices:</b> live fills against simulated fills, both sides together, no worse than 0.25% at the median and 1.0% on average.</li>
+<li><b>No safety stop</b> in the last 30 trading days: a position without a stop, a wrong order, or an unexplained overnight hold.</li>
+</ol>
+<ul>
+<li><b>Profit is reported but is not a pass line.</b> With the full backtest edge, 16% of 10-trade tests still lose money. With no edge at all, 46% still make money.</li>
+<li><b>Passing means</b> the live system does what the backtest does. It does not mean the strategy makes money. That takes roughly 40 to 80 trades, or 1.5 to 3 years.</li>
+<li><b>Stop and look</b> if the account falls more than $2,320 from its highest point at $2,000 a trade.</li>
+</ul>
+
+<h2>8. Where to look at everything yourself</h2>
+<h3>In the Terminal</h3>
+<p>Restart it once after this update is on your main folder. Start it from <code>C:\MomDB\Trading Research</code>:</p>
+<pre>.venv\Scripts\python.exe -m Terminal.replay_terminal</pre>
+<table>
+<tr><td style="width:34%">Every squeeze study, in order</td><td><a href="http://127.0.0.1:8765/backtest#studies/squeeze">127.0.0.1:8765/backtest#studies/squeeze</a>. Studies 1 to 11 are the original work, 12 to 17 what came later, 18 the version going forward.</td></tr>
+<tr><td>The reference run: every trade and the equity curve</td><td>Backtest page, runs list, search "best so far". Click a trade to see it on its chart.</td></tr>
+<tr><td>The strategy and its settings</td><td>Strategy library, "Squeeze watchlist + rested breakout (long)"</td></tr>
+</table>
+<h3>In the project folder</h3>
+<table>
+<tr><td style="width:46%"><code>docs/squeeze/README.md</code></td><td>Index of every file, and commands to repeat each check</td></tr>
+<tr><td><code>research/squeeze_live/DEMO_RULES.md</code></td><td>The paper trading rules, waiting for your agreement</td></tr>
+<tr><td><code>Terminal/replay_terminal/findings/</code></td><td>The full record of each finding, with what was not tried</td></tr>
+<tr><td><code>results/squeeze_live/trades_morning.csv</code></td><td>The 50 trades</td></tr>
+<tr><td><code>E:\Trading Research\data\squeeze_replay</code></td><td>The data the replay checks need. Until today it existed only in a temporary folder.</td></tr>
+</table>
+</body></html>
