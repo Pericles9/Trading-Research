@@ -1,0 +1,25 @@
+list days 1218 | reference trades 50
+
+same: 50 trades, mean 1074 bp | same minute 50, largest difference in any time or price 0 | signals 63 | refused by the engine for a known halt 0
+
+morning close: 52 trades, mean 1280 bp | same minute 50, largest difference in any time or price 0 | signals 65 | refused by the engine for a known halt 0
+ticker       date      t_dec  net_bp    net_bp_l _merge
+  TPST 2023-10-11 24900500.0     NaN 5045.626988    new
+  TPST 2023-10-11 37080500.0     NaN 7795.903857    new
+
+halts when seen: 51 trades, mean 1054 bp | same minute 50, largest difference in any time or price 0 | signals 64 | refused by the engine for a known halt 0
+ticker       date      t_dec  net_bp  net_bp_l _merge
+  BWEN 2023-01-11 20940500.0     NaN 37.720117    new
+
+both: 53 trades, mean 1256 bp | same minute 50, largest difference in any time or price 0 | signals 66 | refused by the engine for a known halt 0
+ticker       date      t_dec  net_bp    net_bp_l _merge
+  BWEN 2023-01-11 20940500.0     NaN   37.720117    new
+  TPST 2023-10-11 24900500.0     NaN 5045.626988    new
+  TPST 2023-10-11 37080500.0     NaN 7795.903857    new
+
+prior close, morning step against the backtest's: known in both 1215, median difference 0.71%, above 1% on 482, above 5% on 50
+
+TPST 2023-10-11: the backtest had no prior close for it, so it could not trade it; the morning step has one. Its two trades are not part of the reference run.
+
+Whole chain, score and buy rule from raw ticks (chain_replay.py):
+sessions 49 | reference trades 50 | whole chain 50 | same minute 50 | largest difference in any time or price 0.0

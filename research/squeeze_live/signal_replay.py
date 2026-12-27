@@ -57,10 +57,8 @@ def run(K, N):
                 feed_halts(sg, r.ticker, hs, (m + 1) * 60_000.0 + DELAY_MS, state)
                 if sg.close_minute(m, [r.ticker] if m >= r.join_minute else []):
                     enter[m + 1] = True
-            mk2 = mk
-            if seen:                                           # the engine too may refuse only a halt that is known: it already does (known_halted)
-                pass
-            tr, diag = simulate(Plan(enter=enter, exits=Exits(trail_bp=2500.0, flat_at="15:55"), size=Size(notional=2000.0)), g, mk2, st)
+
+            tr, diag = simulate(Plan(enter=enter, exits=Exits(trail_bp=2500.0, flat_at="15:55"), size=Size(notional=2000.0)), g, mk, st)
             base = dict(ticker=r.ticker, date=r.date, version=name, signals=int(enter.sum()), blocked=diag["halt_blocked"], pc=pcs[pc])
             out += [{**base, **{k: x[k] for k in KEYS + ["net_bp"]}} for x in tr] or [base]
     pd.DataFrame(out).to_csv(OUT % K, index=False)
