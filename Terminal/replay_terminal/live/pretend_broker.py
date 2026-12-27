@@ -15,6 +15,7 @@ class Pretend(Broker):
         self.price, self.is_halted, self.delay, self.awake = price, halted, delay_ms, stops_awake
         self.now, self.book, self.attached, self.due, self.part = 0.0, {}, {}, {}, {}
         self.held, self.cost, self.out, self.faults, self.fills = {}, {}, [], {}, []
+        self.began, self.ended = {}, {}                        # when each order started and stopped working
 
     # ------------------------------------------------ calls
     def _arrives(self):
@@ -80,6 +81,9 @@ class Pretend(Broker):
 
     # ------------------------------------------------ the market
     def _say(self, s):
+        self.began.setdefault(s.id, self.now)
+        if s.status in FINAL:
+            self.ended.setdefault(s.id, self.now)
         if self.faults.get("lose") or self.faults.get("down"):
             return
         self.out += [OrderState(**asdict(s))] * (2 if self.faults.get("double") else 1)
@@ -129,3 +133,8 @@ class Pretend(Broker):
         """Shares held that no working stop or sale would sell: what the test judges."""
         n = self.held.get(t, 0)
         return n - sum(s.qty - s.filled for s in self.book.values() if s.ticker == t and s.side == "sell" and s.status not in FINAL) if n > 0 else 0
+
+    def statement(self) -> list[dict]:
+        """The day as the broker would report it: every order with its times and fills."""
+        return [dict(id=s.id, ticker=s.ticker, side=s.side, kind=s.kind, qty=s.qty, status=s.status, stop=s.stop, began=self.began[s.id], ended=self.ended.get(s.id),
+                     fills=[(t, n, px) for t, i, _, _, n, px in self.fills if i == s.id]) for s in self.book.values()]

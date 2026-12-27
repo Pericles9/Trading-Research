@@ -2,7 +2,7 @@
 
 Agreed on: ______  Commit: ______
 
-**Before day one:** steps 1 to 7 of `docs/squeeze/Squeeze-Guide.pdf` are done. Today the morning step prepares past days only, and the live buy signal, the order code and the evening replay do not exist yet.
+**Before day one:** steps 1 to 7 of `docs/squeeze/Squeeze-Guide.pdf` are done. Steps 2, 5 and 6 (buy signal, order code, evening check) are done on past days and a pretend broker. The morning step still prepares past days only, and nothing is connected to live data or to a broker.
 
 ## What is frozen
 - Strategy `squeeze_watchlist_breakout` with its default settings and `list = live`: 25% trailing stop, no fixed stop, out at 15:55, $2,000 a trade, entries 09:35 to 15:00. The failed-breakout sale and its buy-backs stay off.
@@ -24,6 +24,9 @@ Agreed on: ______  Commit: ______
 - Rejected exit: send again at once, then every 5 seconds, and raise an alarm after the third.
 - Halt: hold, leave the stop in place, sell at the reopen if the stop is through. If the halt runs to the close, sell at the next regular open and record it as an exception.
 - No data for 60 seconds outside a halt: no new entries, leave the broker's stop in place, alarm. At 15:55 sell with or without data.
+- The buy order carries its own stop at the broker, 25% under the ask, so that the stock is protected from the first share. A broker that cannot do this is not suitable. (Added 2026-12-27.)
+- After three rejected sales the stop goes back in, under the market if the price has already fallen through it, and the sale is tried again after 30 seconds; after 5 seconds if that stop is refused too. (Added 2026-12-27.)
+- A position for which the broker takes no stop within 45 seconds is sold. (Added 2026-12-27.)
 - On any restart: read positions and orders from the broker first; trust the broker over our own record.
 
 ## Stop trading and look

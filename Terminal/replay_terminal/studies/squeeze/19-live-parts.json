@@ -1,0 +1,34 @@
+{
+ "title": "Live signal, orders and evening check",
+ "date": "2026-12-27",
+ "status": "supported",
+ "question": "start working through the steps",
+ "answer": "The three parts that need no data provider now exist and give the backtest's 50 trades from raw ticks. Nothing is connected to live data or a broker yet.",
+ "done": [
+  "Wrote the buy rule so that it sees only what has arrived, and replayed all 1,218 list days of 2023-24.",
+  "Wrote the order code and ran it against a pretend broker that refuses, delays, doubles and loses orders.",
+  "Wrote one runner for the whole day and an evening check that compares a recorded day with its replay."
+ ],
+ "numbers": [
+  "Buy signal: 50 of 50 trades in the same minute, no other. Score, signal and orders together: 50 of 50, same prices.",
+  "Orders: no failure in the last 4,000 afternoons with faults. Earlier rounds found one real gap, now closed.",
+  "Evening check: 30 of 30 planted errors found on three days, and nothing reported on the same days untouched."
+ ],
+ "limits": [
+  "This tests the code, not whether the strategy makes money.",
+  "Never run on a live feed, with official halt messages or with a real broker.",
+  "Live, three more trades would have come: two in TPST, where the backtest had no previous close, and one in BWEN as a halt began. They are not counted in the results."
+ ],
+ "findings": [
+  "2026-12-27-squeeze-strategy-the-live-buy-signal-the-order-code-and-the"
+ ],
+ "runs": {},
+ "files": [
+  "research/squeeze_live/PLAN_signal.md",
+  "research/squeeze_live/PLAN_order_code.md",
+  "research/squeeze_live/PLAN_evening.md",
+  "results/squeeze_live/signal_replay.txt",
+  "results/squeeze_live/order_code.txt",
+  "results/squeeze_live/evening_check.txt"
+ ]
+}

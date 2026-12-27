@@ -1,0 +1,47 @@
+Runner and evening check (PLAN_evening.md)
+
+Test 1 (runner_replay.py): 49 sessions, 50 of 50 reference trades identical in time and price of buy and sale. First run 49 of 50: a halt message in another stock moved the replay's half-second clock, the 50th sale filled 0.12 s late at the same price; clock corrected, all sessions run again.
+
+Test 2 (evening_check.py), 3 sessions by seed 7:
+2024-12-09 | stocks 45 | size on disk 68 MB
+  45 stocks, 25 scored; same list 25 of 25; joins in the same minute 5 of 5; trades in both 1; worse than the replay by 0 bp
+nothing found: the live day and the replay agree
+  planted: join missing             found | join missing
+  planted: join in another minute   found | join in another minute
+  planted: buy missed               found | buy missed
+  planted: buy without a signal     found | buy without a signal
+  planted: wrong size               found | wrong size
+  planted: buy late                 found | buy late
+  planted: sold early               found | sold early
+  planted: no stop                  found | no stop
+  planted: sold twice               found | sold twice
+  planted: books differ             found | books differ
+untouched day clean: True | planted 10, found 10 | 59 s
+2024-05-29 | stocks 19 | size on disk 45 MB
+  19 stocks, 9 scored; same list 9 of 9; joins in the same minute 2 of 2; trades in both 1; worse than the replay by 0 bp
+nothing found: the live day and the replay agree
+  planted: join missing             found | join missing
+  planted: join in another minute   found | join in another minute
+  planted: buy missed               found | buy missed
+  planted: buy without a signal     found | buy without a signal
+  planted: wrong size               found | wrong size
+  planted: buy late                 found | buy late
+  planted: sold early               found | no stop; sold early
+  planted: no stop                  found | no stop
+  planted: sold twice               found | sold twice
+  planted: books differ             found | books differ
+untouched day clean: True | planted 10, found 10 | 23 s
+2024-08-12 | stocks 23 | size on disk 27 MB
+  23 stocks, 7 scored; same list 7 of 7; joins in the same minute 3 of 3; trades in both 1; worse than the replay by 0 bp
+nothing found: the live day and the replay agree
+  planted: join missing             found | join missing
+  planted: join in another minute   found | join in another minute
+  planted: buy missed               found | buy missed
+  planted: buy without a signal     found | buy without a signal
+  planted: wrong size               found | wrong size
+  planted: buy late                 found | buy late
+  planted: sold early               found | no stop; sold early
+  planted: no stop                  found | no stop
+  planted: sold twice               found | sold twice
+  planted: books differ             found | books differ
+untouched day clean: True | planted 10, found 10 | 22 s

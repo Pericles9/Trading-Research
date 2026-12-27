@@ -18,7 +18,7 @@ code{font:10pt Consolas,monospace;overflow-wrap:anywhere}pre{font:9.5pt/1.35 Con
 <li><b>It is not ready to paper trade.</b> The score works one minute at a time. The live data connection, today's morning data, the live buy signal and the order handling do not exist yet.</li>
 <li><b>It is not proven.</b> In 2023-24 it averaged +10.7% a trade on 50 trades. Without the best five trades the average is +1.0%.</li>
 <li><b>It does not meet your usual goal yet.</b> You asked for frequent trades, a high win rate and no reliance on a few big winners. This makes about one trade every two weeks, wins half the time and depends on a few big winners. The versions built to meet that goal all lost money (section 4).</li>
-<li><b>Next:</b> five decisions from you (section 6), then seven steps (section 5).</li>
+<li><b>Next:</b> five decisions from you (section 6). Of the seven steps in section 5, steps 2, 5 and 6 are done; steps 3, 4 and 7 wait for those decisions.</li>
 </ul>
 
 <h2>2. The version going forward</h2>
@@ -85,18 +85,19 @@ code{font:10pt Consolas,monospace;overflow-wrap:anywhere}pre{font:9.5pt/1.35 Con
 <tr><td>Rules and score model</td><td>Done</td><td>Frozen and saved in git.</td></tr>
 <tr><td>Minute-by-minute score</td><td>Done</td><td>Matches the frozen list on 1,222 of 1,222 stock-days. Never fed by a live connection.</td></tr>
 <tr><td>Morning data</td><td>Half done</td><td>Works for past days up to 2024. It cannot prepare today, and nothing downloads the files.</td></tr>
-<tr><td>Live buy signal</td><td>Missing</td><td>The breakout, spread and halt checks exist only inside the backtest.</td></tr>
+<tr><td>Live buy signal</td><td>Done</td><td>Gives the same 50 trades as the reference run on all 1,218 list days.</td></tr>
 <tr><td>Live data connection and recorder</td><td>Missing</td><td>No provider chosen.</td></tr>
-<tr><td>Orders, stops, restart, alarms</td><td>Missing</td><td>The rules are written and their cost was simulated. There is no code.</td></tr>
-<tr><td>Evening check</td><td>Missing</td><td>The paper test is judged on it.</td></tr>
+<tr><td>Orders, stops, restart, alarms</td><td>Done, pretend broker only</td><td>Same 50 sales as the backtest. No failure in the last 4,000 simulated afternoons with faults. Not connected to a real broker.</td></tr>
+<tr><td>Evening check</td><td>Done, on past days</td><td>Finds all ten planted errors on each of three days. Never used on a live day.</td></tr>
 </table>
 
 <h3>Step 1. Settle the decisions in section 6</h3>
 <ul><li><b>Done when:</b> the date is filled in at the top of the demo rules and the provider and paper account are chosen.</li></ul>
-<h3>Step 2. Build the live buy signal and prove it on past days</h3>
+<h3>Step 2. Build the live buy signal and prove it on past days: done 27 December 2026</h3>
 <ul><li>Write the breakout, gain, spread and halt checks so they see only closed minutes, next to the score.</li>
-<li>No provider is needed, so this can start now.</li>
-<li><b>Done when:</b> replaying all 1,218 list days of 2023-24 gives the same trades as the reference run, each in the same minute.</li></ul>
+<li><b>Done when:</b> replaying all 1,218 list days of 2023-24 gives the same trades as the reference run, each in the same minute.</li>
+<li><b>Result:</b> 50 of 50, and no other trade. The whole chain from raw ticks (score, signal, orders) also gives the same 50, to the same price.</li>
+<li><b>Two small differences to expect live:</b> the morning data knows the previous close of a few stocks the backtest did not, which adds two trades in one stock (TPST, +50% and +78%). And a stock can be bought just as a halt begins, which the backtest never does (one extra trade, +0.4%). None of these three is counted in the results above.</li></ul>
 <h3>Step 3. Make the morning data work for today</h3>
 <ul><li>Download each morning: SEC filings and share counts, short interest, splits, delivery fails, and the last sessions of every common stock and ADR.</li>
 <li>Take the previous close as the last regular-hours trade, adjusted for a split overnight. Do not mix in the official close.</li>
@@ -108,13 +109,17 @@ code{font:10pt Consolas,monospace;overflow-wrap:anywhere}pre{font:9.5pt/1.35 Con
 <li>Record the raw data and its arrival time. Without the recording a mismatch cannot be explained.</li>
 <li>Load the day so far for a stock that starts moving late.</li>
 <li><b>Done when:</b> for five full days, scoring the recording again in the evening gives the same list as the live run, on at least 99% of scored stock-days.</li></ul>
-<h3>Step 5. Build the orders and test them with faults</h3>
+<h3>Step 5. Build the orders and test them with faults: done 27 December 2026, with a pretend broker</h3>
 <ul><li>Buy, stop at the broker, raise the stop each minute, sell at 15:55, recover after a restart, raise an alarm, and one switch that sells everything and stops.</li>
 <li>Test against a pretend broker first: rejected, partial and duplicate orders, lost data, a halt while holding, a halt into the close, a restart while holding, and two faults at once.</li>
-<li><b>Done when:</b> no fault ever leaves a position without a stop for more than 60 seconds, a wrong size, or a double sale.</li></ul>
-<h3>Step 6. Build the evening check</h3>
+<li><b>Done when:</b> no fault ever leaves a position without a stop for more than 60 seconds, a wrong size, or a double sale.</li>
+<li><b>Result:</b> the test found one real gap, now closed: sales refused after the price had already fallen through the stop. After that, 4,000 new afternoons without a failure.</li>
+<li><b>What code cannot fix:</b> while the connection to the broker is down nothing can be sent, and a stock that reopens one second before the close may not get sold.</li>
+<li><b>Three rules were added</b> to the demo rules. The first limits which broker will do: the buy order must be able to carry its own stop.</li></ul>
+<h3>Step 6. Build the evening check: done 27 December 2026, on past days</h3>
 <ul><li>One command replays the recorded day and compares list, signals, orders and fills with what happened live.</li>
-<li><b>Done when:</b> it finds every one of ten errors planted on purpose.</li></ul>
+<li><b>Done when:</b> it finds every one of ten errors planted on purpose.</li>
+<li><b>Result:</b> all ten found on each of three past days, and nothing reported on the same days untouched.</li></ul>
 <h3>Step 7. Dry run with no orders, 10 trading days</h3>
 <ul><li>Run the whole day live and write down the orders it would have sent.</li>
 <li>Expect about one signal in ten days, so also play five past trade days through the live system.</li>
@@ -132,7 +137,7 @@ code{font:10pt Consolas,monospace;overflow-wrap:anywhere}pre{font:9.5pt/1.35 Con
 <table><thead><tr><th style="width:24%">Decision</th><th>Suggested default</th></tr></thead>
 <tr><td>1. Agree to the demo rules</td><td>Agree to <code>research/squeeze_live/DEMO_RULES.md</code> now. One blank stays open until step 4: how other rising stocks are counted. Changing a rule later restarts the test.</td></tr>
 <tr><td>2. Data provider</td><td>Start with Massive, which supplied the archive, so live and past data are built the same way. It must offer every US trade and quote live from 04:00, not one exchange only. Check the price first: it is paid out of a small expected profit.</td></tr>
-<tr><td>3. Paper account</td><td>Any broker whose practice account takes stop orders on stocks under $5, lets a stop be changed every minute, and reports orders and positions to a program. Check its day-trading rules for your account size.</td></tr>
+<tr><td>3. Paper account</td><td>Any broker whose practice account takes stop orders on stocks under $5, lets a buy order carry its own stop, lets a stop be changed every minute, and reports orders and positions to a program. Check its day-trading rules for your account size.</td></tr>
 <tr><td>4. When to read 2025</td><td>Keep it sealed; paper trading does not need it. Read it once, after every strategy you want to test on it is frozen and before any real money. It holds about 25 trades, so it can show a clear failure but not prove the edge.</td></tr>
 <tr><td>5. Where it runs</td><td>A machine that stays on and online from 04:00 to 16:00 New York time. This computer often has under 5 GB of memory free and E: has about 25 GB left, which is tight for recording the whole market.</td></tr>
 </table>
@@ -156,7 +161,7 @@ code{font:10pt Consolas,monospace;overflow-wrap:anywhere}pre{font:9.5pt/1.35 Con
 <p>Restart it once after this update is on your main folder. Start it from <code>C:\MomDB\Trading Research</code>:</p>
 <pre>.venv\Scripts\python.exe -m Terminal.replay_terminal</pre>
 <table>
-<tr><td style="width:34%">Every squeeze study, in order</td><td><a href="http://127.0.0.1:8765/backtest#studies/squeeze">127.0.0.1:8765/backtest#studies/squeeze</a>. Studies 1 to 11 are the original work, 12 to 17 what came later, 18 the version going forward.</td></tr>
+<tr><td style="width:34%">Every squeeze study, in order</td><td><a href="http://127.0.0.1:8765/backtest#studies/squeeze">127.0.0.1:8765/backtest#studies/squeeze</a>. Studies 1 to 11 are the original work, 12 to 17 what came later, 18 the version going forward, 19 the live parts.</td></tr>
 <tr><td>The reference run: every trade and the equity curve</td><td>Backtest page, runs list, search "best so far". Click a trade to see it on its chart.</td></tr>
 <tr><td>The strategy and its settings</td><td>Strategy library, "Squeeze watchlist + rested breakout (long)"</td></tr>
 </table>

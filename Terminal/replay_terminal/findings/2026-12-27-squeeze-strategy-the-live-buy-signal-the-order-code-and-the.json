@@ -1,0 +1,33 @@
+{
+ "id": "2026-12-27-squeeze-strategy-the-live-buy-signal-the-order-code-and-the",
+ "date": "2026-12-27",
+ "title": "Squeeze strategy: the live buy signal, the order code and the evening check give the backtest's 50 trades from raw ticks",
+ "kind": "study",
+ "status": "supported",
+ "looked_at": "Whether the parts a paper test needs, written to see only what has arrived, reproduce the reference run, and whether the orders survive faults. Plans committed before the outcomes. A test of code, not of the edge.",
+ "data": "2023-24, raw ticks. Buy signal: all 1,218 list days. Whole chain (score, signal, orders): every stock-day of the 49 sessions of the 50 reference trades (48 tickers), 958 stock-days, morning-step inputs. Faults: simulated afternoons, random prices.",
+ "found": "Buy signal alone: 50 of 50 trades in the same minute, no other. Whole chain: 50 of 50, same time and price of buy and sale. With the morning step's prior close (last regular-hours trade, not the official close) the same 50 and 2 more, both TPST 2023-10-11 (+5,046 and +7,796 bp), which the backtest could not trade because it had no prior close for that day; they are not counted in the strategy's result. With each halt announced only when the tape shows it: the same 50 and 1 more (BWEN 2023-01-11, +38 bp), bought as a halt began. Orders: 4,000 new fault afternoons without a failure after two rounds of 4,300 and 4,000 that showed 1 true gap (sales refused after a fall, 71 s without a stop; corrected), 1 case nothing could save (reopened 1 s before the close and the sale rejected) and 7 errors of the judge. Evening check: 3 untouched days clean, 30 of 30 planted errors found.",
+ "not_tried": "A live feed, official halt messages, a real broker. How long the code takes with the whole market. Faults on real price paths. A halt that starts after 15:55 and reopens in the closing auction. The full Terminal test suite was not run.",
+ "evidence": [
+  "run:0c18bcf72458",
+  "research/squeeze_live/PLAN_signal.md",
+  "research/squeeze_live/PLAN_order_code.md",
+  "research/squeeze_live/PLAN_evening.md",
+  "results/squeeze_live/signal_replay.txt",
+  "results/squeeze_live/order_code.txt",
+  "results/squeeze_live/evening_check.txt"
+ ],
+ "strategies": [
+  "squeeze_watchlist_breakout"
+ ],
+ "tags": [
+  "squeeze",
+  "live",
+  "orders",
+  "paper trading"
+ ],
+ "author": "agent",
+ "created": 1798392168.0580022,
+ "updated": 1798392168.0580022,
+ "updates": []
+}
