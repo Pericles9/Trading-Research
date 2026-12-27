@@ -1,0 +1,18 @@
+Order code (PLAN_order_code.md)
+
+Test 1, same exits (orders_replay.py): 50 of 50 reference trades: same reason, time and price of buy and sale. With the broker's own stop awake: 1 of 50 changes (VVOS 2024-09-18, +20 bp).
+
+Test 2, faults (orders_faults.py):
+round 1, seeds 0-299 and 1000-4999: 8 failures in 4,300, shares held after the close after a halt. Seven halts ended exactly at 16:00: a halt into the close, the judge was wrong and was corrected. One (seed 2441) reopened 1 s before the close and its sale was then rejected: nothing can be done.
+round 2, seeds 5000-8999: 1 failure in 4,000 (seed 8503, 71 s without a stop): sales refused after the price had fallen through the stop. The order code was corrected.
+round 3, new seeds 10000-13999, nothing changed since: 0 failures in 4,000
+afternoons 1000 (seeds 10000 to 10999) | buys filled 1194 | failures 0 | longest uncovered 25.5 s, over 10 s in 16 | uncovered while the connection was down: 0 afternoons, longest 0 s | {'reject_stop': 103, 'down': 111, 'no_answer': 120, 'double': 107, 'halt_close': 112, 'reject_buy': 108, 'pieces': 123, 'restart': 114, 'restart_unsaved': 107, 'reject_sell': 112, 'none': 46, 'halt': 106, 'no_data': 107, 'lose': 127} | 49 s
+afternoons 1000 (seeds 11000 to 11999) | buys filled 1206 | failures 0 | longest uncovered 27.5 s, over 10 s in 15 | uncovered while the connection was down: 1 afternoons, longest 58 s | {'double': 103, 'pieces': 126, 'halt': 130, 'halt_close': 111, 'restart': 105, 'no_data': 112, 'reject_buy': 105, 'lose': 117, 'reject_stop': 108, 'reject_sell': 120, 'none': 53, 'restart_unsaved': 92, 'down': 106, 'no_answer': 99} | 49 s
+afternoons 1000 (seeds 12000 to 12999) | buys filled 1177 | failures 0 | longest uncovered 25.5 s, over 10 s in 18 | uncovered while the connection was down: 0 afternoons, longest 0 s | {'down': 128, 'double': 119, 'no_data': 110, 'none': 59, 'reject_buy': 115, 'restart_unsaved': 109, 'lose': 112, 'halt': 112, 'reject_stop': 114, 'no_answer': 99, 'pieces': 110, 'reject_sell': 101, 'restart': 105, 'halt_close': 111} | 49 s
+afternoons 1000 (seeds 13000 to 13999) | buys filled 1191 | failures 0 | longest uncovered 25.5 s, over 10 s in 18 | uncovered while the connection was down: 0 afternoons, longest 0 s | {'no_answer': 120, 'reject_sell': 99, 'pieces': 112, 'halt_close': 103, 'no_data': 120, 'restart_unsaved': 112, 'lose': 103, 'down': 111, 'restart': 113, 'reject_stop': 126, 'double': 127, 'none': 43, 'reject_buy': 99, 'halt': 113} | 50 s
+
+Planted bugs, 120 afternoons each (orders_broken.py):
+no_cancel: 69 of 120 afternoons fail
+no_reading: 2 of 120 afternoons fail
+no_attached: 17 of 120 afternoons fail
+give_up: 8 of 120 afternoons fail
